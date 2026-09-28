@@ -10,6 +10,7 @@ import shutil
 from pathlib import Path
 
 from synthran.ambient_iot.scenario import load_scenario
+from synthran.composition.readers import CELLULAR_READER_MODE, cellular_reader_intent
 
 MANIFEST = "source-manifest.json"
 
@@ -74,7 +75,8 @@ def write_manifest(directory, metadata):
         for path in sorted(directory.rglob("*"))
         if path.is_file() and path.name != MANIFEST
     }
-    manifest = {**metadata, "schema_version": 1, "files": files}
+    schema_version = metadata.get("schema_version", 1)
+    manifest = {**metadata, "schema_version": schema_version, "files": files}
     manifest["bundle_sha256"] = hashlib.sha256(canonical(manifest)).hexdigest()
     (directory / MANIFEST).write_bytes(canonical(manifest) + b"\n")
     return manifest
@@ -84,8 +86,9 @@ def validate_bundle(directory):
     directory = Path(directory).resolve()
     manifest = json.loads((directory / MANIFEST).read_text(encoding="utf-8"))
     expected_digest = manifest.pop("bundle_sha256", None)
+    schema_version = manifest.get("schema_version")
     if (
-        manifest.get("schema_version") != 1
+        schema_version not in {1, 2}
         or hashlib.sha256(canonical(manifest)).hexdigest() != expected_digest
     ):
         raise ValueError("workload manifest failed its integrity check")
@@ -116,11 +119,31 @@ def validate_bundle(directory):
         raise ValueError("bundle horizon does not cover its events")
     if len(events) != manifest["event_count"]:
         raise ValueError("bundle event count mismatch")
-    for event in events:
-        if manifest["sensor_gateways"].get(event["device"]) != event.get(
-            "gateway", event["device"]
-        ):
-            raise ValueError("trace sensor/gateway mapping differs from its manifest")
+    if schema_version == 1:
+        sensor_gateways = manifest.get("sensor_gateways")
+        if not isinstance(sensor_gateways, dict):
+            raise ValueError("legacy workload manifest lacks sensor_gateways")
+        for event in events:
+            if sensor_gateways.get(event["device"]) != event.get(
+                "gateway", event["device"]
+            ):
+                raise ValueError("trace sensor/gateway mapping differs from its manifest")
+    else:
+        if manifest.get("composition_mode") != CELLULAR_READER_MODE:
+            raise ValueError("composed workload manifest has an invalid composition mode")
+        reader_ues = manifest.get("reader_ues")
+        if not isinstance(reader_ues, dict) or not reader_ues:
+            raise ValueError("composed workload manifest lacks reader_ues")
+        for event in events:
+            reader = event.get("reader_id")
+            expected_ue = reader_ues.get(reader)
+            if expected_ue is None:
+                raise ValueError("trace reader has no composed UE mapping in its manifest")
+            if event.get("gateway") != expected_ue:
+                raise ValueError("trace compatibility gateway differs from reader→UE mapping")
+            cellular = event.get("cellular")
+            if not isinstance(cellular, dict) or cellular.get("ue") != expected_ue:
+                raise ValueError("trace cellular UE differs from reader→UE mapping")
     return manifest
 
 
@@ -140,13 +163,31 @@ def _copy_bundle(source, destination, manifest):
 def import_bundle(source, destination, scenario):
     manifest = validate_bundle(source)
     configured = load_scenario(scenario)
-    mapping = {
-        name: device["gateway"] for name, device in configured["devices"].items()
-    }
-    if mapping != manifest["sensor_gateways"]:
-        raise ValueError(
-            "prepared workload sensor/gateway mapping differs from the requested scenario"
-        )
+    intent = cellular_reader_intent(configured)
+    if manifest["schema_version"] == 1:
+        if intent is not None:
+            raise ValueError(
+                "legacy prepared workload cannot satisfy cellular reader composition"
+            )
+        mapping = {
+            name: device["gateway"] for name, device in configured["devices"].items()
+        }
+        if mapping != manifest["sensor_gateways"]:
+            raise ValueError(
+                "prepared workload sensor/gateway mapping differs from the requested scenario"
+            )
+    else:
+        if intent is None:
+            raise ValueError(
+                "composed prepared workload requires cellular reader composition"
+            )
+        mapping = {
+            reader: binding["ue"] for reader, binding in intent["bindings"].items()
+        }
+        if mapping != manifest["reader_ues"]:
+            raise ValueError(
+                "prepared workload reader/UE mapping differs from the requested scenario"
+            )
     mqtt = configured["mqtt"]
     for field in ("qos", "payload_bytes", "topic_prefix"):
         if mqtt.get(field) != manifest["mqtt"].get(field):
