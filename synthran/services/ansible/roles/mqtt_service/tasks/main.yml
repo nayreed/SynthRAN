@@ -64,30 +64,30 @@
 - name: Copy SynthRAN service runtime
   ansible.builtin.copy:
     src: "{{ run_dir }}/runtime/"
-    dest: /opt/synthran-source/
+    dest: /opt/synthran/services/{{ synthran_mqtt_service_id }}/source/
 
 - name: Create isolated SynthRAN service runtime
-  ansible.builtin.command: python3 -m venv /opt/synthran-venv
+  ansible.builtin.command: python3 -m venv /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv
   args:
-    creates: /opt/synthran-venv/bin/python
+    creates: /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/python
 
 - name: Install the exact MQTT collector dependency
   ansible.builtin.command: >-
-    /opt/synthran-venv/bin/pip install --disable-pip-version-check --no-input
+    /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/pip install --disable-pip-version-check --no-input
     'paho-mqtt==2.1.0'
 
 - name: Verify the exact MQTT collector dependency
   ansible.builtin.command: >-
-    /opt/synthran-venv/bin/python -c
+    /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/python -c
     "import importlib.metadata; assert importlib.metadata.version('paho-mqtt') == '2.1.0'"
   changed_when: false
 
 - name: Verify collector dependency closure
   ansible.builtin.command: >-
-    /opt/synthran-venv/bin/python -c
+    /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/python -c
     "from synthran.workload.replay import collect"
   environment:
-    PYTHONPATH: /opt/synthran-source
+    PYTHONPATH: /opt/synthran/services/{{ synthran_mqtt_service_id }}/source
   changed_when: false
 
 - name: Create the unprivileged SynthRAN MQTT account
@@ -203,8 +203,8 @@
       [Service]
       User=synthran-mqtt
       Group=synthran-mqtt
-      Environment=PYTHONPATH=/opt/synthran-source
-      ExecStart=/opt/synthran-venv/bin/python -m synthran.cli workload collect --broker {{ synthran_mqtt_listener_address }} --port {{ synthran_mqtt_service_intent.port }} --topic {{ synthran_mqtt_service_intent.topic_prefix }}/# --username {{ mqtt_collector_username }} --password-file /etc/synthran/services/{{ synthran_mqtt_service_id }}/collector-password --output /var/log/synthran/{{ synthran_mqtt_service_id }}/receipts.jsonl --ready-file /var/log/synthran/{{ synthran_mqtt_service_id }}/collector-ready.json
+      Environment=PYTHONPATH=/opt/synthran/services/{{ synthran_mqtt_service_id }}/source
+      ExecStart=/opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/python -m synthran.cli workload collect --broker {{ synthran_mqtt_listener_address }} --port {{ synthran_mqtt_service_intent.port }} --topic {{ synthran_mqtt_service_intent.topic_prefix }}/# --username {{ mqtt_collector_username }} --password-file /etc/synthran/services/{{ synthran_mqtt_service_id }}/collector-password --output /var/log/synthran/{{ synthran_mqtt_service_id }}/receipts.jsonl --ready-file /var/log/synthran/{{ synthran_mqtt_service_id }}/collector-ready.json
       Restart=on-failure
       NoNewPrivileges=true
       PrivateTmp=true
