@@ -12,6 +12,9 @@
       - synthran_mqtt_service_intent.kind == 'mqtt'
       - synthran_mqtt_service_intent.service_id == synthran_mqtt_service_id
       - synthran_mqtt_service_intent.placement.host == inventory_hostname
+      - >-
+        synthran_mqtt_service_intent.endpoint_authority
+        in ['explicit_configuration', 'legacy_runtime_default_ipv4']
       - synthran_mqtt_service_id is match('^[A-Za-z0-9][A-Za-z0-9_.-]*$')
       - (synthran_mqtt_service_intent.port | int) >= 1
       - (synthran_mqtt_service_intent.port | int) <= 65535
