@@ -61,6 +61,9 @@ jobs:
       - name: Validate Ambient-IoT delivery compatibility contract
         run: python tools/check_ambient_iot_delivery_contract.py
 
+      - name: Validate Cellular Ambient-IoT Reader composition contract
+        run: python tools/check_cellular_reader_composition.py
+
       - name: Validate experiment planner
         run: python -m synthran.experiments plan --experiment ex1 --phase all --dry-run
 
