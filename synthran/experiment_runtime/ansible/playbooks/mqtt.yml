@@ -3,7 +3,7 @@
   hosts: broker_node
   become: true
   any_errors_fatal: true
-  roles: [broker]
+  roles: [mqtt_service]
 
 - name: Replay telemetry through software UE tunnels
   hosts: ran_node
