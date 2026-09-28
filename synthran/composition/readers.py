@@ -269,3 +269,29 @@ def resolve_cellular_readers(
     }
     authority["composition_hash"] = content_hash(authority)
     return authority
+
+
+def resolve_cellular_readers_for_deployment(
+    readers: list[dict[str, Any]],
+    scenario: dict[str, Any],
+    deployment: dict[str, Any],
+    *,
+    deployment_hash: str,
+) -> dict[str, Any] | None:
+    """Bind reader composition intent to one resolved deployment authority."""
+
+    intent = cellular_reader_intent(scenario)
+    if intent is None:
+        return None
+    if not isinstance(deployment, dict):
+        raise ValueError("resolved deployment must be a mapping")
+    ue_contracts = deployment.get("ues")
+    if not isinstance(ue_contracts, list) or not ue_contracts:
+        raise ValueError("resolved deployment has no cellular UE contracts")
+    return resolve_cellular_readers(
+        readers,
+        intent["bindings"],
+        ue_contracts,
+        deployment_hash=deployment_hash,
+        allow_shared_ue=intent["allow_shared_ue"],
+    )

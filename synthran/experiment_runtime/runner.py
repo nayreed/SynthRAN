@@ -17,6 +17,10 @@ sys.path.insert(0, str(ROOT))
 import yaml
 
 from synthran.ambient_iot.scenario import load_scenario, scenario_settings as scientific_settings
+from synthran.composition.readers import (
+    cellular_reader_intent,
+    resolve_cellular_readers_for_deployment,
+)
 from synthran.experiments import remap_gateways
 from synthran.scenario import load_scenario as load_testbed
 from synthran.testbed_attachment import (
@@ -67,15 +71,30 @@ def _configure_source(source: Path) -> dict:
     if not raw["devices"]:
         raise ValueError("devices must define at least one sensor")
 
-    logical_gateways = []
     for name, device in raw["devices"].items():
         if not isinstance(device, dict):
             raise ValueError("devices must map sensor names to configurations")
-        gateway = device.get("gateway", name)
-        device["gateway"] = gateway
-        if gateway not in logical_gateways:
-            logical_gateways.append(gateway)
-    raw["deployment"] = {"ues": logical_gateways}
+
+    intent = cellular_reader_intent(raw)
+    if intent is None:
+        logical_gateways = []
+        for name, device in raw["devices"].items():
+            gateway = device.get("gateway", name)
+            device["gateway"] = gateway
+            if gateway not in logical_gateways:
+                logical_gateways.append(gateway)
+        raw["deployment"] = {"ues": logical_gateways}
+    else:
+        # Standalone composed scientific settings retain exact UE references.
+        # configure() validates them against the selected deployment and never
+        # remaps them positionally.
+        raw["deployment"] = {
+            "ues": list(
+                dict.fromkeys(
+                    binding["ue"] for binding in intent["bindings"].values()
+                )
+            )
+        }
 
     trace = raw["model"].get("energy", {}).get("trace")
     if trace and not str(trace).startswith("builtin:"):
@@ -90,7 +109,18 @@ def _configure_source(source: Path) -> dict:
 def configure(config: Path, source: Path) -> None:
     original = _configure_source(source)
     selected = load_testbed(config)
-    remap_gateways(original, selected["deployment"]["ues"])
+    intent = cellular_reader_intent(original)
+    if intent is None:
+        remap_gateways(original, selected["deployment"]["ues"])
+    else:
+        referenced = {binding["ue"] for binding in intent["bindings"].values()}
+        selected_ues = set(selected["deployment"]["ues"])
+        missing = sorted(referenced - selected_ues)
+        if missing:
+            raise ValueError(
+                "cellular reader composition references UE(s) outside the selected deployment: "
+                + ", ".join(missing)
+            )
     settings = config.with_name("selected-experiment.yml")
     settings.write_text(
         yaml.safe_dump(scientific_settings(original), sort_keys=False)
@@ -110,6 +140,77 @@ def _write_attachment_snapshot(run: Path, attachment: dict) -> None:
         json.dumps(snapshot, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
+
+
+def _write_resolved_cellular_readers(
+    run: Path,
+    scenario: dict,
+    attachment: dict,
+) -> Path | None:
+    intent = cellular_reader_intent(scenario)
+    if intent is None:
+        return None
+
+    readers_path = run / "model/ambient_iot/readers.json"
+    if not readers_path.is_file():
+        raise FileNotFoundError(
+            "composed workload has no Ambient-IoT reader inventory"
+        )
+    reader_document = json.loads(readers_path.read_text(encoding="utf-8"))
+    readers = reader_document.get("readers")
+    if reader_document.get("schema_version") != 1 or not isinstance(readers, list):
+        raise ValueError("Ambient-IoT reader inventory is malformed")
+
+    resolved = resolve_cellular_readers_for_deployment(
+        readers,
+        scenario,
+        attachment["deployment"],
+        deployment_hash=attachment["deployment_hash"],
+    )
+    if resolved is None:
+        raise ValueError("cellular reader composition unexpectedly resolved to legacy mode")
+
+    manifest = json.loads((run / "model/source-manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("schema_version") != 2:
+        raise ValueError("composed workload must use workload manifest schema v2")
+    manifest_mapping = manifest.get("reader_ues")
+    resolved_mapping = {
+        item["reader_id"]: item["cellular"]["ue"]["device"]
+        for item in resolved["readers"]
+    }
+    if manifest_mapping != resolved_mapping:
+        raise ValueError(
+            "resolved cellular reader mapping differs from the prepared workload"
+        )
+
+    path = run / "resolved-cellular-readers.json"
+    path.write_text(
+        json.dumps(resolved, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def _validate_resolved_cellular_readers(run: Path, eligible: dict) -> None:
+    manifest = json.loads((run / "model/source-manifest.json").read_text(encoding="utf-8"))
+    path = run / "resolved-cellular-readers.json"
+    if manifest.get("schema_version") == 1:
+        if path.exists():
+            raise ValueError("legacy workload unexpectedly has cellular reader resolution")
+        return
+    if manifest.get("schema_version") != 2:
+        raise ValueError("unsupported prepared workload manifest schema")
+    if not path.is_file():
+        raise FileNotFoundError(
+            "composed workload has no deployment-bound cellular reader resolution"
+        )
+    resolved = json.loads(path.read_text(encoding="utf-8"))
+    if resolved.get("deployment_hash") != eligible.get("deployment_hash"):
+        raise ValueError(
+            "cellular reader resolution does not match the freshly eligible deployment"
+        )
+    if not isinstance(resolved.get("composition_hash"), str) or not resolved["composition_hash"]:
+        raise ValueError("cellular reader resolution has no composition hash")
 
 
 def _expected_attachment_hash(run: Path) -> str:
@@ -162,6 +263,11 @@ def prepare(
         import_bundle(prepared, run / "model", snapshot)
     else:
         generate(snapshot, run / "model")
+    cellular_reader_resolution = _write_resolved_cellular_readers(
+        run,
+        scenario,
+        attachment,
+    )
     for relative in (
         "__init__.py",
         "cli.py",
@@ -187,6 +293,10 @@ def prepare(
         "mqtt_max_queued": mqtt.get("max_queued", 10000),
         "synthran_replay_horizon_seconds": manifest["duration_seconds"],
     }
+    if cellular_reader_resolution is not None:
+        variables["synthran_cellular_reader_resolution_file"] = str(
+            cellular_reader_resolution.resolve()
+        )
     (run / "experiment-vars.yml").write_text(yaml.safe_dump(variables, sort_keys=False))
 
 
@@ -274,6 +384,7 @@ def _refresh_experiment_eligibility(run: Path) -> dict:
 
 def run_workload(run: Path) -> None:
     eligible = _refresh_experiment_eligibility(run)
+    _validate_resolved_cellular_readers(run, eligible)
     _run_playbook(
         run,
         EXPERIMENT_ANSIBLE / "playbooks/mqtt.yml",
