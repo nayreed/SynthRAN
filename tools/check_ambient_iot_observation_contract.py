@@ -82,11 +82,15 @@ def main():
     assert [row["reader_id"] for row in observations] == ["reader-0", "reader-1"]
     assert {row["event_id"] for row in observations} == {"event-1"}
     assert {row["device_id"] for row in observations} == {"tag-001"}
+    assert {row["model_device_id"] for row in observations} == {0}
     assert [row["observation_index"] for row in observations] == [0, 1]
     assert all(row["schema_version"] == DECODED_OBSERVATION_SCHEMA_VERSION for row in observations)
 
     for row in observations:
         timing = row["timing"]
+        assert timing["generated_time_ms"] == 10.0
+        assert timing["transmission_start_ms"] == 12.0
+        assert timing["transmission_end_ms"] == 15.0
         assert timing["generated_time_s"] <= timing["transmission_start_s"]
         assert timing["transmission_start_s"] <= timing["transmission_end_s"]
         assert timing["transmission_end_s"] <= timing["decode_time_s"]
