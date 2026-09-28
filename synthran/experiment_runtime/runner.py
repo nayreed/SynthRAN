@@ -16,7 +16,8 @@ sys.path.insert(0, str(ROOT))
 
 import yaml
 
-from synthran.experiments import load_scenario, remap_gateways, scientific_settings
+from synthran.ambient_iot.scenario import load_scenario, scenario_settings as scientific_settings
+from synthran.experiments import remap_gateways
 from synthran.scenario import load_scenario as load_testbed
 from synthran.testbed_attachment import (
     attach_active_deployment,
