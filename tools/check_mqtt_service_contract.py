@@ -92,12 +92,14 @@ def main():
 
     for marker in (
         "Require explicit endpoint authority for composed workloads",
-        "synthran_mqtt_listener_address in ansible_all_ipv4_addresses",
+        "synthran_mqtt_local_candidates | length == 1",
         "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}",
         "mqtt-service-observation.json",
     ):
         assert marker in role, marker
     assert "legacy_runtime_default_ipv4" in role
+    assert "/opt/synthran/services/{{ synthran_mqtt_service_id }}/source" in role
+    assert "/opt/synthran-source" not in role
     assert "tasks_from: cleanup.yml" in (ROOT / "synthran/experiment_runtime/ansible/playbooks/cleanup.yml").read_text()
     assert "synthran_mqtt_service_id" in cleanup
     assert "roles: [mqtt_service]" in mqtt_playbook
