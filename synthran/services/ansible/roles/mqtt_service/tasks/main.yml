@@ -1,0 +1,491 @@
+---
+- name: Load the immutable MQTT service intent
+  ansible.builtin.set_fact:
+    synthran_mqtt_service_intent: >-
+      {{ lookup('ansible.builtin.file', synthran_mqtt_service_intent_file) | from_json }}
+
+- name: Validate the MQTT service authority
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - synthran_mqtt_service_intent.schema_version | int == 1
+      - synthran_mqtt_service_intent.kind == 'mqtt'
+      - synthran_mqtt_service_intent.service_id == synthran_mqtt_service_id
+      - synthran_mqtt_service_intent.placement.host == inventory_hostname
+      - >-
+        synthran_mqtt_service_intent.endpoint_authority
+        in ['explicit_configuration', 'legacy_runtime_default_ipv4']
+      - synthran_mqtt_service_id is match('^[A-Za-z0-9][A-Za-z0-9_.-]*$')
+      - (synthran_mqtt_service_intent.port | int) >= 1
+      - (synthran_mqtt_service_intent.port | int) <= 65535
+      - synthran_mqtt_service_intent.topic_prefix is match('^[A-Za-z0-9][A-Za-z0-9_.\/-]*$')
+    fail_msg: Refusing an invalid or misplaced MQTT service intent.
+
+- name: Require explicit endpoint authority for composed workloads
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - >-
+        synthran_mqtt_service_intent.workload_schema_version | int == 1
+        or synthran_mqtt_service_intent.endpoint_authority == 'explicit_configuration'
+      - >-
+        synthran_mqtt_service_intent.workload_schema_version | int == 1
+        or synthran_mqtt_service_intent.requested_endpoint | default('') | length > 0
+    fail_msg: Composed workloads require an explicit MQTT service endpoint.
+
+- name: Select the requested MQTT listener endpoint
+  ansible.builtin.set_fact:
+    synthran_mqtt_listener_endpoint: >-
+      {{ synthran_mqtt_service_intent.requested_endpoint
+         if synthran_mqtt_service_intent.endpoint_authority == 'explicit_configuration'
+         else ansible_default_ipv4.address }}
+
+- name: Resolve the MQTT listener endpoint to IPv4
+  ansible.builtin.command:
+    argv: [getent, ahostsv4, "{{ synthran_mqtt_listener_endpoint }}"]
+  register: synthran_mqtt_listener_lookup
+  changed_when: false
+
+- name: Record all resolved MQTT IPv4 candidates
+  ansible.builtin.set_fact:
+    synthran_mqtt_resolved_addresses: >-
+      {{ synthran_mqtt_listener_lookup.stdout_lines
+         | map('regex_replace', ' .*
+- name: Install MQTT service runtime dependencies
+  ansible.builtin.package:
+    name: [mosquitto, python3, python3-pip, python3-venv]
+    state: present
+
+- name: Create the service-owned runtime directory
+  ansible.builtin.file:
+    path: "/opt/synthran/services/{{ synthran_mqtt_service_id }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Copy SynthRAN service runtime
+  ansible.builtin.copy:
+    src: "{{ run_dir }}/runtime/"
+    dest: /opt/synthran/services/{{ synthran_mqtt_service_id }}/source/
+
+- name: Create isolated SynthRAN service runtime
+  ansible.builtin.command: python3 -m venv /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv
+  args:
+    creates: /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/python
+
+- name: Install the exact MQTT collector dependency
+  ansible.builtin.command: >-
+    /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/pip install --disable-pip-version-check --no-input
+    'paho-mqtt==2.1.0'
+
+- name: Verify the exact MQTT collector dependency
+  ansible.builtin.command: >-
+    /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/python -c
+    "import importlib.metadata; assert importlib.metadata.version('paho-mqtt') == '2.1.0'"
+  changed_when: false
+
+- name: Verify collector dependency closure
+  ansible.builtin.command: >-
+    /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/python -c
+    "from synthran.workload.replay import collect"
+  environment:
+    PYTHONPATH: /opt/synthran/services/{{ synthran_mqtt_service_id }}/source
+  changed_when: false
+
+- name: Create the unprivileged SynthRAN MQTT account
+  ansible.builtin.user:
+    name: synthran-mqtt
+    system: true
+    create_home: false
+    shell: /usr/sbin/nologin
+
+- name: Create the private MQTT service directory
+  ansible.builtin.file:
+    path: "/etc/synthran/services/{{ synthran_mqtt_service_id }}"
+    state: directory
+    owner: synthran-mqtt
+    group: synthran-mqtt
+    mode: '0700'
+
+- name: Create the private MQTT service log directory
+  ansible.builtin.file:
+    path: "/var/log/synthran/{{ synthran_mqtt_service_id }}"
+    state: directory
+    owner: synthran-mqtt
+    group: synthran-mqtt
+    mode: '0750'
+
+- name: Install service-owned Mosquitto password hashes
+  ansible.builtin.copy:
+    dest: "/etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.passwd"
+    owner: root
+    group: mosquitto
+    mode: '0640'
+    content: |
+      {{ mqtt_publisher_username }}:{{ mqtt_publisher_password_hash }}
+      {{ mqtt_collector_username }}:{{ mqtt_collector_password_hash }}
+  no_log: true
+  notify: Restart SynthRAN Mosquitto
+
+- name: Install service-owned MQTT ACLs
+  ansible.builtin.copy:
+    dest: "/etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.acl"
+    owner: root
+    group: mosquitto
+    mode: '0640'
+    content: |
+      user {{ mqtt_publisher_username }}
+      topic write {{ synthran_mqtt_service_intent.topic_prefix }}/#
+
+      user {{ mqtt_collector_username }}
+      topic read {{ synthran_mqtt_service_intent.topic_prefix }}/#
+  notify: Restart SynthRAN Mosquitto
+
+- name: Install the collector credential outside process arguments
+  ansible.builtin.copy:
+    dest: "/etc/synthran/services/{{ synthran_mqtt_service_id }}/collector-password"
+    owner: synthran-mqtt
+    group: synthran-mqtt
+    mode: '0600'
+    content: "{{ mqtt_collector_password }}\n"
+  no_log: true
+
+- name: Configure the service-owned MQTT listener
+  ansible.builtin.copy:
+    dest: "/etc/mosquitto/conf.d/synthran-{{ synthran_mqtt_service_id }}.conf"
+    owner: root
+    group: mosquitto
+    mode: '0640'
+    content: |
+      listener {{ synthran_mqtt_service_intent.port }} {{ synthran_mqtt_listener_address }}
+      allow_anonymous false
+      password_file /etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.passwd
+      acl_file /etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.acl
+  notify: Restart SynthRAN Mosquitto
+
+- name: Remove the current service subscription-ready marker
+  ansible.builtin.file:
+    path: "/var/log/synthran/{{ synthran_mqtt_service_id }}/collector-ready.json"
+    state: absent
+
+- name: Initialize the current service receipt artifact
+  ansible.builtin.copy:
+    content: ''
+    dest: "/var/log/synthran/{{ synthran_mqtt_service_id }}/receipts.jsonl"
+    owner: synthran-mqtt
+    group: synthran-mqtt
+    mode: '0600'
+    force: true
+
+- name: Start Mosquitto before the service collector
+  ansible.builtin.service:
+    name: mosquitto
+    state: started
+    enabled: true
+
+- name: Apply pending MQTT listener configuration
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for the bound service endpoint
+  ansible.builtin.wait_for:
+    host: "{{ synthran_mqtt_listener_address }}"
+    port: "{{ synthran_mqtt_service_intent.port }}"
+    timeout: 30
+
+- name: Install the service-owned receipt collector unit
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/synthran-mqtt-collector-{{ synthran_mqtt_service_id }}.service"
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Unit]
+      After=mosquitto.service
+      Requires=mosquitto.service
+      [Service]
+      User=synthran-mqtt
+      Group=synthran-mqtt
+      Environment=PYTHONPATH=/opt/synthran/services/{{ synthran_mqtt_service_id }}/source
+      ExecStart=/opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/python -m synthran.cli workload collect --broker {{ synthran_mqtt_listener_address }} --port {{ synthran_mqtt_service_intent.port }} --topic {{ synthran_mqtt_service_intent.topic_prefix }}/# --username {{ mqtt_collector_username }} --password-file /etc/synthran/services/{{ synthran_mqtt_service_id }}/collector-password --output /var/log/synthran/{{ synthran_mqtt_service_id }}/receipts.jsonl --ready-file /var/log/synthran/{{ synthran_mqtt_service_id }}/collector-ready.json
+      Restart=on-failure
+      NoNewPrivileges=true
+      PrivateTmp=true
+      ProtectHome=true
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Start the service-owned receipt collector
+  ansible.builtin.systemd:
+    name: "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}"
+    daemon_reload: true
+    state: restarted
+    enabled: true
+
+- name: Verify the service-owned receipt collector is active
+  ansible.builtin.command:
+    argv: [systemctl, is-active, "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}"]
+  changed_when: false
+
+- name: Require a receiving subscription before replay
+  ansible.builtin.wait_for:
+    path: "/var/log/synthran/{{ synthran_mqtt_service_id }}/collector-ready.json"
+    state: present
+    timeout: 30
+
+- name: Retain subscription-ready evidence
+  ansible.builtin.fetch:
+    src: "/var/log/synthran/{{ synthran_mqtt_service_id }}/collector-ready.json"
+    dest: "{{ run_dir }}/collector-ready.json"
+    flat: true
+
+- name: Retain resolved MQTT service observation
+  delegate_to: localhost
+  become: false
+  ansible.builtin.copy:
+    mode: '0644'
+    dest: "{{ run_dir }}/mqtt-service-observation.json"
+    content: >-
+      {{ {
+           'schema_version': 1,
+           'service_id': synthran_mqtt_service_id,
+           'placement_host': inventory_hostname,
+           'requested_endpoint': synthran_mqtt_service_intent.requested_endpoint,
+           'endpoint_authority': synthran_mqtt_service_intent.endpoint_authority,
+           'resolved_address': synthran_mqtt_listener_address,
+           'local_addresses': ansible_all_ipv4_addresses,
+           'port': synthran_mqtt_service_intent.port,
+           'protocol': 'tcp',
+           'topic_prefix': synthran_mqtt_service_intent.topic_prefix,
+           'observed_at': now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ')
+         } | to_nice_json }}
+, '')
+         | unique
+         | list }}
+
+- name: Select local MQTT endpoint candidates
+  ansible.builtin.set_fact:
+    synthran_mqtt_local_candidates: >-
+      {{ synthran_mqtt_resolved_addresses | intersect(ansible_all_ipv4_addresses) | list }}
+
+- name: Require exactly one local MQTT endpoint
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - synthran_mqtt_resolved_addresses | length > 0
+      - synthran_mqtt_local_candidates | length == 1
+    fail_msg: >-
+      The MQTT endpoint must resolve to exactly one local address on the declared service host.
+
+- name: Record the resolved MQTT listener address
+  ansible.builtin.set_fact:
+    synthran_mqtt_listener_address: "{{ synthran_mqtt_local_candidates | first }}"
+
+- name: Install MQTT service runtime dependencies
+  ansible.builtin.package:
+    name: [mosquitto, python3, python3-pip, python3-venv]
+    state: present
+
+- name: Create the service-owned runtime directory
+  ansible.builtin.file:
+    path: "/opt/synthran/services/{{ synthran_mqtt_service_id }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Copy SynthRAN service runtime
+  ansible.builtin.copy:
+    src: "{{ run_dir }}/runtime/"
+    dest: /opt/synthran/services/{{ synthran_mqtt_service_id }}/source/
+
+- name: Create isolated SynthRAN service runtime
+  ansible.builtin.command: python3 -m venv /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv
+  args:
+    creates: /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/python
+
+- name: Install the exact MQTT collector dependency
+  ansible.builtin.command: >-
+    /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/pip install --disable-pip-version-check --no-input
+    'paho-mqtt==2.1.0'
+
+- name: Verify the exact MQTT collector dependency
+  ansible.builtin.command: >-
+    /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/python -c
+    "import importlib.metadata; assert importlib.metadata.version('paho-mqtt') == '2.1.0'"
+  changed_when: false
+
+- name: Verify collector dependency closure
+  ansible.builtin.command: >-
+    /opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/python -c
+    "from synthran.workload.replay import collect"
+  environment:
+    PYTHONPATH: /opt/synthran/services/{{ synthran_mqtt_service_id }}/source
+  changed_when: false
+
+- name: Create the unprivileged SynthRAN MQTT account
+  ansible.builtin.user:
+    name: synthran-mqtt
+    system: true
+    create_home: false
+    shell: /usr/sbin/nologin
+
+- name: Create the private MQTT service directory
+  ansible.builtin.file:
+    path: "/etc/synthran/services/{{ synthran_mqtt_service_id }}"
+    state: directory
+    owner: synthran-mqtt
+    group: synthran-mqtt
+    mode: '0700'
+
+- name: Create the private MQTT service log directory
+  ansible.builtin.file:
+    path: "/var/log/synthran/{{ synthran_mqtt_service_id }}"
+    state: directory
+    owner: synthran-mqtt
+    group: synthran-mqtt
+    mode: '0750'
+
+- name: Install service-owned Mosquitto password hashes
+  ansible.builtin.copy:
+    dest: "/etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.passwd"
+    owner: root
+    group: mosquitto
+    mode: '0640'
+    content: |
+      {{ mqtt_publisher_username }}:{{ mqtt_publisher_password_hash }}
+      {{ mqtt_collector_username }}:{{ mqtt_collector_password_hash }}
+  no_log: true
+  notify: Restart SynthRAN Mosquitto
+
+- name: Install service-owned MQTT ACLs
+  ansible.builtin.copy:
+    dest: "/etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.acl"
+    owner: root
+    group: mosquitto
+    mode: '0640'
+    content: |
+      user {{ mqtt_publisher_username }}
+      topic write {{ synthran_mqtt_service_intent.topic_prefix }}/#
+
+      user {{ mqtt_collector_username }}
+      topic read {{ synthran_mqtt_service_intent.topic_prefix }}/#
+  notify: Restart SynthRAN Mosquitto
+
+- name: Install the collector credential outside process arguments
+  ansible.builtin.copy:
+    dest: "/etc/synthran/services/{{ synthran_mqtt_service_id }}/collector-password"
+    owner: synthran-mqtt
+    group: synthran-mqtt
+    mode: '0600'
+    content: "{{ mqtt_collector_password }}\n"
+  no_log: true
+
+- name: Configure the service-owned MQTT listener
+  ansible.builtin.copy:
+    dest: "/etc/mosquitto/conf.d/synthran-{{ synthran_mqtt_service_id }}.conf"
+    owner: root
+    group: mosquitto
+    mode: '0640'
+    content: |
+      listener {{ synthran_mqtt_service_intent.port }} {{ synthran_mqtt_listener_address }}
+      allow_anonymous false
+      password_file /etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.passwd
+      acl_file /etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.acl
+  notify: Restart SynthRAN Mosquitto
+
+- name: Remove the current service subscription-ready marker
+  ansible.builtin.file:
+    path: "/var/log/synthran/{{ synthran_mqtt_service_id }}/collector-ready.json"
+    state: absent
+
+- name: Initialize the current service receipt artifact
+  ansible.builtin.copy:
+    content: ''
+    dest: "/var/log/synthran/{{ synthran_mqtt_service_id }}/receipts.jsonl"
+    owner: synthran-mqtt
+    group: synthran-mqtt
+    mode: '0600'
+    force: true
+
+- name: Start Mosquitto before the service collector
+  ansible.builtin.service:
+    name: mosquitto
+    state: started
+    enabled: true
+
+- name: Apply pending MQTT listener configuration
+  ansible.builtin.meta: flush_handlers
+
+- name: Wait for the bound service endpoint
+  ansible.builtin.wait_for:
+    host: "{{ synthran_mqtt_listener_address }}"
+    port: "{{ synthran_mqtt_service_intent.port }}"
+    timeout: 30
+
+- name: Install the service-owned receipt collector unit
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/synthran-mqtt-collector-{{ synthran_mqtt_service_id }}.service"
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      [Unit]
+      After=mosquitto.service
+      Requires=mosquitto.service
+      [Service]
+      User=synthran-mqtt
+      Group=synthran-mqtt
+      Environment=PYTHONPATH=/opt/synthran/services/{{ synthran_mqtt_service_id }}/source
+      ExecStart=/opt/synthran/services/{{ synthran_mqtt_service_id }}/venv/bin/python -m synthran.cli workload collect --broker {{ synthran_mqtt_listener_address }} --port {{ synthran_mqtt_service_intent.port }} --topic {{ synthran_mqtt_service_intent.topic_prefix }}/# --username {{ mqtt_collector_username }} --password-file /etc/synthran/services/{{ synthran_mqtt_service_id }}/collector-password --output /var/log/synthran/{{ synthran_mqtt_service_id }}/receipts.jsonl --ready-file /var/log/synthran/{{ synthran_mqtt_service_id }}/collector-ready.json
+      Restart=on-failure
+      NoNewPrivileges=true
+      PrivateTmp=true
+      ProtectHome=true
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Start the service-owned receipt collector
+  ansible.builtin.systemd:
+    name: "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}"
+    daemon_reload: true
+    state: restarted
+    enabled: true
+
+- name: Verify the service-owned receipt collector is active
+  ansible.builtin.command:
+    argv: [systemctl, is-active, "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}"]
+  changed_when: false
+
+- name: Require a receiving subscription before replay
+  ansible.builtin.wait_for:
+    path: "/var/log/synthran/{{ synthran_mqtt_service_id }}/collector-ready.json"
+    state: present
+    timeout: 30
+
+- name: Retain subscription-ready evidence
+  ansible.builtin.fetch:
+    src: "/var/log/synthran/{{ synthran_mqtt_service_id }}/collector-ready.json"
+    dest: "{{ run_dir }}/collector-ready.json"
+    flat: true
+
+- name: Retain resolved MQTT service observation
+  delegate_to: localhost
+  become: false
+  ansible.builtin.copy:
+    mode: '0644'
+    dest: "{{ run_dir }}/mqtt-service-observation.json"
+    content: >-
+      {{ {
+           'schema_version': 1,
+           'service_id': synthran_mqtt_service_id,
+           'placement_host': inventory_hostname,
+           'requested_endpoint': synthran_mqtt_service_intent.requested_endpoint,
+           'endpoint_authority': synthran_mqtt_service_intent.endpoint_authority,
+           'resolved_address': synthran_mqtt_listener_address,
+           'local_addresses': ansible_all_ipv4_addresses,
+           'port': synthran_mqtt_service_intent.port,
+           'protocol': 'tcp',
+           'topic_prefix': synthran_mqtt_service_intent.topic_prefix,
+           'observed_at': now(utc=true, fmt='%Y-%m-%dT%H:%M:%SZ')
+         } | to_nice_json }}

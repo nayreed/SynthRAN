@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -22,6 +23,10 @@ from synthran.composition.readers import (
     resolve_cellular_readers_for_deployment,
 )
 from synthran.experiments import remap_gateways
+from synthran.services.mqtt import (
+    build_mqtt_service_intent,
+    seal_mqtt_service_endpoint,
+)
 from synthran.scenario import load_scenario as load_testbed
 from synthran.testbed_attachment import (
     attach_active_deployment,
@@ -30,6 +35,7 @@ from synthran.testbed_attachment import (
 )
 
 EXPERIMENT_ANSIBLE = ROOT / "synthran/experiment_runtime/ansible"
+SERVICE_ANSIBLE = ROOT / "synthran/services/ansible"
 
 
 def _attachment(requirements: dict | None = None) -> dict:
@@ -213,6 +219,32 @@ def _validate_resolved_cellular_readers(run: Path, eligible: dict) -> None:
         raise ValueError("cellular reader resolution has no composition hash")
 
 
+def _seal_mqtt_service(run: Path) -> Path:
+    intent_path = run / "mqtt-service-intent.json"
+    observation_path = run / "mqtt-service-observation.json"
+    if not intent_path.is_file() or not observation_path.is_file():
+        raise FileNotFoundError("MQTT service intent/observation evidence is incomplete")
+    intent = json.loads(intent_path.read_text(encoding="utf-8"))
+    observation = json.loads(observation_path.read_text(encoding="utf-8"))
+    if observation.get("service_id") != intent.get("service_id"):
+        raise ValueError("MQTT service observation belongs to another service instance")
+    if observation.get("placement_host") != intent.get("placement", {}).get("host"):
+        raise ValueError("MQTT service observation was collected from the wrong host")
+    for field in ("port", "protocol", "topic_prefix"):
+        expected = intent.get(field)
+        if observation.get(field) != expected:
+            raise ValueError(f"MQTT service observation {field} differs from intent")
+    sealed = seal_mqtt_service_endpoint(
+        intent,
+        resolved_address=observation.get("resolved_address", ""),
+        local_addresses=observation.get("local_addresses", []),
+    )
+    sealed["observed_at"] = observation.get("observed_at")
+    path = run / "mqtt-service.json"
+    path.write_text(json.dumps(sealed, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return path
+
+
 def _expected_attachment_hash(run: Path) -> str:
     path = run / "accepted-testbed.json"
     if not path.is_file():
@@ -281,6 +313,27 @@ def prepare(
         shutil.copyfile(ROOT / "synthran" / relative, destination)
     mqtt = scenario["mqtt"]
     manifest = json.loads((run / "model/source-manifest.json").read_text())
+    composition_hash = None
+    if cellular_reader_resolution is not None:
+        composition_hash = json.loads(
+            cellular_reader_resolution.read_text(encoding="utf-8")
+        )["composition_hash"]
+    service_id = "mqtt-" + hashlib.sha256(
+        str(run.resolve()).encode("utf-8")
+    ).hexdigest()[:12]
+    service_intent = build_mqtt_service_intent(
+        mqtt,
+        attachment["deployment"],
+        service_id=service_id,
+        deployment_hash=attachment["deployment_hash"],
+        workload_schema_version=int(manifest["schema_version"]),
+        composition_hash=composition_hash,
+    )
+    service_intent_path = run / "mqtt-service-intent.json"
+    service_intent_path.write_text(
+        json.dumps(service_intent, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
     variables = {
         "run_dir": str(run),
         "mqtt_start_delay_seconds": mqtt.get("start_delay_seconds", 30),
@@ -292,6 +345,8 @@ def prepare(
         "mqtt_max_inflight": mqtt.get("max_inflight", 20),
         "mqtt_max_queued": mqtt.get("max_queued", 10000),
         "synthran_replay_horizon_seconds": manifest["duration_seconds"],
+        "synthran_mqtt_service_id": service_id,
+        "synthran_mqtt_service_intent_file": str(service_intent_path.resolve()),
     }
     if cellular_reader_resolution is not None:
         variables["synthran_cellular_reader_resolution_file"] = str(
@@ -318,7 +373,11 @@ def _run_playbook(
     environment = dict(os.environ)
     environment["ANSIBLE_CONFIG"] = str(private / "ansible/ansible.cfg")
     environment["ANSIBLE_ROLES_PATH"] = os.pathsep.join(
-        [str(EXPERIMENT_ANSIBLE / "roles"), str(private / "ansible/roles")]
+        [
+            str(SERVICE_ANSIBLE / "roles"),
+            str(EXPERIMENT_ANSIBLE / "roles"),
+            str(private / "ansible/roles"),
+        ]
     )
     environment["SYNTHRAN_PRIVATE_DIR"] = str(private)
     secrets_file = private / "experiment-secrets.yml"
@@ -390,6 +449,7 @@ def run_workload(run: Path) -> None:
         EXPERIMENT_ANSIBLE / "playbooks/mqtt.yml",
         private=Path(eligible["private_execution_dir"]),
     )
+    _seal_mqtt_service(run)
 
 
 def cleanup(run: Path) -> None:

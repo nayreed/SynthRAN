@@ -9,98 +9,16 @@
         state: directory
         mode: '0755'
 
-- name: Stop the SynthRAN receipt collector and retain partial broker evidence
+- name: Clean up the permanent MQTT service instance
   hosts: broker_node
   gather_facts: false
   become: true
   ignore_unreachable: true
   tasks:
-    - name: Discover the SynthRAN receipt collector service
-      ansible.builtin.service_facts:
-      failed_when: false
-
-    - name: Stop and disable the SynthRAN receipt collector
-      ansible.builtin.systemd:
-        name: synthran-collector
-        state: stopped
-        enabled: false
-      when: "'synthran-collector.service' in (ansible_facts.services | default({}))"
-      failed_when: false
-
-    - name: Remove the SynthRAN receipt collector unit
-      ansible.builtin.file:
-        path: /etc/systemd/system/synthran-collector.service
-        state: absent
-      register: synthran_collector_unit
-      failed_when: false
-
-    - name: Remove the collector plaintext MQTT credential
-      ansible.builtin.file:
-        path: /etc/synthran/mqtt-collector-password
-        state: absent
-      failed_when: false
-
-    - name: Reload systemd after removing the SynthRAN collector
-      ansible.builtin.systemd:
-        daemon_reload: true
-      when: synthran_collector_unit is changed
-      failed_when: false
-
-    - name: Inspect the partial broker receipt artifact
-      ansible.builtin.stat:
-        path: "/var/log/synthran/receipts-{{ run_dir | hash('sha256') }}.jsonl"
-      register: synthran_receipt_file
-      failed_when: false
-
-    - name: Read partial broker receipts
-      ansible.builtin.slurp:
-        src: "/var/log/synthran/receipts-{{ run_dir | hash('sha256') }}.jsonl"
-      register: synthran_receipts
-      when: synthran_receipt_file.stat.exists | default(false)
-      failed_when: false
-
-    - name: Retain partial broker receipts with the run
-      ansible.builtin.copy:
-        content: "{{ synthran_receipts.content | b64decode }}"
-        dest: "{{ run_dir }}/broker.jsonl"
-        mode: '0644'
-      delegate_to: localhost
-      become: false
-      when:
-        - synthran_receipts is defined
-        - synthran_receipts.content is defined
-      failed_when: false
-
-    - name: Remove retained remote broker receipts
-      ansible.builtin.file:
-        path: "/var/log/synthran/receipts-{{ run_dir | hash('sha256') }}.jsonl"
-        state: absent
-      when: synthran_receipt_file.stat.exists | default(false)
-      failed_when: false
-
-    - name: Read bounded broker and collector service logs
-      ansible.builtin.command:
-        argv:
-          - journalctl
-          - -u
-          - mosquitto
-          - -u
-          - synthran-collector
-          - -n
-          - '300'
-          - --no-pager
-      register: synthran_broker_service_logs
-      changed_when: false
-      failed_when: false
-
-    - name: Retain bounded broker and collector logs with the run
-      ansible.builtin.copy:
-        content: "{{ synthran_broker_service_logs.stdout | default('') }}\n"
-        dest: "{{ run_dir }}/broker-services.log"
-        mode: '0644'
-      delegate_to: localhost
-      become: false
-      failed_when: false
+    - name: Run owned MQTT service cleanup
+      ansible.builtin.include_role:
+        name: mqtt_service
+        tasks_from: cleanup.yml
 
 - name: Stop current physical replay processes and retain partial publisher evidence
   hosts: physical_ues
