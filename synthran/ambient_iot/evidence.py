@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from .bridge import decoded_events
+from .delivery import DEFAULT_DELIVERY_POLICY
 from .observations import (
     DECODED_OBSERVATION_SCHEMA_VERSION,
     decoded_observations,
@@ -146,7 +147,12 @@ def write(
             writer.writerows(cap.voltage_history)
     observations = decoded_observations(result)
     _jsonl(evidence_dir / "decoded-observations.jsonl", observations)
-    events = decoded_events(result, scenario)
+    events = decoded_events(
+        result,
+        scenario,
+        observations=observations,
+        policy=DEFAULT_DELIVERY_POLICY,
+    )
     attempted = sum(module.packets_sent for module in result["backscatter_modules"])
     opportunities = [
         row for item in result["controllers"] for row in item.opportunities
@@ -201,6 +207,7 @@ def write(
         "received": len(rx),
         "decoded": len(events),
         "decoded_observations": len(observations),
+        "delivery_selection_policy": DEFAULT_DELIVERY_POLICY,
         "radio_collision_loss": collision_losses,
         "below_sensitivity_or_unheard": len(unresolved - censored) + sensitivity_losses,
         "receiver_attempts_censored_at_horizon": len(censored),
@@ -223,6 +230,7 @@ def write(
         "seed": scenario["model"].get("seed", 1),
         "protocol": scenario["model"].get("protocol", {}).get("type", "broadcast"),
         "decoded_observation_schema_version": DECODED_OBSERVATION_SCHEMA_VERSION,
+        "delivery_selection_policy": DEFAULT_DELIVERY_POLICY,
     }
     (destination / "ambient-iot-manifest.json").write_text(
         json.dumps(manifest, indent=2), encoding="utf-8"
