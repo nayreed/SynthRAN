@@ -61,6 +61,14 @@
     name: [mosquitto, python3, python3-pip, python3-venv]
     state: present
 
+- name: Create the service-owned runtime directory
+  ansible.builtin.file:
+    path: "/opt/synthran/services/{{ synthran_mqtt_service_id }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
 - name: Copy SynthRAN service runtime
   ansible.builtin.copy:
     src: "{{ run_dir }}/runtime/"
