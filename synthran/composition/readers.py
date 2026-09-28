@@ -15,7 +15,7 @@ CELLULAR_READER_SCHEMA_VERSION = 1
 CELLULAR_READER_INTENT_SCHEMA_VERSION = 1
 CELLULAR_READER_MODE = "cellular_reader_v1"
 LEGACY_SENSOR_GATEWAY_MODE = "legacy_sensor_gateway"
-_SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\\Z")
+_SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
 
 _UE_IDENTITY_FIELDS = ("device", "index", "imsi", "imsi_suffix")
 _SESSION_FIELDS = (
