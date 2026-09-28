@@ -132,6 +132,23 @@ def _reader_map(readers: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return resolved
 
 
+def validate_reader_binding_coverage(
+    readers: list[dict[str, Any]],
+    bindings: dict[str, Any],
+) -> dict[str, str]:
+    """Require one explicit UE reference for every modeled reader identity."""
+
+    readers_by_id = _reader_map(readers)
+    requested = _binding_map(bindings)
+    missing = sorted(set(readers_by_id) - set(requested))
+    unknown = sorted(set(requested) - set(readers_by_id))
+    if missing:
+        raise ValueError("cellular binding missing for reader(s): " + ", ".join(missing))
+    if unknown:
+        raise ValueError("cellular binding references unknown reader(s): " + ", ".join(unknown))
+    return requested
+
+
 def _ue_map(ues: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     if not isinstance(ues, list) or not ues:
         raise ValueError("cellular UE contracts must be a non-empty list")
@@ -222,14 +239,7 @@ def resolve_cellular_readers(
 
     readers_by_id = _reader_map(readers)
     ues_by_device = _ue_map(ue_contracts)
-    requested = _binding_map(bindings)
-
-    missing = sorted(set(readers_by_id) - set(requested))
-    unknown = sorted(set(requested) - set(readers_by_id))
-    if missing:
-        raise ValueError("cellular binding missing for reader(s): " + ", ".join(missing))
-    if unknown:
-        raise ValueError("cellular binding references unknown reader(s): " + ", ".join(unknown))
+    requested = validate_reader_binding_coverage(readers, bindings)
 
     referenced: list[str] = []
     resolved: list[dict[str, Any]] = []
