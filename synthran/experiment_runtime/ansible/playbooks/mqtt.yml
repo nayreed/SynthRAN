@@ -48,25 +48,12 @@
         tasks_from: replay.yml
       when: platform == 'r2lab'
 
-- name: Collect MQTT receipt artifacts
+- name: Collect MQTT service artifacts
   hosts: broker_node
   become: true
   any_errors_fatal: true
   tasks:
-    - name: Stop receipt collector to flush its artifact
-      systemd: {name: synthran-collector, state: stopped}
-    - name: Fetch broker receipts for this run
-      fetch:
-        src: "/var/log/synthran/receipts-{{ run_dir | hash('sha256') }}.jsonl"
-        dest: "{{ run_dir }}/broker.jsonl"
-        flat: true
-    - name: Collect bounded broker and receipt-collector logs
-      shell: >-
-        journalctl -u mosquitto -u synthran-collector -n 300 --no-pager
-        > /var/log/synthran/services-{{ run_dir | hash('sha256') }}.log
-      changed_when: false
-    - name: Fetch broker and receipt-collector logs
-      fetch:
-        src: "/var/log/synthran/services-{{ run_dir | hash('sha256') }}.log"
-        dest: "{{ run_dir }}/broker-services.log"
-        flat: true
+    - name: Collect the permanent MQTT service evidence
+      ansible.builtin.include_role:
+        name: mqtt_service
+        tasks_from: collect.yml
