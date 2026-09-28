@@ -1,9 +1,8 @@
 ---
-- name: Resolve the broker's N6-reachable address
-  set_fact:
+- name: Use the permanent MQTT service endpoint
+  ansible.builtin.set_fact:
     synthran_effective_broker_address: >-
-      {{ mqtt_broker_address if mqtt_broker_address else
-         hostvars[groups['broker_node'][0]].ansible_default_ipv4.address }}
+      {{ hostvars[groups['broker_node'][0]].synthran_mqtt_listener_address }}
 
 - name: Load the fresh experiment-eligibility decision
   set_fact:
