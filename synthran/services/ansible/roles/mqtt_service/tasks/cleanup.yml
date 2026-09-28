@@ -1,0 +1,95 @@
+---
+- name: Discover the service-owned MQTT collector
+  ansible.builtin.service_facts:
+  failed_when: false
+
+- name: Stop and disable the service-owned MQTT collector
+  ansible.builtin.systemd:
+    name: "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}"
+    state: stopped
+    enabled: false
+  when: >-
+    ('synthran-mqtt-collector-' ~ synthran_mqtt_service_id ~ '.service')
+    in (ansible_facts.services | default({}))
+  failed_when: false
+
+- name: Inspect partial service receipts
+  ansible.builtin.stat:
+    path: "/var/log/synthran/{{ synthran_mqtt_service_id }}/receipts.jsonl"
+  register: synthran_mqtt_receipt_file
+  failed_when: false
+
+- name: Read partial service receipts
+  ansible.builtin.slurp:
+    src: "/var/log/synthran/{{ synthran_mqtt_service_id }}/receipts.jsonl"
+  register: synthran_mqtt_receipts
+  when: synthran_mqtt_receipt_file.stat.exists | default(false)
+  failed_when: false
+
+- name: Retain partial service receipts with the run
+  delegate_to: localhost
+  become: false
+  ansible.builtin.copy:
+    content: "{{ synthran_mqtt_receipts.content | b64decode }}"
+    dest: "{{ run_dir }}/broker.jsonl"
+    mode: '0644'
+  when:
+    - synthran_mqtt_receipts is defined
+    - synthran_mqtt_receipts.content is defined
+  failed_when: false
+
+- name: Read bounded service logs
+  ansible.builtin.command:
+    argv:
+      - journalctl
+      - -u
+      - mosquitto
+      - -u
+      - "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}"
+      - -n
+      - '300'
+      - --no-pager
+  register: synthran_mqtt_service_logs
+  changed_when: false
+  failed_when: false
+
+- name: Retain bounded service logs with the run
+  delegate_to: localhost
+  become: false
+  ansible.builtin.copy:
+    content: "{{ synthran_mqtt_service_logs.stdout | default('') }}\n"
+    dest: "{{ run_dir }}/broker-services.log"
+    mode: '0644'
+  failed_when: false
+
+- name: Remove the service-owned collector unit
+  ansible.builtin.file:
+    path: "/etc/systemd/system/synthran-mqtt-collector-{{ synthran_mqtt_service_id }}.service"
+    state: absent
+  register: synthran_mqtt_collector_unit
+  failed_when: false
+
+- name: Remove the service-owned Mosquitto listener
+  ansible.builtin.file:
+    path: "/etc/mosquitto/conf.d/synthran-{{ synthran_mqtt_service_id }}.conf"
+    state: absent
+  notify: Restart SynthRAN Mosquitto
+  failed_when: false
+
+- name: Remove service-owned credentials and retained remote evidence
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "/etc/synthran/services/{{ synthran_mqtt_service_id }}"
+    - "/var/log/synthran/{{ synthran_mqtt_service_id }}"
+  failed_when: false
+
+- name: Reload systemd after removing the service collector
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when: synthran_mqtt_collector_unit is changed
+  failed_when: false
+
+- name: Apply removal of the service-owned MQTT listener
+  ansible.builtin.meta: flush_handlers
