@@ -85,6 +85,7 @@ def main():
 
     role = (ROOT / "synthran/services/ansible/roles/mqtt_service/tasks/main.yml").read_text()
     cleanup = (ROOT / "synthran/services/ansible/roles/mqtt_service/tasks/cleanup.yml").read_text()
+    collect = (ROOT / "synthran/services/ansible/roles/mqtt_service/tasks/collect.yml").read_text()
     mqtt_playbook = (ROOT / "synthran/experiment_runtime/ansible/playbooks/mqtt.yml").read_text()
     legacy_role = (ROOT / "synthran/experiment_runtime/ansible/roles/broker/tasks/main.yml").read_text()
     physical = (ROOT / "synthran/experiment_runtime/ansible/roles/publisher/tasks/prepare.yml").read_text()
@@ -93,6 +94,7 @@ def main():
     for marker in (
         "Require explicit endpoint authority for composed workloads",
         "synthran_mqtt_local_candidates | length == 1",
+        "map('regex_search', '^[0-9.]+')",
         "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}",
         "mqtt-service-observation.json",
     ):
@@ -103,6 +105,11 @@ def main():
     assert "tasks_from: cleanup.yml" in (ROOT / "synthran/experiment_runtime/ansible/playbooks/cleanup.yml").read_text()
     assert "synthran_mqtt_service_id" in cleanup
     assert "roles: [mqtt_service]" in mqtt_playbook
+    assert "tasks_from: collect.yml" in mqtt_playbook
+    assert "synthran-collector" not in mqtt_playbook
+    assert "/var/log/synthran/receipts-" not in mqtt_playbook
+    assert "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}" in collect
+    assert "/var/log/synthran/{{ synthran_mqtt_service_id }}/receipts.jsonl" in collect
     assert "name: mqtt_service" in legacy_role
     assert "listener {{ mqtt_port }}" not in legacy_role
     assert "hostvars[groups['broker_node'][0]].synthran_mqtt_listener_address" in physical
