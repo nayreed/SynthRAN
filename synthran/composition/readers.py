@@ -6,11 +6,16 @@
 from __future__ import annotations
 
 import copy
+import re
 from typing import Any
 
 from synthran.deployment_state import content_hash
 
 CELLULAR_READER_SCHEMA_VERSION = 1
+CELLULAR_READER_INTENT_SCHEMA_VERSION = 1
+CELLULAR_READER_MODE = "cellular_reader_v1"
+LEGACY_SENSOR_GATEWAY_MODE = "legacy_sensor_gateway"
+_SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
 
 _UE_IDENTITY_FIELDS = ("device", "index", "imsi", "imsi_suffix")
 _SESSION_FIELDS = (
@@ -30,6 +35,87 @@ def _nonempty_name(value: Any, label: str) -> str:
     if not isinstance(value, str) or not value:
         raise ValueError(f"{label} must be a non-empty string")
     return value
+
+
+def _safe_id(value: Any, label: str) -> str:
+    value = _nonempty_name(value, label)
+    if _SAFE_ID.fullmatch(value) is None:
+        raise ValueError(f"{label} must contain only safe identity characters")
+    return value
+
+
+def cellular_reader_intent(scenario: dict[str, Any]) -> dict[str, Any] | None:
+    """Validate and normalize the versioned reader→UE composition intent.
+
+    This function only defines intent. It does not resolve UE contracts and does
+    not activate the new workload path by itself.
+    """
+
+    if not isinstance(scenario, dict):
+        raise ValueError("scenario must be a mapping")
+    composition = scenario.get("composition")
+    if composition is None:
+        return None
+    if not isinstance(composition, dict):
+        raise ValueError("composition must be a mapping")
+    if set(composition) != {"schema_version", "cellular_readers"}:
+        raise ValueError(
+            "composition must contain exactly schema_version and cellular_readers"
+        )
+    if composition.get("schema_version") != CELLULAR_READER_INTENT_SCHEMA_VERSION:
+        raise ValueError("unsupported composition schema_version")
+
+    cellular = composition.get("cellular_readers")
+    if not isinstance(cellular, dict):
+        raise ValueError("composition.cellular_readers must be a mapping")
+    unknown = sorted(set(cellular) - {"allow_shared_ue", "bindings"})
+    if unknown:
+        raise ValueError(
+            "unsupported composition.cellular_readers field(s): " + ", ".join(unknown)
+        )
+    allow_shared_ue = cellular.get("allow_shared_ue", False)
+    if not isinstance(allow_shared_ue, bool):
+        raise ValueError("composition.cellular_readers.allow_shared_ue must be boolean")
+
+    raw_bindings = cellular.get("bindings")
+    if not isinstance(raw_bindings, dict) or not raw_bindings:
+        raise ValueError("composition.cellular_readers.bindings must be a non-empty mapping")
+    bindings: dict[str, dict[str, str]] = {}
+    for raw_reader, raw_binding in raw_bindings.items():
+        reader = _safe_id(raw_reader, "reader binding key")
+        if not isinstance(raw_binding, dict) or set(raw_binding) != {"ue"}:
+            raise ValueError(
+                f"reader binding {reader!r} must contain exactly one 'ue' reference"
+            )
+        ue = _safe_id(raw_binding.get("ue"), f"reader {reader} UE")
+        bindings[reader] = {"ue": ue}
+
+    conflicts = []
+    devices = scenario.get("devices")
+    if isinstance(devices, dict):
+        for name, device in devices.items():
+            if isinstance(device, dict) and "gateway" in device:
+                conflicts.append(str(name))
+    if conflicts:
+        raise ValueError(
+            "composition.cellular_readers and devices[*].gateway are competing "
+            "authorities; remove gateway from device(s): " + ", ".join(sorted(conflicts))
+        )
+
+    return {
+        "schema_version": CELLULAR_READER_INTENT_SCHEMA_VERSION,
+        "mode": CELLULAR_READER_MODE,
+        "allow_shared_ue": allow_shared_ue,
+        "bindings": bindings,
+    }
+
+
+def composition_mode(scenario: dict[str, Any]) -> str:
+    return (
+        CELLULAR_READER_MODE
+        if cellular_reader_intent(scenario) is not None
+        else LEGACY_SENSOR_GATEWAY_MODE
+    )
 
 
 def _reader_map(readers: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
