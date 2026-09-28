@@ -17,10 +17,11 @@ import re
 
 import yaml
 
+from synthran.composition.readers import cellular_reader_intent
 from synthran.scenario import load_scenario as load_testbed
 
 REQUIRED_SECTIONS = ("model", "mqtt", "devices")
-OPTIONAL_SECTIONS = ("measurement",)
+OPTIONAL_SECTIONS = ("measurement", "composition")
 SCENARIO_SECTIONS = REQUIRED_SECTIONS + OPTIONAL_SECTIONS
 _SAFE_DEVICE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 
@@ -47,9 +48,9 @@ def _apply_settings(data: dict, settings: dict) -> None:
 def load_scenario(path: str | Path) -> dict:
     """Load an Ambient-IoT scenario, optionally wrapped by a testbed scenario.
 
-    The loader is platform-owned rather than campaign-owned. Existing gateway
-    semantics are preserved during Gate 1; reader/UE composition is redesigned
-    separately by Gates 2-3 and roadmap issues #111-#113.
+    The loader is platform-owned rather than campaign-owned. Legacy scenarios
+    retain sensor→gateway compatibility. Versioned composition scenarios use
+    explicit reader→UE intent and cannot also declare sensor gateways.
     """
 
     source = Path(path).resolve()
@@ -71,8 +72,7 @@ def load_scenario(path: str | Path) -> dict:
     if "measurement" in data and not isinstance(data["measurement"], dict):
         raise ValueError("experiment measurement must be a mapping")
 
-    # Gate 1 preserves this legacy mapping exactly. Gate 2 introduces reader
-    # identity; Gate 3 replaces this with explicit reader -> UE/session binding.
+    intent = cellular_reader_intent(data)
     ues = data.get("deployment", {}).get("ues", data.get("gateways", []))
     if not data["devices"]:
         raise ValueError("devices must define at least one sensor")
@@ -83,10 +83,23 @@ def load_scenario(path: str | Path) -> dict:
             or not isinstance(device, dict)
         ):
             raise ValueError("devices must map safe sensor names to configurations")
-        gateway = device.get("gateway", name if name in ues else None)
-        if gateway not in ues:
-            raise ValueError(f"sensor {name!r} requires a gateway from deployment.ues")
-        device["gateway"] = gateway
+        if intent is None:
+            gateway = device.get("gateway", name if name in ues else None)
+            if gateway not in ues:
+                raise ValueError(f"sensor {name!r} requires a gateway from deployment.ues")
+            device["gateway"] = gateway
+
+    if intent is not None:
+        if not isinstance(data.get("deployment"), dict):
+            raise ValueError("cellular reader composition requires a deployment scenario")
+        selected = set(data["deployment"].get("ues", []))
+        referenced = {binding["ue"] for binding in intent["bindings"].values()}
+        missing = sorted(referenced - selected)
+        if missing:
+            raise ValueError(
+                "cellular reader composition references UE(s) outside deployment.ues: "
+                + ", ".join(missing)
+            )
 
     data["_source_directory"] = str(source.parent)
 
