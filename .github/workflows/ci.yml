@@ -49,8 +49,8 @@ jobs:
           print(f"validated pyproject.toml for {project['name']} {project['version']}")
           PY
 
-      - name: Install package and experiment runtime
-        run: python -m pip install --disable-pip-version-check -e '.[experiment]'
+      - name: Install package and runtime validation dependencies
+        run: python -m pip install --disable-pip-version-check -e '.[experiment,deployment]'
 
       - name: Import SynthRAN package
         run: python -c "import synthran; print('synthran import OK')"
@@ -78,6 +78,13 @@ jobs:
 
       - name: Validate permanent MQTT service contract
         run: python tools/check_mqtt_service_contract.py
+
+      - name: Syntax-check MQTT execution and cleanup playbooks
+        env:
+          ANSIBLE_ROLES_PATH: synthran/services/ansible/roles:synthran/experiment_runtime/ansible/roles
+        run: |
+          ansible-playbook --syntax-check -i 'localhost,' synthran/experiment_runtime/ansible/playbooks/mqtt.yml
+          ansible-playbook --syntax-check -i 'localhost,' synthran/experiment_runtime/ansible/playbooks/cleanup.yml
 
       - name: Validate experiment planner
         run: python -m synthran.experiments plan --experiment ex1 --phase all --dry-run

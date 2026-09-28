@@ -1,0 +1,33 @@
+---
+- name: Stop the service-owned receipt collector to flush evidence
+  ansible.builtin.systemd:
+    name: "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}"
+    state: stopped
+
+- name: Fetch service-owned MQTT receipts
+  ansible.builtin.fetch:
+    src: "/var/log/synthran/{{ synthran_mqtt_service_id }}/receipts.jsonl"
+    dest: "{{ run_dir }}/broker.jsonl"
+    flat: true
+
+- name: Collect bounded MQTT service logs
+  ansible.builtin.command:
+    argv:
+      - journalctl
+      - -u
+      - mosquitto
+      - -u
+      - "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}"
+      - -n
+      - '300'
+      - --no-pager
+  register: synthran_mqtt_service_collection_logs
+  changed_when: false
+
+- name: Retain bounded MQTT service logs
+  delegate_to: localhost
+  become: false
+  ansible.builtin.copy:
+    content: "{{ synthran_mqtt_service_collection_logs.stdout | default('') }}\n"
+    dest: "{{ run_dir }}/broker-services.log"
+    mode: '0644'
