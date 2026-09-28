@@ -50,7 +50,28 @@
   ansible.builtin.set_fact:
     synthran_mqtt_resolved_addresses: >-
       {{ synthran_mqtt_listener_lookup.stdout_lines
-         | map('regex_replace', ' .*
+         | map('regex_search', '^[0-9.]+')
+         | select('string')
+         | unique
+         | list }}
+
+- name: Select local MQTT endpoint candidates
+  ansible.builtin.set_fact:
+    synthran_mqtt_local_candidates: >-
+      {{ synthran_mqtt_resolved_addresses | intersect(ansible_all_ipv4_addresses) | list }}
+
+- name: Require exactly one local MQTT endpoint
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - synthran_mqtt_resolved_addresses | length > 0
+      - synthran_mqtt_local_candidates | length == 1
+    fail_msg: >-
+      The MQTT endpoint must resolve to exactly one local address on the declared service host.
+
+- name: Record the resolved MQTT listener address
+  ansible.builtin.set_fact:
+    synthran_mqtt_listener_address: "{{ synthran_mqtt_local_candidates | first }}"
 - name: Install MQTT service runtime dependencies
   ansible.builtin.package:
     name: [mosquitto, python3, python3-pip, python3-venv]
