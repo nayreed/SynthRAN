@@ -19,7 +19,7 @@ analysis = ["matplotlib==3.11.2", "openpyxl==3.1.5"]
 deployment = ["ansible-core==2.19.13"]
 
 [tool.setuptools.package-data]
-synthran = ["data/*.csv", "configs/*.yml", "experiment_runtime/**/*.yml", "experiment_runtime/**/*.j2"]
+synthran = ["data/*.csv", "configs/*.yml", "experiment_runtime/**/*.yml", "experiment_runtime/**/*.j2", "services/ansible/**/*.yml", "services/ansible/**/*.j2"]
 "synthran.ambient_iot" = ["examples/*.yml", "examples/README.md"]
 
 [tool.setuptools.packages.find]
