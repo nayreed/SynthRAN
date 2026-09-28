@@ -83,6 +83,7 @@
   loop:
     - "/etc/synthran/services/{{ synthran_mqtt_service_id }}"
     - "/var/log/synthran/{{ synthran_mqtt_service_id }}"
+    - "/opt/synthran/services/{{ synthran_mqtt_service_id }}"
   failed_when: false
 
 - name: Reload systemd after removing the service collector
