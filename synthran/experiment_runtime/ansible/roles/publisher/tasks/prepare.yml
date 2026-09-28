@@ -54,23 +54,10 @@
     content: "{{ mqtt_publisher_password }}\n"
   no_log: true
 
-- name: Resolve the R2Lab N6 broker endpoint
-  set_fact:
-    synthran_r2lab_broker_endpoint: >-
-      {{ mqtt_broker_address if mqtt_broker_address else
-         hostvars[groups['broker_node'][0]].ansible_default_ipv4.address }}
-  when: platform == 'r2lab'
-
-- name: Resolve the R2Lab broker endpoint to IPv4
-  command:
-    argv: [getent, ahostsv4, "{{ synthran_r2lab_broker_endpoint }}"]
-  register: synthran_r2lab_broker_lookup
-  changed_when: false
-  when: platform == 'r2lab'
-
-- name: Record the R2Lab broker IPv4 address
-  set_fact:
-    synthran_effective_broker_address: "{{ synthran_r2lab_broker_lookup.stdout_lines[0].split()[0] }}"
+- name: Use the permanent MQTT service endpoint
+  ansible.builtin.set_fact:
+    synthran_effective_broker_address: >-
+      {{ hostvars[groups['broker_node'][0]].synthran_mqtt_listener_address }}
   when: platform == 'r2lab'
 
 - name: Route the SynthRAN broker through the upstream R2Lab wwan0 session
