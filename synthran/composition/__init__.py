@@ -8,6 +8,7 @@ from .readers import (
     cellular_reader_intent,
     composition_mode,
     resolve_cellular_readers,
+    validate_reader_binding_coverage,
 )
 
 __all__ = [
@@ -18,4 +19,5 @@ __all__ = [
     "cellular_reader_intent",
     "composition_mode",
     "resolve_cellular_readers",
+    "validate_reader_binding_coverage",
 ]
