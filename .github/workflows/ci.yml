@@ -64,6 +64,9 @@ jobs:
       - name: Validate Cellular Ambient-IoT Reader composition contract
         run: python tools/check_cellular_reader_composition.py
 
+      - name: Validate Cellular Ambient-IoT Reader intent contract
+        run: python tools/check_cellular_reader_intent.py
+
       - name: Validate experiment planner
         run: python -m synthran.experiments plan --experiment ex1 --phase all --dry-run
 
