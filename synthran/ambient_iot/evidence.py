@@ -12,6 +12,12 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from synthran.composition.readers import (
+    cellular_reader_intent,
+    composition_mode,
+    validate_reader_binding_coverage,
+)
+
 from .bridge import decoded_events
 from .delivery import DEFAULT_DELIVERY_POLICY
 from .observations import (
@@ -126,6 +132,9 @@ def write(
         json.dumps(topology, indent=2), encoding="utf-8"
     )
     readers = reader_inventory(result)
+    intent = cellular_reader_intent(scenario)
+    if intent is not None:
+        validate_reader_binding_coverage(readers, intent["bindings"])
     (evidence_dir / "readers.json").write_text(
         json.dumps({"schema_version": 1, "readers": readers}, indent=2),
         encoding="utf-8",
@@ -217,7 +226,12 @@ def write(
         "sic_enabled": any(behavior.enable_sic for behavior in behaviors),
         "base_stations": len(behaviors),
         "sensors": len(names),
-        "gateways": len({device["gateway"] for device in scenario["devices"].values()}),
+        "gateways": (
+            len({binding["ue"] for binding in intent["bindings"].values()})
+            if intent is not None
+            else len({device["gateway"] for device in scenario["devices"].values()})
+        ),
+        "composition_mode": composition_mode(scenario),
         "receiver_abstraction": "minimum instantaneous SINR across packet airtime; residual-power SIC",
         "command_abstraction": "power/state-gated command at scheduled command start; listening load while waiting",
     }
@@ -231,6 +245,7 @@ def write(
         "protocol": scenario["model"].get("protocol", {}).get("type", "broadcast"),
         "decoded_observation_schema_version": DECODED_OBSERVATION_SCHEMA_VERSION,
         "delivery_selection_policy": DEFAULT_DELIVERY_POLICY,
+        "composition_mode": composition_mode(scenario),
     }
     (destination / "ambient-iot-manifest.json").write_text(
         json.dumps(manifest, indent=2), encoding="utf-8"
@@ -239,6 +254,7 @@ def write(
         "events": events,
         "observations": observations,
         "readers": readers,
+        "composition_intent": intent,
         "suppressed": suppressed,
         "summary": summary,
     }

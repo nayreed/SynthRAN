@@ -201,7 +201,16 @@ def measurements(
     result["physical_aoi_eligible"] = native and clocks_valid and start is not None
     if age_limit is not None and native:
         age_limit = float(age_limit)
-        sensors = manifest.get("sensor_gateways", {})
+        sensor_gateways = manifest.get("sensor_gateways")
+        if isinstance(sensor_gateways, dict):
+            sensors = list(sensor_gateways)
+        else:
+            configured = manifest.get("devices", [])
+            sensors = (
+                list(configured)
+                if isinstance(configured, list)
+                else sorted({row["device"] for row in expected})
+            )
         result["reader_aoi"] = {
             sensor: age_process(
                 [

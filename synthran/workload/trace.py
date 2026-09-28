@@ -7,6 +7,7 @@ import yaml
 from synthran.ambient_iot import AmbientIoTRunner
 from synthran.ambient_iot.evidence import write as write_ambient_iot_evidence
 from synthran.ambient_iot.scenario import load_scenario
+from synthran.composition.readers import CELLULAR_READER_MODE
 from synthran.scenario import redacted
 from .bundle import digest, write_manifest
 
@@ -50,19 +51,31 @@ def generate(config: str | Path, output: str | Path) -> Path:
     ) as stream:
         for row in bridge["suppressed"]:
             stream.write(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n")
-    write_manifest(
-        destination,
-        {
-            "duration_seconds": result["environment"].now / 1000,
-            "event_count": len(bridge["events"]),
-            "seed": scenario["model"].get("seed", 1),
-            "sensor_gateways": {
-                name: device["gateway"] for name, device in scenario["devices"].items()
-            },
-            "mqtt": redacted(scenario["mqtt"]),
-            "transformation": {"variant": "native", "generation_age_valid": True},
-            "implementation": implementation_fingerprint(),
-            "model_contract": "periodic-sensing-completed-airtime-v1",
-        },
-    )
+    metadata = {
+        "duration_seconds": result["environment"].now / 1000,
+        "event_count": len(bridge["events"]),
+        "seed": scenario["model"].get("seed", 1),
+        "mqtt": redacted(scenario["mqtt"]),
+        "transformation": {"variant": "native", "generation_age_valid": True},
+        "implementation": implementation_fingerprint(),
+        "model_contract": "periodic-sensing-completed-airtime-v1",
+    }
+    intent = bridge["composition_intent"]
+    if intent is None:
+        metadata["sensor_gateways"] = {
+            name: device["gateway"] for name, device in scenario["devices"].items()
+        }
+    else:
+        metadata.update(
+            {
+                "schema_version": 2,
+                "composition_mode": CELLULAR_READER_MODE,
+                "reader_ues": {
+                    reader: binding["ue"]
+                    for reader, binding in intent["bindings"].items()
+                },
+                "devices": list(scenario["devices"]),
+            }
+        )
+    write_manifest(destination, metadata)
     return destination / "events.jsonl"
