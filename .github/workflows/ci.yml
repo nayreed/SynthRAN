@@ -79,6 +79,9 @@ jobs:
       - name: Validate permanent MQTT service contract
         run: python tools/check_mqtt_service_contract.py
 
+      - name: Validate immutable reader service path planning
+        run: python tools/check_reader_path_plan.py
+
       - name: Syntax-check MQTT execution and cleanup playbooks
         env:
           ANSIBLE_ROLES_PATH: synthran/services/ansible/roles:synthran/experiment_runtime/ansible/roles
