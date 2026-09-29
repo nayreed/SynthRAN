@@ -5,6 +5,31 @@
   any_errors_fatal: true
   roles: [mqtt_service]
 
+- name: Prepare immutable reader service path plan
+  hosts: localhost
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Seal service endpoint and prepare reader path plan
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - -m
+          - synthran.execution.path
+          - prepare
+          - --executions
+          - "{{ synthran_reader_executions_file }}"
+          - --service-intent
+          - "{{ synthran_mqtt_service_intent_file }}"
+          - --service-observation
+          - "{{ run_dir }}/mqtt-service-observation.json"
+          - --service-output
+          - "{{ run_dir }}/mqtt-service.json"
+          - --plan-output
+          - "{{ run_dir }}/reader-path-plan.json"
+      changed_when: false
+      when: synthran_reader_executions_file is defined
+
 - name: Replay telemetry through software UE tunnels
   hosts: ran_node
   any_errors_fatal: true
