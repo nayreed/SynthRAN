@@ -97,6 +97,9 @@ def attest(core, namespace, path_id, source, destination, *, kubectl="kubectl"):
     probe_errors = []
     for pod in pods:
         name = str((pod.get("metadata", {}) or {}).get("name", ""))
+        # All regular containers in one pod share the same network namespace.
+        # Probe until one container can expose that namespace's conntrack table,
+        # then stop to avoid counting one flow once per sidecar.
         for container in (pod.get("spec", {}) or {}).get("containers", []) or []:
             cname = str(container.get("name", ""))
             result = _run([
@@ -109,6 +112,7 @@ def attest(core, namespace, path_id, source, destination, *, kubectl="kubectl"):
                 continue
             for match in matching_translations(result.stdout.splitlines(), source, destination):
                 matches.append({"pod": name, "container": cname, **match})
+            break
 
     if len(matches) != 1:
         detail = "none" if not matches else str(len(matches))

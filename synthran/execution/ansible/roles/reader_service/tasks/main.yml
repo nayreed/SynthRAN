@@ -22,13 +22,61 @@
       delegate_to: localhost
       become: false
 
-    - name: Replay only observations assigned to the selected readers
+    - name: Start replay for the selected readers
       ansible.builtin.command:
         argv: "{{ reader_exec_prefix + [('python3' if reader_software else reader_directory ~ '/venv/bin/python'), '-m', 'synthran.cli', 'workload', 'replay', '--trace', reader_runtime_directory ~ '/events.jsonl', '--broker', reader_path.destination.address, '--port', reader_path.destination.port | string, '--qos', mqtt_qos | string, '--bind-address', reader_path.source.address, '--path-context', reader_runtime_directory ~ '/path.json', '--username', mqtt_publisher_username, '--password-file', reader_runtime_directory ~ '/password', '--output', reader_runtime_directory ~ '/publisher.jsonl', '--horizon-seconds', synthran_replay_horizon_seconds | string, '--drain-seconds', mqtt_drain_seconds | string] + (reader_path.reader_ids | map('regex_replace', '^', '--reader=') | list) }}"
       environment:
         PYTHONPATH: "{{ reader_runtime_directory }}/source"
       async: "{{ (synthran_replay_horizon_seconds | float | round(0, 'ceil') | int) + (mqtt_drain_seconds | int) + 60 }}"
-      poll: 5
+      poll: 0
+      register: reader_replay_job
+
+    - name: Wait for the active publisher socket identity
+      ansible.builtin.command:
+        argv: "{{ reader_exec_prefix + [('python3' if reader_software else reader_directory ~ '/venv/bin/python'), '-c', 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); pid=sys.argv[2]; rows=[json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []; matches=[r for r in rows if r.get("record_type")=="session" and r.get("path_id")==pid]; print(json.dumps(matches[0])) if len(matches)==1 else sys.exit(3)', reader_runtime_directory ~ '/publisher.jsonl', reader_path.path_id] }}"
+      register: reader_session_raw
+      changed_when: false
+      retries: 30
+      delay: 1
+      until: reader_session_raw.rc == 0
+
+    - name: Record the active publisher socket identity
+      ansible.builtin.set_fact:
+        reader_active_session: "{{ reader_session_raw.stdout | from_json }}"
+
+    - name: Attest selected UPF translation while the MQTT socket is active
+      ansible.builtin.script:
+        cmd: >-
+          {{ synthran_source_root }}/synthran/execution/translation.py
+          --core {{ synthran_translation_core }}
+          --namespace {{ synthran_translation_namespace }}
+          --path-id {{ reader_path.path_id }}
+          --source-address {{ reader_active_session.socket_source[0] }}
+          --source-port {{ reader_active_session.socket_source[1] }}
+          --destination-address {{ reader_active_session.socket_peer[0] }}
+          --destination-port {{ reader_active_session.socket_peer[1] }}
+      delegate_to: "{{ core_node_name }}"
+      become: true
+      register: reader_translation
+      changed_when: false
+      when: synthran_translation_core in ['open5gs', 'free5gc']
+
+    - name: Retain active UPF translation evidence
+      ansible.builtin.copy:
+        content: "{{ reader_translation.stdout }}\n"
+        dest: "{{ run_dir }}/translation-{{ reader_key }}.json"
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      when: synthran_translation_core in ['open5gs', 'free5gc']
+
+    - name: Wait for selected reader replay completion
+      ansible.builtin.async_status:
+        jid: "{{ reader_replay_job.ansible_job_id }}"
+      register: reader_replay_result
+      until: reader_replay_result.finished
+      retries: "{{ (((synthran_replay_horizon_seconds | float) + (mqtt_drain_seconds | float) + 60) / 5) | round(0, 'ceil') | int + 2 }}"
+      delay: 5
 
     - name: Recheck route and counters after publication
       ansible.builtin.command:

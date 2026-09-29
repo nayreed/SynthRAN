@@ -92,7 +92,6 @@ jobs:
           ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/collect.yml
           ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/prepare.yml
           ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/recover.yml
-          ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/translation.yml
 
       - name: Run platform semantic tests
         run: python -m unittest discover -s tests -v

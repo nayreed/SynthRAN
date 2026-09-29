@@ -43,8 +43,8 @@ claim verified cellular delivery.
    then verify the resulting route lookup. Existing routes are never replaced.
 7. Publish the selected readers' events with the selected PDU source, record the
    actual socket tuple and unique MQTT client ID, and recheck the route afterwards.
-   For Open5GS/free5GC masqueraded paths, immediately retain the exact selected-UPF
-   conntrack original/reply tuple before it expires.
+   For Open5GS/free5GC masqueraded paths, retain the exact selected-UPF conntrack
+   original/reply tuple while the MQTT socket is still active.
 8. Correlate each event's reader, UE/session, publisher, direct or independently
    attested translated broker source, MQTT topic, payload hash and remote receipt.
 9. Stop exact publishers, retain partial output, remove only acquired rules/routes,
@@ -60,7 +60,7 @@ claim verified cellular delivery.
 | `reader-path-plan.json` | Planned routes; never a delivery assertion |
 | `route-*.json`, `route-after-*.json` | Selected-interface lookup, rules, addresses and counters |
 | `publisher-*.jsonl` | Actual publisher socket and per-event attempts |
-| `translation-*.json` | Exact UPF conntrack original/reply tuple for masqueraded Open5GS/free5GC paths |
+| `translation-*.json` | Exact active-socket UPF conntrack original/reply tuple for masqueraded Open5GS/free5GC paths |
 | `mqtt-connections.log`, `broker.jsonl` | Endpoint-observed connections and payload receipts |
 | `delivery-evidence.json` | Correlated application delivery; idle paths identified separately |
 | `route-cleanup-*.json`, `operation.json` | Compensating cleanup and final operation status |
