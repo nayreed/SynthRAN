@@ -1,14 +1,7 @@
 # Copyright 2026 Rezwan Ahmad Nayreed
 # SPDX-License-Identifier: Apache-2.0
 
-"""Load reusable Ambient-IoT scenarios without the legacy campaign controller.
-
-This module intentionally preserves the current scenario behavior while issue
-#122 retires the Ambient-IoT product surface. In particular, the transitional
-``schema-v1 sensor routing`` compatibility rule remains here until
-Gates 2-3 replace it with explicit reader identity and Cellular Ambient-IoT
-Reader composition.
-"""
+"""Load transport-neutral model inputs and explicit reader composition intent."""
 
 from __future__ import annotations
 
@@ -66,7 +59,6 @@ def load_scenario(path: str | Path) -> dict:
         raise ValueError("Ambient-IoT measurement must be a mapping")
 
     intent = cellular_reader_intent(data)
-    ues = data.get("deployment", {}).get("ues", data.get("gateways", []))
     if not data["devices"]:
         raise ValueError("devices must define at least one sensor")
     for name, device in data["devices"].items():
@@ -77,10 +69,9 @@ def load_scenario(path: str | Path) -> dict:
         ):
             raise ValueError("devices must map safe sensor names to configurations")
         if intent is None:
-            gateway = device.get("gateway", name if name in ues else None)
-            if gateway not in ues:
-                raise ValueError(f"sensor {name!r} requires a gateway from deployment.ues")
-            device["gateway"] = gateway
+            # Schema-v1 labels remain offline workload grouping only. They do
+            # not select cellular UEs or require deployment identity.
+            device["gateway"] = device.get("gateway", name)
 
     if intent is not None:
         if not isinstance(data.get("deployment"), dict):

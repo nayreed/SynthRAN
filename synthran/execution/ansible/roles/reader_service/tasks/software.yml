@@ -1,7 +1,17 @@
 ---
+- name: Verify the selected software UE incarnation before staging
+  ansible.builtin.command:
+    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", get, pod, -n, "{{ reader_location.namespace }}", "{{ reader_location.pod }}", -o, json]
+  register: reader_prepare_pod
+  changed_when: false
+
+- name: Reject staging into a replacement UE
+  ansible.builtin.assert:
+    that: (reader_prepare_pod.stdout | from_json).metadata.uid == reader_location.pod_uid
+
 - name: Create operation-owned publisher in selected UE network namespace
   ansible.builtin.command:
-    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", debug, -n, "{{ reader_location.namespace }}", "pod/{{ reader_location.pod }}", "--container={{ reader_container }}", '--image=python:3.13.7-slim-bookworm@sha256:adafcc17694d715c905b4c7bebd96907a1fd5cf183395f0ebc4d3428bd22d92d', --, sleep, '86400']
+    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", debug, -n, "{{ reader_location.namespace }}", "pod/{{ reader_location.pod }}", "--container={{ reader_container }}", '--image=python:3.13.7-slim-bookworm@sha256:adafcc17694d715c905b4c7bebd96907a1fd5cf183395f0ebc4d3428bd22d92d', --, python3, -c, 'import signal, sys, time; signal.signal(signal.SIGTERM, lambda *_: sys.exit(0)); time.sleep(86400)']
 
 - name: Record runtime ownership
   ansible.builtin.set_fact:

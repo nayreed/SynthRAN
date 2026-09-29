@@ -1,0 +1,153 @@
+"""Failure injection for the permanent reader operation lifecycle."""
+from contextlib import ExitStack
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from synthran.execution import runner
+from synthran.deployment_state import content_hash
+from tools.check_reader_path_plan import executions, service
+from test_reader_service import fixture
+
+
+class PublisherReadinessTests(unittest.TestCase):
+    def test_preparation_is_followed_by_live_binding_checks(self):
+        for mutation in (None, "before", "after"):
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
+                run = Path(tmp)
+                runner.write_json(run / "mqtt-service.json", service()[1])
+                graph = executions(shared=True)
+                graph["live_evidence_observed_at"] = datetime.now(timezone.utc).isoformat()
+                graph["execution_hash"] = content_hash({k: v for k, v in graph.items() if k != "execution_hash"})
+                plan = runner.build_reader_path_plan(graph, service()[1])
+                calls = []
+                probes = []
+
+                def refresh(*args):
+                    phase = "before" if not probes else "after"
+                    probes.append(phase)
+                    calls.append(phase)
+                    if mutation == phase:
+                        graph["readers"][0]["live"]["address"] = "192.0.2.22"
+                        graph["execution_hash"] = content_hash({k: v for k, v in graph.items() if k != "execution_hash"})
+                    return graph
+
+                stack.enter_context(patch.object(runner, "refresh", side_effect=refresh))
+                stack.enter_context(patch.object(runner, "resolve_live_reader_executions", side_effect=lambda _, live: live))
+                stack.enter_context(patch.object(runner, "publisher_inventory", return_value=run / "inventory.yml"))
+                stack.enter_context(patch.object(runner, "playbook", side_effect=lambda name, *a, **kw: calls.append(name)))
+                action = lambda: runner.publish_paths(run, run, {}, {"deployment": {}}, {}, plan)
+                if mutation:
+                    with self.assertRaises(ValueError):
+                        action()
+                    if mutation == "before":
+                        self.assertNotIn("publish.yml", calls)
+                else:
+                    action()
+                    self.assertEqual(calls, ["prepare.yml", "before", "publish.yml", "after"])
+                    self.assertEqual(len(list(run.glob("execution-*.json"))), 2)
+
+
+class OperationLifecycleTests(unittest.TestCase):
+    def exercise(self, failure=None):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        private = root / "private"
+        private.mkdir()
+        (private / "inventory.yml").write_text("all: {}\n")
+        (root / ".synthran").mkdir()
+        run = root / "run"
+        values = fixture()
+        plan, events, publishers, receipts, connections, routes = values
+        attachment = {"private_execution_dir": str(private), "deployment_hash": plan["deployment_hash"],
+                      "deployment": {"nodes": {"ran": "ran"}}}
+        calls = []
+
+        def playbook(name, *args, **kwargs):
+            calls.append(name)
+            # The real adapter persists these before starting any remote mutation.
+            (run / "service-vars.yml").write_text(__import__("yaml").safe_dump(args[2]))
+            if name == failure:
+                raise RuntimeError("injected " + name)
+
+        def composition(*args):
+            runner.write_json(run / "composition.json", {"composition_hash": plan["composition_hash"]})
+            return run / "composition.json"
+
+        def publish(*args):
+            calls.append("publish_paths")
+            if failure == "prepare":
+                raise RuntimeError("injected partial preparation")
+            key = hashlib.sha256(plan["paths"][0]["path_id"].encode()).hexdigest()
+            for name, rows in ((f"publisher-{key}.jsonl", publishers), ("broker.jsonl", receipts)):
+                (run / name).write_text("".join(json.dumps(row) + "\n" for row in rows))
+            (run / "mqtt-connections.log").write_text(connections)
+            route = routes[plan["paths"][0]["path_id"]]
+            runner.write_json(run / f"route-{key}.json", route)
+            runner.write_json(run / f"route-after-{key}.json", route["post_publish"])
+
+        def generate(*args):
+            if failure == "model":
+                raise RuntimeError("injected model failure")
+
+        replacements = {
+            "ROOT": root, "load_scenario": lambda _: {"deployment": {}, "mqtt": {}},
+            "cellular_reader_intent": lambda _: {}, "requirements_from_deployment": lambda _: {},
+            "attach_active_deployment": lambda _: attachment, "write_credentials": lambda _: None,
+            "validate_bundle": lambda _: {"duration_seconds": 1}, "write_resolved_readers": composition,
+            "refresh": lambda *a: {}, "resolve_live_reader_executions": lambda *a: {
+                "live_evidence_observed_at": datetime.now(timezone.utc).isoformat()},
+            "build_mqtt_service_intent": lambda *a, **kw: {}, "playbook": playbook,
+            "prepare_path_plan_files": lambda **kw: plan, "publish_paths": publish,
+            "read_events": lambda _: events,
+        }
+        with ExitStack() as stack:
+            for name, value in replacements.items():
+                stack.enter_context(patch.object(runner, name, value))
+            stack.enter_context(patch("synthran.workload.trace.generate", side_effect=generate))
+            stack.enter_context(patch.object(runner.shutil, "copyfile"))
+            if failure:
+                with self.assertRaises(RuntimeError):
+                    runner.execute("unused.yml", run)
+            else:
+                runner.execute("unused.yml", run)
+        return root, run, calls
+
+    def test_success_releases_claim_after_reader_and_service_cleanup(self):
+        root, run, calls = self.exercise()
+        self.assertEqual(calls[-2:], ["recover.yml", "cleanup.yml"])
+        self.assertFalse((root / ".synthran/reader-service-claim.json").exists())
+        self.assertEqual(runner.read_json(run / "operation.json")["status"], "complete")
+        self.assertEqual(runner.read_json(run / "delivery-evidence.json")["status"], "verified-delivery")
+
+    def test_partial_preparation_attempts_both_cleanups_and_retains_claim(self):
+        root, run, calls = self.exercise("prepare")
+        self.assertEqual(calls[-2:], ["recover.yml", "cleanup.yml"])
+        self.assertTrue((root / ".synthran/reader-service-claim.json").exists())
+        self.assertFalse((run / "delivery-evidence.json").exists())
+
+    def test_reader_cleanup_failure_still_cleans_service_and_fences_deployment(self):
+        root, run, calls = self.exercise("recover.yml")
+        self.assertEqual(calls[-1], "cleanup.yml")
+        self.assertTrue((root / ".synthran/reader-service-claim.json").exists())
+        self.assertTrue((run / "reader-cleanup-failure.json").exists())
+
+    def test_service_cleanup_failure_retains_claim(self):
+        root, run, _ = self.exercise("cleanup.yml")
+        self.assertTrue((root / ".synthran/reader-service-claim.json").exists())
+        self.assertTrue((run / "cleanup-failure.json").exists())
+
+    def test_failure_before_remote_acquisition_does_not_leak_claim(self):
+        root, run, calls = self.exercise("model")
+        self.assertEqual(calls, [])
+        self.assertFalse((root / ".synthran/reader-service-claim.json").exists())
+        self.assertTrue((run / "failure.json").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

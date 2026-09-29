@@ -138,8 +138,6 @@ def validate_bundle(directory):
             expected_ue = reader_ues.get(reader)
             if expected_ue is None:
                 raise ValueError("trace reader has no composed UE mapping in its manifest")
-            if event.get("gateway") != expected_ue:
-                raise ValueError("trace compatibility gateway differs from reader→UE mapping")
             cellular = event.get("cellular")
             if not isinstance(cellular, dict) or cellular.get("ue") != expected_ue:
                 raise ValueError("trace cellular UE differs from reader→UE mapping")

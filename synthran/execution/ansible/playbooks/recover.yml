@@ -3,6 +3,8 @@
   hosts: reader_hosts
   become: true
   gather_facts: false
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
   tasks:
     - name: Recover one selected path
       ansible.builtin.include_role:

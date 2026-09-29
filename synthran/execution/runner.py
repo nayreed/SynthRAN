@@ -24,7 +24,7 @@ from synthran.composition.readers import cellular_reader_intent
 from synthran.execution.authority import require_fresh, check_hash
 from synthran.execution.composition import write_resolved_readers
 from synthran.execution.evidence import attest_delivery
-from synthran.execution.path import prepare_path_plan_files
+from synthran.execution.path import build_reader_path_plan, prepare_path_plan_files
 from synthran.execution.readers import resolve_live_reader_executions
 from synthran.mqtt_auth import write_credentials
 from synthran.services.mqtt import build_mqtt_service_intent
@@ -66,10 +66,10 @@ def playbook(name, run, private, variables, *, inventory=None):
     subprocess.run([*command, str(path)], env=environment, cwd=ROOT, check=True)
 
 
-def publisher_inventory(private, run, plan, deployment):
+def publisher_inventory(private, run, plan, deployment, *, paths=None):
     inventory = yaml.safe_load((private / "inventory.yml").read_text())
     hosts = {}
-    for path in plan["paths"]:
+    for path in plan["paths"] if paths is None else paths:
         location = path["source"]["execution"]
         host = location["host"] if location["kind"] == "physical_host" else deployment["nodes"]["ran"]
         hosts.setdefault(host, {"synthran_reader_paths": []})["synthran_reader_paths"].append(path)
@@ -90,6 +90,31 @@ def refresh(run, private, variables, attachment):
                                 attachment=attachment, cluster_snapshot_path=cluster)
     write_json(run / "service-ready.json", {k: v for k, v in ready.items() if k != "private_execution_dir"})
     return read_json(evidence)
+
+
+def publish_paths(run, private, variables, attachment, composition, plan):
+    """Prepare each runtime, then re-prove its binding immediately before use."""
+    service = read_json(run / "mqtt-service.json")
+    for path in plan["paths"]:
+        inventory = publisher_inventory(private, run, plan, attachment["deployment"], paths=[path])
+        playbook("prepare.yml", run, private, variables, inventory=inventory)
+        live = refresh(run, private, variables, attachment)
+        executions = resolve_live_reader_executions(composition, live)
+        require_fresh(executions["live_evidence_observed_at"])
+        current = build_reader_path_plan(executions, service)
+        if path not in current["paths"]:
+            raise ValueError("reader UE/session binding changed while preparing its runtime")
+        key = hashlib.sha256(path["path_id"].encode()).hexdigest()
+        write_json(run / f"execution-before-{key}.json", executions)
+        playbook("publish.yml", run, private,
+                 {**variables, "synthran_binding_observed_at": executions["live_evidence_observed_at"]},
+                 inventory=inventory)
+        live = refresh(run, private, variables, attachment)
+        executions = resolve_live_reader_executions(composition, live)
+        require_fresh(executions["live_evidence_observed_at"])
+        if path not in build_reader_path_plan(executions, service)["paths"]:
+            raise ValueError("reader UE/session binding changed during publication")
+        write_json(run / f"execution-after-{key}.json", executions)
 
 
 def _execute(config, output):
@@ -115,6 +140,7 @@ def _execute(config, output):
                      "mqtt_qos": scenario["mqtt"].get("qos", 1),
                      "mqtt_drain_seconds": scenario["mqtt"].get("drain_seconds", 60)}
         service_started = False
+        plan = None
         cleanup_ok = False
         try:
             write_credentials(private / "reader-services" / operation)
@@ -150,8 +176,7 @@ def _execute(config, output):
                         service_intent_path=run / "mqtt-service-intent.json",
                         service_observation_path=run / "mqtt-service-observation.json",
                         service_output_path=run / "mqtt-service.json", plan_output_path=run / "reader-path-plan.json")
-            inventory = publisher_inventory(private, run, plan, attachment["deployment"])
-            playbook("publish.yml", run, private, variables, inventory=inventory)
+            publish_paths(run, private, variables, attachment, composition, plan)
             playbook("collect.yml", run, private, variables)
             publishers, routes = [], {}
             for path in plan["paths"]:
@@ -167,6 +192,15 @@ def _execute(config, output):
             write_json(run / "failure.json", {"status": "failed", "error": str(exc)})
             raise
         finally:
+            # Recover partially prepared runtimes as well as started publishers.
+            # Reconstruct context from the retained plan, never transient Ansible facts.
+            if plan is not None:
+                try:
+                    inventory = publisher_inventory(private, run, plan, attachment["deployment"])
+                    playbook("recover.yml", run, private, variables, inventory=inventory)
+                except BaseException as exc:
+                    cleanup_ok = False
+                    write_json(run / "reader-cleanup-failure.json", {"status": "recovery-required", "error": str(exc)})
             if service_started:
                 try:
                     playbook("cleanup.yml", run, private, variables)
@@ -179,7 +213,8 @@ def _execute(config, output):
                 claim.unlink()
                 (private / "reader-services" / operation / "mqtt-secrets.yml").unlink(missing_ok=True)
             write_json(run / "operation.json", {"operation_id": operation,
-                       "status": "complete" if cleanup_ok and not (run / "failure.json").exists() else "recovery-required"})
+                       "status": ("failed" if (run / "failure.json").exists() else "complete")
+                       if cleanup_ok else "recovery-required"})
         if not cleanup_ok:
             raise RuntimeError("reader service cleanup failed; recovery required")
     return run / "delivery-evidence.json"

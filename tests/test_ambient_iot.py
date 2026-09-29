@@ -128,6 +128,7 @@ class ModelLineageTests(unittest.TestCase):
             for event in events:
                 self.assertIn(event['event_id'],ids)
                 self.assertEqual(event['reader_id'],'reader-0')
+                self.assertNotIn('gateway',event)
                 self.assertLessEqual(event['generated_time_s'],event['decode_time_s'])
                 self.assertEqual(event['payload_sha256'],hashlib.sha256(event['payload'].encode()).hexdigest())
             with (one/'events.jsonl').open('a') as stream: stream.write('{}\n')

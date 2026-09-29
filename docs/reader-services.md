@@ -18,7 +18,8 @@ SynthRAN does not stop another broker to claim its port.
 
 The accepted deployment must retain its private Ansible inventory, configuration,
 subscriber/session identity and prerequisite evidence. A fresh live check is
-performed after service installation. Software UE bindings include their pod UID
+performed after service installation, after each publisher's preparation, and
+after each publication. Software UE bindings include their pod UID
 as well as namespace, pod, container, interface and PDU address; replacement of a
 pod under the same name is rejected. Physical bindings require verified modem and
 session identity. Generic offline bundle replay remains available but does not
@@ -35,6 +36,8 @@ claim verified cellular delivery.
 4. Refresh the accepted UE/session observation and resolve exact reader placement.
 5. Produce an integrity-checked path plan and stage each publisher in its selected
    physical host or an operation-owned container in the software UE pod namespace.
+   Re-prove the selected binding after installation; a changed binding rejects
+   publication. Paths execute sequentially, each with its own fresh observation.
 6. Verify the PDU address and route. If necessary, acquire an unused policy table
    and priority, add one source+destination-specific rule and one destination route,
    then verify the resulting route lookup. Existing routes are never replaced.
@@ -50,6 +53,7 @@ claim verified cellular delivery.
 | `model/ambient_iot/decoded-observations.jsonl` | Transport-neutral reader observations |
 | `resolved-cellular-readers.json` | Accepted reader/UE/session identity |
 | `resolved-reader-executions.json` | Fresh physical/software placement and PDU binding |
+| `execution-before-*.json`, `execution-after-*.json` | Per-path live identity rechecks around publication |
 | `mqtt-service.json` | Sealed declared endpoint |
 | `reader-path-plan.json` | Planned routes; never a delivery assertion |
 | `route-*.json`, `route-after-*.json` | Selected-interface lookup, rules, addresses and counters |
@@ -57,7 +61,7 @@ claim verified cellular delivery.
 | `mqtt-connections.log`, `broker.jsonl` | Endpoint-observed connections and payload receipts |
 | `delivery-evidence.json` | Correlated application delivery; idle paths identified separately |
 | `route-cleanup-*.json`, `operation.json` | Compensating cleanup and final operation status |
-| `failure.json`, `cleanup-failure.json` | Retained failure details |
+| `failure.json`, `reader-cleanup-failure.json`, `cleanup-failure.json` | Retained failure details |
 
 Output directories are private operational evidence and can contain subscriber
 identity and infrastructure details. Review/sanitize selected artifacts before
@@ -73,6 +77,13 @@ is journaled before and after acquisition. Cleanup compares current rules/routes
 with its acquired snapshot and deletes in reverse order. A changed rule, replaced
 pod, interrupted ambiguous command, unavailable host or unproved shutdown leaves
 the operation in recovery-required state.
+
+Preparation is recoverable even if dependency installation or credential staging
+is interrupted. A pending software container retains the claim until its state
+can be determined; a running owned container is stopped and its termination is
+checked. Route activation rejects binding evidence older than 120 seconds or a
+remote clock inconsistent with its timestamp. Hosts therefore need synchronized
+clocks; this freshness guard does not establish one-way-delay accuracy.
 
 Retry exact cleanup against the same accepted deployment:
 
@@ -97,6 +108,9 @@ qualification was performed during this migration's local implementation.
 The initial MQTT adapter requires the N6 endpoint to observe the selected PDU
 source address **and port**. Translated source paths fail closed: supporting NAT
 requires independent translation evidence, not an arbitrary expected management
-address. A path with no decoded events is reported idle; an entirely empty
+address. The current Open5GS and free5GC deployment templates include masquerade
+rules, so their translated N6 paths are not yet qualified by this adapter. This
+is an outstanding Gate-4 integration requirement, not a passed delivery result.
+A path with no decoded events is reported idle; an entirely empty
 workload cannot establish delivery. This adapter makes no RF performance,
 one-way-delay, synchronization, statistical or cross-host clock accuracy claim.

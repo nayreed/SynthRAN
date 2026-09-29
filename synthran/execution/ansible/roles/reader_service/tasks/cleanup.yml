@@ -4,9 +4,10 @@
   block:
     - name: Stop the exact staged publisher
       ansible.builtin.command:
-        argv: "{{ reader_exec_prefix + [reader_python, '-m', 'synthran.workload.cleanup', '--marker', reader_runtime_directory ~ '/publisher.jsonl'] }}"
+        argv: "{{ reader_exec_prefix + [reader_python, reader_runtime_directory ~ '/cleanup.py', '--marker', reader_runtime_directory ~ '/publisher.jsonl'] }}"
       environment:
         PYTHONPATH: "{{ reader_runtime_directory }}/source"
+      when: reader_prepared.stat.exists
       register: reader_stop
       failed_when: false
       changed_when: false
@@ -35,7 +36,7 @@
     - name: Require publisher shutdown and credential cleanup
       ansible.builtin.assert:
         that:
-          - reader_stop.rc == 0
+          - not reader_prepared.stat.exists or reader_stop.rc == 0
           - reader_credential_cleanup.rc == 0
         fail_msg: Reader cleanup is incomplete; preserve this operation for recovery.
 
@@ -66,3 +67,17 @@
     - reader_software
     - reader_runtime_created | default(false)
   changed_when: true
+
+- name: Require the owned software runtime to terminate
+  ansible.builtin.command:
+    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", get, pod, -n, "{{ reader_location.namespace }}", "{{ reader_location.pod }}", -o, json]
+  register: reader_terminated
+  until: >-
+    ((reader_terminated.stdout | from_json).status.ephemeralContainerStatuses | default([])
+      | selectattr('name', 'equalto', reader_container) | selectattr('state.terminated', 'defined') | list | length) == 1
+  retries: 10
+  delay: 1
+  changed_when: false
+  when:
+    - reader_software
+    - reader_runtime_created | default(false)

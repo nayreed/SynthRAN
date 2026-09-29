@@ -135,7 +135,7 @@ def main():
             observation("event-b", "tag-001", "reader-1", 1, 30.0),
         ]
         events = events_from_observations(observations, loaded)
-        assert [event["gateway"] for event in events] == ["uesim01", "uesim02"]
+        assert all("gateway" not in event for event in events)
         assert [event["cellular"]["ue"] for event in events] == ["uesim01", "uesim02"]
         assert all(event["cellular"]["binding_authority"] == "reader_composition_intent" for event in events)
         assert all("reader_id" not in json.loads(event["payload"]) for event in events)
@@ -200,7 +200,7 @@ def main():
         )
         expect_failure(
             lambda: validate_bundle(wrong_bundle),
-            "compatibility gateway differs",
+            "cellular UE differs",
         )
 
     print("Cellular reader workload routing contract OK")

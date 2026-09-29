@@ -40,6 +40,16 @@ def validate_path(path):
             raise ValueError("invalid reader placement")
 
 
+def require_fresh_binding(timestamp):
+    try:
+        observed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        age = (datetime.now(timezone.utc) - observed).total_seconds()
+    except (AttributeError, TypeError, ValueError) as exc:
+        raise ValueError("fresh UE binding timestamp is required") from exc
+    if not 0 <= age <= 120:
+        raise ValueError("UE binding is stale or remote clock is inconsistent")
+
+
 class RouteBinding:
     def __init__(self, path, journal, *, run=None, kubectl="/usr/bin/kubectl"):
         validate_path(path)
@@ -167,6 +177,7 @@ def main():
     parser.add_argument("--path", required=True)
     parser.add_argument("--journal", required=True)
     parser.add_argument("--kubectl", default="/usr/bin/kubectl")
+    parser.add_argument("--binding-observed-at")
     args = parser.parse_args()
     path = json.loads(Path(args.path).read_text())
     journal = Path(args.journal)
@@ -180,9 +191,16 @@ def main():
         owner = {"journal": str(journal.resolve()), "path_id": path["path_id"]}
         binding = RouteBinding(path, journal, kubectl=args.kubectl)
         if args.action == "activate":
+            require_fresh_binding(args.binding_observed_at)
             with claim.open("x") as stream:
                 json.dump(owner, stream)
-            result = binding.activate()
+            try:
+                result = binding.activate()
+            except BaseException:
+                # No journal means acquisition never reached a network mutation.
+                if not journal.exists():
+                    claim.unlink()
+                raise
         else:
             if claim.exists():
                 if json.loads(claim.read_text()) != owner:

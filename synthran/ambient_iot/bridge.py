@@ -68,10 +68,6 @@ def events_from_observations(observations, scenario, *, policy=DEFAULT_DELIVERY_
             "decode_time_s": decoded,
             "device": device,
             "reader_id": reader,
-            # Transitional compatibility alias consumed by the retiring runtime.
-            # In composition mode this is derived from reader→UE intent, never
-            # from the sensor configuration.
-            "gateway": gateway,
             "sequence": observation["sequence"],
             "topic": f"{prefix}/{device}",
             "payload": encoded,
@@ -87,6 +83,8 @@ def events_from_observations(observations, scenario, *, policy=DEFAULT_DELIVERY_
         }
         if cellular is not None:
             event["cellular"] = cellular
+        else:
+            event["gateway"] = gateway
         events.append(event)
     return events
 
