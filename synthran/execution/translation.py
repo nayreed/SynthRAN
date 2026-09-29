@@ -28,7 +28,8 @@ def _tuple(block: dict[str, str]) -> dict[str, list[Any]]:
 def parse_conntrack_line(line: str) -> dict[str, Any] | None:
     """Normalize the original and reply tuples from one TCP conntrack row."""
 
-    if not line.lstrip().startswith("tcp "):
+    prefix = line.split("src=", 1)[0].split()
+    if "tcp" not in prefix:
         return None
     fields = _FIELDS.findall(line)
     if len(fields) < 8:

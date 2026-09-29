@@ -164,6 +164,8 @@ class TranslationTests(unittest.TestCase):
             "[ASSURED] mark=0 use=1"
         )
         parsed = parse_conntrack_line(line)
+        prefixed = parse_conntrack_line("ipv4 2 " + line)
+        self.assertEqual(prefixed, parsed)
         self.assertEqual(parsed["original"]["source"], ["12.1.1.11", 45123])
         self.assertEqual(parsed["original"]["destination"], ["10.0.0.5", 1883])
         self.assertEqual(parsed["reply"]["source"], ["10.0.0.5", 1883])
