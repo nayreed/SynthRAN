@@ -8,6 +8,7 @@ import tempfile
 from copy import deepcopy
 from pathlib import Path
 
+from synthran.deployment_state import content_hash
 from synthran.execution.path import (
     build_reader_path_plan,
     prepare_path_plan_files,
@@ -91,14 +92,15 @@ def executions(shared=False):
             "sd": "100000",
             "dnn": "streaming",
         })
-    return {
+    document = {
         "schema_version": 1,
         "deployment_hash": "sha256:deployment",
         "composition_hash": "sha256:composition",
         "live_evidence_observed_at": "2026-09-28T23:50:00Z",
         "readers": [first, second],
-        "execution_hash": "sha256:execution",
     }
+    document["execution_hash"] = content_hash(document)
+    return document
 
 
 def service():
@@ -125,7 +127,7 @@ def main():
     assert plan["schema_version"] == 1
     assert plan["deployment_hash"] == "sha256:deployment"
     assert plan["composition_hash"] == "sha256:composition"
-    assert plan["execution_hash"] == "sha256:execution"
+    assert plan["execution_hash"] == executions()["execution_hash"]
     assert plan["service_hash"] == sealed["service_hash"]
     assert plan["path_plan_hash"].startswith("sha256:")
     assert len(plan["paths"]) == 2
@@ -166,6 +168,19 @@ def main():
     expect_failure(
         lambda: build_reader_path_plan(executions(), unverified),
         "not locally bound",
+    )
+
+    tampered_execution = executions()
+    tampered_execution["readers"][0]["live"]["address"] = "10.244.0.14"
+    expect_failure(
+        lambda: build_reader_path_plan(tampered_execution, sealed),
+        "execution graph failed its integrity check",
+    )
+    tampered_service = deepcopy(sealed)
+    tampered_service["endpoint"]["address"] = "192.0.2.55"
+    expect_failure(
+        lambda: build_reader_path_plan(executions(), tampered_service),
+        "service endpoint failed its integrity check",
     )
 
     with tempfile.TemporaryDirectory() as temporary:
@@ -218,6 +233,12 @@ def main():
     assert service_pos < plan_pos < physical_pos
     assert "synthran.execution.path" in playbook
     assert "--plan-output" in playbook
+
+    runner = (ROOT / "synthran/experiment_runtime/runner.py").read_text(encoding="utf-8")
+    assert "resolve_live_reader_executions" in runner
+    assert 'resolved-reader-executions.json' in runner
+    assert '"synthran_reader_executions_file"' in runner
+    assert "_write_live_reader_executions(run, eligible)" in runner
 
     print("Immutable reader service path planning contract OK")
 
