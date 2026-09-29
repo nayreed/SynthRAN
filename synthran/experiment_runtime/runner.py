@@ -22,6 +22,7 @@ from synthran.composition.readers import (
     cellular_reader_intent,
     resolve_cellular_readers_for_deployment,
 )
+from synthran.execution.readers import resolve_live_reader_executions
 from synthran.experiments import remap_gateways
 from synthran.services.mqtt import (
     build_mqtt_service_intent,
@@ -219,6 +220,55 @@ def _validate_resolved_cellular_readers(run: Path, eligible: dict) -> None:
         raise ValueError("cellular reader resolution has no composition hash")
 
 
+def _write_live_reader_executions(run: Path, eligible: dict) -> Path | None:
+    manifest = json.loads(
+        (run / "model/source-manifest.json").read_text(encoding="utf-8")
+    )
+    schema_version = manifest.get("schema_version")
+    if schema_version == 1:
+        path = run / "resolved-reader-executions.json"
+        if path.exists():
+            raise ValueError(
+                "legacy workload unexpectedly has live reader execution evidence"
+            )
+        return None
+    if schema_version != 2:
+        raise ValueError("unsupported prepared workload manifest schema")
+
+    resolved_path = run / "resolved-cellular-readers.json"
+    if not resolved_path.is_file():
+        raise FileNotFoundError(
+            "composed workload has no resolved cellular reader graph"
+        )
+    evidence_path = Path(str(eligible.get("eligibility_evidence_file", "")))
+    if not evidence_path.is_file():
+        raise FileNotFoundError(
+            "fresh experiment eligibility has no live UE evidence file"
+        )
+    resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
+    live_evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+    executions = resolve_live_reader_executions(resolved, live_evidence)
+    if executions.get("deployment_hash") != eligible.get("deployment_hash"):
+        raise ValueError(
+            "live reader executions differ from the freshly eligible deployment"
+        )
+    path = run / "resolved-reader-executions.json"
+    path.write_text(
+        json.dumps(executions, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def _update_experiment_vars(run: Path, updates: dict) -> None:
+    path = run / "experiment-vars.yml"
+    current = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    if not isinstance(current, dict):
+        raise ValueError("experiment-vars.yml must contain a mapping")
+    current.update(updates)
+    path.write_text(yaml.safe_dump(current, sort_keys=False), encoding="utf-8")
+
+
 def _seal_mqtt_service(run: Path) -> Path:
     intent_path = run / "mqtt-service-intent.json"
     observation_path = run / "mqtt-service-observation.json"
@@ -241,7 +291,17 @@ def _seal_mqtt_service(run: Path) -> Path:
     )
     sealed["observed_at"] = observation.get("observed_at")
     path = run / "mqtt-service.json"
-    path.write_text(json.dumps(sealed, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if path.is_file():
+        existing = json.loads(path.read_text(encoding="utf-8"))
+        if existing != sealed:
+            raise ValueError(
+                "persisted MQTT service authority differs from the independently sealed observation"
+            )
+    else:
+        path.write_text(
+            json.dumps(sealed, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
     return path
 
 
@@ -444,6 +504,16 @@ def _refresh_experiment_eligibility(run: Path) -> dict:
 def run_workload(run: Path) -> None:
     eligible = _refresh_experiment_eligibility(run)
     _validate_resolved_cellular_readers(run, eligible)
+    reader_executions = _write_live_reader_executions(run, eligible)
+    if reader_executions is not None:
+        _update_experiment_vars(
+            run,
+            {
+                "synthran_reader_executions_file": str(
+                    reader_executions.resolve()
+                )
+            },
+        )
     _run_playbook(
         run,
         EXPERIMENT_ANSIBLE / "playbooks/mqtt.yml",
