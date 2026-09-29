@@ -43,8 +43,10 @@ claim verified cellular delivery.
    then verify the resulting route lookup. Existing routes are never replaced.
 7. Publish the selected readers' events with the selected PDU source, record the
    actual socket tuple and unique MQTT client ID, and recheck the route afterwards.
-8. Correlate each event's reader, UE/session, publisher, broker-observed client
-   socket, MQTT topic, payload hash and remote receipt.
+   For Open5GS/free5GC masqueraded paths, immediately retain the exact selected-UPF
+   conntrack original/reply tuple before it expires.
+8. Correlate each event's reader, UE/session, publisher, direct or independently
+   attested translated broker source, MQTT topic, payload hash and remote receipt.
 9. Stop exact publishers, retain partial output, remove only acquired rules/routes,
    remove private credentials and stop only operation-owned service units.
 
@@ -58,6 +60,7 @@ claim verified cellular delivery.
 | `reader-path-plan.json` | Planned routes; never a delivery assertion |
 | `route-*.json`, `route-after-*.json` | Selected-interface lookup, rules, addresses and counters |
 | `publisher-*.jsonl` | Actual publisher socket and per-event attempts |
+| `translation-*.json` | Exact UPF conntrack original/reply tuple for masqueraded Open5GS/free5GC paths |
 | `mqtt-connections.log`, `broker.jsonl` | Endpoint-observed connections and payload receipts |
 | `delivery-evidence.json` | Correlated application delivery; idle paths identified separately |
 | `route-cleanup-*.json`, `operation.json` | Compensating cleanup and final operation status |
@@ -105,12 +108,14 @@ Before merge/live acceptance, validate a physical modem and a qualified software
 UE path, including wrong-route rejection and interrupted cleanup. No live
 qualification was performed during this migration's local implementation.
 
-The initial MQTT adapter requires the N6 endpoint to observe the selected PDU
-source address **and port**. Translated source paths fail closed: supporting NAT
-requires independent translation evidence, not an arbitrary expected management
-address. The current Open5GS and free5GC deployment templates include masquerade
-rules, so their translated N6 paths are not yet qualified by this adapter. This
-is an outstanding Gate-4 integration requirement, not a passed delivery result.
-A path with no decoded events is reported idle; an entirely empty
+Direct paths require the N6 endpoint to observe the selected PDU source address
+and port. Open5GS/free5GC paths with declared masquerade require an exact
+selected-UPF netfilter conntrack entry whose original tuple equals the publisher
+socket and whose reply destination equals the broker-observed client tuple.
+Missing, ambiguous or inaccessible conntrack evidence fails closed; an arbitrary
+UPF, pod or management address is never accepted as a translation claim. This
+source-side contract still requires live qualification on the supported core
+images to prove the conntrack view is available and stable enough at collection
+time. A path with no decoded events is reported idle; an entirely empty
 workload cannot establish delivery. This adapter makes no RF performance,
 one-way-delay, synchronization, statistical or cross-host clock accuracy claim.

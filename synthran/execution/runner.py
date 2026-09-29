@@ -92,6 +92,47 @@ def refresh(run, private, variables, attachment):
     return read_json(evidence)
 
 
+def _publisher_session(run, key, path_id):
+    rows = read_jsonl(run / f"publisher-{key}.jsonl")
+    sessions = [
+        row for row in rows
+        if row.get("record_type") == "session" and row.get("path_id") == path_id
+    ]
+    if len(sessions) != 1:
+        raise ValueError("publisher evidence must contain exactly one selected path session")
+    return sessions[0]
+
+
+def collect_translation(run, private, variables, attachment, path, key):
+    """Retain exact UPF conntrack translation evidence for declared NAT cores."""
+
+    core = str(attachment["deployment"].get("core", "")).lower()
+    if core not in {"open5gs", "free5gc"}:
+        return None
+    session = _publisher_session(run, key, path["path_id"])
+    source = session.get("socket_source")
+    peer = session.get("socket_peer")
+    if (not isinstance(source, list) or len(source) != 2
+            or not isinstance(peer, list) or len(peer) != 2):
+        raise ValueError("publisher session has no concrete socket tuple for NAT attestation")
+    translation_variables = {
+        **variables,
+        "synthran_translation_core": core,
+        "synthran_translation_namespace": attachment["deployment"]["topology"]["namespace"],
+        "synthran_translation_path_id": path["path_id"],
+        "synthran_translation_key": key,
+        "synthran_translation_source_address": source[0],
+        "synthran_translation_source_port": int(source[1]),
+        "synthran_translation_destination_address": peer[0],
+        "synthran_translation_destination_port": int(peer[1]),
+    }
+    playbook("translation.yml", run, private, translation_variables)
+    destination = run / f"translation-{key}.json"
+    if not destination.is_file():
+        raise ValueError("UPF translation attestation produced no evidence")
+    return destination
+
+
 def publish_paths(run, private, variables, attachment, composition, plan):
     """Prepare each runtime, then re-prove its binding immediately before use."""
     service = read_json(run / "mqtt-service.json")
@@ -109,6 +150,7 @@ def publish_paths(run, private, variables, attachment, composition, plan):
         playbook("publish.yml", run, private,
                  {**variables, "synthran_binding_observed_at": executions["live_evidence_observed_at"]},
                  inventory=inventory)
+        collect_translation(run, private, variables, attachment, path, key)
         live = refresh(run, private, variables, attachment)
         executions = resolve_live_reader_executions(composition, live)
         require_fresh(executions["live_evidence_observed_at"])
@@ -178,14 +220,18 @@ def _execute(config, output):
                         service_output_path=run / "mqtt-service.json", plan_output_path=run / "reader-path-plan.json")
             publish_paths(run, private, variables, attachment, composition, plan)
             playbook("collect.yml", run, private, variables)
-            publishers, routes = [], {}
+            publishers, routes, translations = [], {}, {}
             for path in plan["paths"]:
                 key = hashlib.sha256(path["path_id"].encode()).hexdigest()
                 publishers += read_jsonl(run / f"publisher-{key}.jsonl")
                 routes[path["path_id"]] = {**read_json(run / f"route-{key}.json"),
                                            "post_publish": read_json(run / f"route-after-{key}.json")}
+                translation = run / f"translation-{key}.json"
+                if translation.is_file():
+                    translations[path["path_id"]] = read_json(translation)
             report = attest_delivery(plan, read_events(run / "model/events.jsonl"), publishers,
-                                     read_jsonl(run / "broker.jsonl"), (run / "mqtt-connections.log").read_text(), routes)
+                                     read_jsonl(run / "broker.jsonl"), (run / "mqtt-connections.log").read_text(),
+                                     routes, translations)
             write_json(run / "delivery-evidence.json", report)
             cleanup_ok = True
         except BaseException as exc:

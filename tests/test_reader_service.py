@@ -14,6 +14,7 @@ from synthran.execution.authority import require_fresh
 from synthran.execution.evidence import attest_delivery
 from synthran.execution.path import build_reader_path_plan
 from synthran.execution.route import RouteBinding
+from synthran.execution.translation import parse_conntrack_line, matching_translations
 from tools.check_reader_path_plan import executions, service
 
 
@@ -99,6 +100,91 @@ class EvidenceTests(unittest.TestCase):
                 if label == 'receipt': values[3]=[]
                 if label == 'empty': values[1]=[]
                 with self.assertRaises(ValueError): attest_delivery(*values)
+
+
+    def test_attested_nat_translation_is_correlated(self):
+        values = fixture()
+        plan, _, publishers, _, _, _ = values
+        path = plan["paths"][0]
+        source = publishers[0]["socket_source"]
+        translated = ["10.244.1.7", source[1]]
+        values[4] = f"New client connected from {translated[0]}:{translated[1]} as sr-client (p2, c1, k60)."
+        translations = {
+            path["path_id"]: {
+                "schema_version": 1,
+                "kind": "netfilter_conntrack",
+                "path_id": path["path_id"],
+                "core": "open5gs",
+                "namespace": "open5gs",
+                "pod": "upf1",
+                "container": "upf",
+                "original": {"source": source, "destination": publishers[0]["socket_peer"]},
+                "reply": {"source": publishers[0]["socket_peer"], "destination": translated},
+            }
+        }
+        result = attest_delivery(*values, translations)
+        self.assertEqual(result["lineage"][0]["publisher_source"], source)
+        self.assertEqual(result["lineage"][0]["remote_source"], translated)
+        self.assertEqual(result["lineage"][0]["translation_kind"], "netfilter_conntrack")
+
+    def test_nat_translation_tampering_fails_closed(self):
+        values = fixture()
+        path = values[0]["paths"][0]
+        source = values[2][0]["socket_source"]
+        translated = ["10.244.1.7", source[1]]
+        values[4] = f"New client connected from {translated[0]}:{translated[1]} as sr-client (p2, c1, k60)."
+        base = {
+            "schema_version": 1,
+            "kind": "netfilter_conntrack",
+            "path_id": path["path_id"],
+            "original": {"source": source, "destination": values[2][0]["socket_peer"]},
+            "reply": {"source": values[2][0]["socket_peer"], "destination": translated},
+        }
+        for label in ("missing", "source", "destination", "translated", "path"):
+            with self.subTest(label=label):
+                translations = {} if label == "missing" else {path["path_id"]: copy.deepcopy(base)}
+                if label == "source":
+                    translations[path["path_id"]]["original"]["source"][0] = "192.0.2.9"
+                elif label == "destination":
+                    translations[path["path_id"]]["original"]["destination"][1] += 1
+                elif label == "translated":
+                    translations[path["path_id"]]["reply"]["destination"][0] = "192.0.2.10"
+                elif label == "path":
+                    translations[path["path_id"]]["path_id"] = "wrong"
+                with self.assertRaises(ValueError):
+                    attest_delivery(*values, translations)
+
+
+class TranslationTests(unittest.TestCase):
+    def test_conntrack_parser_extracts_original_and_translated_tuples(self):
+        line = (
+            "tcp 6 431999 ESTABLISHED "
+            "src=12.1.1.11 dst=10.0.0.5 sport=45123 dport=1883 "
+            "src=10.0.0.5 dst=10.244.1.7 sport=1883 dport=45123 "
+            "[ASSURED] mark=0 use=1"
+        )
+        parsed = parse_conntrack_line(line)
+        self.assertEqual(parsed["original"]["source"], ["12.1.1.11", 45123])
+        self.assertEqual(parsed["original"]["destination"], ["10.0.0.5", 1883])
+        self.assertEqual(parsed["reply"]["source"], ["10.0.0.5", 1883])
+        self.assertEqual(parsed["reply"]["destination"], ["10.244.1.7", 45123])
+        self.assertEqual(
+            len(matching_translations([line], ["12.1.1.11", 45123], ["10.0.0.5", 1883])),
+            1,
+        )
+
+    def test_conntrack_parser_rejects_unrelated_or_non_tcp_rows(self):
+        rows = [
+            "udp 17 20 src=12.1.1.11 dst=10.0.0.5 sport=45123 dport=1883 "
+            "src=10.0.0.5 dst=10.244.1.7 sport=1883 dport=45123",
+            "tcp 6 30 ESTABLISHED src=12.1.1.12 dst=10.0.0.5 sport=45123 dport=1883 "
+            "src=10.0.0.5 dst=10.244.1.7 sport=1883 dport=45123",
+        ]
+        self.assertIsNone(parse_conntrack_line(rows[0]))
+        self.assertEqual(
+            matching_translations(rows, ["12.1.1.11", 45123], ["10.0.0.5", 1883]),
+            [],
+        )
 
 
 class FakeKernel:

@@ -40,9 +40,11 @@ remain available only in history.
 
 Issue #122 should not be closed merely because source reachability is zero.
 The PR needs completed CI and live qualification of the selected physical and
-software UE service paths, including route failure and recovery. The implementation
-fails closed on NAT until an independently verified translation contract exists.
-No live physical/software testbed result is asserted here.
+software UE service paths, including route failure and recovery. Open5GS/free5GC
+masquerade is now covered by an exact selected-UPF conntrack translation contract;
+missing or ambiguous translation evidence fails closed. The contract itself still
+requires live qualification on the deployed core images. No live physical/software
+testbed result is asserted here.
 
 The forward architectural authorities remain #111, #112, #113 and #123. The current
 composition schema is deliberately narrow and does not freeze the full #113 schema.
