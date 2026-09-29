@@ -9,6 +9,45 @@
 
 - name: Execute selected reader and retain cleanup evidence
   block:
+    - name: Pin UPF runtime authority before publication
+      ansible.builtin.script:
+        cmd: >-
+          {{ (synthran_source_root ~ '/synthran/execution/translation.py') | quote }} prepare
+          --context-json {{ synthran_translation_context | to_json | quote }}
+          --path-id {{ reader_path.path_id | quote }}
+          --kubectl {{ kubectl_bin | default('/usr/bin/kubectl') | quote }}
+        executable: python3
+      delegate_to: "{{ core_node_name }}"
+      become: true
+      register: reader_translation_authority
+      changed_when: false
+      when: synthran_translation_core in ['open5gs', 'free5gc']
+
+    - name: Retain independently pinned UPF authority
+      ansible.builtin.copy:
+        content: "{{ reader_translation_authority.stdout }}\n"
+        dest: "{{ run_dir }}/translation-authority-{{ reader_key }}.json"
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+      when: synthran_translation_core in ['open5gs', 'free5gc']
+
+    - name: Create operation-owned UPF evidence directory
+      ansible.builtin.file:
+        path: "{{ reader_directory }}"
+        state: directory
+        mode: '0700'
+      delegate_to: "{{ core_node_name }}"
+      when: synthran_translation_core in ['open5gs', 'free5gc']
+
+    - name: Stage pinned UPF authority for the capture helper
+      ansible.builtin.copy:
+        content: "{{ reader_translation_authority.stdout }}\n"
+        dest: "{{ reader_directory }}/translation-authority.json"
+        mode: '0600'
+      delegate_to: "{{ core_node_name }}"
+      when: synthran_translation_core in ['open5gs', 'free5gc']
+
     - name: Activate and verify the exact UE service route
       ansible.builtin.command:
         argv: [python3, "{{ reader_directory }}/route.py", activate, --path, "{{ reader_directory }}/path.json", --journal, "{{ reader_directory }}/route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}", --binding-observed-at, "{{ synthran_binding_observed_at }}"]
@@ -33,7 +72,8 @@
 
     - name: Wait for the active publisher socket identity
       ansible.builtin.command:
-        argv: "{{ reader_exec_prefix + [('python3' if reader_software else reader_directory ~ '/venv/bin/python'), '-c', 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); pid=sys.argv[2]; rows=[json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []; matches=[r for r in rows if r.get("record_type")=="session" and r.get("path_id")==pid]; print(json.dumps(matches[0])) if len(matches)==1 else sys.exit(3)', reader_runtime_directory ~ '/publisher.jsonl', reader_path.path_id] }}"
+        argv: >-
+          {{ reader_exec_prefix + [('python3' if reader_software else reader_directory ~ '/venv/bin/python'), '-c', 'import json,sys; from pathlib import Path; p=Path(sys.argv[1]); pid=sys.argv[2]; rows=[json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []; matches=[r for r in rows if r.get("record_type")=="session" and r.get("path_id")==pid]; print(json.dumps(matches[0])) if len(matches)==1 else sys.exit(3)', reader_runtime_directory ~ '/publisher.jsonl', reader_path.path_id] }}
       register: reader_session_raw
       changed_when: false
       retries: 30
@@ -47,14 +87,11 @@
     - name: Attest selected UPF translation while the MQTT socket is active
       ansible.builtin.script:
         cmd: >-
-          {{ synthran_source_root }}/synthran/execution/translation.py
-          --core {{ synthran_translation_core }}
-          --namespace {{ synthran_translation_namespace }}
-          --path-id {{ reader_path.path_id }}
-          --source-address {{ reader_active_session.socket_source[0] }}
-          --source-port {{ reader_active_session.socket_source[1] }}
-          --destination-address {{ reader_active_session.socket_peer[0] }}
-          --destination-port {{ reader_active_session.socket_peer[1] }}
+          {{ (synthran_source_root ~ '/synthran/execution/translation.py') | quote }} attest
+          --authority {{ (reader_directory ~ '/translation-authority.json') | quote }}
+          --session-json {{ reader_active_session | to_json | quote }}
+          --kubectl {{ kubectl_bin | default('/usr/bin/kubectl') | quote }}
+        executable: python3
       delegate_to: "{{ core_node_name }}"
       become: true
       register: reader_translation

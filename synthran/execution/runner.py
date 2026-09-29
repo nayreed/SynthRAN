@@ -95,6 +95,7 @@ def refresh(run, private, variables, attachment):
 def publish_paths(run, private, variables, attachment, composition, plan):
     """Prepare each runtime, then re-prove its binding immediately before use."""
     service = read_json(run / "mqtt-service.json")
+    variables = {**variables, "synthran_translation_context": translation_context(attachment, plan, variables)}
     for path in plan["paths"]:
         inventory = publisher_inventory(private, run, plan, attachment["deployment"], paths=[path])
         playbook("prepare.yml", run, private, variables, inventory=inventory)
@@ -115,6 +116,14 @@ def publish_paths(run, private, variables, attachment, composition, plan):
         if path not in build_reader_path_plan(executions, service)["paths"]:
             raise ValueError("reader UE/session binding changed during publication")
         write_json(run / f"execution-after-{key}.json", executions)
+
+
+def translation_context(attachment, plan, variables):
+    return {"operation_id": variables.get("synthran_operation_id"),
+            "deployment_hash": plan["deployment_hash"], "path_plan_hash": plan["path_plan_hash"],
+            "configuration_hash": attachment.get("configuration_hash"),
+            "core": variables.get("synthran_translation_core"),
+            "namespace": variables.get("synthran_translation_namespace")}
 
 
 def _execute(config, output):
@@ -182,7 +191,7 @@ def _execute(config, output):
                         service_output_path=run / "mqtt-service.json", plan_output_path=run / "reader-path-plan.json")
             publish_paths(run, private, variables, attachment, composition, plan)
             playbook("collect.yml", run, private, variables)
-            publishers, routes, translations = [], {}, {}
+            publishers, routes, translations, authorities = [], {}, {}, {}
             for path in plan["paths"]:
                 key = hashlib.sha256(path["path_id"].encode()).hexdigest()
                 publishers += read_jsonl(run / f"publisher-{key}.jsonl")
@@ -191,9 +200,11 @@ def _execute(config, output):
                 translation = run / f"translation-{key}.json"
                 if translation.is_file():
                     translations[path["path_id"]] = read_json(translation)
+                    authorities[path["path_id"]] = read_json(run / f"translation-authority-{key}.json")
             report = attest_delivery(plan, read_events(run / "model/events.jsonl"), publishers,
                                      read_jsonl(run / "broker.jsonl"), (run / "mqtt-connections.log").read_text(),
-                                     routes, translations)
+                                     routes, translations, translation_authorities=authorities,
+                                     translation_context=translation_context(attachment, plan, variables))
             write_json(run / "delivery-evidence.json", report)
             cleanup_ok = True
         except BaseException as exc:

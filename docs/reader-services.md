@@ -61,6 +61,7 @@ claim verified cellular delivery.
 | `route-*.json`, `route-after-*.json` | Selected-interface lookup, rules, addresses and counters |
 | `publisher-*.jsonl` | Actual publisher socket and per-event attempts |
 | `translation-*.json` | Exact active-socket UPF conntrack original/reply tuple for masqueraded Open5GS/free5GC paths |
+| `translation-authority-*.json` | Operation/deployment authority and UPF pod/container identities pinned before publication |
 | `mqtt-connections.log`, `broker.jsonl` | Endpoint-observed connections and payload receipts |
 | `delivery-evidence.json` | Correlated application delivery; idle paths identified separately |
 | `route-cleanup-*.json`, `operation.json` | Compensating cleanup and final operation status |
@@ -112,6 +113,14 @@ Direct paths require the N6 endpoint to observe the selected PDU source address
 and port. Open5GS/free5GC paths with declared masquerade require an exact
 selected-UPF netfilter conntrack entry whose original tuple equals the publisher
 socket and whose reply destination equals the broker-observed client tuple.
+Before publication, the adapter checks the accepted cluster configuration and
+pins the selected UPF pod UIDs and container IDs in an independent authority
+artifact. Capture checks these identities again before and after reading the
+conntrack table. Schema-v2 translation evidence binds the authority hash, operation,
+deployment, path plan and publisher run/client IDs; the verifier checks the raw
+conntrack row, its hash, and capture time within the publisher session and within
+120 seconds of authority acquisition. Older unbound translation records are rejected.
+These hashes detect artifact corruption; they are not cryptographic signatures.
 Missing, ambiguous or inaccessible conntrack evidence fails closed; an arbitrary
 UPF, pod or management address is never accepted as a translation claim. This
 source-side contract still requires live qualification on the supported core

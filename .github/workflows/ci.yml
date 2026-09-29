@@ -93,7 +93,7 @@ jobs:
           ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/prepare.yml
           ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/recover.yml
 
-      - name: Run platform semantic tests
+      - name: Run platform semantics and actual publisher Ansible task regressions
         run: python -m unittest discover -s tests -v
 
       - name: Prove retired product zero reachability

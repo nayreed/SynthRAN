@@ -2,11 +2,12 @@
 
 import re
 from synthran.execution.authority import check_hash
+from synthran.execution.translation import validate_translation
 
 _CONNECTION = re.compile(r"New client connected from (\S+):(\d+) as (\S+) ")
 
 
-def _remote_source(path, session, observed_peers, translations):
+def _remote_source(path, session, observed_peers, translations, authority, context, ended_at):
     """Resolve direct or independently attested translated broker source identity."""
 
     if not observed_peers:
@@ -18,10 +19,7 @@ def _remote_source(path, session, observed_peers, translations):
     translation = (translations or {}).get(path["path_id"])
     if not isinstance(translation, dict):
         raise ValueError("translated N6 source has no independent UPF translation evidence")
-    if translation.get("schema_version") != 1 or translation.get("kind") != "netfilter_conntrack":
-        raise ValueError("unsupported UPF translation evidence")
-    if translation.get("path_id") != path["path_id"]:
-        raise ValueError("UPF translation evidence belongs to another reader path")
+    validate_translation(translation, authority, context, path, session, ended_at)
 
     original = translation.get("original")
     reply = translation.get("reply")
@@ -40,10 +38,15 @@ def _remote_source(path, session, observed_peers, translations):
     return translated, "netfilter_conntrack"
 
 
-def attest_delivery(plan, events, publishers, receipts, connections, routes, translations=None):
+def attest_delivery(plan, events, publishers, receipts, connections, routes, translations=None,
+                    *, translation_authorities=None, translation_context=None):
     """Reject incomplete lineage; local source binding alone is never acceptance."""
 
     check_hash(plan, "path_plan_hash")
+    if translation_context is not None:
+        for field in ("deployment_hash", "path_plan_hash"):
+            if translation_context.get(field) != plan[field]:
+                raise ValueError("translation context differs from selected path plan")
     path_by_reader = {}
     for path in plan["paths"]:
         for reader in path["reader_ids"]:
@@ -51,6 +54,7 @@ def attest_delivery(plan, events, publishers, receipts, connections, routes, tra
                 raise ValueError("reader has ambiguous service paths")
             path_by_reader[reader] = path
     sessions = {}
+    session_ends = {}
     published = {}
     for row in publishers:
         if row.get("record_type") == "session":
@@ -63,6 +67,10 @@ def attest_delivery(plan, events, publishers, receipts, connections, routes, tra
             published[row["event_id"]] = row
         elif row.get("record_type") == "session_failure":
             raise ValueError("publisher failed")
+        elif row.get("record_type") == "session_end":
+            if row["run_id"] in session_ends:
+                raise ValueError("duplicate publisher session end")
+            session_ends[row["run_id"]] = row.get("ended_utc")
     peers = {}
     for match in _CONNECTION.finditer(connections):
         address, port, client = match.groups()
@@ -88,7 +96,9 @@ def attest_delivery(plan, events, publishers, receipts, connections, routes, tra
                 or session.get("socket_peer") != [path["destination"]["address"], path["destination"]["port"]]):
             raise ValueError("publisher socket does not match the selected path")
         remote_source, translation_kind = _remote_source(
-            path, session, peers.get(session.get("client_id"), []), translations
+            path, session, peers.get(session.get("client_id"), []), translations,
+            (translation_authorities or {}).get(path_id), translation_context,
+            session_ends.get(session.get("run_id"))
         )
         evidence = routes.get(path_id, {})
         if evidence.get("path") != path or evidence.get("status") != "active":
@@ -113,6 +123,8 @@ def attest_delivery(plan, events, publishers, receipts, connections, routes, tra
                         "session_ref": path["session_ref"], "path_id": path_id,
                         "client_id": session["client_id"], "publisher_source": source,
                         "remote_source": remote_source, "translation_kind": translation_kind,
+                        "translation_hash": translations[path_id]["translation_hash"]
+                        if translation_kind == "netfilter_conntrack" else None,
                         "payload_sha256": event["payload_sha256"], "receipt_count": len(matches)})
     return {"schema_version": 1, "status": "verified-delivery",
             "path_plan_hash": plan["path_plan_hash"], "deployment_hash": plan["deployment_hash"],

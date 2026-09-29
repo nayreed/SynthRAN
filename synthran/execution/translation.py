@@ -10,6 +10,7 @@ import json
 import re
 import subprocess
 from typing import Any
+from pathlib import Path
 
 _FIELDS = re.compile(r"\b(src|dst|sport|dport)=([^\s]+)")
 _ORDER = ("src", "dst", "sport", "dport")
@@ -50,7 +51,7 @@ def matching_translations(lines, source, destination):
     for line in lines:
         parsed = parse_conntrack_line(line)
         if parsed and parsed["original"]["source"] == source and parsed["original"]["destination"] == destination:
-            matches.append({**parsed, "line_sha256": hashlib.sha256(line.encode()).hexdigest()})
+            matches.append({**parsed, "line": line, "line_sha256": hashlib.sha256(line.encode()).hexdigest()})
     return matches
 
 
@@ -78,83 +79,171 @@ def _upf_pods(core: str, document: dict[str, Any]) -> list[dict[str, Any]]:
     return selected
 
 
-def attest(core, namespace, path_id, source, destination, *, kubectl="kubectl"):
-    """Find exactly one accepted-core conntrack entry for the selected flow."""
+def seal(document, field):
+    document[field] = "sha256:" + hashlib.sha256(json.dumps(
+        {key: value for key, value in document.items() if key != field},
+        sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    ).encode()).hexdigest()
+    return document
 
-    if core not in {"open5gs", "free5gc"}:
-        raise ValueError("conntrack translation attestation is only defined for declared NAT cores")
-    source = [str(ipaddress.ip_address(source[0])), int(source[1])]
-    destination = [str(ipaddress.ip_address(destination[0])), int(destination[1])]
-    pods_result = _run([kubectl, "get", "pods", "-n", namespace, "-o", "json"])
-    if pods_result.returncode:
-        raise RuntimeError("cannot inspect core pods: " + (pods_result.stderr or pods_result.stdout).strip())
-    document = json.loads(pods_result.stdout)
-    pods = _upf_pods(core, document)
+
+def check_seal(document, field):
+    unsigned = {key: value for key, value in document.items() if key != field}
+    if document.get(field) != seal(unsigned, field)[field]:
+        raise ValueError(f"{field} integrity check failed")
+
+
+def timestamp(value):
+    try:
+        result = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if result.tzinfo is None:
+            raise ValueError("timezone missing")
+        return result
+    except (TypeError, ValueError, AttributeError) as exc:
+        raise ValueError("invalid translation timestamp") from exc
+
+
+def _json(argv):
+    result = _run(argv)
+    if result.returncode:
+        raise RuntimeError("cannot read selected core runtime: " + result.stderr.strip())
+    return json.loads(result.stdout)
+
+
+def _check_cluster(context, kubectl):
+    record = _json([kubectl, "get", "configmap", "synthran-deployment-identity",
+                    "-n", context["namespace"], "-o", "json"])
+    manifest = json.loads(record.get("data", {}).get("manifest.json", "{}"))
+    if manifest.get("configuration_hash") != context["configuration_hash"]:
+        raise ValueError("UPF cluster differs from the accepted configuration")
+
+
+def _identity(pod):
+    metadata = pod.get("metadata", {})
+    statuses = pod.get("status", {}).get("containerStatuses", [])
+    containers = [{"name": row["name"], "container_id": row["containerID"]}
+                  for row in statuses if row.get("ready") is True
+                  and row.get("state", {}).get("running") is not None and row.get("containerID")]
+    if not metadata.get("uid") or not containers:
+        raise ValueError("selected UPF has no ready, pinned runtime identity")
+    return {"pod": metadata["name"], "pod_uid": metadata["uid"], "containers": containers}
+
+
+def prepare(context, path_id, *, kubectl="kubectl"):
+    """Pin the UPF incarnations independently, before starting the publisher."""
+    fields = ("operation_id", "deployment_hash", "configuration_hash", "path_plan_hash", "core", "namespace")
+    if any(not isinstance(context.get(key), str) or not context[key] for key in fields):
+        raise ValueError("translation context is incomplete")
+    if context["core"] not in {"open5gs", "free5gc"}:
+        raise ValueError("unsupported translation core")
+    _check_cluster(context, kubectl)
+    pods = _upf_pods(context["core"], _json([
+        kubectl, "get", "pods", "-n", context["namespace"], "-o", "json"]))
     if not pods:
         raise ValueError("no running selected-core UPF pod is visible")
+    return seal({"schema_version": 1, **context, "path_id": path_id,
+                 "pods": [_identity(pod) for pod in pods],
+                 "observed_at": dt.datetime.now(dt.timezone.utc).isoformat()}, "authority_hash")
 
+
+def attest(authority, session, *, kubectl="kubectl"):
+    """Read exactly the pinned UPF namespaces during this publisher session."""
+    check_seal(authority, "authority_hash")
+    if authority.get("schema_version") != 1 or not authority.get("pods"):
+        raise ValueError("unsupported or empty UPF authority")
+    observed = timestamp(authority.get("observed_at"))
+    if not 0 <= (dt.datetime.now(dt.timezone.utc) - observed).total_seconds() <= 120:
+        raise ValueError("UPF authority is stale or in the future")
+    if (session.get("path_id") != authority["path_id"]
+            or not session.get("run_id") or not session.get("client_id")):
+        raise ValueError("publisher session differs from UPF authority")
+    _check_cluster(authority, kubectl)
     matches = []
-    probe_errors = []
-    for pod in pods:
-        name = str((pod.get("metadata", {}) or {}).get("name", ""))
-        # All regular containers in one pod share the same network namespace.
-        # Probe until one container can expose that namespace's conntrack table,
-        # then stop to avoid counting one flow once per sidecar.
-        for container in (pod.get("spec", {}) or {}).get("containers", []) or []:
-            cname = str(container.get("name", ""))
-            result = _run([
-                kubectl, "exec", "-n", namespace, name, "-c", cname, "--",
-                "sh", "-c",
-                "cat /proc/net/nf_conntrack 2>/dev/null || cat /proc/net/ip_conntrack 2>/dev/null",
-            ])
+    for expected in authority["pods"]:
+        command = [kubectl, "get", "pod", "-n", authority["namespace"], expected["pod"], "-o", "json"]
+        if _identity(_json(command)) != expected:
+            raise ValueError("selected UPF incarnation changed before capture")
+        readable = False
+        for container in expected["containers"]:
+            result = _run([kubectl, "exec", "-n", authority["namespace"], expected["pod"],
+                           "-c", container["name"], "--", "sh", "-c",
+                           "cat /proc/net/nf_conntrack 2>/dev/null || cat /proc/net/ip_conntrack 2>/dev/null"])
             if result.returncode:
-                probe_errors.append({"pod": name, "container": cname, "returncode": result.returncode})
                 continue
-            for match in matching_translations(result.stdout.splitlines(), source, destination):
-                matches.append({"pod": name, "container": cname, **match})
+            readable = True
+            for match in matching_translations(result.stdout.splitlines(), session["socket_source"], session["socket_peer"]):
+                matches.append({"pod": expected["pod"], "pod_uid": expected["pod_uid"],
+                                "container": container["name"], "container_id": container["container_id"], **match})
             break
-
+        if not readable:
+            raise ValueError("selected UPF conntrack view is unavailable")
+        if _identity(_json(command)) != expected:
+            raise ValueError("selected UPF incarnation changed during capture")
+    _check_cluster(authority, kubectl)
     if len(matches) != 1:
-        detail = "none" if not matches else str(len(matches))
-        raise ValueError(
-            f"expected exactly one UPF conntrack translation for the selected socket, found {detail}; "
-            f"probes_failed={len(probe_errors)}"
-        )
-    match = matches[0]
-    return {
-        "schema_version": 1,
-        "kind": "netfilter_conntrack",
-        "core": core,
-        "namespace": namespace,
-        "path_id": path_id,
-        "pod": match["pod"],
-        "container": match["container"],
-        "original": match["original"],
-        "reply": match["reply"],
-        "line_sha256": match["line_sha256"],
-        "observed_at": dt.datetime.now(dt.timezone.utc).isoformat(),
-    }
+        raise ValueError(f"expected exactly one UPF conntrack translation, found {len(matches)}")
+    return seal({"schema_version": 2, "kind": "netfilter_conntrack",
+                 **{key: authority[key] for key in ("operation_id", "deployment_hash", "configuration_hash",
+                    "path_plan_hash", "core", "namespace", "path_id", "authority_hash")},
+                 "run_id": session["run_id"], "client_id": session["client_id"], **matches[0],
+                 "observed_at": dt.datetime.now(dt.timezone.utc).isoformat()}, "translation_hash")
+
+
+def validate_translation(record, authority, context, path, session, ended_at):
+    """Validate retained evidence against independent operation/session authority."""
+    if not isinstance(authority, dict) or not isinstance(context, dict):
+        raise ValueError("translation lacks independent operation authority")
+    check_seal(authority, "authority_hash")
+    check_seal(record, "translation_hash")
+    if authority.get("schema_version") != 1 or not authority.get("pods"):
+        raise ValueError("unsupported or empty UPF authority")
+    if record.get("schema_version") != 2 or record.get("kind") != "netfilter_conntrack":
+        raise ValueError("unsupported UPF translation evidence")
+    for field in ("operation_id", "deployment_hash", "configuration_hash", "path_plan_hash", "core", "namespace"):
+        if not context.get(field) or authority.get(field) != context[field] or record.get(field) != context[field]:
+            raise ValueError(f"translation {field} differs from operation authority")
+    if (record.get("authority_hash") != authority["authority_hash"]
+            or authority.get("path_id") != path["path_id"] or record.get("path_id") != path["path_id"]):
+        raise ValueError("translation belongs to another path authority")
+    for field in ("run_id", "client_id"):
+        if not session.get(field) or record.get(field) != session[field]:
+            raise ValueError("translation belongs to another publisher session")
+    expected = [pod for pod in authority["pods"] if pod["pod"] == record.get("pod")
+                and pod["pod_uid"] == record.get("pod_uid")]
+    if len(expected) != 1 or {"name": record.get("container"), "container_id": record.get("container_id")} not in expected[0]["containers"]:
+        raise ValueError("translation came from an unpinned UPF runtime")
+    captured = timestamp(record.get("observed_at"))
+    age = (captured - timestamp(authority.get("observed_at"))).total_seconds()
+    try:
+        started = dt.datetime.fromtimestamp(session["anchor_epoch_ns"] / 1e9, dt.timezone.utc)
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("publisher session has no valid start timestamp") from exc
+    if not 0 <= age <= 120 or not started <= captured <= timestamp(ended_at):
+        raise ValueError("translation was not captured during this publisher session")
+    line = record.get("line")
+    if not isinstance(line, str) or hashlib.sha256(line.encode()).hexdigest() != record.get("line_sha256"):
+        raise ValueError("conntrack row integrity check failed")
+    parsed = parse_conntrack_line(line)
+    if parsed is None or any(parsed[key] != record.get(key) for key in ("original", "reply")):
+        raise ValueError("translation tuples differ from retained conntrack row")
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("--core", required=True, choices=("open5gs", "free5gc"))
-    parser.add_argument("--namespace", required=True)
-    parser.add_argument("--path-id", required=True)
-    parser.add_argument("--source-address", required=True)
-    parser.add_argument("--source-port", required=True, type=int)
-    parser.add_argument("--destination-address", required=True)
-    parser.add_argument("--destination-port", required=True, type=int)
-    parser.add_argument("--kubectl", default="kubectl")
+    sub = parser.add_subparsers(dest="action", required=True)
+    preparation = sub.add_parser("prepare")
+    preparation.add_argument("--context-json", required=True)
+    preparation.add_argument("--path-id", required=True)
+    capture = sub.add_parser("attest")
+    capture.add_argument("--authority", required=True)
+    capture.add_argument("--session-json", required=True)
+    for command in (preparation, capture):
+        command.add_argument("--kubectl", default="kubectl")
     args = parser.parse_args(argv)
-    result = attest(
-        args.core,
-        args.namespace,
-        args.path_id,
-        [args.source_address, args.source_port],
-        [args.destination_address, args.destination_port],
-        kubectl=args.kubectl,
-    )
+    if args.action == "prepare":
+        result = prepare(json.loads(args.context_json), args.path_id, kubectl=args.kubectl)
+    else:
+        result = attest(json.loads(Path(args.authority).read_text()), json.loads(args.session_json), kubectl=args.kubectl)
     print(json.dumps(result, sort_keys=True))
 
 

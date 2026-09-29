@@ -14,7 +14,7 @@ from synthran.execution.authority import require_fresh
 from synthran.execution.evidence import attest_delivery
 from synthran.execution.path import build_reader_path_plan
 from synthran.execution.route import RouteBinding
-from synthran.execution.translation import parse_conntrack_line, matching_translations
+from synthran.execution.translation import parse_conntrack_line, matching_translations, seal
 from tools.check_reader_path_plan import executions, service
 
 
@@ -103,56 +103,78 @@ class EvidenceTests(unittest.TestCase):
 
 
     def test_attested_nat_translation_is_correlated(self):
-        values = fixture()
-        plan, _, publishers, _, _, _ = values
-        path = plan["paths"][0]
-        source = publishers[0]["socket_source"]
-        translated = ["10.244.1.7", source[1]]
-        values[4] = f"New client connected from {translated[0]}:{translated[1]} as sr-client (p2, c1, k60)."
-        translations = {
-            path["path_id"]: {
-                "schema_version": 1,
-                "kind": "netfilter_conntrack",
-                "path_id": path["path_id"],
-                "core": "open5gs",
-                "namespace": "open5gs",
-                "pod": "upf1",
-                "container": "upf",
-                "original": {"source": source, "destination": publishers[0]["socket_peer"]},
-                "reply": {"source": publishers[0]["socket_peer"], "destination": translated},
-            }
-        }
-        result = attest_delivery(*values, translations)
-        self.assertEqual(result["lineage"][0]["publisher_source"], source)
-        self.assertEqual(result["lineage"][0]["remote_source"], translated)
+        values, record, authority, context = nat_fixture()
+        path_id = values[0]["paths"][0]["path_id"]
+        result = attest_delivery(*values, {path_id: record},
+            translation_authorities={path_id: authority}, translation_context=context)
         self.assertEqual(result["lineage"][0]["translation_kind"], "netfilter_conntrack")
+        self.assertEqual(result["lineage"][0]["remote_source"], ["10.244.1.7", 45123])
 
-    def test_nat_translation_tampering_fails_closed(self):
-        values = fixture()
-        path = values[0]["paths"][0]
-        source = values[2][0]["socket_source"]
-        translated = ["10.244.1.7", source[1]]
-        values[4] = f"New client connected from {translated[0]}:{translated[1]} as sr-client (p2, c1, k60)."
-        base = {
-            "schema_version": 1,
-            "kind": "netfilter_conntrack",
-            "path_id": path["path_id"],
-            "original": {"source": source, "destination": values[2][0]["socket_peer"]},
-            "reply": {"source": values[2][0]["socket_peer"], "destination": translated},
-        }
-        for label in ("missing", "source", "destination", "translated", "path"):
-            with self.subTest(label=label):
-                translations = {} if label == "missing" else {path["path_id"]: copy.deepcopy(base)}
-                if label == "source":
-                    translations[path["path_id"]]["original"]["source"][0] = "192.0.2.9"
-                elif label == "destination":
-                    translations[path["path_id"]]["original"]["destination"][1] += 1
-                elif label == "translated":
-                    translations[path["path_id"]]["reply"]["destination"][0] = "192.0.2.10"
-                elif label == "path":
-                    translations[path["path_id"]]["path_id"] = "wrong"
+    def test_nat_translation_provenance_fails_closed_even_with_recomputed_hash(self):
+        for field, value in (("observed_at", "2000-01-01T00:00:00Z"),
+                             ("observed_at", "2026-09-29T12:04:00+00:00"),
+                             ("core", "free5gc"), ("namespace", "other"), ("pod", "other"),
+                             ("pod_uid", "replacement"), ("container", "sidecar"),
+                             ("container_id", "replacement"), ("run_id", "older"),
+                             ("client_id", "other"), ("operation_id", "older"),
+                             ("deployment_hash", "other"), ("configuration_hash", "other"),
+                             ("path_plan_hash", "other"), ("authority_hash", "other"),
+                             ("line_sha256", "invalid"), ("line", "invalid")):
+            with self.subTest(field=field, value=value):
+                values, record, authority, context = nat_fixture()
+                record[field] = value
+                record.pop("translation_hash")
+                seal(record, "translation_hash")
+                path_id = values[0]["paths"][0]["path_id"]
                 with self.assertRaises(ValueError):
-                    attest_delivery(*values, translations)
+                    attest_delivery(*values, {path_id: record},
+                        translation_authorities={path_id: authority}, translation_context=context)
+
+    def test_nat_requires_independent_authority_and_intact_evidence(self):
+        for change in ("missing-authority", "missing-context", "missing-end", "record-hash", "authority-hash", "raw-tuple"):
+            with self.subTest(change=change):
+                values, record, authority, context = nat_fixture()
+                path_id = values[0]["paths"][0]["path_id"]
+                authorities = {path_id: authority}
+                if change == "missing-authority": authorities = {}
+                if change == "missing-context": context = None
+                if change == "missing-end": values[2].pop()
+                if change == "record-hash": record["translation_hash"] = "wrong"
+                if change == "authority-hash": authority["authority_hash"] = "wrong"
+                if change == "raw-tuple":
+                    record["original"]["source"][0] = "192.0.2.9"
+                    record.pop("translation_hash")
+                    seal(record, "translation_hash")
+                with self.assertRaises(ValueError):
+                    attest_delivery(*values, {path_id: record},
+                        translation_authorities=authorities, translation_context=context)
+
+
+def nat_fixture():
+    values = fixture()
+    plan = values[0]; path = plan["paths"][0]; session = values[2][0]
+    epoch = datetime(2026, 9, 29, 12, tzinfo=timezone.utc)
+    session["anchor_epoch_ns"] = int(epoch.timestamp() * 1e9)
+    values[2].append({"record_type": "session_end", "run_id": session["run_id"],
+                      "ended_utc": (epoch + timedelta(seconds=60)).isoformat()})
+    values[4] = "New client connected from 10.244.1.7:45123 as sr-client (p2, c1, k60)."
+    context = {"core": "open5gs", "namespace": "open5gs", "operation_id": "op-1",
+               "configuration_hash": "sha256:config", "deployment_hash": plan["deployment_hash"],
+               "path_plan_hash": plan["path_plan_hash"]}
+    authority = seal({"schema_version": 1, **context, "path_id": path["path_id"],
+                      "observed_at": (epoch - timedelta(seconds=10)).isoformat(),
+                      "pods": [{"pod": "upf1", "pod_uid": "pod-uid",
+                                "containers": [{"name": "upf", "container_id": "containerd://test"}]}]}, "authority_hash")
+    destination = session["socket_peer"][0]
+    line = (f"ipv4 2 tcp 6 431999 ESTABLISHED src=12.1.1.11 dst={destination} sport=45123 dport=1883 "
+            f"src={destination} dst=10.244.1.7 sport=1883 dport=45123 [ASSURED] mark=0 use=1")
+    record = seal({"schema_version": 2, "kind": "netfilter_conntrack", **context,
+                   "path_id": path["path_id"], "authority_hash": authority["authority_hash"],
+                   "run_id": session["run_id"], "client_id": session["client_id"],
+                   "pod": "upf1", "pod_uid": "pod-uid", "container": "upf", "container_id": "containerd://test",
+                   "observed_at": (epoch + timedelta(seconds=5)).isoformat(),
+                   **matching_translations([line], session["socket_source"], session["socket_peer"])[0]}, "translation_hash")
+    return values, record, authority, context
 
 
 class TranslationTests(unittest.TestCase):
