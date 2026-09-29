@@ -138,7 +138,9 @@ def _execute(config, output):
         variables = {"run_dir": str(run), "synthran_operation_id": operation,
                      "synthran_source_root": str(ROOT), "synthran_mqtt_service_id": "mqtt-" + operation,
                      "synthran_translation_core": str(attachment["deployment"].get("core", "")).lower(),
-                     "synthran_translation_namespace": attachment["deployment"]["topology"]["namespace"],
+                     "synthran_translation_namespace": str(
+                         attachment["deployment"].get("topology", {}).get("namespace", "")
+                     ),
                      "mqtt_qos": scenario["mqtt"].get("qos", 1),
                      "mqtt_drain_seconds": scenario["mqtt"].get("drain_seconds", 60)}
         service_started = False
