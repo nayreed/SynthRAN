@@ -56,6 +56,18 @@ def build_reader_path_plan(
         raise ValueError("service endpoint belongs to another reader composition")
     execution_hash = executions.get("execution_hash")
     service_hash = service.get("service_hash")
+    unsigned_executions = {
+        key: value for key, value in executions.items() if key != "execution_hash"
+    }
+    if execution_hash != content_hash(unsigned_executions):
+        raise ValueError("live reader execution graph failed its integrity check")
+    unsigned_service = {
+        key: value
+        for key, value in service.items()
+        if key not in {"service_hash", "observed_at"}
+    }
+    if service_hash != content_hash(unsigned_service):
+        raise ValueError("sealed service endpoint failed its integrity check")
     if not isinstance(execution_hash, str) or not execution_hash:
         raise ValueError("live reader execution graph has no execution_hash")
     if not isinstance(service_hash, str) or not service_hash:
