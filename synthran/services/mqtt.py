@@ -119,6 +119,14 @@ def seal_mqtt_service_endpoint(
         address = str(ipaddress.ip_address(resolved_address))
     except ValueError as exc:
         raise ValueError("resolved MQTT service endpoint must be an IP address") from exc
+    if ipaddress.ip_address(address).version != 4:
+        raise ValueError("MQTT service adapter currently requires IPv4")
+    try:
+        requested_ip = ipaddress.ip_address(intent.get("requested_endpoint"))
+    except ValueError:
+        requested_ip = None  # A hostname is resolved and checked on the service host.
+    if requested_ip is not None and str(requested_ip) != address:
+        raise ValueError("resolved MQTT address differs from the requested endpoint")
     normalized_local: set[str] = set()
     for candidate in local_addresses:
         try:

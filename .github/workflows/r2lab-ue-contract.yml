@@ -44,7 +44,7 @@ jobs:
         run: >-
           python -m compileall -q
           tools/check_r2lab_ue_lifecycle_contract.py
-          tools/check_r2lab_experiment_reuse_contract.py
+          tools/check_reader_service_contract.py
           deployment/scripts/probe_r2lab_ue.py
           synthran/deployment_state.py
           synthran/profile_validation.py
@@ -74,8 +74,8 @@ jobs:
           python tools/check_r2lab_ue_lifecycle_contract.py
           --reference "$SYNTHRAN_REFERENCE_ROOT"
 
-      - name: Validate read-only experiment reuse of accepted R2Lab UEs
-        run: python tools/check_r2lab_experiment_reuse_contract.py
+      - name: Validate reader service routing and evidence
+        run: python -m unittest discover -s tests -p test_reader_service.py -v
 
       - name: Syntax-check R2Lab UE lifecycle playbooks
         env:

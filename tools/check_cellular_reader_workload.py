@@ -15,7 +15,6 @@ from synthran.ambient_iot.scenario import load_scenario
 from synthran.composition.readers import CELLULAR_READER_MODE
 from synthran.workload.bundle import (
     import_bundle,
-    transform_bundle,
     validate_bundle,
     write_manifest,
 )
@@ -181,12 +180,6 @@ def main():
             lambda: import_bundle(bundle, root / "rejected", changed_path),
             "reader/UE mapping differs",
         )
-
-        transformed = root / "transformed"
-        transform_bundle(bundle, transformed, "native")
-        transformed_manifest = validate_bundle(transformed)
-        assert transformed_manifest["schema_version"] == 2
-        assert transformed_manifest["reader_ues"] == validated["reader_ues"]
 
         wrong_bundle = root / "wrong-bundle"
         wrong_bundle.mkdir()

@@ -28,11 +28,9 @@ def main() -> None:
     parser.add_argument("--alias", default=os.getenv("SYNTHRAN_ARCHIVE_ALIAS"))
     parser.add_argument("--bucket", default=os.getenv("SYNTHRAN_ARCHIVE_BUCKET"))
     parser.add_argument("--prefix", default=os.getenv("SYNTHRAN_ARCHIVE_PREFIX"))
-    parser.add_argument("--experiment")
-    parser.add_argument("--campaign-id")
+    parser.add_argument("--collection-id", required=True)
     parser.add_argument("--source-revision")
     parser.add_argument("--remote-suffix", default="result")
-    parser.add_argument("--allow-incomplete", action="store_true")
     args = parser.parse_args()
 
     root = args.path.expanduser().resolve()
@@ -44,21 +42,7 @@ def main() -> None:
             "(or set SYNTHRAN_ARCHIVE_ALIAS/BUCKET/PREFIX)"
         )
 
-    campaign_path = root / "campaign.json"
-    campaign = {}
-    if campaign_path.is_file():
-        campaign = json.loads(campaign_path.read_text(encoding="utf-8"))
-        if campaign.get("status") not in {None, "complete"} and not args.allow_incomplete:
-            parser.error("campaign is not complete; use --allow-incomplete only for an intentional checkpoint")
-    experiment = args.experiment or campaign.get("experiment")
-    campaign_id = args.campaign_id or campaign.get("campaign_id") or root.name
-    source_revision = (
-        args.source_revision
-        or campaign.get("source_revision")
-        or _git_revision()
-    )
-    if not experiment:
-        parser.error("--experiment is required when campaign.json does not provide it")
+    source_revision = args.source_revision or _git_revision()
 
     result = archive_directory(
         root,
@@ -70,8 +54,7 @@ def main() -> None:
             "prefix": args.prefix,
             "remote_verify": True,
         },
-        experiment=str(experiment),
-        campaign_id=str(campaign_id),
+        collection_id=args.collection_id,
         archive_kind="result-directory",
         archive_id=root.name,
         phase="post-run",

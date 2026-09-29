@@ -560,6 +560,8 @@ def _validate_candidate(
         "dnn": ue["dnn"],
         "namespace": candidate["namespace"],
         "pod": candidate["pod"],
+        "pod_uid": candidate.get("pod_uid"),
+        "pod_labels": candidate.get("pod_labels", {}),
         "container": candidate["container"],
         "interface": candidate["interface"],
         "address": candidate["address"],
@@ -807,6 +809,7 @@ def _candidate_from_runtime(
         "container": container,
         "interface": interface,
         "address": addresses[0],
+        "pod_uid": (pod.get("metadata", {}) or {}).get("uid"),
         "pod_labels": (pod.get("metadata", {}) or {}).get("labels", {}) or {},
     }
 

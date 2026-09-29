@@ -1,0 +1,68 @@
+---
+- name: Stop only this operation's publisher and preserve partial output
+  when: reader_runtime_ready | default(false)
+  block:
+    - name: Stop the exact staged publisher
+      ansible.builtin.command:
+        argv: "{{ reader_exec_prefix + [reader_python, '-m', 'synthran.workload.cleanup', '--marker', reader_runtime_directory ~ '/publisher.jsonl'] }}"
+      environment:
+        PYTHONPATH: "{{ reader_runtime_directory }}/source"
+      register: reader_stop
+      failed_when: false
+      changed_when: false
+
+    - name: Read selected publisher evidence
+      ansible.builtin.command:
+        argv: "{{ reader_exec_prefix + [reader_python, '-c', 'from pathlib import Path; p=Path(\"' ~ reader_runtime_directory ~ '/publisher.jsonl\"); print(p.read_text() if p.exists() else \"\", end=\"\")'] }}"
+      register: reader_partial
+      failed_when: false
+      changed_when: false
+
+    - name: Retain publisher evidence
+      ansible.builtin.copy:
+        content: "{{ reader_partial.stdout | default('') }}\n"
+        dest: "{{ run_dir }}/publisher-{{ reader_key }}.jsonl"
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+
+    - name: Remove only the selected runtime credential
+      ansible.builtin.command:
+        argv: "{{ reader_exec_prefix + [reader_python, '-c', 'from pathlib import Path; Path(\"' ~ reader_runtime_directory ~ '/password\").unlink(missing_ok=True)'] }}"
+      register: reader_credential_cleanup
+      failed_when: false
+
+    - name: Require publisher shutdown and credential cleanup
+      ansible.builtin.assert:
+        that:
+          - reader_stop.rc == 0
+          - reader_credential_cleanup.rc == 0
+        fail_msg: Reader cleanup is incomplete; preserve this operation for recovery.
+
+- name: Inspect the operation-owned routing journal
+  ansible.builtin.stat:
+    path: "{{ reader_directory }}/route.json"
+  register: reader_route_file
+
+- name: Restore only routes acquired by this path
+  ansible.builtin.command:
+    argv: [python3, "{{ reader_directory }}/route.py", cleanup, --path, "{{ reader_directory }}/path.json", --journal, "{{ reader_directory }}/route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
+  when: reader_route_file.stat.exists
+  register: reader_route_cleanup
+
+- name: Retain routing cleanup evidence
+  ansible.builtin.copy:
+    content: "{{ reader_route_cleanup.stdout }}\n"
+    dest: "{{ run_dir }}/route-cleanup-{{ reader_key }}.json"
+    mode: '0600'
+  delegate_to: localhost
+  become: false
+  when: reader_route_file.stat.exists
+
+- name: Stop the operation-owned software runtime
+  ansible.builtin.command:
+    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", exec, -n, "{{ reader_location.namespace }}", "{{ reader_location.pod }}", -c, "{{ reader_container }}", --, sh, -c, 'kill -TERM 1']
+  when:
+    - reader_software
+    - reader_runtime_created | default(false)
+  changed_when: true

@@ -1,0 +1,14 @@
+---
+- name: Recover exact retained reader paths
+  hosts: reader_hosts
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Recover one selected path
+      ansible.builtin.include_role:
+        name: reader_service
+        tasks_from: recover.yml
+      loop: "{{ synthran_reader_paths }}"
+      loop_control:
+        loop_var: reader_path
+        label: "{{ reader_path.ue_device }}"

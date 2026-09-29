@@ -1,0 +1,44 @@
+---
+- ansible.builtin.include_tasks: identity.yml
+
+- name: Inspect physical reader runtime before recovery
+  ansible.builtin.stat:
+    path: "{{ reader_directory }}/venv/bin/python"
+  register: reader_physical_runtime
+  when: not reader_software
+
+- name: Resolve physical recovery context
+  ansible.builtin.set_fact:
+    reader_runtime_directory: "{{ reader_directory }}"
+    reader_exec_prefix: []
+    reader_python: "{{ reader_directory }}/venv/bin/python"
+    reader_runtime_ready: "{{ reader_physical_runtime.stat.exists }}"
+  when: not reader_software
+
+- name: Inspect exact software pod incarnation before recovery
+  ansible.builtin.command:
+    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", get, pod, -n, "{{ reader_location.namespace }}", "{{ reader_location.pod }}", -o, json]
+  register: reader_recovery_pod
+  changed_when: false
+  when: reader_software
+
+- name: Reject replaced software UE runtime
+  ansible.builtin.assert:
+    that: (reader_recovery_pod.stdout | from_json).metadata.uid == reader_location.pod_uid
+  when: reader_software
+
+- name: Resolve running owned software runtime
+  ansible.builtin.set_fact:
+    reader_recovery_status: "{{ (reader_recovery_pod.stdout | from_json).status.ephemeralContainerStatuses | default([]) | selectattr('name', 'equalto', reader_container) | list }}"
+    reader_runtime_directory: /opt/reader
+    reader_python: python3
+    reader_exec_prefix: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", exec, -n, "{{ reader_location.namespace }}", "{{ reader_location.pod }}", -c, "{{ reader_container }}", --, env, PYTHONPATH=/opt/reader/source]
+  when: reader_software
+
+- name: Bind software cleanup only to the live owned container
+  ansible.builtin.set_fact:
+    reader_runtime_ready: "{{ reader_recovery_status | length == 1 and reader_recovery_status[0].state.running is defined }}"
+    reader_runtime_created: "{{ reader_recovery_status | length == 1 and reader_recovery_status[0].state.running is defined }}"
+  when: reader_software
+
+- ansible.builtin.include_tasks: cleanup.yml

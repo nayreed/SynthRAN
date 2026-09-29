@@ -12,6 +12,12 @@ def _mqtt_auth_arguments(command) -> None:
 def parser():
     root = argparse.ArgumentParser(prog="synthran")
     commands = root.add_subparsers(dest="area", required=True)
+    reader = commands.add_parser("reader").add_subparsers(dest="command", required=True)
+    reader_run = reader.add_parser("run")
+    reader_run.add_argument("--config", required=True)
+    reader_run.add_argument("--output", required=True)
+    reader_cleanup = reader.add_parser("cleanup")
+    reader_cleanup.add_argument("--output", required=True)
     model = commands.add_parser("model").add_subparsers(dest="command", required=True)
     run = model.add_parser("run")
     run.add_argument("--config", required=True)
@@ -31,6 +37,8 @@ def parser():
     filtering = replay.add_mutually_exclusive_group()
     filtering.add_argument("--device")
     filtering.add_argument("--gateway")
+    filtering.add_argument("--reader", action="append")
+    replay.add_argument("--path-context")
     replay.add_argument("--max-inflight", type=int, default=20)
     replay.add_argument("--max-queued", type=int, default=10000)
     replay.add_argument("--drain-seconds", type=float, default=60)
@@ -43,14 +51,6 @@ def parser():
     collect.add_argument("--output", default="broker.jsonl")
     collect.add_argument("--ready-file")
     _mqtt_auth_arguments(collect)
-    transform = workload.add_parser("transform")
-    transform.add_argument("--source", required=True)
-    transform.add_argument("--output", required=True)
-    transform.add_argument(
-        "--variant", choices=("native", "gap_permutation", "periodic"), required=True
-    )
-    transform.add_argument("--seed", type=int, default=1)
-    transform.add_argument("--warmup-seconds", type=float, default=0)
     import_command = workload.add_parser("import")
     import_command.add_argument("--source", required=True)
     import_command.add_argument("--output", required=True)
@@ -72,7 +72,13 @@ def parser():
 
 def main(argv=None):
     args = parser().parse_args(argv)
-    if (args.area, args.command) == ("model", "run"):
+    if (args.area, args.command) == ("reader", "run"):
+        from .execution.runner import execute
+        print(execute(args.config, args.output))
+    elif (args.area, args.command) == ("reader", "cleanup"):
+        from .execution.runner import recover
+        print(recover(args.output))
+    elif (args.area, args.command) == ("model", "run"):
         from .workload.trace import generate
 
         print(generate(args.config, args.output))
@@ -90,6 +96,8 @@ def main(argv=None):
             args.device,
             args.bind_address,
             gateway=args.gateway,
+            reader_ids=args.reader,
+            path_context=json.loads(__import__("pathlib").Path(args.path_context).read_text()) if args.path_context else None,
             max_inflight=args.max_inflight,
             max_queued=args.max_queued,
             drain_seconds=args.drain_seconds,
@@ -108,14 +116,6 @@ def main(argv=None):
             args.ready_file,
             username=args.username,
             password_file=args.password_file,
-        )
-    elif (args.area, args.command) == ("workload", "transform"):
-        from .workload.bundle import transform_bundle
-
-        print(
-            transform_bundle(
-                args.source, args.output, args.variant, args.seed, args.warmup_seconds
-            )
         )
     elif (args.area, args.command) == ("workload", "import"):
         from .workload.bundle import import_bundle

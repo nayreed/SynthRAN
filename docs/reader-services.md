@@ -1,0 +1,102 @@
+# Cellular Ambient-IoT Reader service execution
+
+The supported platform entrypoint is `synthran reader run --config FILE --output NEW_DIR`
+(or `python -m synthran.cli` with the same arguments). Install the `model` and
+`deployment` extras first. This adapter performs a single workload replay against
+an already accepted deployment. It does not manage provider reservations, repair
+infrastructure, or choose a scientific design.
+
+## Preconditions and resolution
+
+The complete configuration contains deployment settings, the Ambient-IoT model,
+devices, MQTT settings and explicit `composition.cellular_readers.bindings`. Every
+modeled reader must have one explicit selected UE. Sharing a UE requires
+`allow_shared_ue: true`. Sensors in composition mode must not declare `gateway`.
+`mqtt.broker_address` is required and must resolve to exactly one local address on
+the declared broker host. An occupied endpoint causes service startup to fail;
+SynthRAN does not stop another broker to claim its port.
+
+The accepted deployment must retain its private Ansible inventory, configuration,
+subscriber/session identity and prerequisite evidence. A fresh live check is
+performed after service installation. Software UE bindings include their pod UID
+as well as namespace, pod, container, interface and PDU address; replacement of a
+pod under the same name is rejected. Physical bindings require verified modem and
+session identity. Generic offline bundle replay remains available but does not
+claim verified cellular delivery.
+
+## Execution and evidence
+
+1. Create a new local output directory and take the deployment's reader-service
+   claim. An unresolved earlier claim prevents a second service operation.
+2. Generate and validate the immutable workload; persist reader composition bound
+   to the accepted deployment hash.
+3. Create an operation-owned MQTT broker and collector, including independent
+   systemd units, credentials, listener configuration and connection/receipt logs.
+4. Refresh the accepted UE/session observation and resolve exact reader placement.
+5. Produce an integrity-checked path plan and stage each publisher in its selected
+   physical host or an operation-owned container in the software UE pod namespace.
+6. Verify the PDU address and route. If necessary, acquire an unused policy table
+   and priority, add one source+destination-specific rule and one destination route,
+   then verify the resulting route lookup. Existing routes are never replaced.
+7. Publish the selected readers' events with the selected PDU source, record the
+   actual socket tuple and unique MQTT client ID, and recheck the route afterwards.
+8. Correlate each event's reader, UE/session, publisher, broker-observed client
+   socket, MQTT topic, payload hash and remote receipt.
+9. Stop exact publishers, retain partial output, remove only acquired rules/routes,
+   remove private credentials and stop only operation-owned service units.
+
+| Artifact | Meaning |
+|---|---|
+| `model/ambient_iot/decoded-observations.jsonl` | Transport-neutral reader observations |
+| `resolved-cellular-readers.json` | Accepted reader/UE/session identity |
+| `resolved-reader-executions.json` | Fresh physical/software placement and PDU binding |
+| `mqtt-service.json` | Sealed declared endpoint |
+| `reader-path-plan.json` | Planned routes; never a delivery assertion |
+| `route-*.json`, `route-after-*.json` | Selected-interface lookup, rules, addresses and counters |
+| `publisher-*.jsonl` | Actual publisher socket and per-event attempts |
+| `mqtt-connections.log`, `broker.jsonl` | Endpoint-observed connections and payload receipts |
+| `delivery-evidence.json` | Correlated application delivery; idle paths identified separately |
+| `route-cleanup-*.json`, `operation.json` | Compensating cleanup and final operation status |
+| `failure.json`, `cleanup-failure.json` | Retained failure details |
+
+Output directories are private operational evidence and can contain subscriber
+identity and infrastructure details. Review/sanitize selected artifacts before
+sharing or archiving them. Cleanup retains remote logs and staging for diagnosis;
+Kubernetes also retains the terminated ephemeral-container specification until
+that UE pod is independently recreated by its backend lifecycle.
+
+## Failure and recovery
+
+Reader cleanup runs even if publication fails. It uses exact output arguments and
+Linux process descriptors to stop only the owned publisher. Each network mutation
+is journaled before and after acquisition. Cleanup compares current rules/routes
+with its acquired snapshot and deletes in reverse order. A changed rule, replaced
+pod, interrupted ambiguous command, unavailable host or unproved shutdown leaves
+the operation in recovery-required state.
+
+Retry exact cleanup against the same accepted deployment:
+
+```bash
+python -m synthran.cli reader cleanup --output results/reader-service-001
+```
+
+This command verifies the retained operation claim and path plan, recovers only
+those publishers/routes, and cleans up the declared MQTT service. It does not
+replay events or claim successful delivery. If it refuses an ambiguous ownership
+journal, inspect that journal and current backend state; do not clear claims or
+flush routing tables to bypass the check. Backend replacement or lost journals
+require operator investigation before another service operation.
+
+## Qualification boundary
+
+Local contract tests and Ansible parsing are not live testbed qualification.
+Before merge/live acceptance, validate a physical modem and a qualified software
+UE path, including wrong-route rejection and interrupted cleanup. No live
+qualification was performed during this migration's local implementation.
+
+The initial MQTT adapter requires the N6 endpoint to observe the selected PDU
+source address **and port**. Translated source paths fail closed: supporting NAT
+requires independent translation evidence, not an arbitrary expected management
+address. A path with no decoded events is reported idle; an entirely empty
+workload cannot establish delivery. This adapter makes no RF performance,
+one-way-delay, synchronization, statistical or cross-host clock accuracy claim.

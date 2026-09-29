@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from synthran.deployment_state import content_hash
+from synthran.execution.route import validate_path
 from synthran.services.mqtt import seal_mqtt_service_endpoint
 
 PATH_PLAN_SCHEMA_VERSION = 1
@@ -80,6 +81,8 @@ def build_reader_path_plan(
     readers = executions.get("readers")
     if not isinstance(readers, list) or not readers:
         raise ValueError("live reader execution graph has no readers")
+    seen_readers = set()
+    seen_sessions = {}
     for execution in readers:
         if not isinstance(execution, dict):
             raise ValueError("live reader execution entry must be a mapping")
@@ -127,6 +130,21 @@ def build_reader_path_plan(
         reader_id = execution.get("reader_id")
         if not isinstance(reader_id, str) or not reader_id:
             raise ValueError("live reader execution has no reader_id")
+        if reader_id in seen_readers:
+            raise ValueError("duplicate reader in live execution graph")
+        seen_readers.add(reader_id)
+        identity = (ue.get("device"), session.get("session_ref"))
+        if not all(isinstance(value, str) and value for value in identity):
+            raise ValueError("reader has incomplete UE/session identity")
+        if identity in seen_sessions and seen_sessions[identity] != encoded:
+            raise ValueError("one UE/session has conflicting execution bindings")
+        seen_sessions[identity] = encoded
+        validate_path(row)
+        port = row["destination"]["port"]
+        if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
+            raise ValueError("invalid service port")
+        if row["destination"]["protocol"] != "tcp":
+            raise ValueError("MQTT path requires TCP")
         row["reader_ids"].append(reader_id)
 
     document = {

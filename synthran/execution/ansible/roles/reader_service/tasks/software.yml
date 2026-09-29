@@ -1,0 +1,46 @@
+---
+- name: Create operation-owned publisher in selected UE network namespace
+  ansible.builtin.command:
+    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", debug, -n, "{{ reader_location.namespace }}", "pod/{{ reader_location.pod }}", "--container={{ reader_container }}", '--image=python:3.13.7-slim-bookworm@sha256:adafcc17694d715c905b4c7bebd96907a1fd5cf183395f0ebc4d3428bd22d92d', --, sleep, '86400']
+
+- name: Record runtime ownership
+  ansible.builtin.set_fact:
+    reader_runtime_created: true
+
+- name: Wait for selected runtime
+  ansible.builtin.command:
+    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", exec, -n, "{{ reader_location.namespace }}", "{{ reader_location.pod }}", -c, "{{ reader_container }}", --, python3, --version]
+  register: reader_ready
+  until: reader_ready.rc == 0
+  retries: 30
+  delay: 2
+  changed_when: false
+
+- name: Bind software publisher execution
+  ansible.builtin.set_fact:
+    reader_runtime_directory: /opt/reader
+    reader_python: python3
+    reader_exec_prefix: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", exec, -n, "{{ reader_location.namespace }}", "{{ reader_location.pod }}", -c, "{{ reader_container }}", --, env, PYTHONPATH=/opt/reader/source]
+
+- name: Stage publisher files on the control host
+  ansible.builtin.copy:
+    src: "{{ item.source }}"
+    dest: "{{ item.destination }}"
+    mode: preserve
+  loop:
+    - {source: "{{ run_dir }}/runtime/", destination: "{{ reader_directory }}/source/"}
+    - {source: "{{ run_dir }}/model/events.jsonl", destination: "{{ reader_directory }}/events.jsonl"}
+
+- name: Copy selected path and publisher into the isolated runtime
+  ansible.builtin.command:
+    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", cp, -n, "{{ reader_location.namespace }}", -c, "{{ reader_container }}", "{{ reader_directory }}/.", "{{ reader_location.pod }}:/opt/reader"]
+
+- name: Install exact MQTT dependency
+  ansible.builtin.command:
+    argv: "{{ reader_exec_prefix + ['python3', '-m', 'pip', 'install', '--disable-pip-version-check', '--no-input', 'paho-mqtt==2.1.0'] }}"
+
+- name: Install credential over stdin without a command-line secret
+  ansible.builtin.command:
+    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", exec, -i, -n, "{{ reader_location.namespace }}", "{{ reader_location.pod }}", -c, "{{ reader_container }}", --, sh, -c, 'umask 077; cat > /opt/reader/password']
+    stdin: "{{ mqtt_publisher_password }}"
+  no_log: true

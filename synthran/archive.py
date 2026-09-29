@@ -1,8 +1,8 @@
-"""Immutable S3 archival for validated SynthRAN experiment evidence.
+"""Immutable S3 archival for validated SynthRAN platform evidence.
 
 The scientific result and its archival state are deliberately separate. A
 validated local result is never rerun merely because object storage is
-unavailable: retrying the same experiment phase validates the existing result
+unavailable: retrying the same archive command validates the existing result
 and retries only this archival step.
 """
 
@@ -54,8 +54,8 @@ def _mc_binary() -> str:
     if fallback.is_file() and fallback.stat().st_mode & 0o111:
         return str(fallback)
     raise ArchiveError(
-        "MinIO client 'mc' is required for experiment archival. Configure the "
-        "declared S3 alias, then rerun the same experiment phase; validated "
+        "MinIO client 'mc' is required for platform archival. Configure the "
+        "declared S3 alias, then rerun the same archive command; validated "
         "scientific results will be reused rather than regenerated."
     )
 
@@ -131,14 +131,14 @@ def _safe_files(root: Path, selected: Iterable[Path] | None = None) -> list[Path
     return sorted(set(files))
 
 
-def _destination(settings: dict[str, Any], campaign_id: str, suffix: str) -> str:
+def _destination(settings: dict[str, Any], collection_id: str, suffix: str) -> str:
     alias = str(settings.get("alias", "")).strip("/")
     bucket = str(settings.get("bucket", "")).strip("/")
     prefix = str(settings.get("prefix", "")).strip("/")
     if not alias or not bucket or not prefix:
         raise ArchiveError("archive alias, bucket and prefix must be configured")
     suffix = suffix.strip("/")
-    return f"{alias}/{bucket}/{prefix}/{campaign_id}/{suffix}"
+    return f"{alias}/{bucket}/{prefix}/{collection_id}/{suffix}"
 
 
 def _status(path: Path, *, state: str, destination: str, error: str | None = None) -> None:
@@ -157,8 +157,7 @@ def archive_directory(
     evidence_root: str | Path,
     *,
     settings: dict[str, Any],
-    experiment: str,
-    campaign_id: str,
+    collection_id: str,
     archive_kind: str,
     archive_id: str,
     phase: str,
@@ -176,9 +175,9 @@ def archive_directory(
     if settings.get("backend") != "s3":
         raise ArchiveError(f"unsupported archive backend: {settings.get('backend')}")
     if not bool(settings.get("remote_verify", True)):
-        raise ArchiveError("experiment archival requires remote verification")
+        raise ArchiveError("platform archival requires remote verification")
 
-    destination = _destination(settings, campaign_id, remote_suffix)
+    destination = _destination(settings, collection_id, remote_suffix)
     status_path = root / "archive-status.json"
     try:
         selected = (
@@ -188,13 +187,11 @@ def archive_directory(
         )
         files = _safe_files(root, selected)
         manifest = {
-            "schema_version": 1,
-            "experiment": experiment,
-            "campaign_id": campaign_id,
+            "schema_version": 2,
+            "collection_id": collection_id,
             "archive_kind": archive_kind,
             "archive_id": archive_id,
             "phase": phase,
-            "scientific_status": "SUCCESS",
             "source_revision": source_revision,
             "destination": destination,
             "replay_evidence": "included_if_present",
@@ -250,61 +247,3 @@ def archive_directory(
         if isinstance(exc, ArchiveError):
             raise
         raise ArchiveError(message) from exc
-
-
-def archive_run(
-    run_root: str | Path,
-    *,
-    settings: dict[str, Any],
-    campaign: dict[str, Any],
-    phase: str,
-    run_id: str,
-) -> dict[str, Any]:
-    return archive_directory(
-        run_root,
-        settings=settings,
-        experiment=str(campaign["experiment"]),
-        campaign_id=str(campaign["campaign_id"]),
-        archive_kind="run",
-        archive_id=run_id,
-        phase=phase,
-        source_revision=str(campaign["source_revision"]),
-        remote_suffix=f"runs/{run_id}",
-    )
-
-
-def archive_campaign_snapshot(
-    campaign_root: str | Path,
-    *,
-    settings: dict[str, Any],
-    phase: str,
-    selected_files: Iterable[str | Path],
-) -> dict[str, Any]:
-    root = Path(campaign_root).resolve()
-    campaign = json.loads((root / "campaign.json").read_text(encoding="utf-8"))
-    snapshot_root = root / "archive-snapshots" / phase
-    if snapshot_root.exists() and (snapshot_root / "_ARCHIVED.json").is_file():
-        return json.loads((snapshot_root / "_ARCHIVED.json").read_text(encoding="utf-8"))
-    snapshot_root.mkdir(parents=True, exist_ok=True)
-    for relative in selected_files:
-        source = root / Path(relative)
-        if not source.is_file():
-            raise ArchiveError(f"campaign artifact is missing: {source}")
-        target = snapshot_root / Path(relative)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if target.exists():
-            if _sha256(target) != _sha256(source):
-                raise ArchiveError(f"campaign snapshot changed: {relative}")
-        else:
-            shutil.copyfile(source, target)
-    return archive_directory(
-        snapshot_root,
-        settings=settings,
-        experiment=str(campaign["experiment"]),
-        campaign_id=str(campaign["campaign_id"]),
-        archive_kind="campaign-snapshot",
-        archive_id=phase,
-        phase=phase,
-        source_revision=str(campaign["source_revision"]),
-        remote_suffix=f"snapshots/{phase}",
-    )

@@ -47,15 +47,15 @@ def _deployment_evidence(expected: str | Path) -> dict:
 
     run = Path(expected).parent.parent
     identity_path = run / "deployment-fingerprint.json"
-    evidence_path = run / "experiment-eligibility-evidence.json"
-    cluster_path = run / "experiment-eligibility-cluster.json"
-    decision_path = run / "experiment-eligible.json"
+    evidence_path = run / "service-readiness-evidence.json"
+    cluster_path = run / "service-readiness-cluster.json"
+    decision_path = run / "service-ready.json"
     required = (identity_path, evidence_path, cluster_path, decision_path)
     missing = [path.name for path in required if not path.is_file()]
     if missing:
         return {
             "verified": False,
-            "reason": "experiment eligibility evidence is incomplete: " + ", ".join(missing),
+            "reason": "service readiness evidence is incomplete: " + ", ".join(missing),
         }
 
     try:
@@ -67,7 +67,7 @@ def _deployment_evidence(expected: str | Path) -> dict:
     except (ValueError, json.JSONDecodeError, OSError) as exc:
         return {
             "verified": False,
-            "reason": f"experiment eligibility evidence is invalid: {exc}",
+            "reason": f"service readiness evidence is invalid: {exc}",
         }
 
     deployment = identity.get("deployment", {})
@@ -76,8 +76,8 @@ def _deployment_evidence(expected: str | Path) -> dict:
         deployment, bindings
     )
     decision_verified = (
-        decision.get("status") == "experiment-eligible"
-        and decision.get("experiment_eligible") is True
+        decision.get("status") == "service-ready"
+        and decision.get("service_ready") is True
         and decision.get("deployment_hash") == identity.get("deployment_hash")
         and decision.get("eligibility_observed_at") == evidence.get("observed_at")
     )
@@ -96,7 +96,7 @@ def _deployment_evidence(expected: str | Path) -> dict:
         "reason": (
             None
             if verified
-            else "experiment eligibility evidence does not completely match the accepted deployment"
+            else "service readiness evidence does not completely match the accepted deployment"
         ),
     }
 
@@ -242,7 +242,7 @@ def reconcile(
             ),
         },
         "per_device": per_device,
-        "experimental_coverage": {
+        "observation_coverage": {
             "configured_devices": configured_devices,
             "devices_with_decoded_events": [
                 device

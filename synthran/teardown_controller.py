@@ -325,24 +325,27 @@ def execute(
     verbose: bool,
 ) -> int:
     deploy_lock: IO[str] | None = None
-    experiment_lock: IO[str] | None = None
+    reader_lock: IO[str] | None = None
     context: dict[str, Any] | None = None
     try:
         deploy_lock = _acquire_lock(
             ROOT / ".synthran/deploy.lock",
             "another SynthRAN deployment or teardown controller is running",
         )
-        experiment_lock = _acquire_lock(
-            ROOT / ".synthran/experiment.lock",
-            "a SynthRAN experiment controller is running; stop/finish it before testbed teardown",
+        reader_lock = _acquire_lock(
+            ROOT / ".synthran/reader-service.lock",
+            "a SynthRAN reader service is running; stop/finish it before testbed teardown",
         )
+
+        if (ROOT / ".synthran/reader-service-claim.json").exists():
+            raise TeardownControllerError("reader service recovery is required before teardown")
 
         _section("Resolving accepted testbed teardown authority")
         context = begin_teardown(endpoint)
         print(f"Accepted run: {context['run_id']}")
         print(f"Deployment hash: {context['deployment_hash']}")
         print(f"Retained execution context: {context['private_execution_dir']}")
-        print("Endpoint state: stopping (new experiment attachment is fenced)")
+        print("Endpoint state: stopping (new service attachment is fenced)")
 
         _section("Stopping selected testbed resources")
         rc = _run_resources(context, verbose=verbose)
@@ -390,8 +393,8 @@ def execute(
         return 1
     finally:
         # Closing the streams releases both non-blocking flock locks.
-        if experiment_lock is not None:
-            experiment_lock.close()
+        if reader_lock is not None:
+            reader_lock.close()
         if deploy_lock is not None:
             deploy_lock.close()
 

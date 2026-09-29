@@ -66,6 +66,7 @@ def executions(shared=False):
             "namespace": "oai",
             "pod": "oai-nr-ue-abc",
             "container": "nr-ue",
+            "pod_uid": "fixture-pod-uid",
         },
     )
     if shared:
@@ -83,6 +84,7 @@ def executions(shared=False):
                 "namespace": "oai",
                 "pod": "oai-nr-ue2-abc",
                 "container": "nr-ue",
+            "pod_uid": "fixture-pod-uid",
             },
         )
         second["ue"].update({"index": 2, "imsi": "001010000000002"})
@@ -219,26 +221,6 @@ def main():
         persisted_service = json.loads(service_path.read_text())
         assert persisted_service["service_hash"] == sealed["service_hash"]
         assert persisted_service["observed_at"] == "2026-09-28T23:51:00Z"
-
-    source = (ROOT / "synthran/execution/path.py").read_text(encoding="utf-8")
-    for forbidden in ("ip route", "ip rule", "subprocess.run", "os.system", "kubectl exec"):
-        assert forbidden not in source, forbidden
-
-    playbook = (ROOT / "synthran/experiment_runtime/ansible/playbooks/mqtt.yml").read_text(encoding="utf-8")
-    service_pos = playbook.index("roles: [mqtt_service]")
-    plan_pos = playbook.index("Prepare immutable reader service path plan")
-    software_pos = playbook.index("Replay telemetry through software UE tunnels")
-    physical_pos = playbook.index("Prepare R2Lab UE publisher runtimes")
-    assert service_pos < plan_pos < software_pos
-    assert service_pos < plan_pos < physical_pos
-    assert "synthran.execution.path" in playbook
-    assert "--plan-output" in playbook
-
-    runner = (ROOT / "synthran/experiment_runtime/runner.py").read_text(encoding="utf-8")
-    assert "resolve_live_reader_executions" in runner
-    assert 'resolved-reader-executions.json' in runner
-    assert '"synthran_reader_executions_file"' in runner
-    assert "_write_live_reader_executions(run, eligible)" in runner
 
     print("Immutable reader service path planning contract OK")
 

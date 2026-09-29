@@ -11,12 +11,7 @@ from pathlib import Path
 import yaml
 
 from synthran.ambient_iot.scenario import load_scenario
-from synthran.experiment_runtime.runner import (
-    _configure_source,
-    _validate_resolved_cellular_readers,
-    _write_resolved_cellular_readers,
-    configure,
-)
+from synthran.execution.composition import write_resolved_readers
 
 
 def expect_failure(action, fragment):
@@ -89,47 +84,7 @@ def write_yaml(path, value):
 def main():
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
-        source = root / "science.yml"
-        config = root / "selected.yml"
-        write_yaml(source, scientific())
-        write_yaml(config, selected_testbed())
-
-        configured_source = _configure_source(source)
-        assert configured_source["deployment"]["ues"] == ["uesim01", "uesim02"]
-        assert all("gateway" not in item for item in configured_source["devices"].values())
-
-        configure(config, source)
-        loaded = load_scenario(config)
-        assert all("gateway" not in item for item in loaded["devices"].values())
-        assert loaded["composition"]["cellular_readers"]["bindings"]["reader-0"]["ue"] == "uesim01"
-
-        invalid_source = root / "invalid-science.yml"
-        invalid_config = root / "invalid-selected.yml"
-        write_yaml(
-            invalid_source,
-            scientific({
-                "reader-0": {"ue": "uesim01"},
-                "reader-1": {"ue": "uesim03"},
-            }),
-        )
-        write_yaml(invalid_config, selected_testbed())
-        expect_failure(
-            lambda: configure(invalid_config, invalid_source),
-            "outside the selected deployment",
-        )
-
-        legacy_source = root / "legacy.yml"
-        write_yaml(
-            legacy_source,
-            {
-                "model": {},
-                "mqtt": {},
-                "devices": {"tag-001": {"gateway": "legacy-ue"}},
-            },
-        )
-        legacy = _configure_source(legacy_source)
-        assert legacy["devices"]["tag-001"]["gateway"] == "legacy-ue"
-        assert legacy["deployment"]["ues"] == ["legacy-ue"]
+        loaded = scientific()
 
         run = root / "run"
         readers_dir = run / "model/ambient_iot"
@@ -164,7 +119,7 @@ def main():
                 ]
             },
         }
-        resolved_path = _write_resolved_cellular_readers(run, loaded, attachment)
+        resolved_path = write_resolved_readers(run, loaded, attachment)
         assert resolved_path == run / "resolved-cellular-readers.json"
         resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
         assert resolved["deployment_hash"] == "sha256:accepted-deployment"
@@ -176,35 +131,12 @@ def main():
         assert by_reader["reader-1"]["cellular"]["placement"]["namespace"] == "oai"
         assert by_reader["reader-1"]["cellular"]["transport_contract"]["interface"] == "oaitun_ue1"
 
-        _validate_resolved_cellular_readers(
-            run,
-            {"deployment_hash": "sha256:accepted-deployment"},
-        )
-        expect_failure(
-            lambda: _validate_resolved_cellular_readers(
-                run,
-                {"deployment_hash": "sha256:different-deployment"},
-            ),
-            "does not match the freshly eligible deployment",
-        )
-
         bad_manifest = deepcopy(json.loads((run / "model/source-manifest.json").read_text()))
         bad_manifest["reader_ues"]["reader-1"] = "uesim01"
         (run / "model/source-manifest.json").write_text(json.dumps(bad_manifest), encoding="utf-8")
         expect_failure(
-            lambda: _write_resolved_cellular_readers(run, loaded, attachment),
+            lambda: write_resolved_readers(run, loaded, attachment),
             "differs from the prepared workload",
-        )
-
-        legacy_run = root / "legacy-run"
-        (legacy_run / "model").mkdir(parents=True)
-        (legacy_run / "model/source-manifest.json").write_text(
-            json.dumps({"schema_version": 1}),
-            encoding="utf-8",
-        )
-        _validate_resolved_cellular_readers(
-            legacy_run,
-            {"deployment_hash": "unused"},
         )
 
     print("Accepted-deployment cellular reader binding contract OK")

@@ -182,7 +182,7 @@ def check_static_boundaries() -> None:
     stop = (ROOT / "deployment/roles/r2lab/ue/stop/tasks/main.yml").read_text()
     provision = (ROOT / "deployment/playbooks/provision_r2lab.yml").read_text()
     experiment_cleanup = (
-        ROOT / "synthran/experiment_runtime/ansible/playbooks/cleanup.yml"
+        ROOT / "synthran/execution/ansible/playbooks/cleanup.yml"
     ).read_text()
     controller = (ROOT / "synthran/teardown_controller.py").read_text()
 

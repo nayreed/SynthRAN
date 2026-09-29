@@ -96,6 +96,8 @@ def replay(
     bind_address=None,
     *,
     gateway=None,
+    reader_ids=None,
+    path_context=None,
     max_inflight=20,
     max_queued=10000,
     drain_seconds=60.0,
@@ -114,13 +116,14 @@ def replay(
         manifest = validate_bundle(Path(trace).parent)
         if horizon_seconds is None:
             horizon_seconds = manifest["duration_seconds"]
-    if device and gateway:
+    if sum(bool(value) for value in (device, gateway, reader_ids)) > 1:
         raise ValueError("choose a sensor filter or a gateway filter, not both")
     events = [
         event
         for event in all_events
         if (not device or event["device"] == device)
         and (not gateway or event.get("gateway", event["device"]) == gateway)
+        and (not reader_ids or event.get("reader_id") in reader_ids)
     ]
     horizon = max((event["time_offset_s"] for event in all_events), default=0.0)
     if horizon_seconds is not None:
@@ -135,8 +138,17 @@ def replay(
         raise ValueError("invalid replay timeouts")
     address = _bind_address(interface, bind_address)
     auth = _mqtt_auth(username, password_file)
+    client_id = "sr-" + uuid.uuid4().hex
+    if path_context:
+        if not reader_ids or set(reader_ids) != set(path_context["reader_ids"]):
+            raise ValueError("reader filter differs from the selected path")
+        if bind_address != path_context["source"]["address"]:
+            raise ValueError("publisher source differs from selected PDU address")
+        if (broker, int(port)) != (path_context["destination"]["address"], path_context["destination"]["port"]):
+            raise ValueError("publisher destination differs from selected service")
     client = mqtt.Client(
-        mqtt.CallbackAPIVersion.VERSION2, protocol=mqtt.MQTTv311, clean_session=True
+        mqtt.CallbackAPIVersion.VERSION2, client_id=client_id,
+        protocol=mqtt.MQTTv311, clean_session=True
     )
     if auth:
         client.username_pw_set(*auth)
@@ -232,6 +244,11 @@ def replay(
         log.write(
             {
                 "record_type": "session",
+                "client_id": client_id,
+                "path_id": path_context["path_id"] if path_context else None,
+                "reader_ids": reader_ids,
+                "socket_source": list(client.socket().getsockname()),
+                "socket_peer": list(client.socket().getpeername()),
                 "run_id": run_id,
                 "anchor_epoch_ns": anchor_epoch_ns,
                 "anchor_monotonic_ns": anchor_monotonic_ns,
@@ -265,6 +282,9 @@ def replay(
                 "run_id": run_id,
                 "event_id": event["event_id"],
                 "device": event["device"],
+                "reader_id": event.get("reader_id"),
+                "path_id": path_context["path_id"] if path_context else None,
+                "payload_sha256": event["payload_sha256"],
                 "gateway": event.get("gateway", event["device"]),
                 "mid": mid,
                 "sent_utc": _utc(published_ns),

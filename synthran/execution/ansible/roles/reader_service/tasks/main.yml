@@ -1,0 +1,72 @@
+---
+- ansible.builtin.include_tasks: identity.yml
+
+- name: Create operation-owned staging directory
+  ansible.builtin.file:
+    path: "{{ reader_directory }}"
+    state: directory
+    mode: '0700'
+
+- name: Stage selected path and route helper
+  ansible.builtin.copy:
+    content: "{{ reader_path | to_nice_json }}"
+    dest: "{{ reader_directory }}/path.json"
+    mode: '0600'
+
+- name: Stage routing helper
+  ansible.builtin.copy:
+    src: "{{ synthran_source_root }}/synthran/execution/route.py"
+    dest: "{{ reader_directory }}/route.py"
+    mode: '0600'
+
+- name: Prepare and execute selected reader
+  block:
+    - name: Prepare software reader runtime
+      ansible.builtin.include_tasks: software.yml
+      when: reader_software
+
+    - name: Prepare physical reader runtime
+      ansible.builtin.include_tasks: physical.yml
+      when: not reader_software
+
+    - name: Mark prepared runtime
+      ansible.builtin.set_fact:
+        reader_runtime_ready: true
+
+    - name: Activate and verify the exact UE service route
+      ansible.builtin.command:
+        argv: [python3, "{{ reader_directory }}/route.py", activate, --path, "{{ reader_directory }}/path.json", --journal, "{{ reader_directory }}/route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
+      register: reader_route
+
+    - name: Save activated route evidence
+      ansible.builtin.copy:
+        content: "{{ reader_route.stdout }}\n"
+        dest: "{{ run_dir }}/route-{{ reader_key }}.json"
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+
+    - name: Replay only observations assigned to the selected readers
+      ansible.builtin.command:
+        argv: "{{ reader_exec_prefix + [reader_python, '-m', 'synthran.cli', 'workload', 'replay', '--trace', reader_runtime_directory ~ '/events.jsonl', '--broker', reader_path.destination.address, '--port', reader_path.destination.port | string, '--qos', mqtt_qos | string, '--bind-address', reader_path.source.address, '--path-context', reader_runtime_directory ~ '/path.json', '--username', mqtt_publisher_username, '--password-file', reader_runtime_directory ~ '/password', '--output', reader_runtime_directory ~ '/publisher.jsonl', '--horizon-seconds', synthran_replay_horizon_seconds | string, '--drain-seconds', mqtt_drain_seconds | string] + (reader_path.reader_ids | map('regex_replace', '^', '--reader=') | list) }}"
+      environment:
+        PYTHONPATH: "{{ reader_runtime_directory }}/source"
+      async: "{{ (synthran_replay_horizon_seconds | float | round(0, 'ceil') | int) + (mqtt_drain_seconds | int) + 60 }}"
+      poll: 5
+
+    - name: Recheck route and counters after publication
+      ansible.builtin.command:
+        argv: [python3, "{{ reader_directory }}/route.py", inspect, --path, "{{ reader_directory }}/path.json", --journal, "{{ reader_directory }}/route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
+      register: reader_route_after
+      changed_when: false
+
+    - name: Save final route snapshot
+      ansible.builtin.copy:
+        content: "{{ reader_route_after.stdout }}\n"
+        dest: "{{ run_dir }}/route-after-{{ reader_key }}.json"
+        mode: '0600'
+      delegate_to: localhost
+      become: false
+  always:
+    - name: Retain partial evidence and release owned routing
+      ansible.builtin.include_tasks: cleanup.yml

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from synthran.deployment_state import content_hash
 
 from synthran.execution.readers import (
     build_path_expectation,
@@ -71,7 +72,7 @@ def resolved_readers(shared=False):
             },
         },
     ]
-    return {
+    result = {
         "schema_version": 1,
         "deployment_hash": "sha256:deployment-a",
         "composition_hash": "sha256:composition-a",
@@ -79,6 +80,8 @@ def resolved_readers(shared=False):
         "readers": readers,
     }
 
+    result["composition_hash"] = content_hash({k:v for k,v in result.items() if k != "composition_hash"})
+    return result
 
 def live_evidence():
     return {
@@ -124,6 +127,7 @@ def live_evidence():
                 "namespace": "oai",
                 "pod": "oai-nr-ue2-abc",
                 "container": "nr-ue",
+                "pod_uid": "fixture-pod-uid",
                 "interface": "oaitun_ue1",
                 "address": "14.1.1.11",
                 "pod_labels": {"app": "oai-nr-ue2", "extra": "ignored"},
@@ -150,6 +154,7 @@ def live_evidence():
                 "namespace": "oai",
                 "pod": "oai-nr-ue99-abc",
                 "container": "nr-ue",
+                "pod_uid": "fixture-pod-uid",
                 "interface": "oaitun_ue1",
                 "address": "12.1.1.99",
                 "software_verified": True,
@@ -171,7 +176,7 @@ def main():
     authority = resolve_live_reader_executions(resolved, fresh)
     assert authority["schema_version"] == 1
     assert authority["deployment_hash"] == "sha256:deployment-a"
-    assert authority["composition_hash"] == "sha256:composition-a"
+    assert authority["composition_hash"] == resolved_readers()["composition_hash"]
     assert authority["execution_hash"].startswith("sha256:")
     assert len(authority["readers"]) == 2
 
@@ -188,6 +193,7 @@ def main():
         "namespace": "oai",
         "pod": "oai-nr-ue2-abc",
         "container": "nr-ue",
+                "pod_uid": "fixture-pod-uid",
     }
     assert software["live"]["address"] == "14.1.1.11"
     assert software["live"]["interface"] == "oaitun_ue1"
@@ -212,6 +218,7 @@ def main():
                 "namespace": "oai",
                 "pod": "oai-nr-ue2-abc",
                 "container": "nr-ue",
+                "pod_uid": "fixture-pod-uid",
             },
         },
         "destination": {"address": "172.28.2.77", "port": 1883, "protocol": "tcp"},

@@ -1,0 +1,14 @@
+---
+- name: Execute services in selected cellular reader runtimes
+  hosts: reader_hosts
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Execute one resolved reader path
+      ansible.builtin.include_role:
+        name: reader_service
+      loop: "{{ synthran_reader_paths }}"
+      loop_control:
+        loop_var: reader_path
+        label: "{{ reader_path.ue_device }}"

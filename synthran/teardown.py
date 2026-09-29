@@ -235,7 +235,7 @@ def _retry_result(path: Path, context: dict[str, Any]) -> dict[str, Any]:
 
 
 def begin_teardown(endpoint_path: str | Path) -> dict[str, Any]:
-    """Validate authority, persist result evidence, then fence experiment attachment."""
+    """Validate authority, persist result evidence, then fence reader service attachment."""
 
     endpoint_path = Path(endpoint_path).resolve()
     context = resolve_teardown_context(endpoint_path)
@@ -317,7 +317,7 @@ def fail_teardown(
     exit_code: int,
     reason: str,
 ) -> None:
-    """Fence a failed teardown so no experiment can attach until an explicit retry."""
+    """Fence a failed teardown so no reader service can attach until an explicit retry."""
 
     result_path = Path(result_path).resolve()
     result = _read_object(result_path, "teardown result")

@@ -1,9 +1,9 @@
 # Ambient-IoT examples
 
 These examples exercise SynthRAN's native Ambient-IoT model through reusable,
-scenario-driven runs. They are low-level model examples rather than the public
-scientific campaign interface; publication-grade studies should be launched
-through `./experiment.sh` when a study implementation exists.
+scenario-driven runs. Generate observations and an immutable workload locally
+with `python -m synthran.cli model run`; live delivery additionally requires an
+explicit Cellular Ambient-IoT Reader composition and an accepted testbed.
 
 ```sh
 python -m synthran.cli model run --config synthran/ambient_iot/examples/broadcast.yml --output results/broadcast/model

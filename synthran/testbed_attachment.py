@@ -1,8 +1,8 @@
 """Read-only attachment to an accepted SynthRAN testbed deployment.
 
-Historical acceptance and current experiment eligibility are deliberately
+Historical acceptance and current service readiness are deliberately
 separate. Attachment proves that a deployment reached the accepted-testbed
-state with internally consistent identity/evidence. Experiment eligibility
+state with internally consistent identity/evidence. Service readiness
 requires a fresh read-only observation of the same accepted deployment.
 """
 
@@ -29,7 +29,7 @@ ACTIVE_DEPLOYMENT_ENDPOINT = ROOT / ".synthran/active-deployment.json"
 
 
 class AttachmentError(ValueError):
-    """The saved accepted deployment cannot satisfy an experiment contract."""
+    """The saved accepted deployment cannot satisfy an service contract."""
 
 
 def _read_object(path: Path, label: str) -> dict[str, Any]:
@@ -188,7 +188,7 @@ def validate_requirements(
             )
         if requirements.get("exact_ue_devices") is True and set(actual_devices) != set(required_devices):
             raise AttachmentError(
-                "accepted deployment UE set differs from the experiment's exact UE set"
+                "accepted deployment UE set differs from the service's exact UE set"
             )
 
     ue_requirements = requirements.get("ues", [])
@@ -288,7 +288,7 @@ def attach_active_deployment(
         "schema_version": 2,
         "status": "accepted-testbed-attached",
         "acceptance_state": "accepted-testbed",
-        "experiment_eligible": False,
+        "service_ready": False,
         "mode": "read_only",
         "configuration_hash": configuration_hash,
         "deployment_hash": deployment_hash,
@@ -326,7 +326,7 @@ def attach_active_deployment(
     }
 
 
-def prove_experiment_eligible(
+def prove_service_ready(
     eligibility_evidence_path: str | Path,
     requirements: dict[str, Any] | None = None,
     *,
@@ -353,7 +353,7 @@ def prove_experiment_eligible(
 
     evidence_path = Path(eligibility_evidence_path).resolve()
     if cluster_snapshot_path is None:
-        cluster_path = evidence_path.with_name("experiment-eligibility-cluster.json")
+        cluster_path = evidence_path.with_name("service-readiness-cluster.json")
     else:
         cluster_path = Path(cluster_snapshot_path).resolve()
     identity = _read_object(Path(attachment["identity_file"]), "accepted deployment identity")
@@ -374,13 +374,13 @@ def prove_experiment_eligible(
         raise AttachmentError(str(exc)) from exc
 
     result = copy.deepcopy(attachment)
-    result["status"] = "experiment-eligible"
-    result["experiment_eligible"] = True
+    result["status"] = "service-ready"
+    result["service_ready"] = True
     result["eligibility_evidence_file"] = str(evidence_path)
     result["eligibility_cluster_snapshot_file"] = str(cluster_path)
     result["eligibility_observed_at"] = evidence.get("observed_at")
     result["claim_boundary"] = (
-        "Experiment eligibility proves one fresh selected workload/image/Helm identity, "
+        "Service readiness proves one fresh selected workload/image/Helm identity, "
         "UE/session identity, and source-bound user-plane observation for this accepted "
         "deployment only."
     )

@@ -96,6 +96,11 @@ if ! flock -n 9; then
   echo "Inspect it with: pgrep -af 'deploy.sh|ansible-playbook|prepare-demo-oai'" >&2
   exit 1
 fi
+if [[ -f .synthran/reader-service-claim.json ]]; then
+  echo "Reader service cleanup/recovery is required before deployment" >&2
+  exit 1
+fi
+
 printf '%s\n' "$$" 1>&9
 
 deployment_section() {

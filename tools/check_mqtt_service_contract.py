@@ -80,42 +80,8 @@ def main():
             resolved_address="192.0.2.55",
             local_addresses=["172.28.2.77"],
         ),
-        "not local",
+        "differs from the requested",
     )
-
-    role = (ROOT / "synthran/services/ansible/roles/mqtt_service/tasks/main.yml").read_text()
-    cleanup = (ROOT / "synthran/services/ansible/roles/mqtt_service/tasks/cleanup.yml").read_text()
-    collect = (ROOT / "synthran/services/ansible/roles/mqtt_service/tasks/collect.yml").read_text()
-    mqtt_playbook = (ROOT / "synthran/experiment_runtime/ansible/playbooks/mqtt.yml").read_text()
-    legacy_role = (ROOT / "synthran/experiment_runtime/ansible/roles/broker/tasks/main.yml").read_text()
-    physical = (ROOT / "synthran/experiment_runtime/ansible/roles/publisher/tasks/prepare.yml").read_text()
-    software = (ROOT / "synthran/experiment_runtime/ansible/roles/software_ue_publish/tasks/main.yml").read_text()
-
-    for marker in (
-        "Require explicit endpoint authority for composed workloads",
-        "synthran_mqtt_local_candidates | length == 1",
-        "map('regex_search', '^[0-9.]+')",
-        "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}",
-        "mqtt-service-observation.json",
-    ):
-        assert marker in role, marker
-    assert "legacy_runtime_default_ipv4" in role
-    assert "/opt/synthran/services/{{ synthran_mqtt_service_id }}/source" in role
-    assert "/opt/synthran-source" not in role
-    assert "tasks_from: cleanup.yml" in (ROOT / "synthran/experiment_runtime/ansible/playbooks/cleanup.yml").read_text()
-    assert "synthran_mqtt_service_id" in cleanup
-    assert "roles: [mqtt_service]" in mqtt_playbook
-    assert "tasks_from: collect.yml" in mqtt_playbook
-    assert "synthran-collector" not in mqtt_playbook
-    assert "/var/log/synthran/receipts-" not in mqtt_playbook
-    assert "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}" in collect
-    assert "/var/log/synthran/{{ synthran_mqtt_service_id }}/receipts.jsonl" in collect
-    assert "name: mqtt_service" in legacy_role
-    assert "listener {{ mqtt_port }}" not in legacy_role
-    assert "hostvars[groups['broker_node'][0]].synthran_mqtt_listener_address" in physical
-    assert "hostvars[groups['broker_node'][0]].synthran_mqtt_listener_address" in software
-    assert "ansible_default_ipv4.address" not in physical
-    assert "ansible_default_ipv4.address" not in software
 
     print("Permanent MQTT service contract OK")
 

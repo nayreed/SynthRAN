@@ -483,10 +483,6 @@ def load_scenario(path: str | Path, *, deployment_only: bool = False) -> dict:
                 + "; configure UE transport in deployment/group_vars/all/ue_catalog.yaml"
             )
 
-    for key in ("entrypoint", "config"):
-        value = data.get("experiment", {}).get(key)
-        if value:
-            data["experiment"][key] = str((source.parent / value).resolve())
     for key in ("network_profile_file", "ue_catalog_file", "topology_file"):
         if dep.get(key):
             dep[key] = str((source.parent / dep[key]).resolve())

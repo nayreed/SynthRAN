@@ -10,24 +10,8 @@
     dest: "{{ run_dir }}/broker.jsonl"
     flat: true
 
-- name: Collect bounded MQTT service logs
-  ansible.builtin.command:
-    argv:
-      - journalctl
-      - -u
-      - mosquitto
-      - -u
-      - "synthran-mqtt-collector-{{ synthran_mqtt_service_id }}"
-      - -n
-      - '300'
-      - --no-pager
-  register: synthran_mqtt_service_collection_logs
-  changed_when: false
-
-- name: Retain bounded MQTT service logs
-  delegate_to: localhost
-  become: false
-  ansible.builtin.copy:
-    content: "{{ synthran_mqtt_service_collection_logs.stdout | default('') }}\n"
-    dest: "{{ run_dir }}/broker-services.log"
-    mode: '0644'
+- name: Fetch remote observed MQTT client source identities
+  ansible.builtin.fetch:
+    src: "/var/log/synthran/{{ synthran_mqtt_service_id }}/connections.log"
+    dest: "{{ run_dir }}/mqtt-connections.log"
+    flat: true

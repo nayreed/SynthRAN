@@ -1,16 +1,13 @@
-"""Immutable workload bundles and event-identical timing interventions."""
+"""Immutable workload bundles and event identity validation."""
 
 from __future__ import annotations
 
 import hashlib
 import json
 import math
-import random
 import shutil
 from pathlib import Path
 
-from synthran.ambient_iot.scenario import load_scenario
-from synthran.composition.readers import CELLULAR_READER_MODE, cellular_reader_intent
 
 MANIFEST = "source-manifest.json"
 
@@ -83,6 +80,8 @@ def write_manifest(directory, metadata):
 
 
 def validate_bundle(directory):
+    from synthran.composition.readers import CELLULAR_READER_MODE
+
     directory = Path(directory).resolve()
     manifest = json.loads((directory / MANIFEST).read_text(encoding="utf-8"))
     expected_digest = manifest.pop("bundle_sha256", None)
@@ -161,6 +160,9 @@ def _copy_bundle(source, destination, manifest):
 
 
 def import_bundle(source, destination, scenario):
+    from synthran.ambient_iot.scenario import load_scenario
+    from synthran.composition.readers import cellular_reader_intent
+
     manifest = validate_bundle(source)
     configured = load_scenario(scenario)
     intent = cellular_reader_intent(configured)
@@ -196,105 +198,3 @@ def import_bundle(source, destination, scenario):
             )
     _copy_bundle(source, destination, manifest)
     return Path(destination) / "events.jsonl"
-
-
-def _permuted_offsets(offsets, seed):
-    """Permute native gaps without creating a floating-point time reversal.
-
-    Reordering IEEE-754 gaps changes the order in which additions are rounded.
-    With a trailing zero/tiny gap, naively snapping only the final timestamp back
-    to the native endpoint can therefore make the penultimate timestamp a few
-    ulps larger than the final timestamp.  Use compensated summation and, when
-    required, collapse only a numerically indistinguishable trailing overshoot
-    onto the exact native endpoint.
-    """
-    gaps = [right - left for left, right in zip(offsets, offsets[1:])]
-    random.Random(seed).shuffle(gaps)
-    first, last = offsets[0], offsets[-1]
-    rebuilt = [first]
-    running = 0.0
-    correction = 0.0
-    for gap in gaps:
-        adjusted = gap - correction
-        total = running + adjusted
-        correction = (total - running) - adjusted
-        running = total
-        rebuilt.append(first + running)
-
-    tolerance = max(
-        1e-12,
-        32.0 * math.ulp(max(abs(first), abs(last), 1.0)),
-    )
-    rebuilt[-1] = last
-    for index in range(len(rebuilt) - 2, -1, -1):
-        if rebuilt[index] <= rebuilt[index + 1]:
-            break
-        overshoot = rebuilt[index] - rebuilt[index + 1]
-        if overshoot > tolerance:
-            raise ValueError(
-                "permuted trace accumulated a non-numerical endpoint reversal"
-            )
-        rebuilt[index] = rebuilt[index + 1]
-    return rebuilt
-
-
-def transform_bundle(source, destination, variant, seed=1, warmup_seconds=0.0):
-    manifest = validate_bundle(source)
-    if manifest.get("transformation", {}).get("variant", "native") != "native":
-        raise ValueError("timing interventions require a native source bundle")
-    if variant not in {"native", "gap_permutation", "periodic"}:
-        raise ValueError("unknown timing intervention")
-    if (
-        not math.isfinite(warmup_seconds)
-        or not 0 <= warmup_seconds < manifest["duration_seconds"]
-    ):
-        raise ValueError("warm-up must lie within the source horizon")
-    original = read_events(Path(source) / "events.jsonl")
-    measurement = [
-        event for event in original if event["time_offset_s"] >= warmup_seconds
-    ]
-    offsets = [event["time_offset_s"] for event in measurement]
-    if len(offsets) > 1:
-        if variant == "gap_permutation":
-            offsets = _permuted_offsets(offsets, seed)
-        elif variant == "periodic":
-            first, last = offsets[0], offsets[-1]
-            offsets = [
-                first + index * (last - first) / (len(offsets) - 1)
-                for index in range(len(offsets))
-            ]
-            offsets[-1] = last
-    derived = [dict(event) for event in original]
-    iterator = iter(offsets)
-    for event in derived:
-        if event["time_offset_s"] >= warmup_seconds:
-            event["time_offset_s"] = next(iterator)
-    _copy_bundle(source, destination, manifest)
-    destination = Path(destination)
-    (destination / "native-events.jsonl").write_bytes(
-        (Path(source) / "events.jsonl").read_bytes()
-    )
-    (destination / "native-source-manifest.json").write_bytes(
-        (Path(source) / MANIFEST).read_bytes()
-    )
-    with (destination / "events.jsonl").open(
-        "w", encoding="utf-8", newline="\n"
-    ) as stream:
-        for event in derived:
-            stream.write(canonical(event).decode() + "\n")
-    metadata = {
-        key: value
-        for key, value in manifest.items()
-        if key not in {"files", "bundle_sha256"}
-    }
-    metadata["transformation"] = {
-        "variant": variant,
-        "seed": seed,
-        "warmup_seconds": warmup_seconds,
-        "source_bundle_sha256": manifest["bundle_sha256"],
-        "native_trace_sha256": manifest["files"]["events.jsonl"],
-        "generation_age_valid": variant == "native",
-    }
-    write_manifest(destination, metadata)
-    validate_bundle(destination)
-    return destination / "events.jsonl"
