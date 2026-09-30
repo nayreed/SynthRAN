@@ -119,11 +119,26 @@ def publish_paths(run, private, variables, attachment, composition, plan):
 
 
 def translation_context(attachment, plan, variables):
+    """Bind translation evidence to the namespace sealed by deployment identity."""
+
+    identity_file = attachment.get("identity_file")
+    if not isinstance(identity_file, str) or not identity_file:
+        raise ValueError("accepted deployment attachment has no identity file")
+    identity = read_json(identity_file)
+    deployment = identity.get("deployment")
+    topology = deployment.get("topology") if isinstance(deployment, dict) else None
+    namespace = str(topology.get("namespace", "")) if isinstance(topology, dict) else ""
+    if not namespace:
+        raise ValueError("accepted deployment identity has no selected Kubernetes namespace")
+
+    core = str(variables.get("synthran_translation_core", "")).lower()
+    if not core or str(deployment.get("core", "")).lower() != core:
+        raise ValueError("translation core differs from accepted deployment identity")
+
     return {"operation_id": variables.get("synthran_operation_id"),
             "deployment_hash": plan["deployment_hash"], "path_plan_hash": plan["path_plan_hash"],
             "configuration_hash": attachment.get("configuration_hash"),
-            "core": variables.get("synthran_translation_core"),
-            "namespace": variables.get("synthran_translation_namespace")}
+            "core": core, "namespace": namespace}
 
 
 def _execute(config, output):
@@ -147,9 +162,6 @@ def _execute(config, output):
         variables = {"run_dir": str(run), "synthran_operation_id": operation,
                      "synthran_source_root": str(ROOT), "synthran_mqtt_service_id": "mqtt-" + operation,
                      "synthran_translation_core": str(attachment["deployment"].get("core", "")).lower(),
-                     "synthran_translation_namespace": str(
-                         attachment["deployment"].get("topology", {}).get("namespace", "")
-                     ),
                      "mqtt_qos": scenario["mqtt"].get("qos", 1),
                      "mqtt_drain_seconds": scenario["mqtt"].get("drain_seconds", 60)}
         service_started = False

@@ -24,6 +24,18 @@ class PublisherReadinessTests(unittest.TestCase):
                 graph["live_evidence_observed_at"] = datetime.now(timezone.utc).isoformat()
                 graph["execution_hash"] = content_hash({k: v for k, v in graph.items() if k != "execution_hash"})
                 plan = runner.build_reader_path_plan(graph, service()[1])
+                identity = run / "identity.json"
+                identity.write_text(json.dumps({
+                    "deployment": {
+                        "core": "oai",
+                        "topology": {"namespace": "oai"},
+                    }
+                }))
+                attachment = {
+                    "deployment": {},
+                    "identity_file": str(identity),
+                    "configuration_hash": "sha256:configuration-a",
+                }
                 calls = []
                 probes = []
 
@@ -40,7 +52,14 @@ class PublisherReadinessTests(unittest.TestCase):
                 stack.enter_context(patch.object(runner, "resolve_live_reader_executions", side_effect=lambda _, live: live))
                 stack.enter_context(patch.object(runner, "publisher_inventory", return_value=run / "inventory.yml"))
                 stack.enter_context(patch.object(runner, "playbook", side_effect=lambda name, *a, **kw: calls.append(name)))
-                action = lambda: runner.publish_paths(run, run, {}, {"deployment": {}}, {}, plan)
+                action = lambda: runner.publish_paths(
+                    run,
+                    run,
+                    {"synthran_operation_id": "op-1", "synthran_translation_core": "oai"},
+                    attachment,
+                    {},
+                    plan,
+                )
                 if mutation:
                     with self.assertRaises(ValueError):
                         action()
@@ -50,6 +69,65 @@ class PublisherReadinessTests(unittest.TestCase):
                     action()
                     self.assertEqual(calls, ["prepare.yml", "before", "publish.yml", "after"])
                     self.assertEqual(len(list(run.glob("execution-*.json"))), 2)
+
+
+class TranslationContextTests(unittest.TestCase):
+    def test_translation_namespace_comes_from_sealed_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            identity = root / "identity.json"
+            identity.write_text(json.dumps({
+                "deployment": {
+                    "core": "oai",
+                    "topology": {"namespace": "oai"},
+                }
+            }))
+            attachment = {
+                "identity_file": str(identity),
+                "configuration_hash": "sha256:config",
+                "deployment": {"core": "oai"},
+            }
+            plan = {
+                "deployment_hash": "sha256:deployment",
+                "path_plan_hash": "sha256:path-plan",
+            }
+            context = runner.translation_context(
+                attachment,
+                plan,
+                {"synthran_operation_id": "op-1", "synthran_translation_core": "oai"},
+            )
+            self.assertEqual(context["namespace"], "oai")
+            self.assertEqual(context["core"], "oai")
+
+    def test_reduced_attachment_cannot_supply_or_override_namespace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            identity = root / "identity.json"
+            identity.write_text(json.dumps({
+                "deployment": {
+                    "core": "oai",
+                    "topology": {"namespace": "oai"},
+                }
+            }))
+            attachment = {
+                "identity_file": str(identity),
+                "configuration_hash": "sha256:config",
+                "deployment": {"core": "oai", "topology": {"namespace": "wrong"}},
+            }
+            plan = {
+                "deployment_hash": "sha256:deployment",
+                "path_plan_hash": "sha256:path-plan",
+            }
+            context = runner.translation_context(
+                attachment,
+                plan,
+                {
+                    "synthran_operation_id": "op-1",
+                    "synthran_translation_core": "oai",
+                    "synthran_translation_namespace": "wrong",
+                },
+            )
+            self.assertEqual(context["namespace"], "oai")
 
 
 class OperationLifecycleTests(unittest.TestCase):

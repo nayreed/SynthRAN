@@ -112,5 +112,15 @@ This still is not a final software qualification pass until a new exact-head liv
 run retains and validates the OAI translation artifacts and produces
 `delivery-evidence.json`.
 
+A first run of the OAI-enabled translation path then exposed a context-wiring
+defect before publication: the translation helper requires the selected Kubernetes
+namespace, but the reader runner attempted to obtain it from the intentionally
+reduced attachment deployment view, which omits `topology`. The sealed accepted
+deployment identity already owns `deployment.topology.namespace` and is the
+authority used by cluster verification. The reader translation context now reads
+and validates that namespace from the attached identity file and cross-checks the
+selected core against the same identity rather than accepting a duplicated
+service variable.
+
 The forward architectural authorities remain #111, #112, #113 and #123. The current
 composition schema is deliberately narrow and does not freeze the full #113 schema.
