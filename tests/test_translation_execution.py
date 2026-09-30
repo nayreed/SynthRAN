@@ -21,6 +21,50 @@ ROLE = ROOT / 'synthran/execution/ansible/roles/reader_service/tasks/main.yml'
 
 
 class TranslationRuntimeTests(unittest.TestCase):
+    def test_capture_falls_back_to_pinned_containerd_task_netns(self):
+        values, record, authority, context = nat_fixture()
+        authority['observed_at'] = datetime.now(timezone.utc).isoformat()
+        authority.pop('authority_hash')
+        translation.seal(authority, 'authority_hash')
+        session = values[2][0]
+        calls = []
+
+        def run(argv):
+            calls.append(argv)
+            if 'configmap' in argv:
+                return subprocess.CompletedProcess(argv, 0, json.dumps({
+                    'data': {'manifest.json': json.dumps({
+                        'configuration_hash': context['configuration_hash']
+                    })}
+                }), '')
+            if len(argv) > 1 and argv[0] == 'kubectl' and argv[1] == 'get':
+                return subprocess.CompletedProcess(argv, 0, json.dumps({
+                    'metadata': {'name': 'upf1', 'uid': 'pod-uid'},
+                    'status': {'containerStatuses': [{
+                        'name': 'upf',
+                        'containerID': 'containerd://test',
+                        'ready': True,
+                        'state': {'running': {}},
+                    }]}
+                }), '')
+            if len(argv) > 1 and argv[0] == 'kubectl' and argv[1] == 'exec':
+                return subprocess.CompletedProcess(argv, 1, '', 'procfs hidden')
+            if argv[:5] == ['ctr', '-n', 'k8s.io', 'tasks', 'list']:
+                return subprocess.CompletedProcess(
+                    argv, 0, 'TASK PID STATUS\ntest 4321 RUNNING\n', ''
+                )
+            if argv == ['cat', '/proc/4321/net/nf_conntrack']:
+                return subprocess.CompletedProcess(argv, 0, record['line'] + '\n', '')
+            return subprocess.CompletedProcess(argv, 1, '', 'unexpected command')
+
+        with patch.object(translation, '_run', side_effect=run):
+            captured = translation.attest(authority, session)
+
+        self.assertEqual(captured['capture_method'], 'containerd_task_proc')
+        self.assertEqual(captured['task_pid'], 4321)
+        self.assertEqual(captured['container_id'], 'containerd://test')
+        self.assertIn(['cat', '/proc/4321/net/nf_conntrack'], calls)
+
     def test_capture_rejects_replaced_upf_and_wrong_cluster(self):
         for failure in ('cluster', 'before', 'during', 'unreadable', 'ambiguous'):
             with self.subTest(failure=failure):
@@ -41,6 +85,10 @@ class TranslationRuntimeTests(unittest.TestCase):
                         output = json.dumps({'metadata': {'name': 'upf1', 'uid': 'changed' if changed else 'pod-uid'},
                             'status': {'containerStatuses': [{'name': 'upf', 'containerID': 'containerd://test',
                                 'ready': True, 'state': {'running': {}}}]}})
+                    elif argv and argv[0] == 'ctr':
+                        return subprocess.CompletedProcess(argv, 1, '', 'unavailable')
+                    elif argv and argv[0] == 'cat':
+                        return subprocess.CompletedProcess(argv, 1, '', 'unavailable')
                     else:
                         if failure == 'unreadable':
                             return subprocess.CompletedProcess(argv, 1, '', 'unavailable')

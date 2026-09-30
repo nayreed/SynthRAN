@@ -128,6 +128,15 @@ conntrack table. Schema-v2 translation evidence binds the authority hash, operat
 deployment, path plan and publisher run/client IDs; the verifier checks the raw
 conntrack row, its hash, and capture time within the publisher session and within
 120 seconds of authority acquisition. Older unbound translation records are rejected.
+Conntrack capture remains bound to the pinned UPF container identity. The helper
+first reads the UPF container's own procfs view. If the image does not expose
+`/proc/net/nf_conntrack` or `/proc/net/ip_conntrack`, a containerd-backed
+runtime may be resolved from the already-pinned `containerd://...` ID to its
+single live task PID, and the helper reads `/proc/<pid>/net/*conntrack` on the
+core node. This is the same network namespace as the pinned container, not the
+core host's generic conntrack table; failure to resolve exactly one live task or
+read that namespace still fails closed.
+
 For the reviewed OAI deployment, the selected UPF is identified by the exact
 `app.kubernetes.io/name=oai-upf` label. Live qualification on 2026-09-30 observed
 the OAI UPF owning `tun0=12.1.1.1/24`, `eth0=10.244.0.11/24`, and explicit

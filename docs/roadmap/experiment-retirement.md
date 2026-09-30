@@ -112,6 +112,17 @@ This still is not a final software qualification pass until a new exact-head liv
 run retains and validates the OAI translation artifacts and produces
 `delivery-evidence.json`.
 
+The next live run successfully pinned the exact OAI UPF authority, activated the
+selected UE route, started the MQTT publisher, and recorded the active socket.
+Capture then failed because the OAI UPF image did not expose either conntrack
+procfs file through `kubectl exec`. The deployment runtime is containerd and the
+authority already pins the exact `containerd://...` ID. The capture helper now
+falls back only for that pinned container to its unique live containerd task PID
+and reads `/proc/<pid>/net/*conntrack` from the core node. That proc path belongs
+to the process network namespace, preserving UPF-scoped evidence rather than
+substituting the node's generic conntrack table. Missing/ambiguous task identity or
+an unreadable namespace still fails closed.
+
 A subsequent live run reached the OAI UPF authority check with a complete
 identity-bound context, but the translation helper compared only a literal
 `configuration_hash` field in the live ConfigMap manifest. The established cluster

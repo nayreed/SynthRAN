@@ -59,6 +59,56 @@ def _run(argv):
     return subprocess.run(argv, text=True, capture_output=True, check=False)
 
 
+def _containerd_task_pid(container_id: str, *, ctr="ctr") -> int | None:
+    """Resolve one pinned Kubernetes container ID to its live containerd task PID."""
+
+    prefix = "containerd://"
+    if not isinstance(container_id, str) or not container_id.startswith(prefix):
+        return None
+    task_id = container_id[len(prefix):]
+    if not task_id:
+        return None
+    result = _run([ctr, "-n", "k8s.io", "tasks", "list"])
+    if result.returncode:
+        return None
+    matches = []
+    for line in result.stdout.splitlines():
+        fields = line.split()
+        if len(fields) >= 2 and fields[0] == task_id and fields[1].isdigit():
+            matches.append(int(fields[1]))
+    return matches[0] if len(matches) == 1 else None
+
+
+def _conntrack_view(namespace: str, pod: str, container: dict[str, Any], *,
+                    kubectl="kubectl", ctr="ctr") -> tuple[list[str], dict[str, Any]] | None:
+    """Read conntrack from the pinned UPF network namespace.
+
+    Prefer the in-container procfs view. Some UPF images do not expose the
+    conntrack proc entries even though their network namespace owns the NAT
+    state; for containerd-backed pods, fall back to the exact pinned task PID's
+    /proc/<pid>/net view on the Kubernetes node.
+    """
+
+    command = [kubectl, "exec", "-n", namespace, pod, "-c", container["name"], "--",
+               "sh", "-c",
+               "cat /proc/net/nf_conntrack 2>/dev/null || cat /proc/net/ip_conntrack 2>/dev/null"]
+    result = _run(command)
+    if result.returncode == 0:
+        return result.stdout.splitlines(), {"capture_method": "kubectl_exec_proc"}
+
+    pid = _containerd_task_pid(str(container.get("container_id", "")), ctr=ctr)
+    if pid is None:
+        return None
+    for name in ("nf_conntrack", "ip_conntrack"):
+        result = _run(["cat", f"/proc/{pid}/net/{name}"])
+        if result.returncode == 0:
+            return result.stdout.splitlines(), {
+                "capture_method": "containerd_task_proc",
+                "task_pid": pid,
+            }
+    return None
+
+
 def _upf_pods(core: str, document: dict[str, Any]) -> list[dict[str, Any]]:
     selected = []
     for pod in document.get("items", []):
@@ -149,7 +199,7 @@ def prepare(context, path_id, *, kubectl="kubectl"):
                  "observed_at": dt.datetime.now(dt.timezone.utc).isoformat()}, "authority_hash")
 
 
-def attest(authority, session, *, kubectl="kubectl"):
+def attest(authority, session, *, kubectl="kubectl", ctr="ctr"):
     """Read exactly the pinned UPF namespaces during this publisher session."""
     check_seal(authority, "authority_hash")
     if authority.get("schema_version") != 1 or not authority.get("pods"):
@@ -168,15 +218,21 @@ def attest(authority, session, *, kubectl="kubectl"):
             raise ValueError("selected UPF incarnation changed before capture")
         readable = False
         for container in expected["containers"]:
-            result = _run([kubectl, "exec", "-n", authority["namespace"], expected["pod"],
-                           "-c", container["name"], "--", "sh", "-c",
-                           "cat /proc/net/nf_conntrack 2>/dev/null || cat /proc/net/ip_conntrack 2>/dev/null"])
-            if result.returncode:
+            view = _conntrack_view(
+                authority["namespace"],
+                expected["pod"],
+                container,
+                kubectl=kubectl,
+                ctr=ctr,
+            )
+            if view is None:
                 continue
+            lines, capture = view
             readable = True
-            for match in matching_translations(result.stdout.splitlines(), session["socket_source"], session["socket_peer"]):
+            for match in matching_translations(lines, session["socket_source"], session["socket_peer"]):
                 matches.append({"pod": expected["pod"], "pod_uid": expected["pod_uid"],
-                                "container": container["name"], "container_id": container["container_id"], **match})
+                                "container": container["name"], "container_id": container["container_id"],
+                                **capture, **match})
             break
         if not readable:
             raise ValueError("selected UPF conntrack view is unavailable")
@@ -242,11 +298,17 @@ def main(argv=None):
     capture.add_argument("--session-json", required=True)
     for command in (preparation, capture):
         command.add_argument("--kubectl", default="kubectl")
+    capture.add_argument("--ctr", default="ctr")
     args = parser.parse_args(argv)
     if args.action == "prepare":
         result = prepare(json.loads(args.context_json), args.path_id, kubectl=args.kubectl)
     else:
-        result = attest(json.loads(Path(args.authority).read_text()), json.loads(args.session_json), kubectl=args.kubectl)
+        result = attest(
+            json.loads(Path(args.authority).read_text()),
+            json.loads(args.session_json),
+            kubectl=args.kubectl,
+            ctr=args.ctr,
+        )
     print(json.dumps(result, sort_keys=True))
 
 
