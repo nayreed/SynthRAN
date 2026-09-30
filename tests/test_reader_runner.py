@@ -142,8 +142,20 @@ class OperationLifecycleTests(unittest.TestCase):
         run = root / "run"
         values = fixture()
         plan, events, publishers, receipts, connections, routes = values
-        attachment = {"private_execution_dir": str(private), "deployment_hash": plan["deployment_hash"],
-                      "deployment": {"nodes": {"ran": "ran"}}}
+        identity = root / "identity.json"
+        identity.write_text(json.dumps({
+            "deployment": {
+                "core": "oai",
+                "topology": {"namespace": "oai"},
+            }
+        }))
+        attachment = {
+            "private_execution_dir": str(private),
+            "deployment_hash": plan["deployment_hash"],
+            "configuration_hash": "sha256:configuration-a",
+            "identity_file": str(identity),
+            "deployment": {"core": "oai", "nodes": {"ran": "ran"}},
+        }
         calls = []
 
         def playbook(name, *args, **kwargs):
