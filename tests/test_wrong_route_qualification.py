@@ -35,7 +35,7 @@ class FakeNamespace:
         self.mutations = []
 
     def __call__(self, argv):
-        if argv[0] == "kubectl":
+        if argv[0].endswith("kubectl"):
             argv = argv[argv.index("--") + 1 :]
         if argv[:3] == ["ip", "-j", "-4"]:
             command = argv[3:]
