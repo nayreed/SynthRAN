@@ -123,6 +123,17 @@ to the process network namespace, preserving UPF-scoped evidence rather than
 substituting the node's generic conntrack table. Missing/ambiguous task identity or
 an unreadable namespace still fails closed.
 
+A read-only live capability probe then confirmed the exact pinned OAI UPF runtime
+resolves deterministically to containerd task PID 24523, and entering that PID's
+network namespace exposes the expected OAI interfaces and routes. The kernel does
+not expose either conntrack procfs file in that namespace, while `nsenter` is
+available and the `conntrack` userspace tool was not installed. The capture
+helper therefore adds a final netlink path:
+`nsenter -t <pinned-task-pid> -n conntrack -L -p tcp -o extended`.
+Host bootstrap now declares the Ubuntu `conntrack` package so this evidence
+interface is reproducible. This preserves the existing exact tuple parser and
+does not replace conntrack evidence with packet-correlation heuristics.
+
 A subsequent live run reached the OAI UPF authority check with a complete
 identity-bound context, but the translation helper compared only a literal
 `configuration_hash` field in the live ConfigMap manifest. The established cluster

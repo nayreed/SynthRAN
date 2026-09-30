@@ -132,10 +132,14 @@ Conntrack capture remains bound to the pinned UPF container identity. The helper
 first reads the UPF container's own procfs view. If the image does not expose
 `/proc/net/nf_conntrack` or `/proc/net/ip_conntrack`, a containerd-backed
 runtime may be resolved from the already-pinned `containerd://...` ID to its
-single live task PID, and the helper reads `/proc/<pid>/net/*conntrack` on the
-core node. This is the same network namespace as the pinned container, not the
-core host's generic conntrack table; failure to resolve exactly one live task or
-read that namespace still fails closed.
+single live task PID. The helper first tries that process's
+`/proc/<pid>/net/*conntrack` view. On kernels that do not expose those procfs
+entries, it enters the exact pinned task's network namespace with `nsenter` and
+queries netfilter through `conntrack -L -p tcp -o extended`. The `conntrack`
+package is a declared SynthRAN host dependency. Both paths remain scoped to the
+same pinned UPF network namespace, not the core host's generic conntrack table;
+failure to resolve exactly one live task or obtain that namespace's netfilter view
+still fails closed.
 
 For the reviewed OAI deployment, the selected UPF is identified by the exact
 `app.kubernetes.io/name=oai-upf` label. Live qualification on 2026-09-30 observed

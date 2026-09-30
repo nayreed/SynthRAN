@@ -80,7 +80,8 @@ def _containerd_task_pid(container_id: str, *, ctr="ctr") -> int | None:
 
 
 def _conntrack_view(namespace: str, pod: str, container: dict[str, Any], *,
-                    kubectl="kubectl", ctr="ctr") -> tuple[list[str], dict[str, Any]] | None:
+                    kubectl="kubectl", ctr="ctr", nsenter="nsenter",
+                    conntrack="conntrack") -> tuple[list[str], dict[str, Any]] | None:
     """Read conntrack from the pinned UPF network namespace.
 
     Prefer the in-container procfs view. Some UPF images do not expose the
@@ -106,6 +107,19 @@ def _conntrack_view(namespace: str, pod: str, container: dict[str, Any], *,
                 "capture_method": "containerd_task_proc",
                 "task_pid": pid,
             }
+
+    try:
+        result = _run([
+            nsenter, "-t", str(pid), "-n",
+            conntrack, "-L", "-p", "tcp", "-o", "extended",
+        ])
+    except OSError:
+        return None
+    if result.returncode == 0:
+        return result.stdout.splitlines(), {
+            "capture_method": "containerd_task_netlink",
+            "task_pid": pid,
+        }
     return None
 
 
@@ -199,7 +213,8 @@ def prepare(context, path_id, *, kubectl="kubectl"):
                  "observed_at": dt.datetime.now(dt.timezone.utc).isoformat()}, "authority_hash")
 
 
-def attest(authority, session, *, kubectl="kubectl", ctr="ctr"):
+def attest(authority, session, *, kubectl="kubectl", ctr="ctr",
+           nsenter="nsenter", conntrack="conntrack"):
     """Read exactly the pinned UPF namespaces during this publisher session."""
     check_seal(authority, "authority_hash")
     if authority.get("schema_version") != 1 or not authority.get("pods"):
@@ -224,6 +239,8 @@ def attest(authority, session, *, kubectl="kubectl", ctr="ctr"):
                 container,
                 kubectl=kubectl,
                 ctr=ctr,
+                nsenter=nsenter,
+                conntrack=conntrack,
             )
             if view is None:
                 continue
@@ -299,6 +316,8 @@ def main(argv=None):
     for command in (preparation, capture):
         command.add_argument("--kubectl", default="kubectl")
     capture.add_argument("--ctr", default="ctr")
+    capture.add_argument("--nsenter", default="nsenter")
+    capture.add_argument("--conntrack", default="conntrack")
     args = parser.parse_args(argv)
     if args.action == "prepare":
         result = prepare(json.loads(args.context_json), args.path_id, kubectl=args.kubectl)
@@ -308,6 +327,8 @@ def main(argv=None):
             json.loads(args.session_json),
             kubectl=args.kubectl,
             ctr=args.ctr,
+            nsenter=args.nsenter,
+            conntrack=args.conntrack,
         )
     print(json.dumps(result, sort_keys=True))
 
