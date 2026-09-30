@@ -28,8 +28,9 @@ def software_path():
 
 
 class FakeNamespace:
-    def __init__(self, *, alternate=True):
-        self.alternate = alternate
+    def __init__(self, *, native_interface="eth0", include_net1=True):
+        self.native_interface = native_interface
+        self.include_net1 = include_net1
         self.rules = []
         self.routes = []
         self.mutations = []
@@ -44,14 +45,24 @@ class FakeNamespace:
                     "ifname": "oaitun_ue1",
                     "addr_info": [{"family": "inet", "local": "12.1.1.11"}],
                 }]
-                if self.alternate:
+                rows.append({
+                    "ifname": "eth0",
+                    "addr_info": [{"family": "inet", "local": "10.244.0.20"}],
+                })
+                if self.include_net1:
                     rows.append({
-                        "ifname": "eth0",
-                        "addr_info": [{"family": "inet", "local": "10.244.0.20"}],
+                        "ifname": "net1",
+                        "addr_info": [{"family": "inet", "local": "192.168.3.210"}],
                     })
                 return json.dumps(rows)
             if command[:2] == ["route", "get"]:
-                return json.dumps([{"dev": "eth0" if self.rules and self.routes else "oaitun_ue1"}])
+                if "from" not in command:
+                    return json.dumps([{"dev": self.native_interface}])
+                return json.dumps([{
+                    "dev": self.native_interface
+                    if self.rules and self.routes
+                    else "oaitun_ue1"
+                }])
             if command[:2] == ["rule", "show"]:
                 return json.dumps(self.rules)
             if command[:3] == ["route", "show", "table"]:
@@ -103,12 +114,22 @@ class WrongRouteQualificationTests(unittest.TestCase):
             self.assertEqual(kernel.rules, [])
             self.assertEqual(kernel.routes, [])
 
-    def test_no_unique_alternate_interface_fails_before_mutation(self):
+    def test_multiple_non_cellular_interfaces_select_native_destination_path(self):
         with tempfile.TemporaryDirectory() as tmp:
-            kernel = FakeNamespace(alternate=False)
+            kernel = FakeNamespace(native_interface="eth0", include_net1=True)
             journal = Path(tmp) / "wrong-route.json"
             override = WrongRouteOverride(software_path(), journal, run=kernel)
-            with self.assertRaisesRegex(ValueError, "exactly one alternate IPv4 interface"):
+            state = override.apply()
+            self.assertEqual(state["wrong_interface"], "eth0")
+            self.assertEqual(state["selection_basis"], "namespace_native_destination_route")
+            override.cleanup()
+
+    def test_native_destination_path_equal_to_cellular_path_fails_before_mutation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            kernel = FakeNamespace(native_interface="oaitun_ue1")
+            journal = Path(tmp) / "wrong-route.json"
+            override = WrongRouteOverride(software_path(), journal, run=kernel)
+            with self.assertRaisesRegex(ValueError, "no distinct namespace-native bypass path"):
                 override.apply()
             self.assertEqual(kernel.mutations, [])
             self.assertFalse(journal.exists())

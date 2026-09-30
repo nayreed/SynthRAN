@@ -84,6 +84,11 @@ class WrongRouteOverride:
         return {
             "addresses": self.rows("addr", "show"),
             "route": self.rows("route", "get", self.destination, "from", self.source),
+            # The unbound lookup is the namespace-native path to the same
+            # destination. For a software UE this is the management/CNI path,
+            # not an arbitrary other IPv4 interface such as the RFSIM Multus
+            # transport.
+            "native_route": self.rows("route", "get", self.destination),
             "rules": self.rows("rule", "show"),
             "routes": self.rows("route", "show", "table", "all"),
         }
@@ -97,23 +102,33 @@ class WrongRouteOverride:
         )
 
     def alternate_interface(self, snapshot):
-        candidates = []
-        for row in snapshot["addresses"]:
-            interface = row.get("ifname")
-            if interface in (None, "lo", self.selected_interface):
-                continue
+        native = snapshot["native_route"]
+        if len(native) != 1:
+            raise ValueError(
+                "wrong-route qualification requires exactly one namespace-native "
+                "destination route"
+            )
+        interface = native[0].get("dev")
+        if not isinstance(interface, str) or not _SAFE_NAME.fullmatch(interface):
+            raise ValueError("wrong-route qualification native route has no safe interface")
+        if interface == self.selected_interface:
+            raise ValueError(
+                "wrong-route qualification has no distinct namespace-native bypass path"
+            )
+
+        ipv4_interfaces = {
+            row.get("ifname")
+            for row in snapshot["addresses"]
             if any(
                 item.get("family") == "inet" and item.get("local")
                 for item in row.get("addr_info", [])
-            ):
-                candidates.append(interface)
-        candidates = sorted(set(candidates))
-        if len(candidates) != 1:
-            raise ValueError(
-                "wrong-route qualification requires exactly one alternate IPv4 "
-                f"interface; found {candidates}"
             )
-        return candidates[0]
+        }
+        if interface not in ipv4_interfaces:
+            raise ValueError(
+                "wrong-route qualification native route does not use an IPv4 interface"
+            )
+        return interface
 
     def apply(self):
         if self.journal.exists():
@@ -145,6 +160,7 @@ class WrongRouteOverride:
             "before": before,
             "selected_interface": self.selected_interface,
             "wrong_interface": wrong_interface,
+            "selection_basis": "namespace_native_destination_route",
             "priority": priority,
             "table": table,
             "route_command": route,
