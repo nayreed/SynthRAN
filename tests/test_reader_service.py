@@ -14,7 +14,7 @@ from synthran.execution.authority import require_fresh
 from synthran.execution.evidence import attest_delivery
 from synthran.execution.path import build_reader_path_plan
 from synthran.execution.route import RouteBinding
-from synthran.execution.translation import parse_conntrack_line, matching_translations, seal
+from synthran.execution.translation import _upf_pods, parse_conntrack_line, matching_translations, seal
 from tools.check_reader_path_plan import executions, service
 
 
@@ -175,6 +175,39 @@ def nat_fixture():
                    "observed_at": (epoch + timedelta(seconds=5)).isoformat(),
                    **matching_translations([line], session["socket_source"], session["socket_peer"])[0]}, "translation_hash")
     return values, record, authority, context
+
+
+class TranslationAuthorityTests(unittest.TestCase):
+    def test_oai_translation_authority_selects_only_exact_oai_upf(self):
+        document = {
+            "items": [
+                {
+                    "metadata": {
+                        "name": "oai-upf-live",
+                        "labels": {"app.kubernetes.io/name": "oai-upf"},
+                    },
+                    "status": {"phase": "Running"},
+                },
+                {
+                    "metadata": {
+                        "name": "oai-upf-stale",
+                        "labels": {"app.kubernetes.io/name": "oai-upf"},
+                    },
+                    "status": {"phase": "Pending"},
+                },
+                {
+                    "metadata": {
+                        "name": "unrelated-upf",
+                        "labels": {"app.kubernetes.io/name": "other-upf"},
+                    },
+                    "status": {"phase": "Running"},
+                },
+            ]
+        }
+        self.assertEqual(
+            [pod["metadata"]["name"] for pod in _upf_pods("oai", document)],
+            ["oai-upf-live"],
+        )
 
 
 class TranslationTests(unittest.TestCase):

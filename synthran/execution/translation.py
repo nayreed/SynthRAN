@@ -72,6 +72,8 @@ def _upf_pods(core: str, document: dict[str, Any]) -> list[dict[str, Any]]:
         elif core == "free5gc":
             identity = " ".join([name, *[str(value) for value in labels.values()]]).lower()
             match = "upf" in identity
+        elif core == "oai":
+            match = str(labels.get("app.kubernetes.io/name", "")).lower() == "oai-upf"
         else:
             match = False
         if match:
@@ -134,7 +136,7 @@ def prepare(context, path_id, *, kubectl="kubectl"):
     fields = ("operation_id", "deployment_hash", "configuration_hash", "path_plan_hash", "core", "namespace")
     if any(not isinstance(context.get(key), str) or not context[key] for key in fields):
         raise ValueError("translation context is incomplete")
-    if context["core"] not in {"open5gs", "free5gc"}:
+    if context["core"] not in {"open5gs", "free5gc", "oai"}:
         raise ValueError("unsupported translation core")
     _check_cluster(context, kubectl)
     pods = _upf_pods(context["core"], _json([

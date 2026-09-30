@@ -21,7 +21,7 @@
       become: true
       register: reader_translation_authority
       changed_when: false
-      when: synthran_translation_core in ['open5gs', 'free5gc']
+      when: synthran_translation_core in ['open5gs', 'free5gc', 'oai']
 
     - name: Retain independently pinned UPF authority
       ansible.builtin.copy:
@@ -30,7 +30,7 @@
         mode: '0600'
       delegate_to: localhost
       become: false
-      when: synthran_translation_core in ['open5gs', 'free5gc']
+      when: synthran_translation_core in ['open5gs', 'free5gc', 'oai']
 
     - name: Create operation-owned UPF evidence directory
       ansible.builtin.file:
@@ -38,7 +38,7 @@
         state: directory
         mode: '0700'
       delegate_to: "{{ core_node_name }}"
-      when: synthran_translation_core in ['open5gs', 'free5gc']
+      when: synthran_translation_core in ['open5gs', 'free5gc', 'oai']
 
     - name: Stage pinned UPF authority for the capture helper
       ansible.builtin.copy:
@@ -46,7 +46,7 @@
         dest: "{{ reader_directory }}/translation-authority.json"
         mode: '0600'
       delegate_to: "{{ core_node_name }}"
-      when: synthran_translation_core in ['open5gs', 'free5gc']
+      when: synthran_translation_core in ['open5gs', 'free5gc', 'oai']
 
     - name: Activate and verify the exact UE service route
       ansible.builtin.command:
@@ -96,7 +96,7 @@
       become: true
       register: reader_translation
       changed_when: false
-      when: synthran_translation_core in ['open5gs', 'free5gc']
+      when: synthran_translation_core in ['open5gs', 'free5gc', 'oai']
 
     - name: Retain active UPF translation evidence
       ansible.builtin.copy:
@@ -105,7 +105,7 @@
         mode: '0600'
       delegate_to: localhost
       become: false
-      when: synthran_translation_core in ['open5gs', 'free5gc']
+      when: synthran_translation_core in ['open5gs', 'free5gc', 'oai']
 
     - name: Wait for selected reader replay completion
       ansible.builtin.async_status:

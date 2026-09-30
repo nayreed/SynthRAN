@@ -51,7 +51,7 @@ Kubernetes credential.
    then verify the resulting route lookup. Existing routes are never replaced.
 7. Publish the selected readers' events with the selected PDU source, record the
    actual socket tuple and unique MQTT client ID, and recheck the route afterwards.
-   For Open5GS/free5GC masqueraded paths, retain the exact selected-UPF conntrack
+   For OAI/Open5GS/free5GC translated paths, retain the exact selected-UPF conntrack
    original/reply tuple while the MQTT socket is still active.
 8. Correlate each event's reader, UE/session, publisher, direct or independently
    attested translated broker source, MQTT topic, payload hash and remote receipt.
@@ -68,7 +68,7 @@ Kubernetes credential.
 | `reader-path-plan.json` | Planned routes; never a delivery assertion |
 | `route-*.json`, `route-after-*.json` | Selected-interface lookup, rules, addresses and counters |
 | `publisher-*.jsonl` | Actual publisher socket and per-event attempts |
-| `translation-*.json` | Exact active-socket UPF conntrack original/reply tuple for masqueraded Open5GS/free5GC paths |
+| `translation-*.json` | Exact active-socket UPF conntrack original/reply tuple for translated OAI/Open5GS/free5GC paths |
 | `translation-authority-*.json` | Operation/deployment authority and UPF pod/container identities pinned before publication |
 | `mqtt-connections.log`, `broker.jsonl` | Endpoint-observed connections and payload receipts |
 | `delivery-evidence.json` | Correlated application delivery; idle paths identified separately |
@@ -118,9 +118,9 @@ UE path, including wrong-route rejection and interrupted cleanup. No live
 qualification was performed during this migration's local implementation.
 
 Direct paths require the N6 endpoint to observe the selected PDU source address
-and port. Open5GS/free5GC paths with declared masquerade require an exact
-selected-UPF netfilter conntrack entry whose original tuple equals the publisher
-socket and whose reply destination equals the broker-observed client tuple.
+and port. Translated OAI/Open5GS/free5GC paths require an exact selected-UPF
+netfilter conntrack entry whose original tuple equals the publisher socket and
+whose reply destination equals the broker-observed client tuple.
 Before publication, the adapter checks the accepted cluster configuration and
 pins the selected UPF pod UIDs and container IDs in an independent authority
 artifact. Capture checks these identities again before and after reading the
@@ -128,6 +128,14 @@ conntrack table. Schema-v2 translation evidence binds the authority hash, operat
 deployment, path plan and publisher run/client IDs; the verifier checks the raw
 conntrack row, its hash, and capture time within the publisher session and within
 120 seconds of authority acquisition. Older unbound translation records are rejected.
+For the reviewed OAI deployment, the selected UPF is identified by the exact
+`app.kubernetes.io/name=oai-upf` label. Live qualification on 2026-09-30 observed
+the OAI UPF owning `tun0=12.1.1.1/24`, `eth0=10.244.0.11/24`, and explicit
+SNAT from the `12.1.1.0/24` UE pool to `10.244.0.11` on `eth0`. The broker
+therefore legitimately observes the translated UPF address rather than the UE PDU
+address, and OAI must use the same independently pinned active-socket conntrack
+attestation boundary as the other translated cores.
+
 These hashes detect artifact corruption; they are not cryptographic signatures.
 Missing, ambiguous or inaccessible conntrack evidence fails closed; an arbitrary
 UPF, pod or management address is never accepted as a translation claim. This

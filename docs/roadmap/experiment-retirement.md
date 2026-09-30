@@ -40,8 +40,7 @@ remain available only in history.
 
 Issue #122 should not be closed merely because source reachability is zero.
 The PR needs completed CI and live qualification of the selected physical and
-software UE service paths, including route failure and recovery. Open5GS/free5GC
-masquerade is now covered by an exact selected-UPF conntrack translation contract;
+software UE service paths, including route failure and recovery. OAI/Open5GS/free5GC translated N6 paths are covered by an exact selected-UPF conntrack translation contract;
 missing or ambiguous translation evidence fails closed. The contract itself still
 requires live qualification on the deployed core images. No live physical/software
 testbed result is asserted here.
@@ -80,6 +79,38 @@ the retained failed operation must first be recovered through the normal
 `synthran reader cleanup` path, then a new reader operation must complete route,
 socket, remote receipt and delivery attestation before the software qualification
 item can be marked complete.
+
+### OAI N6 translation finding
+
+After the split-worker Kubernetes-context fix, the next live OAI/OAI/RFSIM reader
+operation completed the publisher runtime, route verification, MQTT replay, remote
+receipt collection and owned cleanup. The selected path was
+`uesim01` / `12.1.1.11` / `oaitun_ue1` to broker `172.28.2.77:1883`.
+All 28 publisher attempts were accepted and the broker collector retained 28
+non-retained receipts with 28 unique event IDs. The route lookup before and after
+publication remained on `oaitun_ue1`.
+
+Final delivery attestation correctly failed closed because the broker observed the
+publisher as `10.244.0.11:<source-port>` rather than
+`12.1.1.11:<source-port>`, while PR #152 only captured active-socket UPF
+translation evidence for Open5GS/free5GC. Read-only inspection then proved that
+`10.244.0.11` is the live OAI UPF `eth0` address and that the UPF owns explicit
+SNAT rules from `12.1.1.0/24`, `14.1.1.0/24` and `16.1.1.0/24` to
+`10.244.0.11`; its `tun0` address is `12.1.1.1/24`. This makes the observed
+source translation an OAI UPF behavior, not a management/CNI bypass.
+
+PR #152 therefore extends the existing independently pinned conntrack translation
+authority to OAI. OAI UPF selection is exact
+(`app.kubernetes.io/name=oai-upf`), the authority is pinned before publication,
+and the conntrack row is captured while the exact publisher socket is active.
+The verifier still requires the original tuple to equal the publisher socket and
+the translated reply destination to equal the broker-observed client tuple.
+Post-run conntrack inspection is not accepted because the flow may already have
+expired.
+
+This still is not a final software qualification pass until a new exact-head live
+run retains and validates the OAI translation artifacts and produces
+`delivery-evidence.json`.
 
 The forward architectural authorities remain #111, #112, #113 and #123. The current
 composition schema is deliberately narrow and does not freeze the full #113 schema.
