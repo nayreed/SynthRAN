@@ -112,6 +112,15 @@ This still is not a final software qualification pass until a new exact-head liv
 run retains and validates the OAI translation artifacts and produces
 `delivery-evidence.json`.
 
+A subsequent live run reached the OAI UPF authority check with a complete
+identity-bound context, but the translation helper compared only a literal
+`configuration_hash` field in the live ConfigMap manifest. The established cluster
+snapshot verifier already treats `deployment_hash` as the configuration identity
+fallback for accepted manifests that predate the explicit field. Because the live
+cluster had just passed that canonical verifier, the translation helper's stricter
+duplicate rule was inconsistent. PR #152 now uses the same
+`configuration_hash`-or-`deployment_hash` rule and retains mismatch rejection.
+
 A first run of the OAI-enabled translation path then exposed a context-wiring
 defect before publication: the translation helper requires the selected Kubernetes
 namespace, but the reader runner attempted to obtain it from the intentionally

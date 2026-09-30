@@ -177,6 +177,35 @@ def nat_fixture():
     return values, record, authority, context
 
 
+class TranslationClusterIdentityTests(unittest.TestCase):
+    def test_cluster_configuration_identity_accepts_deployment_hash_fallback(self):
+        from unittest.mock import patch
+        from synthran.execution.translation import _check_cluster
+
+        context = {"namespace": "oai", "configuration_hash": "sha256:config"}
+        record = {
+            "data": {
+                "manifest.json": json.dumps({"deployment_hash": "sha256:config"})
+            }
+        }
+        with patch("synthran.execution.translation._json", return_value=record):
+            _check_cluster(context, "kubectl")
+
+    def test_cluster_configuration_identity_rejects_mismatch(self):
+        from unittest.mock import patch
+        from synthran.execution.translation import _check_cluster
+
+        context = {"namespace": "oai", "configuration_hash": "sha256:config"}
+        record = {
+            "data": {
+                "manifest.json": json.dumps({"configuration_hash": "sha256:other"})
+            }
+        }
+        with patch("synthran.execution.translation._json", return_value=record):
+            with self.assertRaisesRegex(ValueError, "accepted configuration"):
+                _check_cluster(context, "kubectl")
+
+
 class TranslationAuthorityTests(unittest.TestCase):
     def test_oai_translation_authority_selects_only_exact_oai_upf(self):
         document = {

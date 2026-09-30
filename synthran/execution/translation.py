@@ -116,7 +116,8 @@ def _check_cluster(context, kubectl):
     record = _json([kubectl, "get", "configmap", "synthran-deployment-identity",
                     "-n", context["namespace"], "-o", "json"])
     manifest = json.loads(record.get("data", {}).get("manifest.json", "{}"))
-    if manifest.get("configuration_hash") != context["configuration_hash"]:
+    configuration_hash = manifest.get("configuration_hash", manifest.get("deployment_hash"))
+    if configuration_hash != context["configuration_hash"]:
         raise ValueError("UPF cluster differs from the accepted configuration")
 
 
