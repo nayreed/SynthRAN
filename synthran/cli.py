@@ -16,6 +16,9 @@ def parser():
     reader_run = reader.add_parser("run")
     reader_run.add_argument("--config", required=True)
     reader_run.add_argument("--output", required=True)
+    reader_wrong_route = reader.add_parser("qualify-wrong-route")
+    reader_wrong_route.add_argument("--config", required=True)
+    reader_wrong_route.add_argument("--output", required=True)
     reader_cleanup = reader.add_parser("cleanup")
     reader_cleanup.add_argument("--output", required=True)
     model = commands.add_parser("model").add_subparsers(dest="command", required=True)
@@ -75,6 +78,9 @@ def main(argv=None):
     if (args.area, args.command) == ("reader", "run"):
         from .execution.runner import execute
         print(execute(args.config, args.output))
+    elif (args.area, args.command) == ("reader", "qualify-wrong-route"):
+        from .execution.runner import qualify_wrong_route
+        print(qualify_wrong_route(args.config, args.output))
     elif (args.area, args.command) == ("reader", "cleanup"):
         from .execution.runner import recover
         print(recover(args.output))

@@ -118,6 +118,56 @@ def publish_paths(run, private, variables, attachment, composition, plan):
         write_json(run / f"execution-after-{key}.json", executions)
 
 
+def qualify_wrong_route_paths(run, private, variables, attachment, composition, plan):
+    """Exercise the live production route guard without publishing application traffic."""
+    if len(plan["paths"]) != 1:
+        raise ValueError("wrong-route qualification requires exactly one resolved reader path")
+    path = plan["paths"][0]
+    if path["source"]["execution"].get("kind") != "software_namespace":
+        raise ValueError("wrong-route qualification currently requires one software UE path")
+
+    service = read_json(run / "mqtt-service.json")
+    inventory = publisher_inventory(private, run, plan, attachment["deployment"], paths=[path])
+    playbook("prepare.yml", run, private, variables, inventory=inventory)
+    live = refresh(run, private, variables, attachment)
+    executions = resolve_live_reader_executions(composition, live)
+    require_fresh(executions["live_evidence_observed_at"])
+    if path not in build_reader_path_plan(executions, service)["paths"]:
+        raise ValueError("reader UE/session binding changed before wrong-route qualification")
+    key = hashlib.sha256(path["path_id"].encode()).hexdigest()
+    write_json(run / f"execution-before-{key}.json", executions)
+
+    playbook(
+        "qualify_wrong_route.yml",
+        run,
+        private,
+        {**variables, "synthran_binding_observed_at": executions["live_evidence_observed_at"]},
+        inventory=inventory,
+    )
+
+    live = refresh(run, private, variables, attachment)
+    executions = resolve_live_reader_executions(composition, live)
+    require_fresh(executions["live_evidence_observed_at"])
+    if path not in build_reader_path_plan(executions, service)["paths"]:
+        raise ValueError("reader UE/session binding changed during wrong-route qualification")
+    write_json(run / f"execution-after-{key}.json", executions)
+
+    evidence = read_json(run / f"wrong-route-{key}.json")
+    if evidence.get("status") != "rejected-as-expected" or evidence.get("path_id") != path["path_id"]:
+        raise ValueError("wrong-route qualification evidence is incomplete")
+    return {
+        "schema_version": 1,
+        "status": "passed",
+        "operation_id": variables["synthran_operation_id"],
+        "deployment_hash": plan["deployment_hash"],
+        "path_plan_hash": plan["path_plan_hash"],
+        "paths": [evidence],
+        "claim_boundary": (
+            "Live wrong-route guard rejection only; no successful delivery, RF or latency claim."
+        ),
+    }
+
+
 def translation_context(attachment, plan, variables):
     """Bind translation evidence to the namespace sealed by deployment identity."""
 
@@ -141,9 +191,11 @@ def translation_context(attachment, plan, variables):
             "core": core, "namespace": namespace}
 
 
-def _execute(config, output):
+def _execute(config, output, *, qualification=None):
     from synthran.workload.trace import generate
 
+    if qualification not in (None, "wrong-route"):
+        raise ValueError("unsupported reader qualification mode")
     scenario = load_scenario(config)
     if cellular_reader_intent(scenario) is None:
         raise ValueError("reader service execution requires explicit composition.cellular_readers")
@@ -201,23 +253,29 @@ def _execute(config, output):
                         service_intent_path=run / "mqtt-service-intent.json",
                         service_observation_path=run / "mqtt-service-observation.json",
                         service_output_path=run / "mqtt-service.json", plan_output_path=run / "reader-path-plan.json")
-            publish_paths(run, private, variables, attachment, composition, plan)
-            playbook("collect.yml", run, private, variables)
-            publishers, routes, translations, authorities = [], {}, {}, {}
-            for path in plan["paths"]:
-                key = hashlib.sha256(path["path_id"].encode()).hexdigest()
-                publishers += read_jsonl(run / f"publisher-{key}.jsonl")
-                routes[path["path_id"]] = {**read_json(run / f"route-{key}.json"),
-                                           "post_publish": read_json(run / f"route-after-{key}.json")}
-                translation = run / f"translation-{key}.json"
-                if translation.is_file():
-                    translations[path["path_id"]] = read_json(translation)
-                    authorities[path["path_id"]] = read_json(run / f"translation-authority-{key}.json")
-            report = attest_delivery(plan, read_events(run / "model/events.jsonl"), publishers,
-                                     read_jsonl(run / "broker.jsonl"), (run / "mqtt-connections.log").read_text(),
-                                     routes, translations, translation_authorities=authorities,
-                                     translation_context=translation_context(attachment, plan, variables))
-            write_json(run / "delivery-evidence.json", report)
+            if qualification == "wrong-route":
+                report = qualify_wrong_route_paths(
+                    run, private, variables, attachment, composition, plan
+                )
+                write_json(run / "wrong-route-qualification.json", report)
+            else:
+                publish_paths(run, private, variables, attachment, composition, plan)
+                playbook("collect.yml", run, private, variables)
+                publishers, routes, translations, authorities = [], {}, {}, {}
+                for path in plan["paths"]:
+                    key = hashlib.sha256(path["path_id"].encode()).hexdigest()
+                    publishers += read_jsonl(run / f"publisher-{key}.jsonl")
+                    routes[path["path_id"]] = {**read_json(run / f"route-{key}.json"),
+                                               "post_publish": read_json(run / f"route-after-{key}.json")}
+                    translation = run / f"translation-{key}.json"
+                    if translation.is_file():
+                        translations[path["path_id"]] = read_json(translation)
+                        authorities[path["path_id"]] = read_json(run / f"translation-authority-{key}.json")
+                report = attest_delivery(plan, read_events(run / "model/events.jsonl"), publishers,
+                                         read_jsonl(run / "broker.jsonl"), (run / "mqtt-connections.log").read_text(),
+                                         routes, translations, translation_authorities=authorities,
+                                         translation_context=translation_context(attachment, plan, variables))
+                write_json(run / "delivery-evidence.json", report)
             cleanup_ok = True
         except BaseException as exc:
             write_json(run / "failure.json", {"status": "failed", "error": str(exc)})
@@ -248,7 +306,10 @@ def _execute(config, output):
                        if cleanup_ok else "recovery-required"})
         if not cleanup_ok:
             raise RuntimeError("reader service cleanup failed; recovery required")
-    return run / "delivery-evidence.json"
+    return run / (
+        "wrong-route-qualification.json" if qualification == "wrong-route"
+        else "delivery-evidence.json"
+    )
 
 
 def _recover(output):
@@ -292,6 +353,11 @@ def deployment_lock():
 def execute(config, output):
     with deployment_lock():
         return _execute(config, output)
+
+
+def qualify_wrong_route(config, output):
+    with deployment_lock():
+        return _execute(config, output, qualification="wrong-route")
 
 
 def recover(output):

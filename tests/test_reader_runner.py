@@ -131,7 +131,7 @@ class TranslationContextTests(unittest.TestCase):
 
 
 class OperationLifecycleTests(unittest.TestCase):
-    def exercise(self, failure=None):
+    def exercise(self, failure=None, qualification=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
@@ -181,6 +181,19 @@ class OperationLifecycleTests(unittest.TestCase):
             runner.write_json(run / f"route-{key}.json", route)
             runner.write_json(run / f"route-after-{key}.json", route["post_publish"])
 
+        def qualify(*args):
+            calls.append("qualify_wrong_route_paths")
+            if failure == "wrong-route":
+                raise RuntimeError("injected wrong-route qualification failure")
+            return {
+                "schema_version": 1,
+                "status": "passed",
+                "operation_id": "op-test",
+                "deployment_hash": plan["deployment_hash"],
+                "path_plan_hash": plan["path_plan_hash"],
+                "paths": [{"status": "rejected-as-expected", "path_id": plan["paths"][0]["path_id"]}],
+            }
+
         def generate(*args):
             if failure == "model":
                 raise RuntimeError("injected model failure")
@@ -194,18 +207,19 @@ class OperationLifecycleTests(unittest.TestCase):
                 "live_evidence_observed_at": datetime.now(timezone.utc).isoformat()},
             "build_mqtt_service_intent": lambda *a, **kw: {}, "playbook": playbook,
             "prepare_path_plan_files": lambda **kw: plan, "publish_paths": publish,
-            "read_events": lambda _: events,
+            "qualify_wrong_route_paths": qualify, "read_events": lambda _: events,
         }
         with ExitStack() as stack:
             for name, value in replacements.items():
                 stack.enter_context(patch.object(runner, name, value))
             stack.enter_context(patch("synthran.workload.trace.generate", side_effect=generate))
             stack.enter_context(patch.object(runner.shutil, "copyfile"))
+            action = runner.qualify_wrong_route if qualification == "wrong-route" else runner.execute
             if failure:
                 with self.assertRaises(RuntimeError):
-                    runner.execute("unused.yml", run)
+                    action("unused.yml", run)
             else:
-                runner.execute("unused.yml", run)
+                action("unused.yml", run)
         return root, run, calls
 
     def test_success_releases_claim_after_reader_and_service_cleanup(self):
@@ -214,6 +228,16 @@ class OperationLifecycleTests(unittest.TestCase):
         self.assertFalse((root / ".synthran/reader-service-claim.json").exists())
         self.assertEqual(runner.read_json(run / "operation.json")["status"], "complete")
         self.assertEqual(runner.read_json(run / "delivery-evidence.json")["status"], "verified-delivery")
+
+    def test_wrong_route_qualification_is_separate_from_delivery_and_cleans_normally(self):
+        root, run, calls = self.exercise(qualification="wrong-route")
+        self.assertIn("qualify_wrong_route_paths", calls)
+        self.assertNotIn("publish_paths", calls)
+        self.assertFalse((run / "delivery-evidence.json").exists())
+        self.assertEqual(runner.read_json(run / "wrong-route-qualification.json")["status"], "passed")
+        self.assertEqual(calls[-2:], ["recover.yml", "cleanup.yml"])
+        self.assertFalse((root / ".synthran/reader-service-claim.json").exists())
+        self.assertEqual(runner.read_json(run / "operation.json")["status"], "complete")
 
     def test_partial_preparation_attempts_both_cleanups_and_retains_claim(self):
         root, run, calls = self.exercise("prepare")
