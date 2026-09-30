@@ -113,6 +113,20 @@ class WrongRouteQualificationTests(unittest.TestCase):
             self.assertEqual(kernel.mutations, [])
             self.assertFalse(journal.exists())
 
+    def test_interrupted_journal_can_reconcile_exact_owned_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            kernel = FakeNamespace()
+            journal = Path(tmp) / "wrong-route.json"
+            override = WrongRouteOverride(software_path(), journal, run=kernel)
+            state = override.apply()
+            state["pending"] = state["rule_command"]
+            journal.write_text(json.dumps(state))
+            cleaned = override.cleanup()
+            self.assertEqual(cleaned["status"], "cleaned")
+            self.assertEqual(kernel.rules, [])
+            self.assertEqual(kernel.routes, [])
+            self.assertEqual(override.snapshot()["route"][0]["dev"], "oaitun_ue1")
+
     def test_replaced_qualification_route_is_not_deleted(self):
         with tempfile.TemporaryDirectory() as tmp:
             kernel = FakeNamespace()
