@@ -17,6 +17,39 @@ from tools.check_reader_path_plan import executions, service
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class ReaderKubernetesContextContractTests(unittest.TestCase):
+    def test_split_worker_reader_plays_reuse_deployment_root_context(self):
+        join = (
+            ROOT / "deployment/roles/setup/k8s/cluster_join/tasks/main.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("dest: /root/.kube/config", join)
+
+        live = yaml.safe_load(
+            (ROOT / "deployment/playbooks/verify_live_testbed.yml").read_text(
+                encoding="utf-8"
+            )
+        )
+        software_probe = next(
+            play
+            for play in live
+            if play.get("name")
+            == "Recheck software UE identity and source-bound user plane"
+        )
+        self.assertEqual(software_probe["hosts"], "ran_node")
+        self.assertTrue(software_probe["become"])
+        self.assertNotIn("KUBECONFIG", software_probe.get("environment", {}))
+
+        for name in ("prepare.yml", "publish.yml", "recover.yml"):
+            with self.subTest(playbook=name):
+                path = ROOT / "synthran/execution/ansible/playbooks" / name
+                source = path.read_text(encoding="utf-8")
+                play = yaml.safe_load(source)[0]
+                self.assertEqual(play["hosts"], "reader_hosts")
+                self.assertTrue(play["become"])
+                self.assertNotIn("KUBECONFIG", play.get("environment", {}))
+                self.assertNotIn("/etc/kubernetes/admin.conf", source)
+
+
 @unittest.skipUnless(shutil.which("ansible-playbook"), "Ansible deployment extra is required")
 class RecoveryPlaybookTests(unittest.TestCase):
     def recover(self, *, software=False, state="running", replaced=False, staged=True):

@@ -25,6 +25,14 @@ pod under the same name is rejected. Physical bindings require verified modem an
 session identity. Generic offline bundle replay remains available but does not
 claim verified cellular delivery.
 
+Software-reader orchestration reuses the Kubernetes client context provisioned by
+the accepted deployment on the selected execution host. Split RAN workers receive
+the administrator client configuration at `/root/.kube/config`; the privileged
+reader prepare, publish and recovery plays therefore use that root context rather
+than imposing the control-plane-only `/etc/kubernetes/admin.conf` path. This is
+part of the deployment/reader execution contract, not a second reader-owned
+Kubernetes credential.
+
 ## Execution and evidence
 
 1. Create a new local output directory and take the deployment's reader-service

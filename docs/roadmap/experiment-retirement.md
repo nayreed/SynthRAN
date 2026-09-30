@@ -46,5 +46,40 @@ missing or ambiguous translation evidence fails closed. The contract itself stil
 requires live qualification on the deployed core images. No live physical/software
 testbed result is asserted here.
 
+## Live software-path qualification finding — 2026-09-30
+
+The first OAI core + OAI RAN + RFSIM qualification attempt on a split
+`sopnode-f2` control-plane/core host and `sopnode-f3` RAN worker reached the
+permanent reader service and exposed two migration-contract details.
+
+First, composed MQTT service configuration must name a concrete local endpoint.
+The node hostname resolved to loopback on the broker host, so the service correctly
+failed closed until the explicit local endpoint `172.28.2.77` was supplied. With
+that address the operation-owned Mosquitto broker and receipt collector started,
+bound successfully and reached subscription readiness.
+
+Second, software-reader preparation then failed before creating its owned ephemeral
+publisher because the reader playbooks forced
+`KUBECONFIG=/etc/kubernetes/admin.conf` on the split RAN worker. Deployment does
+not make that control-plane path authoritative on workers; the Kubernetes join
+contract installs the fetched administrator client configuration at
+`/root/.kube/config`. The live software-UE acceptance probe had already succeeded
+on the same worker using the deployment-provided root context. Recovery hit the
+same bad override and therefore retained the reader-service claim, while MQTT
+cleanup successfully removed only the operation-owned service resources. Retaining
+the claim was the intended fail-closed behavior because exact reader-runtime state
+could not yet be proved.
+
+PR #152 fixes this Gate-4 migration defect by removing the reader-level kubeconfig
+override from prepare, publish and recovery. Those privileged plays now reuse the
+same deployment-provided root Kubernetes context as the successful software-UE
+probe. A regression test binds this assumption to the worker bootstrap contract.
+
+This finding is **not** a successful software-path qualification. After the fix,
+the retained failed operation must first be recovered through the normal
+`synthran reader cleanup` path, then a new reader operation must complete route,
+socket, remote receipt and delivery attestation before the software qualification
+item can be marked complete.
+
 The forward architectural authorities remain #111, #112, #113 and #123. The current
 composition schema is deliberately narrow and does not freeze the full #113 schema.
