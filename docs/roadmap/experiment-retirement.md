@@ -41,9 +41,13 @@ remain available only in history.
 Issue #122 should not be closed merely because source reachability is zero.
 The PR needs completed CI and live qualification of the selected physical and
 software UE service paths, including route failure and recovery. OAI/Open5GS/free5GC translated N6 paths are covered by an exact selected-UPF conntrack translation contract;
-missing or ambiguous translation evidence fails closed. The contract itself still
-requires live qualification on the deployed core images. No live physical/software
-testbed result is asserted here.
+missing or ambiguous translation evidence fails closed.
+
+The OAI/OAI/RFSIM software UE path is now live-qualified on 2026-09-30. The
+remaining retirement acceptance boundary still includes the selected physical UE
+path and explicit wrong-route rejection; interrupted cleanup/recovery remains a
+separate acceptance item unless the accumulated retained live failure/recovery
+evidence is explicitly accepted for that criterion.
 
 ## Live software-path qualification finding — 2026-09-30
 
@@ -152,6 +156,37 @@ authority used by cluster verification. The reader translation context now reads
 and validates that namespace from the attached identity file and cross-checks the
 selected core against the same identity rather than accepting a duplicated
 service variable.
+
+### Successful OAI software-path qualification
+
+A fresh exact-head reader operation on 2026-09-30,
+`results/gate4-live-oai-uesim01-20260930T141552Z`, completed with `RC=0`
+after the current host was brought to the declared `conntrack` dependency
+contract. The operation:
+
+- re-proved the accepted `uesim01` software UE and selected OAI cluster before
+  service startup, after service startup, after publisher preparation and after
+  publication;
+- prepared the operation-owned publisher in the selected software UE runtime;
+- pinned and retained the exact OAI UPF pod/container authority before
+  publication;
+- activated and retained the selected UE route;
+- started replay and recorded the actual publisher socket;
+- successfully attested the active OAI UPF translation and retained
+  `translation-*.json`;
+- waited for replay completion and rechecked the selected route afterwards;
+- stopped the collector and retained broker receipts/connections;
+- completed reader runtime, routing and MQTT service cleanup.
+
+The runner returns success only after `attest_delivery()` has correlated every
+decoded event with its selected reader/UE path, publisher session, before/after
+route evidence, direct or independently attested translated N6 source and matching
+remote MQTT receipt. The report returned by that verifier has
+`status: verified-delivery`; therefore this `RC=0` operation constitutes the
+live OAI software-path qualification required by Gate 4.
+
+This does not qualify a physical modem backend and does not by itself satisfy the
+explicit wrong-route rejection acceptance case.
 
 The forward architectural authorities remain #111, #112, #113 and #123. The current
 composition schema is deliberately narrow and does not freeze the full #113 schema.
