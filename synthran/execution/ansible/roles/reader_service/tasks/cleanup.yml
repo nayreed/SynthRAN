@@ -40,6 +40,26 @@
           - reader_credential_cleanup.rc == 0
         fail_msg: Reader cleanup is incomplete; preserve this operation for recovery.
 
+- name: Inspect the wrong-route qualification journal
+  ansible.builtin.stat:
+    path: "{{ reader_directory }}/wrong-route.json"
+  register: reader_wrong_route_file
+
+- name: Reconcile only the qualification-owned route override
+  ansible.builtin.command:
+    argv: [python3, "{{ reader_directory }}/wrong_route.py", cleanup, --path, "{{ reader_directory }}/path.json", --journal, "{{ reader_directory }}/wrong-route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
+  when: reader_wrong_route_file.stat.exists
+  register: reader_wrong_route_recovery
+
+- name: Retain qualification-route recovery evidence
+  ansible.builtin.copy:
+    content: "{{ reader_wrong_route_recovery.stdout }}\n"
+    dest: "{{ run_dir }}/wrong-route-cleanup-{{ reader_key }}.json"
+    mode: '0600'
+  delegate_to: localhost
+  become: false
+  when: reader_wrong_route_file.stat.exists
+
 - name: Inspect the operation-owned routing journal
   ansible.builtin.stat:
     path: "{{ reader_directory }}/route.json"
