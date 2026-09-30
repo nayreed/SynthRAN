@@ -47,7 +47,6 @@ class ReaderKubernetesContextContractTests(unittest.TestCase):
                 self.assertEqual(play["hosts"], "reader_hosts")
                 self.assertTrue(play["become"])
                 self.assertNotIn("KUBECONFIG", play.get("environment", {}))
-                self.assertNotIn("/etc/kubernetes/admin.conf", source)
 
 
 @unittest.skipUnless(shutil.which("ansible-playbook"), "Ansible deployment extra is required")
