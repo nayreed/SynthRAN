@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 46
+  platform-contract: 41
   deployment-source-render-contract: 26
   external-reference-contract: 8
   retained-live-artifact-validator: 1
@@ -146,10 +146,12 @@ entries:
 - path: tools/check_cellular_reader_attachment.py
   category: platform-contract
   purpose: Contract checks for accepted-deployment Cellular Ambient-IoT Reader binding.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_cellular_reader_attachment.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: be414fefe8e5833ca1b53ea22571acdbe52fdac8
 - path: tools/check_cellular_reader_composition.py
   category: platform-contract
   purpose: Contract checks for Cellular Ambient-IoT Reader composition.
@@ -171,17 +173,21 @@ entries:
 - path: tools/check_cellular_reader_intent.py
   category: platform-contract
   purpose: Contract checks for versioned Cellular Ambient-IoT Reader intent.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_cellular_reader_intent.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: be414fefe8e5833ca1b53ea22571acdbe52fdac8
 - path: tools/check_cellular_reader_workload.py
   category: platform-contract
   purpose: End-to-end contract for reader-selected workload routing and bundle v2.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_cellular_reader_workload.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: be414fefe8e5833ca1b53ea22571acdbe52fdac8
 - path: tools/check_core_lifecycle_contract.py
   category: external-reference-contract
   purpose: Executable Sub 08 contract for core lifecycle/profile ownership.
@@ -230,10 +236,12 @@ entries:
 - path: tools/check_live_reader_execution.py
   category: platform-contract
   purpose: Contract checks for fresh live Cellular Ambient-IoT Reader execution.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_live_reader_execution.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: be414fefe8e5833ca1b53ea22571acdbe52fdac8
 - path: tools/check_mqtt_service_contract.py
   category: platform-contract
   purpose: Contract checks for permanent MQTT service ownership.
@@ -320,10 +328,12 @@ entries:
 - path: tools/check_reader_path_plan.py
   category: platform-contract
   purpose: Contract checks for immutable reader-to-service path planning.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_reader_path_plan.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: be414fefe8e5833ca1b53ea22571acdbe52fdac8
 - path: tools/check_reader_service_contract.py
   category: duplicate-obsolete
   purpose: Run semantic reader service routing and evidence contracts.
@@ -455,7 +465,7 @@ entries:
   destination: tests/platform/test_cellular_reader_intent.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary same-SHA equivalence with tools/check_cellular_reader_intent.py; remove the source checker only after both owners are green.
+  migration_note: Replaces tools/check_cellular_reader_intent.py after same-SHA equivalence on be414fefe8e5833ca1b53ea22571acdbe52fdac8.
 - path: tests/platform/test_cellular_reader_workload.py
   category: platform-contract
   purpose: Reader-selected workload routing and bundle contracts.
@@ -463,7 +473,7 @@ entries:
   destination: tests/platform/test_cellular_reader_workload.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary same-SHA equivalence with tools/check_cellular_reader_workload.py; remove the source checker only after both owners are green.
+  migration_note: Replaces tools/check_cellular_reader_workload.py after same-SHA equivalence on be414fefe8e5833ca1b53ea22571acdbe52fdac8.
 - path: tests/platform/test_cellular_reader_attachment.py
   category: platform-contract
   purpose: Accepted-deployment Cellular Ambient-IoT Reader binding contracts.
@@ -471,7 +481,7 @@ entries:
   destination: tests/platform/test_cellular_reader_attachment.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary same-SHA equivalence with tools/check_cellular_reader_attachment.py; remove the source checker only after both owners are green.
+  migration_note: Replaces tools/check_cellular_reader_attachment.py after same-SHA equivalence on be414fefe8e5833ca1b53ea22571acdbe52fdac8.
 - path: tests/platform/test_live_reader_execution.py
   category: platform-contract
   purpose: Live Cellular Ambient-IoT Reader execution contracts.
@@ -479,7 +489,7 @@ entries:
   destination: tests/platform/test_live_reader_execution.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary same-SHA equivalence with tools/check_live_reader_execution.py; remove the source checker only after both owners are green.
+  migration_note: Replaces tools/check_live_reader_execution.py after same-SHA equivalence on be414fefe8e5833ca1b53ea22571acdbe52fdac8.
 - path: tests/platform/test_reader_path_plan.py
   category: platform-contract
   purpose: Immutable reader-to-service path planning contracts.
@@ -487,7 +497,7 @@ entries:
   destination: tests/platform/test_reader_path_plan.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary same-SHA equivalence with tools/check_reader_path_plan.py; remove the source checker only after both owners are green.
+  migration_note: Replaces tools/check_reader_path_plan.py after same-SHA equivalence on be414fefe8e5833ca1b53ea22571acdbe52fdac8.
 - path: .github/workflows/_quality.yml
   category: platform-contract
   purpose: Reusable source quality workflow.

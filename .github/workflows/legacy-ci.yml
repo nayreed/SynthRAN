@@ -61,21 +61,6 @@ jobs:
       - name: Import SynthRAN package
         run: python -c "import synthran; print('synthran import OK')"
 
-      - name: Validate Cellular Ambient-IoT Reader intent contract
-        run: python tools/check_cellular_reader_intent.py
-
-      - name: Validate reader-selected workload routing contract
-        run: python tools/check_cellular_reader_workload.py
-
-      - name: Validate accepted cellular reader binding contract
-        run: python tools/check_cellular_reader_attachment.py
-
-      - name: Validate live Cellular Ambient-IoT Reader execution contract
-        run: python tools/check_live_reader_execution.py
-
-      - name: Validate immutable reader service path planning
-        run: python tools/check_reader_path_plan.py
-
       - name: Syntax-check MQTT execution and cleanup playbooks
         env:
           ANSIBLE_ROLES_PATH: synthran/services/ansible/roles:synthran/execution/ansible/roles
