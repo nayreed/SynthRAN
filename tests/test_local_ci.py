@@ -60,6 +60,39 @@ class LocalCIRunnerTests(unittest.TestCase):
         self.assertEqual(EXPECTED_SESSIONS, options.get("sessions"))
         self.assertTrue(options.get("stop_on_first_error"))
 
+    def test_quality_stages_checks_from_cheap_to_heavy(self) -> None:
+        source = (ROOT / "noxfile.py").read_text(encoding="utf-8")
+        start = source.index("def quality(")
+        end = source.index("\n\n@nox.session(python=PYTHON)\ndef tests", start)
+        quality = source[start:end]
+
+        compile_at = quality.index('"compileall"')
+        import_at = quality.index("from synthran.cli import parser")
+        retirement_at = quality.index('"tools.check_retirement"')
+        sanity_at = quality.index('"test_repository_sanity.py"')
+        ruff_install_at = quality.index("session.install(*RUFF_DEPS)")
+        ruff_at = quality.index('"ruff"', ruff_install_at)
+        source_install_at = quality.index("session.install(*SOURCE_QUALITY_DEPS)")
+        shellcheck_at = quality.index('"shellcheck"', source_install_at)
+        ansible_install_at = quality.index("session.install(*ANSIBLE_QUALITY_DEPS)")
+        ansible_lint_at = quality.index('"ansible-lint"', ansible_install_at)
+
+        for cheap_at in (compile_at, import_at, retirement_at, sanity_at):
+            self.assertLess(cheap_at, ruff_install_at)
+        self.assertLess(ruff_install_at, ruff_at)
+        self.assertLess(ruff_at, source_install_at)
+        self.assertLess(source_install_at, shellcheck_at)
+        self.assertLess(shellcheck_at, ansible_install_at)
+        self.assertLess(ansible_install_at, ansible_lint_at)
+        self.assertIn('"test_ci_inventory.py"', quality)
+        self.assertNotIn('".[model,deployment]"', quality)
+
+        deployment_start = source.index("def deployment(")
+        deployment_end = source.index("\n\n@nox.session(python=PYTHON)\ndef package", deployment_start)
+        deployment = source[deployment_start:deployment_end]
+        self.assertNotIn("test_ci_inventory.py", deployment)
+        self.assertNotIn('"tools/check_retirement.py"', source)
+
     def test_documentation_exposes_the_same_full_source_ci_command(self) -> None:
         text = (ROOT / "docs/ci/local-ci.md").read_text(encoding="utf-8")
         self.assertIn(FULL_SOURCE_CI, text)
@@ -89,6 +122,11 @@ class LocalCIRunnerTests(unittest.TestCase):
 
         legacy = (ROOT / ".github/workflows/legacy-ci.yml").read_text(encoding="utf-8")
         self.assertIn(FULL_SOURCE_CI, legacy)
+        nox_install = legacy.index("name: Install Nox")
+        shared_ci = legacy.index(FULL_SOURCE_CI)
+        runtime_install = legacy.index("name: Install package and runtime validation dependencies")
+        self.assertLess(nox_install, shared_ci)
+        self.assertLess(shared_ci, runtime_install)
 
 
 if __name__ == "__main__":
