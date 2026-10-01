@@ -109,8 +109,7 @@ def _assert_ue_identity(
         selected = profile["ues"][entry["device"]]
         selected_slice = slice_by_name[selected["slice"]]
         assert entry["imsi"] == (
-            f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}"
-            f"{selected['imsi_suffix']}"
+            f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}{selected['imsi_suffix']}"
         )
         assert entry["dnn"] == selected_slice["dnn"]
         assert entry["sst"] == str(selected_slice["sst"])
@@ -210,7 +209,9 @@ def _assert_unsupported_row(row: dict, matrix: dict, temporary: Path) -> None:
         ),
         patch(
             "subprocess.run",
-            side_effect=AssertionError("remote or mutation command must not be reached"),
+            side_effect=AssertionError(
+                "remote or mutation command must not be reached"
+            ),
         ),
     ):
         with pytest.raises(ValueError, match="UERANSIM cannot drive"):
