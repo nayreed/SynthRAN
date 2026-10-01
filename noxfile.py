@@ -26,7 +26,7 @@ QUALITY_DEPS = (
     "jsonschema==4.26.0",
 )
 
-nox.options.sessions = ["quality", "tests", "deployment", "package"]
+nox.options.sessions = ["quality", "tests", "contracts", "deployment", "package"]
 nox.options.error_on_missing_interpreters = True
 
 ROOT = Path(__file__).parent
@@ -39,6 +39,19 @@ ANSIBLE_PLAYBOOKS = (
     "synthran/execution/ansible/playbooks/collect.yml",
     "synthran/execution/ansible/playbooks/prepare.yml",
     "synthran/execution/ansible/playbooks/recover.yml",
+)
+CONTRACT_CHECKS = (
+    "tools/check_ambient_iot_observation_contract.py",
+    "tools/check_ambient_iot_delivery_contract.py",
+    "tools/check_cellular_reader_composition.py",
+    "tools/check_cellular_reader_intent.py",
+    "tools/check_cellular_reader_workload.py",
+    "tools/check_cellular_reader_attachment.py",
+    "tools/check_live_reader_execution.py",
+    "tools/check_mqtt_service_contract.py",
+    "tools/check_reader_path_plan.py",
+    "tools/check_retirement.py",
+    "tools/check_acceptance_contract.py",
 )
 TYPECHECK_TARGETS = (
     "synthran/reference_checkout.py",
@@ -155,6 +168,14 @@ def tests(session: nox.Session) -> None:
         "--cov-report=term-missing",
         "--cov-report=xml:.nox/coverage.xml",
     )
+
+
+@nox.session(python=PYTHON)
+def contracts(session: nox.Session) -> None:
+    """Deterministic platform contracts retained during checker migration."""
+    session.install("-e", ".[model,deployment]")
+    for check in CONTRACT_CHECKS:
+        session.run("python", check)
 
 
 @nox.session(python=PYTHON)
