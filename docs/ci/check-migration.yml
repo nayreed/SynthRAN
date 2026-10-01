@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 40
+  platform-contract: 41
   deployment-source-render-contract: 39
   external-reference-contract: 16
   retained-live-artifact-validator: 1
@@ -22,6 +22,13 @@ absent_layers:
   r2lab-hil: No protected exact-SHA HIL workflow yet; gate 14. Artifact validators and local physical-UE
     fixtures do not count.
 entries:
+- path: tests/platform/test_archive_lifecycle.py
+  category: platform-contract
+  purpose: Deterministic immutable archive success/failure lifecycle contract.
+  owner: tests
+  destination: tests/platform/test_archive_lifecycle.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
 - path: tests/test_ambient_iot.py
   category: unit-behavior
   purpose: Authoritative model invariants formerly checked by study qualification.

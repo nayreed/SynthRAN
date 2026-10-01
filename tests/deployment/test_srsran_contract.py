@@ -10,6 +10,8 @@ from pathlib import Path
 
 import yaml
 
+from synthran.image_digest import _normalize_public_repository
+
 ROOT = Path(__file__).resolve().parents[2]
 EXECUTION_REFERENCE = ROOT / "third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json"
 COMMON_DEFAULTS = ROOT / "deployment/roles/5g/srsRAN/common/defaults/main.yml"
@@ -446,6 +448,55 @@ def prepare_render_fixture(chart: Path) -> Path:
     fixture = chart / "synthran-values-n320.yaml"
     fixture.write_text(yaml.safe_dump(values, sort_keys=False), encoding="utf-8")
     return fixture
+
+
+
+def test_srsran_task_yaml_is_parseable():
+    paths = [
+        ROOT / "deployment/roles/5g/ran_transition/defaults/main.yml",
+        ROOT / "deployment/roles/5g/ran_transition/tasks/main.yml",
+        ROOT / "deployment/roles/5g/srsRAN/config/tasks/main.yml",
+        ROOT / "deployment/roles/5g/srsRAN/config/tasks/apply_network_profile.yaml",
+        ROOT / "deployment/roles/5g/srsRAN/config/tasks/harden_runtime.yml",
+        ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/main.yml",
+        ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/deploy_gnb.yml",
+        ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/materialize_reference.yml",
+        ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_rfsim_ue_runtime.yml",
+        ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_logging.yml",
+        ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_ran_health.yml",
+        ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/start_broker.yml",
+    ]
+    for path in paths:
+        assert yaml.safe_load(path.read_text(encoding="utf-8")) is not None
+
+
+def test_public_oci_repository_normalization():
+    assert _normalize_public_repository("busybox") == (
+        "busybox",
+        "registry-1.docker.io",
+        "library/busybox",
+    )
+    assert _normalize_public_repository("r2labuser/srsran-gnb-uhd") == (
+        "r2labuser/srsran-gnb-uhd",
+        "registry-1.docker.io",
+        "r2labuser/srsran-gnb-uhd",
+    )
+    assert _normalize_public_repository("ghcr.io/ziyad-mabrouk/srsue") == (
+        "ghcr.io/ziyad-mabrouk/srsue",
+        "ghcr.io",
+        "ziyad-mabrouk/srsue",
+    )
+    for invalid in (
+        "quay.io/example/image",
+        "localhost:5000/example/image",
+        "https://ghcr.io/example/image",
+    ):
+        try:
+            _normalize_public_repository(invalid)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"unsupported registry accepted: {invalid}")
 
 
 def test_reference(reference_root):
