@@ -70,12 +70,35 @@ class QualificationMatrixTests(unittest.TestCase):
             self.assertEqual(entry["ran"], row["ran"])
             self.assertEqual(entry["platform"], row["platform"])
             self.assertEqual(entry["radio_unit"], row["radio_unit"])
-            if row["state"] == "unsupported":
-                self.assertEqual(entry["expected"], "reject")
-                self.assertFalse(entry["needs_reference"])
-            else:
-                self.assertEqual(entry["expected"], "qualify")
-                self.assertTrue(entry["needs_reference"])
+            unsupported = row["state"] == "unsupported"
+            self.assertEqual(
+                entry["expected"], "reject" if unsupported else "qualify"
+            )
+            self.assertEqual(entry["needs_reference"], not unsupported)
+            self.assertEqual(
+                entry["needs_open5gs"],
+                not unsupported and row["core"] == "open5gs",
+            )
+            self.assertEqual(
+                entry["needs_free5gc"],
+                not unsupported and row["core"] == "free5gc",
+            )
+            self.assertEqual(
+                entry["needs_ueransim_chart"],
+                not unsupported
+                and row["ran"] == "ueransim"
+                and row["core"] in {"oai", "free5gc"},
+            )
+            self.assertEqual(
+                entry["needs_srsran_chart"],
+                not unsupported and row["ran"] == "srsran",
+            )
+            self.assertEqual(
+                entry["needs_oai_helper"],
+                not unsupported
+                and row["platform"] == "r2lab"
+                and row["ran"] == "oai",
+            )
 
     def test_backend_and_radio_identity_cannot_be_swapped(self):
         for changes in (

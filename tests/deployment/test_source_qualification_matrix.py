@@ -536,6 +536,7 @@ def test_github_matrix_rows_round_trip_to_canonical_rows():
                     "needs_reference",
                     "needs_open5gs",
                     "needs_free5gc",
+                    "needs_ueransim_chart",
                     "needs_srsran_chart",
                     "needs_oai_helper",
                 )

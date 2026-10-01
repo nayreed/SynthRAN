@@ -136,6 +136,11 @@ def github_matrix() -> dict:
                 "needs_reference": not unsupported,
                 "needs_open5gs": not unsupported and row["core"] == "open5gs",
                 "needs_free5gc": not unsupported and row["core"] == "free5gc",
+                "needs_ueransim_chart": (
+                    not unsupported
+                    and row["ran"] == "ueransim"
+                    and row["core"] in {"oai", "free5gc"}
+                ),
                 "needs_srsran_chart": not unsupported and row["ran"] == "srsran",
                 "needs_oai_helper": (
                     not unsupported and physical and row["ran"] == "oai"
