@@ -18,6 +18,7 @@ from synthran.workload.bundle import (
 )
 from tests.fixtures.cellular_reader_workload import scenario
 
+
 def expect_failure(action, fragment):
     try:
         action()
@@ -25,6 +26,7 @@ def expect_failure(action, fragment):
         assert fragment in str(exc), exc
     else:
         raise AssertionError(f"expected failure containing {fragment!r}")
+
 
 def observation(event_id, device, reader, index, decode_ms):
     return {
@@ -60,8 +62,10 @@ def observation(event_id, device, reader, index, decode_ms):
         },
     }
 
+
 def write_scenario(path, value):
     path.write_text(yaml.safe_dump(value, sort_keys=False), encoding="utf-8")
+
 
 def write_events(path, events):
     with path.open("w", encoding="utf-8", newline="\n") as stream:
@@ -69,6 +73,7 @@ def write_events(path, events):
             stream.write(
                 json.dumps(event, sort_keys=True, separators=(",", ":")) + "\n"
             )
+
 
 def test_cellular_reader_workload_contract():
     with tempfile.TemporaryDirectory() as temporary:

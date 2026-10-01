@@ -24,6 +24,7 @@ from synthran.execution.translation import (
 from tests.fixtures.reader_path import executions, service
 from tests.fixtures.reader_service import fixture, nat_fixture
 
+
 class PathPlanTests(unittest.TestCase):
     def test_shared_ue_is_one_path_with_both_readers(self):
         plan = build_reader_path_plan(executions(shared=True), service()[1])
@@ -78,6 +79,7 @@ class PathPlanTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 require_fresh(stamp, now=now)
+
 
 class EvidenceTests(unittest.TestCase):
     def test_complete_lineage(self):
@@ -211,6 +213,7 @@ class EvidenceTests(unittest.TestCase):
                         translation_context=context,
                     )
 
+
 class TranslationClusterIdentityTests(unittest.TestCase):
     def test_cluster_configuration_identity_accepts_deployment_hash_fallback(self):
         from unittest.mock import patch
@@ -236,6 +239,7 @@ class TranslationClusterIdentityTests(unittest.TestCase):
         with patch("synthran.execution.translation._json", return_value=record):
             with self.assertRaisesRegex(ValueError, "accepted configuration"):
                 _check_cluster(context, "kubectl")
+
 
 class TranslationAuthorityTests(unittest.TestCase):
     def test_oai_translation_authority_selects_only_exact_oai_upf(self):
@@ -268,6 +272,7 @@ class TranslationAuthorityTests(unittest.TestCase):
             [pod["metadata"]["name"] for pod in _upf_pods("oai", document)],
             ["oai-upf-live"],
         )
+
 
 class TranslationTests(unittest.TestCase):
     def test_conntrack_parser_extracts_original_and_translated_tuples(self):
@@ -303,6 +308,7 @@ class TranslationTests(unittest.TestCase):
             matching_translations(rows, ["12.1.1.11", 45123], ["10.0.0.5", 1883]),
             [],
         )
+
 
 class FakeKernel:
     def __init__(self, native=False):
@@ -354,6 +360,7 @@ class FakeKernel:
             return ""
         raise AssertionError(argv)
 
+
 class RouteTests(unittest.TestCase):
     def test_activate_and_reverse_cleanup_only_acquired_resources(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -401,6 +408,7 @@ class RouteTests(unittest.TestCase):
                     binding.cleanup()
                 self.assertEqual(len(kernel.mutations), before)
 
+
 class RuntimeClosureTests(unittest.TestCase):
     def test_staged_publisher_imports_without_model_or_yaml(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -428,6 +436,7 @@ class RuntimeClosureTests(unittest.TestCase):
                 capture_output=True,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
