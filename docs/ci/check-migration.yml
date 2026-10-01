@@ -3,7 +3,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 33
+  platform-contract: 34
   deployment-source-render-contract: 25
   external-reference-contract: 8
   retained-live-artifact-validator: 1
@@ -526,6 +526,13 @@ entries:
   execution_layer: github-hosted
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+- path: tests/test_source_configs.py
+  category: platform-contract
+  purpose: Validate committed schemas and canonical source configuration through production parsers.
+  owner: tests
+  destination: tests/test_source_configs.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
 - path: tests/test_qualification.py
   category: platform-contract
   purpose: Canonical matrix schema, qualification and UE/backend semantics
