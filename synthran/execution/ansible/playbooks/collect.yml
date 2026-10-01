@@ -1,0 +1,9 @@
+---
+- name: Collect the declared service evidence
+  hosts: broker_node
+  become: true
+  gather_facts: false
+  tasks:
+    - ansible.builtin.include_role:
+        name: mqtt_service
+        tasks_from: collect.yml

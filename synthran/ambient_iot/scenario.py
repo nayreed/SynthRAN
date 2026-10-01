@@ -1,14 +1,7 @@
 # Copyright 2026 Rezwan Ahmad Nayreed
 # SPDX-License-Identifier: Apache-2.0
 
-"""Load reusable Ambient-IoT scenarios without the legacy campaign controller.
-
-This module intentionally preserves the current scenario behavior while issue
-#122 retires the experiment product surface. In particular, the transitional
-``device.gateway -> deployment.ues`` compatibility rule remains here until
-Gates 2-3 replace it with explicit reader identity and Cellular Ambient-IoT
-Reader composition.
-"""
+"""Load transport-neutral model inputs and explicit reader composition intent."""
 
 from __future__ import annotations
 
@@ -34,10 +27,10 @@ def scenario_settings(scenario: dict) -> dict:
 
 def _apply_settings(data: dict, settings: dict) -> None:
     if not isinstance(settings, dict):
-        raise ValueError("experiment settings must be a mapping")
+        raise ValueError("Ambient-IoT settings must be a mapping")
     for key in REQUIRED_SECTIONS:
         if key not in settings:
-            raise ValueError(f"experiment settings require mapping: {key}")
+            raise ValueError(f"Ambient-IoT settings require mapping: {key}")
         data[key] = settings[key]
     for key in OPTIONAL_SECTIONS:
         data.pop(key, None)
@@ -57,23 +50,15 @@ def load_scenario(path: str | Path) -> dict:
     raw = yaml.safe_load(source.read_text(encoding="utf-8"))
     data = load_testbed(source) if isinstance(raw, dict) and "deployment" in raw else raw
     if not isinstance(data, dict):
-        raise ValueError("experiment scenario must be a mapping")
-
-    # Transitional compatibility for legacy accepted-testbed experiment wrappers.
-    experiment_config = data.get("experiment", {}).get("config")
-    if experiment_config:
-        source = Path(experiment_config)
-        settings = yaml.safe_load(source.read_text(encoding="utf-8"))
-        _apply_settings(data, settings)
+        raise ValueError("Ambient-IoT scenario must be a mapping")
 
     for section in REQUIRED_SECTIONS:
         if not isinstance(data.get(section), dict):
-            raise ValueError(f"experiment requires mapping: {section}")
+            raise ValueError(f"Ambient-IoT requires mapping: {section}")
     if "measurement" in data and not isinstance(data["measurement"], dict):
-        raise ValueError("experiment measurement must be a mapping")
+        raise ValueError("Ambient-IoT measurement must be a mapping")
 
     intent = cellular_reader_intent(data)
-    ues = data.get("deployment", {}).get("ues", data.get("gateways", []))
     if not data["devices"]:
         raise ValueError("devices must define at least one sensor")
     for name, device in data["devices"].items():
@@ -84,10 +69,9 @@ def load_scenario(path: str | Path) -> dict:
         ):
             raise ValueError("devices must map safe sensor names to configurations")
         if intent is None:
-            gateway = device.get("gateway", name if name in ues else None)
-            if gateway not in ues:
-                raise ValueError(f"sensor {name!r} requires a gateway from deployment.ues")
-            device["gateway"] = gateway
+            # Schema-v1 labels remain offline workload grouping only. They do
+            # not select cellular UEs or require deployment identity.
+            device["gateway"] = device.get("gateway", name)
 
     if intent is not None:
         if not isinstance(data.get("deployment"), dict):

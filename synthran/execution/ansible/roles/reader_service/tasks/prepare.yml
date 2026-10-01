@@ -1,0 +1,46 @@
+---
+- ansible.builtin.include_tasks: identity.yml
+
+- name: Create operation-owned staging directory
+  ansible.builtin.file:
+    path: "{{ reader_directory }}"
+    state: directory
+    mode: '0700'
+
+- name: Stage selected path and route helper
+  ansible.builtin.copy:
+    content: "{{ reader_path | to_nice_json }}"
+    dest: "{{ reader_directory }}/path.json"
+    mode: '0600'
+
+- name: Stage routing helper
+  ansible.builtin.copy:
+    src: "{{ synthran_source_root }}/synthran/execution/route.py"
+    dest: "{{ reader_directory }}/route.py"
+    mode: '0600'
+
+- name: Stage standalone process cleanup
+  ansible.builtin.copy:
+    src: "{{ synthran_source_root }}/synthran/workload/cleanup.py"
+    dest: "{{ reader_directory }}/cleanup.py"
+    mode: '0600'
+
+- name: Stage controlled wrong-route qualification helper
+  ansible.builtin.copy:
+    src: "{{ synthran_source_root }}/synthran/execution/wrong_route.py"
+    dest: "{{ reader_directory }}/wrong_route.py"
+    mode: '0600'
+
+- name: Prepare software reader runtime
+  ansible.builtin.include_tasks: software.yml
+  when: reader_software
+
+- name: Prepare physical reader runtime
+  ansible.builtin.include_tasks: physical.yml
+  when: not reader_software
+
+- name: Retain completed runtime preparation
+  ansible.builtin.copy:
+    content: prepared
+    dest: "{{ reader_directory }}/prepared"
+    mode: '0600'

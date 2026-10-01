@@ -49,11 +49,11 @@ def _validate_existing(output: Path) -> Path:
 
 
 def write_credentials(private_dir: Path) -> Path:
-    """Create credentials once for an accepted deployment, then reuse them on retries."""
+    """Create credentials once for a service operation, then reuse them on retries."""
     private_dir = Path(private_dir)
     private_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     private_dir.chmod(0o700)
-    output = private_dir / "experiment-secrets.yml"
+    output = private_dir / "mqtt-secrets.yml"
     if output.exists() or output.is_symlink():
         return _validate_existing(output)
 

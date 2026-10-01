@@ -10,9 +10,9 @@ authors:
     given-names: Rezwan Ahmad
 abstract: >-
   SynthRAN is research software for Ambient-IoT modelling and reproducible 5G
-  experimentation. It combines energy-aware Ambient-IoT source modelling with
+  testbed composition. It combines energy-aware Ambient-IoT source modelling with
   virtual and physical mobile-network deployment, verification, provenance and
-  an evolving end-to-end experiment workflow.
+  explicit reader-to-cellular session composition and delivery evidence.
 repository-code: https://github.com/nayreed/SynthRAN
 url: https://github.com/nayreed/SynthRAN
 keywords:

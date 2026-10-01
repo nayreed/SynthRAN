@@ -1,0 +1,15 @@
+---
+- name: Qualify explicit wrong-route rejection in one selected software reader
+  hosts: reader_hosts
+  become: true
+  gather_facts: false
+  any_errors_fatal: true
+  tasks:
+    - name: Qualify one resolved reader path
+      ansible.builtin.include_role:
+        name: reader_service
+        tasks_from: wrong_route.yml
+      loop: "{{ synthran_reader_paths }}"
+      loop_control:
+        loop_var: reader_path
+        label: "{{ reader_path.ue_device }}"

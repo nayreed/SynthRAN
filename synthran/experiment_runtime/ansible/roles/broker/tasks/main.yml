@@ -1,4 +1,0 @@
----
-- name: Delegate the legacy broker role to the permanent MQTT service adapter
-  ansible.builtin.include_role:
-    name: mqtt_service

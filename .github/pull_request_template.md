@@ -8,8 +8,7 @@
 
 - [ ] `deploy.sh` / deployment controller
 - [ ] `deployment/` / Ansible or testbed integration
-- [ ] `experiment.sh` / scientific experiment controller
-- [ ] `Experiments/` / study-specific scientific experiment work
+- [ ] Cellular reader composition, service execution, or delivery evidence
 - [ ] `synthran/` / reusable Python support code
 - [ ] Documentation / metadata only
 - [ ] Third-party provenance or licensing
@@ -23,13 +22,13 @@
 <!-- List commands/runs actually performed. Do not claim checks that were not run. -->
 
 - [ ] `bash -n deploy.sh` when deployment shell control flow changed
-- [ ] `bash -n experiment.sh` when experiment shell control flow changed
-- [ ] `python3 -m compileall -q synthran Experiments` when Python changed
+- [ ] `python -m unittest discover -s tests -v` and `python tools/check_retirement.py`
+- [ ] `python3 -m compileall -q synthran tests tools` when Python changed
 - [ ] Relevant deployment `--dry-run` when infrastructure configuration changed
-- [ ] Experiment planner/contract validation when scientific control flow changed
+- [ ] Reader composition, route ownership and remote delivery contracts
 - [ ] Virtual deployment acceptance when required
 - [ ] Authorized physical R2Lab acceptance when required
-- [ ] Real stochastic campaign execution when a scientific result is claimed
+- [ ] Reproducible scientific run/evidence when a scientific result is claimed
 - [ ] Not applicable; explain why below
 
 Validation evidence / explanation:
@@ -43,14 +42,14 @@ Validation evidence / explanation:
 - [ ] This PR does not describe planned behavior as implemented.
 - [ ] This PR does not describe implemented behavior as physically validated unless a live acceptance run was performed.
 - [ ] This PR does not turn one successful run into a general scientific claim.
-- [ ] Experiment changes preserve enough configuration/provenance to reproduce the study.
-- [ ] Frozen experiment designs are not silently modified after confirmation begins.
+- [ ] Scientific-study changes preserve enough configuration/provenance to reproduce the result.
+- [ ] Immutable event identity and reader ownership policy are preserved.
 
-## Deployment and experiment safety
+## Deployment and service safety
 
 - [ ] No wildcard/broad cleanup was introduced for shared resources.
 - [ ] Resource mutations remain bound to selected/owned deployment authority.
-- [ ] Scientific experiment code does not reserve, repair, rebuild, power-cycle, or reconfigure accepted testbed infrastructure merely to make a run pass.
+- [ ] Reader service code does not reserve, repair, rebuild, power-cycle, or reconfigure accepted testbed infrastructure merely to make a run pass.
 - [ ] No credentials, tokens, private keys, subscriber secrets, or machine-specific access files were committed.
 - [ ] Not applicable to this PR.
 

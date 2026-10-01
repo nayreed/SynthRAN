@@ -1,0 +1,6 @@
+---
+- name: Start the declared reader MQTT endpoint
+  hosts: broker_node
+  become: true
+  any_errors_fatal: true
+  roles: [mqtt_service]

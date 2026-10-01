@@ -1,0 +1,18 @@
+---
+- name: Prepare selected cellular reader runtimes
+  hosts: reader_hosts
+  become: true
+  gather_facts: false
+  # Reuse the Kubernetes client context installed by deployment on this host.
+  # Split RAN workers receive /root/.kube/config; forcing the control-plane-only
+  # /etc/kubernetes/admin.conf here breaks software-reader execution and recovery.
+  any_errors_fatal: true
+  tasks:
+    - name: Prepare one resolved reader path
+      ansible.builtin.include_role:
+        name: reader_service
+        tasks_from: prepare.yml
+      loop: "{{ synthran_reader_paths }}"
+      loop_control:
+        loop_var: reader_path
+        label: "{{ reader_path.ue_device }}"

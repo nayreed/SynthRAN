@@ -10,6 +10,7 @@ import ipaddress
 from typing import Any
 
 from synthran.deployment_state import content_hash
+from synthran.execution.authority import check_hash
 
 LIVE_READER_EXECUTION_SCHEMA_VERSION = 1
 
@@ -131,6 +132,7 @@ def _match_transport(
             "kind": "software_namespace",
             "namespace": namespace,
             "pod": _nonempty(live.get("pod"), f"reader {reader_id} live pod"),
+            "pod_uid": _nonempty(live.get("pod_uid"), f"reader {reader_id} live pod UID"),
             "container": _nonempty(
                 live.get("container"), f"reader {reader_id} live UE container"
             ),
@@ -174,6 +176,7 @@ def resolve_live_reader_executions(
     composition_hash = _nonempty(
         resolved_readers.get("composition_hash"), "resolved reader composition_hash"
     )
+    check_hash(resolved_readers, "composition_hash")
     live_by_device = _live_by_device(live_evidence)
 
     rows: list[dict[str, Any]] = []

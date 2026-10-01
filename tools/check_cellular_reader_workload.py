@@ -15,7 +15,6 @@ from synthran.ambient_iot.scenario import load_scenario
 from synthran.composition.readers import CELLULAR_READER_MODE
 from synthran.workload.bundle import (
     import_bundle,
-    transform_bundle,
     validate_bundle,
     write_manifest,
 )
@@ -136,7 +135,7 @@ def main():
             observation("event-b", "tag-001", "reader-1", 1, 30.0),
         ]
         events = events_from_observations(observations, loaded)
-        assert [event["gateway"] for event in events] == ["uesim01", "uesim02"]
+        assert all("gateway" not in event for event in events)
         assert [event["cellular"]["ue"] for event in events] == ["uesim01", "uesim02"]
         assert all(event["cellular"]["binding_authority"] == "reader_composition_intent" for event in events)
         assert all("reader_id" not in json.loads(event["payload"]) for event in events)
@@ -182,12 +181,6 @@ def main():
             "reader/UE mapping differs",
         )
 
-        transformed = root / "transformed"
-        transform_bundle(bundle, transformed, "native")
-        transformed_manifest = validate_bundle(transformed)
-        assert transformed_manifest["schema_version"] == 2
-        assert transformed_manifest["reader_ues"] == validated["reader_ues"]
-
         wrong_bundle = root / "wrong-bundle"
         wrong_bundle.mkdir()
         write_events(wrong_bundle / "events.jsonl", events)
@@ -207,7 +200,7 @@ def main():
         )
         expect_failure(
             lambda: validate_bundle(wrong_bundle),
-            "compatibility gateway differs",
+            "cellular UE differs",
         )
 
     print("Cellular reader workload routing contract OK")

@@ -1,5 +1,6 @@
 ---
-- name: Restart SynthRAN Mosquitto
-  ansible.builtin.service:
-    name: mosquitto
+- name: Restart reader MQTT broker
+  ansible.builtin.systemd:
+    name: "synthran-mqtt-broker-{{ synthran_mqtt_service_id }}"
+    daemon_reload: true
     state: restarted

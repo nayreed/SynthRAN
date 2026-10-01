@@ -143,19 +143,19 @@
   ansible.builtin.copy:
     dest: "/etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.passwd"
     owner: root
-    group: mosquitto
+    group: synthran-mqtt
     mode: '0640'
     content: |
       {{ mqtt_publisher_username }}:{{ mqtt_publisher_password_hash }}
       {{ mqtt_collector_username }}:{{ mqtt_collector_password_hash }}
   no_log: true
-  notify: Restart SynthRAN Mosquitto
+  notify: Restart reader MQTT broker
 
 - name: Install service-owned MQTT ACLs
   ansible.builtin.copy:
     dest: "/etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.acl"
     owner: root
-    group: mosquitto
+    group: synthran-mqtt
     mode: '0640'
     content: |
       user {{ mqtt_publisher_username }}
@@ -163,7 +163,7 @@
 
       user {{ mqtt_collector_username }}
       topic read {{ synthran_mqtt_service_intent.topic_prefix }}/#
-  notify: Restart SynthRAN Mosquitto
+  notify: Restart reader MQTT broker
 
 - name: Install collector credential outside process arguments
   ansible.builtin.copy:
@@ -176,16 +176,20 @@
 
 - name: Configure the service-owned MQTT listener
   ansible.builtin.copy:
-    dest: "/etc/mosquitto/conf.d/synthran-{{ synthran_mqtt_service_id }}.conf"
+    dest: "/etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.conf"
     owner: root
-    group: mosquitto
+    group: synthran-mqtt
     mode: '0640'
     content: |
+      per_listener_settings true
+      connection_messages true
+      log_type all
+      log_dest file /var/log/synthran/{{ synthran_mqtt_service_id }}/connections.log
       listener {{ synthran_mqtt_service_intent.port }} {{ synthran_mqtt_listener_address }}
       allow_anonymous false
       password_file /etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.passwd
       acl_file /etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.acl
-  notify: Restart SynthRAN Mosquitto
+  notify: Restart reader MQTT broker
 
 - name: Remove the current service subscription-ready marker
   ansible.builtin.file:
@@ -201,11 +205,28 @@
     mode: '0600'
     force: true
 
-- name: Start Mosquitto before the service collector
-  ansible.builtin.service:
-    name: mosquitto
+- name: Install the isolated service broker unit
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/synthran-mqtt-broker-{{ synthran_mqtt_service_id }}.service"
+    mode: '0644'
+    content: |
+      [Unit]
+      After=network.target
+      [Service]
+      User=synthran-mqtt
+      Group=synthran-mqtt
+      ExecStart=/usr/sbin/mosquitto -c /etc/synthran/services/{{ synthran_mqtt_service_id }}/mosquitto.conf
+      NoNewPrivileges=true
+      ProtectHome=true
+      [Install]
+      WantedBy=multi-user.target
+  notify: Restart reader MQTT broker
+
+- name: Start the isolated service broker
+  ansible.builtin.systemd:
+    name: "synthran-mqtt-broker-{{ synthran_mqtt_service_id }}"
+    daemon_reload: true
     state: started
-    enabled: true
 
 - name: Apply pending MQTT listener configuration
   ansible.builtin.meta: flush_handlers
@@ -224,8 +245,8 @@
     mode: '0644'
     content: |
       [Unit]
-      After=mosquitto.service
-      Requires=mosquitto.service
+      After=synthran-mqtt-broker-{{ synthran_mqtt_service_id }}.service
+      Requires=synthran-mqtt-broker-{{ synthran_mqtt_service_id }}.service
       [Service]
       User=synthran-mqtt
       Group=synthran-mqtt

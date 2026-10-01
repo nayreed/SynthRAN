@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Sub 10 accepted-testbed and experiment-eligibility contracts."""
+"""Validate Sub 10 accepted-testbed and service-readiness contracts."""
 from __future__ import annotations
 
 import copy
@@ -16,7 +16,7 @@ from synthran.deployment_state import content_hash
 from synthran.testbed_attachment import (
     AttachmentError,
     attach_active_deployment,
-    prove_experiment_eligible,
+    prove_service_ready,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -293,7 +293,7 @@ def main() -> None:
         }
         attached = attach_active_deployment(requirements, endpoint_path=endpoint)
         assert attached["status"] == "accepted-testbed-attached"
-        assert attached["experiment_eligible"] is False
+        assert attached["service_ready"] is False
         assert attached["mode"] == "read_only"
         assert attached["deployment"]["reservation_mode"] == "create"
         assert attached["deployment"]["host_preparation"] == "fresh"
@@ -345,33 +345,37 @@ def main() -> None:
         unrelated_changed["helm_releases"][2]["status"] = "pending-install"
         assert selected_cluster_runtime(deployment, unrelated_changed) == cluster_runtime
 
-        fresh_evidence = root / "experiment-eligibility-evidence.json"
-        fresh_cluster = root / "experiment-eligibility-cluster.json"
+        fresh_evidence = root / "service-readiness-evidence.json"
+        fresh_cluster = root / "service-readiness-cluster.json"
         write_json(fresh_evidence, accepted_evidence)
         write_json(fresh_cluster, unrelated_changed)
 
         original = private_vars.read_text(encoding="utf-8")
         private_vars.write_text("tampered-after-attach: true\n", encoding="utf-8")
         require_failure(
-            lambda: prove_experiment_eligible(
+            lambda: prove_service_ready(
                 fresh_evidence,
                 requirements,
                 attachment=attached,
                 cluster_snapshot_path=fresh_cluster,
                 max_age_seconds=120,
             ),
-            "eligibility accepted private-input drift after attachment",
+            "service readiness accepted private-input drift after attachment",
         )
         private_vars.write_text(original, encoding="utf-8")
 
-        eligible = prove_experiment_eligible(
+        ready = prove_service_ready(
             fresh_evidence,
             requirements,
             endpoint_path=endpoint,
             max_age_seconds=120,
         )
-        assert eligible["status"] == "experiment-eligible"
-        assert eligible["experiment_eligible"] is True
+        assert ready["status"] == "service-ready"
+        assert ready["service_ready"] is True
+        assert ready["readiness_evidence_file"] == str(fresh_evidence.resolve())
+        assert ready["readiness_cluster_snapshot_file"] == str(fresh_cluster.resolve())
+        assert ready["readiness_observed_at"] == accepted_evidence["observed_at"]
+        assert not any(key.startswith("eligibility_") for key in ready)
 
         drifted = copy.deepcopy(snapshot)
         drifted["pods"][1]["containers"][0]["runtime_image_id"] = (
@@ -379,7 +383,7 @@ def main() -> None:
         )
         write_json(fresh_cluster, drifted)
         require_failure(
-            lambda: prove_experiment_eligible(
+            lambda: prove_service_ready(
                 fresh_evidence,
                 requirements,
                 endpoint_path=endpoint,
@@ -393,16 +397,16 @@ def main() -> None:
         stale["observed_at"] = "2000-01-01T00:00:00+00:00"
         write_json(fresh_evidence, stale)
         require_failure(
-            lambda: prove_experiment_eligible(
+            lambda: prove_service_ready(
                 fresh_evidence,
                 requirements,
                 endpoint_path=endpoint,
                 max_age_seconds=120,
             ),
-            "stale experiment eligibility evidence was accepted",
+            "stale service-readiness evidence was accepted",
         )
 
-    print("accepted-testbed and experiment-eligibility contracts OK")
+    print("accepted-testbed and service-readiness contracts OK")
 
 
 if __name__ == "__main__":

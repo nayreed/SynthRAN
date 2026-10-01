@@ -1,0 +1,13 @@
+---
+- ansible.builtin.include_tasks: identity.yml
+
+- name: Inspect whether this path acquired staging
+  ansible.builtin.stat:
+    path: "{{ reader_directory }}"
+  register: reader_staging
+
+- name: Recover only a path with retained staging
+  when: reader_staging.stat.exists
+  block:
+    - ansible.builtin.include_tasks: context.yml
+    - ansible.builtin.include_tasks: cleanup.yml
