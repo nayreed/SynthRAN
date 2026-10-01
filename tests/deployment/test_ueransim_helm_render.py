@@ -70,7 +70,9 @@ def _helm_binary(request) -> str:
 
 
 def _assert_pinned_checkout(root: Path) -> None:
-    expected = str(yaml.safe_load(DEFAULTS.read_text(encoding="utf-8"))["free5gc_repo_branch"])
+    expected = str(
+        yaml.safe_load(DEFAULTS.read_text(encoding="utf-8"))["free5gc_repo_branch"]
+    )
     actual = subprocess.run(
         ["git", "-C", str(root), "rev-parse", "HEAD"],
         check=True,
@@ -87,7 +89,9 @@ def _stage_chart(source: Path, destination: Path) -> Path:
     source_text = n3_template.read_text(encoding="utf-8")
     assert source_text.count(N3_MASTER) == 1
     adapted = source_text.replace(N3_MASTER, N3_ADAPTER, 1)
-    assert adapted.count('"bridge": {{ .Values.global.n3network.masterIf | quote }}') == 1
+    assert (
+        adapted.count('"bridge": {{ .Values.global.n3network.masterIf | quote }}') == 1
+    )
     n3_template.write_text(adapted, encoding="utf-8")
     return chart
 
@@ -247,12 +251,14 @@ def _assert_gnb_render(
     profile: dict,
     topology: dict,
     documents: list[dict],
-) -> None:
+) -> str:
     deployment = _resource(documents, "Deployment", "gnb")
     assert deployment["spec"]["template"]["spec"]["nodeSelector"] == {
         "kubernetes.io/hostname": "ran-ci"
     }
     assert deployment["metadata"]["labels"]["app"] == "ueransim"
+    service = _resource(documents, "Service", "gnb")
+    assert service["metadata"]["labels"]["app"] == "ueransim"
 
     configmap = _resource(documents, "ConfigMap", "gnb")
     config = yaml.safe_load(configmap["data"]["gnb-config.yaml"])
@@ -286,12 +292,14 @@ def _assert_gnb_render(
     assert n3_attachment["name"] == nad["metadata"]["name"]
     expected_cidr = net["n3_cidr"] if row["core"] == "oai" else net["n3"]["cidr"]
     assert n3_attachment["ips"] == [f"{expected_gtp}/{expected_cidr}"]
+    return service["metadata"]["name"]
 
 
 def _assert_ue_render(
     profile: dict,
     name: str,
     selected_slice: dict,
+    gnb_service_name: str,
     documents: list[dict],
 ) -> None:
     deployment = _resource(documents, "Deployment", "ue")
@@ -309,7 +317,7 @@ def _assert_ue_render(
     assert config["supi"] == f"imsi-{expected_imsi}"
     assert config["sessions"][0]["apn"] == selected_slice["dnn"]
     assert config["sessions"][0]["slice"]["sst"] == int(selected_slice["sst"])
-    assert config["gnbSearchList"] == ["gnb"]
+    assert config["gnbSearchList"] == [gnb_service_name]
 
 
 def test_pinned_ueransim_chart_render(matrix_row, request, tmp_path):
@@ -340,7 +348,9 @@ def test_pinned_ueransim_chart_render(matrix_row, request, tmp_path):
         matrix_row["core"],
         f"synthran-{matrix_row['core']}-gnb",
     )
-    _assert_gnb_render(matrix_row, profile, topology, gnb_documents)
+    gnb_service_name = _assert_gnb_render(
+        matrix_row, profile, topology, gnb_documents
+    )
 
     for name, values, selected_slice in ue_values:
         documents = _helm_render(
@@ -350,4 +360,6 @@ def test_pinned_ueransim_chart_render(matrix_row, request, tmp_path):
             matrix_row["core"],
             f"synthran-{matrix_row['core']}-{name}",
         )
-        _assert_ue_render(profile, name, selected_slice, documents)
+        _assert_ue_render(
+            profile, name, selected_slice, gnb_service_name, documents
+        )
