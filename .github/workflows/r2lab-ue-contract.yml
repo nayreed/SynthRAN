@@ -44,7 +44,7 @@ jobs:
         run: >-
           python -m compileall -q
           tools/check_r2lab_ue_lifecycle_contract.py
-          tools/check_reader_service_contract.py
+          tests/test_reader_service.py
           deployment/scripts/probe_r2lab_ue.py
           synthran/deployment_state.py
           synthran/profile_validation.py

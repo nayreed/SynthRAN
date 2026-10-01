@@ -77,7 +77,7 @@ class LocalCIRunnerTests(unittest.TestCase):
 
         compile_at = quality.index('"compileall"')
         import_at = quality.index("from synthran.cli import parser")
-        retirement_at = quality.index('"tools.check_retirement"')
+        retirement_at = quality.index('"tests.test_retirement_surface"')
         sanity_at = quality.index('"test_repository_sanity.py"')
         ruff_install_at = quality.index("session.install(*RUFF_DEPS)")
         ruff_at = quality.index('"ruff"', ruff_install_at)

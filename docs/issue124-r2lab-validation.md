@@ -7,7 +7,7 @@ Static CI is necessary but insufficient. Task 13 requires two **real R2Lab deplo
 The canonical validator is:
 
 ```bash
-python tools/validate_issue124_physical.py \
+python tools/validate_physical_evidence.py \
   --preserve-failure results/<negative-run> \
   --bootstrap-success results/<positive-run> \
   --expected-revision "$(git rev-parse HEAD)"
@@ -95,7 +95,7 @@ git pull --ff-only
 
 BASELINE="$(git rev-parse HEAD)"
 
-python tools/validate_issue124_physical.py \
+python tools/validate_physical_evidence.py \
   --preserve-failure results/<negative-run> \
   --bootstrap-success results/<positive-run> \
   --expected-revision "$BASELINE"
@@ -104,7 +104,7 @@ python tools/validate_issue124_physical.py \
 For a different qhat set:
 
 ```bash
-python tools/validate_issue124_physical.py \
+python tools/validate_physical_evidence.py \
   --preserve-failure results/<negative-run> \
   --bootstrap-success results/<positive-run> \
   --expected-revision "$BASELINE" \

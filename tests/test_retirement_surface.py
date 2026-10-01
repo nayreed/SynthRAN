@@ -303,8 +303,7 @@ def failures(root: Path = ROOT) -> list[str]:
         if (
             not source.is_file()
             or relative in HISTORY
-            or relative
-            in {"tools/check_retirement.py", "tests/test_retirement_surface.py"}
+            or relative in {"tests/test_retirement_surface.py"}
         ):
             continue
         if source.suffix not in TEXT_SUFFIXES:

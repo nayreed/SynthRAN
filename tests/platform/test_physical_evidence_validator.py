@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-VALIDATOR = ROOT / "tools" / "validate_issue124_physical.py"
+VALIDATOR = ROOT / "tools" / "validate_physical_evidence.py"
 
 
 class CheckError(RuntimeError):

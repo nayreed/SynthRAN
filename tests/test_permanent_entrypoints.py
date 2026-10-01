@@ -1,4 +1,4 @@
-"""Gate-7 positive proof that permanent entrypoints replace campaign execution."""
+"""Permanent entrypoints produce reader-attributed model evidence."""
 
 from contextlib import redirect_stdout
 import io
@@ -15,7 +15,7 @@ from synthran.workload.bundle import validate_bundle
 from tests.fixtures.ambient_iot import scenario
 
 
-class Gate7ReplacementTests(unittest.TestCase):
+class PermanentEntrypointTests(unittest.TestCase):
     def test_model_cli_produces_reader_attributed_bundle_without_gateway_authority(
         self,
     ):

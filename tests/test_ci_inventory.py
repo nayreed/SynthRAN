@@ -110,7 +110,7 @@ class MigrationInventoryTests(unittest.TestCase):
         artifact = next(
             entry
             for entry in self.active_entries
-            if entry["path"] == "tools/validate_issue124_physical.py"
+            if entry["path"] == "tools/validate_physical_evidence.py"
         )
         self.assertEqual(artifact["category"], "retained-live-artifact-validator")
         self.assertEqual(artifact["execution_layer"], "artifact-only")

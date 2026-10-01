@@ -7,14 +7,14 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 52
+  platform-contract: 40
   deployment-source-render-contract: 39
   external-reference-contract: 16
   retained-live-artifact-validator: 1
   controller-only-preflight: 0
   sop-integration: 0
   r2lab-hil: 0
-  duplicate-obsolete: 1
+  duplicate-obsolete: 0
   security: 1
 absent_layers:
   controller-only-preflight: No controller qualification workflow yet; gate 12.
@@ -32,10 +32,12 @@ entries:
 - path: tests/test_gate7_replacement.py
   category: platform-contract
   purpose: Gate-7 positive proof that permanent entrypoints replace campaign execution.
-  owner: tests
-  destination: tests/test_gate7_replacement.py
-  disposition: retain
-  execution_layer: local-and-github-hosted
+  owner: migration-history
+  destination: tests/test_permanent_entrypoints.py
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tests/test_reader_ansible.py
   category: platform-contract
   purpose: Execute recovery tasks locally with a deterministic Kubernetes boundary.
@@ -64,6 +66,7 @@ entries:
   destination: tests/test_reader_service.py
   disposition: retain
   execution_layer: local-and-github-hosted
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/test_retirement_surface.py
   category: platform-contract
   purpose: Gate-7 zero-reachability proof for the retired campaign surface.
@@ -71,8 +74,7 @@ entries:
   destination: tests/test_retirement_surface.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporarily retains checker implementation for equivalence; existing negative cases
-    exercise the permanent owner.
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/test_translation_execution.py
   category: platform-contract
   purpose: Exercise the actual publisher tasks and helper across the Ansible boundary.
@@ -98,10 +100,12 @@ entries:
 - path: tools/check_acceptance_contract.py
   category: platform-contract
   purpose: Validate Sub 10 accepted-testbed and service-readiness contracts.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_acceptance_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_ambient_iot_delivery_contract.py
   category: platform-contract
   purpose: Compatibility checks for Gate 2 delivery selection and legacy bridge output.
@@ -222,10 +226,12 @@ entries:
 - path: tools/check_issue124_physical_validator.py
   category: platform-contract
   purpose: 'No-hardware contract for the issue #124 physical validation artifact gate.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_physical_evidence_validator.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_issue124_regressions.py
   category: deployment-source-render-contract
   purpose: 'Issue #124 Task 12 consolidated host-preparation regression matrix.'
@@ -278,31 +284,39 @@ entries:
 - path: tools/check_phase_timing_contract.py
   category: platform-contract
   purpose: 'Issue #124 Task 11 deployment phase timing evidence contract.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_phase_timing_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_pos_calendar_reuse_regression.py
   category: platform-contract
   purpose: Regression checks for remaining coverage of an active exact POS reservation.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_pos_calendar_reuse_regression.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_pos_image_resolution.py
   category: platform-contract
   purpose: Regression checks for SynthRAN POS image alias resolution.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_pos_image_resolution.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_pos_preparation_regression.py
   category: platform-contract
   purpose: Regression checks for safe multi-node POS fresh preparation.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_pos_preparation_regression.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_r2lab_handoff_contract.py
   category: deployment-source-render-contract
   purpose: No-hardware regression checks for the R2Lab Ansible handoff.
@@ -337,12 +351,14 @@ entries:
 - path: tools/check_reader_service_contract.py
   category: duplicate-obsolete
   purpose: Run semantic reader service routing and evidence contracts.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/test_reader_service.py
-  disposition: remove-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: removed-after-equivalence
+  execution_layer: historical
   migration_note: Thin unittest wrapper; existing test module already owns semantics. Remove wrapper only
     at migration equivalence.
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_reopened_50_53.py
   category: deployment-source-render-contract
   purpose: 'Regression checks for the reopened #50 and #53 findings.'
@@ -353,38 +369,48 @@ entries:
 - path: tools/check_reservation_authority.py
   category: platform-contract
   purpose: No-hardware behavioral checks for SynthRAN's authoritative reservation layer.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_reservation_authority.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_reservation_cli_fakes.py
   category: platform-contract
   purpose: End-to-end no-hardware check using temporary fake slices/post5g/pos/ssh executables.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_reservation_cli_fakes.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_reservation_failure_evidence.py
   category: platform-contract
   purpose: Verify provider/POS/R2Lab failures retain known ownership evidence.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_reservation_failure_evidence.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_reservation_output_contract.py
   category: platform-contract
   purpose: Regression checks for operator-facing reservation output.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_reservation_output_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_reservation_wizard_contract.py
   category: platform-contract
   purpose: Static contract checks for the simple interactive reservation UX.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/platform/test_reservation_wizard_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_resource_authority_contract.py
   category: external-reference-contract
   purpose: Prove original upstream cannot reacquire SynthRAN-owned resources.
@@ -396,10 +422,12 @@ entries:
 - path: tools/check_retirement.py
   category: platform-contract
   purpose: Prove the retired campaign product has zero active repository reachability.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/test_retirement_surface.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tools/check_selected_cleanup_contract.py
   category: deployment-source-render-contract
   purpose: 'Issue #58 contract checks for selected-resource teardown and owned release.'
@@ -454,10 +482,12 @@ entries:
 - path: tools/validate_issue124_physical.py
   category: retained-live-artifact-validator
   purpose: 'Validate issue #124 against two physical R2Lab deployment runs.'
-  owner: operator-validator
-  destination: tools/validate_issue124_physical.py
-  disposition: retain
-  execution_layer: artifact-only
+  owner: migration-history
+  destination: tools/validate_physical_evidence.py
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d
 - path: tests/platform/test_cellular_reader_intent.py
   category: platform-contract
   purpose: Cellular Ambient-IoT Reader intent contracts.
@@ -714,8 +744,7 @@ entries:
   destination: tests/platform/test_acceptance_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_acceptance_contract.py; old checker
-    retained until same-SHA proof.
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/platform/test_physical_evidence_validator.py
   category: platform-contract
   purpose: Permanent issue124 physical validator contracts.
@@ -723,8 +752,7 @@ entries:
   destination: tests/platform/test_physical_evidence_validator.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_issue124_physical_validator.py; old
-    checker retained until same-SHA proof.
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/platform/test_phase_timing_contract.py
   category: platform-contract
   purpose: Permanent phase timing contract contracts.
@@ -732,8 +760,7 @@ entries:
   destination: tests/platform/test_phase_timing_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_phase_timing_contract.py; old checker
-    retained until same-SHA proof.
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/platform/test_pos_calendar_reuse_regression.py
   category: platform-contract
   purpose: Permanent pos calendar reuse regression contracts.
@@ -741,8 +768,7 @@ entries:
   destination: tests/platform/test_pos_calendar_reuse_regression.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_pos_calendar_reuse_regression.py;
-    old checker retained until same-SHA proof.
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/platform/test_pos_image_resolution.py
   category: platform-contract
   purpose: Permanent pos image resolution contracts.
@@ -750,8 +776,7 @@ entries:
   destination: tests/platform/test_pos_image_resolution.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_pos_image_resolution.py; old checker
-    retained until same-SHA proof.
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/platform/test_pos_preparation_regression.py
   category: platform-contract
   purpose: Permanent pos preparation regression contracts.
@@ -759,8 +784,7 @@ entries:
   destination: tests/platform/test_pos_preparation_regression.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_pos_preparation_regression.py; old
-    checker retained until same-SHA proof.
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/platform/test_reservation_authority.py
   category: platform-contract
   purpose: Permanent reservation authority contracts.
@@ -768,8 +792,7 @@ entries:
   destination: tests/platform/test_reservation_authority.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_reservation_authority.py; old checker
-    retained until same-SHA proof.
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/platform/test_reservation_cli_fakes.py
   category: platform-contract
   purpose: Permanent reservation cli fakes contracts.
@@ -777,8 +800,7 @@ entries:
   destination: tests/platform/test_reservation_cli_fakes.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_reservation_cli_fakes.py; old checker
-    retained until same-SHA proof.
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/platform/test_reservation_failure_evidence.py
   category: platform-contract
   purpose: Permanent reservation failure evidence contracts.
@@ -786,8 +808,7 @@ entries:
   destination: tests/platform/test_reservation_failure_evidence.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_reservation_failure_evidence.py; old
-    checker retained until same-SHA proof.
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/platform/test_reservation_output_contract.py
   category: platform-contract
   purpose: Permanent reservation output contract contracts.
@@ -795,8 +816,7 @@ entries:
   destination: tests/platform/test_reservation_output_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_reservation_output_contract.py; old
-    checker retained until same-SHA proof.
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/platform/test_reservation_wizard_contract.py
   category: platform-contract
   purpose: Permanent reservation wizard contract contracts.
@@ -804,8 +824,7 @@ entries:
   destination: tests/platform/test_reservation_wizard_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_reservation_wizard_contract.py; old
-    checker retained until same-SHA proof.
+  migration_note: Permanent owner after checker equivalence at 77fe3e4f4346a816f4c8d73fcfdbdde11fec815d.
 - path: tests/deployment/test_5g_ansible_contract.py
   category: external-reference-contract
   purpose: Permanent deployment contract tests.
@@ -995,3 +1014,17 @@ entries:
   execution_layer: local-and-github-hosted
   migration_note: Temporary equivalence owner alongside tools/check_transport_contract.py; reference workflows
     must execute selected tests without skips.
+- path: tests/test_permanent_entrypoints.py
+  category: platform-contract
+  purpose: Permanent domain-named contract surface.
+  owner: tests
+  destination: tests/test_permanent_entrypoints.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tools/validate_physical_evidence.py
+  category: retained-live-artifact-validator
+  purpose: Permanent domain-named contract surface.
+  owner: operator-validator
+  destination: tools/validate_physical_evidence.py
+  disposition: retain
+  execution_layer: artifact-only

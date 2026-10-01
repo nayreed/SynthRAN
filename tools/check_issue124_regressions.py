@@ -25,7 +25,17 @@ def require(condition: bool, message: str) -> None:
 
 def run_checker(name: str) -> None:
     result = subprocess.run(
-        [sys.executable, str(ROOT / "tools" / name)],
+        (
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-q",
+                "tests/platform/test_pos_preparation_regression.py",
+            ]
+            if name == "check_pos_preparation_regression.py"
+            else [sys.executable, str(ROOT / "tools" / name)]
+        ),
         cwd=ROOT,
         text=True,
         capture_output=True,

@@ -39,7 +39,6 @@ ANSIBLE_PLAYBOOKS = (
     "synthran/execution/ansible/playbooks/prepare.yml",
     "synthran/execution/ansible/playbooks/recover.yml",
 )
-CONTRACT_CHECKS = ("tools/check_acceptance_contract.py",)
 TYPECHECK_TARGETS = (
     "synthran/reference_checkout.py",
     "synthran/cluster_identity.py",
@@ -71,7 +70,7 @@ def quality(session: nox.Session) -> None:
     session.run("bash", "-n", "deploy.sh", external=True)
     session.run("bash", "-n", "teardown.sh", external=True)
     session.run("bash", "-n", "deployment/scripts/run_deployment.sh", external=True)
-    session.run("python", "-m", "tools.check_retirement")
+    session.run("python", "-m", "unittest", "tests.test_retirement_surface", "-v")
     session.run(
         "python",
         "-m",
@@ -229,10 +228,10 @@ def tests313(session: nox.Session) -> None:
 
 @nox.session(python=PYTHON)
 def contracts(session: nox.Session) -> None:
-    """Deterministic platform contracts retained during checker migration."""
+    """Run permanent deterministic platform contract tests."""
     session.install("-e", ".[model,deployment]")
-    for check in CONTRACT_CHECKS:
-        session.run("python", check)
+    session.install("pytest==9.1.1")
+    session.run("python", "-m", "pytest", "tests/platform", "-q")
 
 
 @nox.session(python=PYTHON)
