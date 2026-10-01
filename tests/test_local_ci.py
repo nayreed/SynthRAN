@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FULL_SOURCE_CI = "python -m nox -s quality tests deployment package"
+FULL_SOURCE_CI = "python -m nox -s quality tests contracts deployment package"
 EXPECTED_CI_DEPENDENCIES = {
     "pytest": "9.1.1",
     "pytest-cov": "7.1.0",
@@ -20,7 +20,7 @@ EXPECTED_CI_DEPENDENCIES = {
     "pyflakes": "4.0.1",
     "mypy": "2.3.1",
 }
-EXPECTED_SESSIONS = ["quality", "tests", "deployment", "package"]
+EXPECTED_SESSIONS = ["quality", "tests", "contracts", "deployment", "package"]
 
 
 class LocalCIRunnerTests(unittest.TestCase):
