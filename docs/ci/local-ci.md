@@ -49,10 +49,15 @@ not claim deployment rendering or live qualification.
 ## Migration rule
 
 The public `ci.yml` is orchestration only: it calls one reusable workflow per
-Nox session and aggregates their results. `legacy-ci.yml` temporarily retains the
-pre-reusable monolithic orchestration on the same PR/main triggers. Legacy
-orchestration and checker scripts are retired only after equivalent or stronger
-coverage is proven on the same source SHA.
+Nox session and aggregates their results. Quality is the prerequisite for the
+Python, Contracts, Deployment and Package blocks, so a cheap source-quality
+failure prevents those more expensive jobs from starting. The full local Nox
+surface uses `stop_on_first_error` for the same reason: once Quality fails, later
+sessions do not continue.
+
+`legacy-ci.yml` temporarily retains the pre-reusable monolithic orchestration on
+the same PR/main triggers. Legacy orchestration and checker scripts are retired
+only after equivalent or stronger coverage is proven on the same source SHA.
 
 Coverage is measured here but no minimum is enforced yet; the baseline and
 ratchet policy are a separate qualification boundary.
