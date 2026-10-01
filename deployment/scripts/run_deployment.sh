@@ -18,6 +18,8 @@ if [[ "${1:-}" != --worker ]]; then
     </dev/null >"$RUN_DIR/deployment.log" 2>&1 &
   WORKER_PID=$!
 
+  # Invoked by the INT/TERM traps below, not by a direct function call.
+  # shellcheck disable=SC2329
   cancel_deployment() {
     trap '' INT TERM
     if [[ -n "$WORKER_PID" ]]; then
@@ -55,7 +57,7 @@ if [[ -n "${SYNTHRAN_PRIVATE_DIR:-}" ]]; then
   export ANSIBLE_CONFIG="$SYNTHRAN_PRIVATE_DIR/ansible/ansible.cfg"
   for ((i = 0; i < ${#DEPLOYMENT_COMMAND[@]}; i++)); do
     if [[ "${DEPLOYMENT_COMMAND[$i]}" == "@deployment/group_vars/all/all.yml" ]]; then
-      DEPLOYMENT_COMMAND[$i]="@$SYNTHRAN_PRIVATE_DIR/ansible/group_vars/all/all.yml"
+      DEPLOYMENT_COMMAND[i]="@$SYNTHRAN_PRIVATE_DIR/ansible/group_vars/all/all.yml"
     fi
   done
 fi
@@ -164,7 +166,7 @@ collect_failure_diagnostics() {
   for ((i = 0; i < ${#diagnostics_command[@]}; i++)); do
     case "${diagnostics_command[$i]}" in
       "$SYNTHRAN_PRIVATE_DIR"/ansible/playbooks/*.yml)
-        diagnostics_command[$i]="$diagnostics_playbook"
+        diagnostics_command[i]="$diagnostics_playbook"
         replaced=true
         break
         ;;
@@ -251,7 +253,7 @@ ACCEPTANCE_REPLACED=false
 for ((i = 0; i < ${#ACCEPTANCE_COMMAND[@]}; i++)); do
   case "${ACCEPTANCE_COMMAND[$i]}" in
     "$SYNTHRAN_PRIVATE_DIR"/ansible/playbooks/*.yml)
-      ACCEPTANCE_COMMAND[$i]="$ACCEPTANCE_PLAYBOOK"
+      ACCEPTANCE_COMMAND[i]="$ACCEPTANCE_PLAYBOOK"
       ACCEPTANCE_REPLACED=true
       break
       ;;

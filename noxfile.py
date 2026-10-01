@@ -13,7 +13,7 @@ import nox
 PYTHON = "3.11"
 PYTEST_DEPS = ("pytest==9.1.1", "pytest-cov==7.1.0")
 BUILD_DEPS = ("build==1.6.1",)
-QUALITY_DEPS = ("ruff==0.16.9",)
+QUALITY_DEPS = ("ruff==0.16.9", "shellcheck-py==0.11.0.1")
 
 nox.options.sessions = ["quality", "tests", "deployment", "package"]
 nox.options.error_on_missing_interpreters = True
@@ -67,6 +67,10 @@ def quality(session: nox.Session) -> None:
     )
     session.run("bash", "-n", "deploy.sh", external=True)
     session.run("bash", "-n", "teardown.sh", external=True)
+    session.run("bash", "-n", "deployment/scripts/run_deployment.sh", external=True)
+    session.run(
+        "shellcheck", "deploy.sh", "teardown.sh", "deployment/scripts/run_deployment.sh"
+    )
 
 
 @nox.session(python=PYTHON)

@@ -13,6 +13,7 @@ EXPECTED_CI_DEPENDENCIES = {
     "nox": "2026.8.17",
     "build": "1.6.1",
     "ruff": "0.16.9",
+    "shellcheck-py": "0.11.0.1",
 }
 EXPECTED_SESSIONS = ["quality", "tests", "deployment", "package"]
 
