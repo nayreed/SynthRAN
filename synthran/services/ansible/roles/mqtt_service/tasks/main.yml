@@ -90,6 +90,7 @@
   ansible.builtin.copy:
     src: "{{ run_dir }}/runtime/"
     dest: "/opt/synthran/services/{{ synthran_mqtt_service_id }}/source/"
+    mode: preserve
 
 - name: Create isolated SynthRAN service runtime
   ansible.builtin.command: >-
