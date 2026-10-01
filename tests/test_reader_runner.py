@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from synthran.execution import runner
 from synthran.deployment_state import content_hash
-from tools.check_reader_path_plan import executions, service
+from tests.fixtures.reader_path import executions, service
 from test_reader_service import fixture
 
 

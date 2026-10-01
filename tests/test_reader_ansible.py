@@ -13,7 +13,7 @@ import unittest
 import yaml
 
 from synthran.execution.path import build_reader_path_plan
-from tools.check_reader_path_plan import executions, service
+from tests.fixtures.reader_path import executions, service
 
 ROOT = Path(__file__).resolve().parents[1]
 

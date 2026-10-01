@@ -21,7 +21,7 @@ from synthran.execution.translation import (
     matching_translations,
     seal,
 )
-from tools.check_reader_path_plan import executions, service
+from tests.fixtures.reader_path import executions, service
 
 
 class PathPlanTests(unittest.TestCase):
