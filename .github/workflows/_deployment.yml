@@ -51,7 +51,7 @@ jobs:
           printf 'rows=%s\n' "$rows" >>"$GITHUB_OUTPUT"
 
   source_row:
-    name: Deployment / ${{ matrix.id }}
+    name: ${{ matrix.id }}
     needs: source_matrix
     runs-on: ubuntu-latest
     strategy:
@@ -61,8 +61,16 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Check out pinned UERANSIM chart
-        if: ${{ matrix.needs_ueransim_chart }}
+      - name: Check out pinned 5g-Ansible reference
+        if: ${{ matrix.needs_reference }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sopnode/5g_ansible
+          ref: b73fccf87f55060484b3759e9cb347222253534b
+          path: reference
+
+      - name: Check out pinned Free5GC source / UERANSIM chart
+        if: ${{ matrix.needs_free5gc || matrix.needs_ueransim_chart }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sopnode/free5gc-helm
@@ -77,6 +85,22 @@ jobs:
           ref: e53601e5209425867413d45d3d01ed9a1b696de7
           path: open5gs-source
 
+      - name: Check out pinned srsRAN chart
+        if: ${{ matrix.needs_srsran_chart }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: turletti/srsran-helm
+          ref: 8dfb9890d127734cdcd6eee9df8c5d09b1a8076a
+          path: chart
+
+      - name: Check out pinned OAI helper
+        if: ${{ matrix.needs_oai_helper }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sopnode/oai5g-rru
+          ref: 9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19
+          path: oai5g-rru-reference
+
       - name: Set up Python 3.11
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -89,7 +113,7 @@ jobs:
           -e '.[deployment]' pytest==9.1.1
 
       - name: Verify Helm for chart-owned rows
-        if: ${{ matrix.needs_ueransim_chart }}
+        if: ${{ matrix.needs_ueransim_chart || matrix.needs_free5gc || matrix.needs_srsran_chart }}
         run: helm version --short
 
       - name: Qualify canonical source row
@@ -103,3 +127,74 @@ jobs:
             --source-row "$SOURCE_ROW" \
             --open5gs-root open5gs-source \
             --free5gc-root free5gc-source
+
+      - name: Verify pinned 5g-Ansible authority
+        if: ${{ matrix.needs_reference }}
+        run: >-
+          python -m pytest -q --require-deployment-inputs
+          tests/deployment/test_5g_ansible_contract.py
+          --reference-root reference
+
+      - name: Verify pinned Open5GS authority
+        if: ${{ matrix.needs_open5gs }}
+        run: >-
+          python -m pytest -q --require-deployment-inputs
+          tests/deployment/test_core_lifecycle_contract.py::test_open5gs_lifecycle
+          --open5gs-root open5gs-source
+
+      - name: Verify pinned Free5GC lifecycle and Helm render
+        if: ${{ matrix.needs_free5gc }}
+        run: |
+          python -m pytest -q --require-deployment-inputs \
+            tests/deployment/test_core_lifecycle_contract.py::test_free5gc_lifecycle \
+            tests/deployment/test_core_profile_render.py::test_free5gc_profile \
+            --reference-root reference \
+            --free5gc-root free5gc-source
+
+      - name: Verify pinned OAI helper authority
+        if: ${{ matrix.needs_oai_helper }}
+        run: |
+          python -m pytest -q --require-deployment-inputs \
+            tests/deployment/test_oai_n320_contract.py::test_helper \
+            tests/deployment/test_oai_n320_contract.py::test_n300_helper \
+            --helper-root oai5g-rru-reference
+
+      - name: Verify pinned srsRAN source and physical renders
+        if: ${{ matrix.needs_srsran_chart }}
+        run: |
+          python -m pytest -q --require-deployment-inputs \
+            tests/deployment/test_srsran_contract.py \
+            --reference-root reference \
+            --chart-root chart
+
+      - name: Verify srsRAN RFSIM Helm render
+        if: ${{ matrix.needs_srsran_chart && matrix.platform == 'rfsim' }}
+        run: |
+          python -m pytest -q --require-deployment-inputs \
+            tests/deployment/test_srsran_rfsim_render.py \
+            --chart-root chart \
+            --ue-image "ghcr.io/ziyad-mabrouk/srsue@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+
+      - name: Verify OAI RFSIM UE contract
+        if: ${{ matrix.ran == 'oai' && matrix.platform == 'rfsim' }}
+        run: python -m pytest -q tests/deployment/test_oai_rfsim_ue_contract.py
+
+      - name: Syntax-check selected network playbook
+        if: ${{ matrix.expected == 'qualify' }}
+        env:
+          ANSIBLE_CONFIG: ${{ github.workspace }}/deployment/ansible.cfg
+          ANSIBLE_ROLES_PATH: ${{ github.workspace }}/deployment/roles
+        run: >-
+          ansible-playbook -i localhost,
+          deployment/playbooks/network.yml
+          --syntax-check
+          -e core="${{ matrix.core }}"
+          -e ran="${{ matrix.ran }}"
+          -e platform="${{ matrix.platform }}"
+          -e rru="${{ matrix.radio_unit }}"
+
+      - name: Verify selected cleanup source contract
+        if: ${{ matrix.expected == 'qualify' }}
+        run: >-
+          python -m pytest -q
+          tests/deployment/test_selected_cleanup_contract.py::test_selected_cleanup_yaml_is_parseable

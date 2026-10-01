@@ -143,7 +143,7 @@ def github_matrix() -> dict:
                 ),
                 "needs_srsran_chart": not unsupported and row["ran"] == "srsran",
                 "needs_oai_helper": (
-                    not unsupported and physical and row["ran"] == "oai"
+                    not unsupported and (row["core"] == "oai" or row["ran"] == "oai")
                 ),
             }
         )

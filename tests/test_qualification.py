@@ -93,7 +93,7 @@ class QualificationMatrixTests(unittest.TestCase):
             )
             self.assertEqual(
                 entry["needs_oai_helper"],
-                not unsupported and row["platform"] == "r2lab" and row["ran"] == "oai",
+                not unsupported and (row["core"] == "oai" or row["ran"] == "oai"),
             )
 
     def test_backend_and_radio_identity_cannot_be_swapped(self):

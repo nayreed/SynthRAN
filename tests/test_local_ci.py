@@ -137,7 +137,7 @@ class LocalCIRunnerTests(unittest.TestCase):
             "python -m synthran.qualification --github-matrix",
             deployment_workflow,
         )
-        self.assertIn("name: Deployment / ${{ matrix.id }}", deployment_workflow)
+        self.assertIn("name: ${{ matrix.id }}", deployment_workflow)
         self.assertIn("fail-fast: false", deployment_workflow)
         self.assertIn(
             "tests/deployment/test_source_qualification_matrix.py",
@@ -161,6 +161,31 @@ class LocalCIRunnerTests(unittest.TestCase):
             "ref: e53601e5209425867413d45d3d01ed9a1b696de7",
             deployment_workflow,
         )
+        self.assertIn(
+            "ref: b73fccf87f55060484b3759e9cb347222253534b",
+            deployment_workflow,
+        )
+        self.assertIn(
+            "ref: 8dfb9890d127734cdcd6eee9df8c5d09b1a8076a",
+            deployment_workflow,
+        )
+        self.assertIn(
+            "ref: 9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19",
+            deployment_workflow,
+        )
+        for contract in (
+            "tests/deployment/test_5g_ansible_contract.py",
+            "test_core_lifecycle_contract.py::test_open5gs_lifecycle",
+            "test_core_lifecycle_contract.py::test_free5gc_lifecycle",
+            "test_core_profile_render.py::test_free5gc_profile",
+            "test_oai_n320_contract.py::test_helper",
+            "tests/deployment/test_srsran_contract.py",
+            "tests/deployment/test_srsran_rfsim_render.py",
+            "tests/deployment/test_oai_rfsim_ue_contract.py",
+            "test_selected_cleanup_yaml_is_parseable",
+            "deployment/playbooks/network.yml",
+        ):
+            self.assertIn(contract, deployment_workflow)
 
         self.assertIn("name: Required", caller)
         self.assertIn("if: ${{ always() }}", caller)
