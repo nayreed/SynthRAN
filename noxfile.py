@@ -95,7 +95,7 @@ def deployment(session: nox.Session) -> None:
 def package(session: nox.Session) -> None:
     """Build the distributable package from a clean isolated session."""
     session.install(*BUILD_DEPS)
-    dist_dir = session.create_tmp() / "dist"
+    dist_dir = Path(session.create_tmp()) / "dist"
     session.run(
         "python",
         "-m",
