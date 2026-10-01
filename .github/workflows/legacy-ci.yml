@@ -49,11 +49,14 @@ jobs:
           print(f"validated pyproject.toml for {project['name']} {project['version']}")
           PY
 
-      - name: Install package and runtime validation dependencies
-        run: python -m pip install --disable-pip-version-check -e '.[model,deployment,ci]'
+      - name: Install Nox
+        run: python -m pip install --disable-pip-version-check nox==2026.8.17
 
       - name: Run shared local source CI
         run: python -m nox -s quality tests contracts deployment package
+
+      - name: Install package and runtime validation dependencies
+        run: python -m pip install --disable-pip-version-check -e '.[model,deployment,ci]'
 
       - name: Import SynthRAN package
         run: python -c "import synthran; print('synthran import OK')"
