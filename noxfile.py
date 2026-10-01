@@ -112,6 +112,17 @@ def tests(session: nox.Session) -> None:
     session.install(*PYTEST_DEPS)
     session.run(
         "python",
+        "-c",
+        (
+            "import importlib, pkgutil, synthran; "
+            "modules = [item.name for item in pkgutil.walk_packages("
+            "synthran.__path__, synthran.__name__ + '.')]; "
+            "[importlib.import_module(name) for name in modules]; "
+            "print(f'imported {len(modules)} synthran modules')"
+        ),
+    )
+    session.run(
+        "python",
         "-m",
         "pytest",
         "tests",
