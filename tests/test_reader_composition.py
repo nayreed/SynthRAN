@@ -184,6 +184,25 @@ class ReaderCompositionTests(unittest.TestCase):
             {"qhat01"},
         )
 
+    def test_reader_name_matching_a_ue_does_not_select_that_ue_implicitly(self):
+        colliding_reader = [
+            {"reader_id": "qhat01", "model_reader_id": 0, "x": 0.0, "y": 0.0}
+        ]
+        resolved = resolve_cellular_readers(
+            colliding_reader,
+            {"qhat01": {"ue": "uesim01"}},
+            [physical_ue(), software_ue()],
+        )
+        self.assertEqual(resolved["readers"][0]["reader_id"], "qhat01")
+        self.assertEqual(
+            resolved["readers"][0]["cellular"]["ue"]["device"],
+            "uesim01",
+        )
+        self.assertEqual(
+            resolved["readers"][0]["cellular"]["session"]["session_ref"],
+            "uesim01/primary",
+        )
+
     def test_intent_rejects_competing_sensor_gateway_authority(self):
         scenario = {
             "devices": {"tag-1": {"gateway": "qhat01"}},
