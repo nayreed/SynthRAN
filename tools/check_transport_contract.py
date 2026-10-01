@@ -20,7 +20,7 @@ TOPOLOGY = ROOT / "deployment/topology.yml"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from synthran.scenario import load_scenario
+from synthran.scenario import load_scenario  # noqa: E402
 
 
 def fail(message: str) -> None:
