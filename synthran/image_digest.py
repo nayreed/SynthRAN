@@ -114,7 +114,7 @@ def _manifest_digest(
     url = f"https://{registry}/v2/{canonical_repository}/manifests/{tag}"
     headers = {"Accept": _ACCEPT, "User-Agent": _USER_AGENT}
 
-    def request(extra_headers: dict[str, str] | None = None):
+    def request(extra_headers: dict[str, str] | None = None) -> Request:
         merged = {**headers, **(extra_headers or {})}
         return Request(url, method="HEAD", headers=merged)
 
