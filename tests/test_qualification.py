@@ -115,8 +115,32 @@ class QualificationMatrixTests(unittest.TestCase):
         for level in qualification.LEVELS:
             data = copy.deepcopy(self.matrix)
             data["rows"][0]["state"] = level
+            data["rows"][0]["evidence"] = []
             with self.assertRaises(ValueError):
                 qualification.validate_matrix(data)
+
+    def test_valid_candidates_record_gate9_source_evidence(self):
+        source_sha = "e95673ddb42c0650081d64fa9f5770e36cfafcba"
+        run_url = "https://github.com/nayreed/SynthRAN/actions/runs/36941478056"
+        valid = [row for row in self.matrix["rows"] if row["state"] != "unsupported"]
+        self.assertEqual(len(valid), 21)
+        for row in valid:
+            self.assertEqual(row["state"], "source-qualified")
+            source_evidence = [
+                item
+                for item in row["evidence"]
+                if item["level"] == "source-qualified"
+            ]
+            self.assertEqual(
+                source_evidence,
+                [
+                    {
+                        "level": "source-qualified",
+                        "source_sha": source_sha,
+                        "run_url": run_url,
+                    }
+                ],
+            )
 
     def test_unsupported_and_deferred_states_require_reasons(self):
         for state in ("unsupported", "deferred"):
@@ -228,7 +252,8 @@ class QualificationMatrixTests(unittest.TestCase):
     def test_readme_links_to_qualification_authority(self):
         readme = (ROOT / "README.md").read_text()
         self.assertIn("synthran/configs/deployment-matrix.yml", readme)
-        self.assertIn("declared candidates", readme)
+        self.assertIn("source-qualified", readme)
+        self.assertIn("does not claim controller", readme)
 
 
 if __name__ == "__main__":
