@@ -1,0 +1,59 @@
+from __future__ import annotations
+
+import ast
+import tomllib
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FULL_SOURCE_CI = "python -m nox -s quality tests deployment package"
+EXPECTED_CI_DEPENDENCIES = {
+    "pytest": "9.1.1",
+    "pytest-cov": "7.1.0",
+    "nox": "2026.8.17",
+    "build": "1.6.1",
+}
+EXPECTED_SESSIONS = ["quality", "tests", "deployment", "package"]
+
+
+class LocalCIRunnerTests(unittest.TestCase):
+    def test_ci_tool_versions_are_exactly_pinned(self) -> None:
+        data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        dependencies = data["project"]["optional-dependencies"]["ci"]
+        parsed = {}
+        for dependency in dependencies:
+            self.assertIn("==", dependency, dependency)
+            name, version = dependency.split("==", 1)
+            parsed[name] = version
+        self.assertEqual(EXPECTED_CI_DEPENDENCIES, parsed)
+
+    def test_nox_default_sessions_are_the_required_gate3_surface(self) -> None:
+        tree = ast.parse((ROOT / "noxfile.py").read_text(encoding="utf-8"))
+        sessions = None
+        for node in tree.body:
+            if not isinstance(node, ast.Assign) or len(node.targets) != 1:
+                continue
+            target = node.targets[0]
+            if (
+                isinstance(target, ast.Attribute)
+                and target.attr == "sessions"
+                and isinstance(target.value, ast.Attribute)
+                and target.value.attr == "options"
+                and isinstance(target.value.value, ast.Name)
+                and target.value.value.id == "nox"
+            ):
+                sessions = ast.literal_eval(node.value)
+                break
+        self.assertEqual(EXPECTED_SESSIONS, sessions)
+
+    def test_documentation_exposes_the_same_full_source_ci_command(self) -> None:
+        text = (ROOT / "docs/ci/local-ci.md").read_text(encoding="utf-8")
+        self.assertIn(FULL_SOURCE_CI, text)
+
+    def test_github_ci_invokes_the_same_full_source_ci_command(self) -> None:
+        text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn(FULL_SOURCE_CI, text)
+
+
+if __name__ == "__main__":
+    unittest.main()
