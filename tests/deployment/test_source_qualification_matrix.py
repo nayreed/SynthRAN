@@ -171,11 +171,19 @@ def _assert_ueransim_source_render(row: dict, profile: dict, topology: dict) -> 
             profile=profile,
             net=net,
             ran_node_name="ran-ci",
+            synthran_topology=topology,
         )
         gnb = yaml.safe_load(gnb_rendered)
         assert gnb["gnb"]["n2if"]["ipAddress"] == net["gnb_ip"]
         assert gnb["gnb"]["n3if"]["ipAddress"] == net["gnb_ip"]
         assert gnb["gnb"]["amf"]["n2if"]["ipAddress"] == net["amf_ip"]
+        assert gnb["gnb"]["nodeSelector"]["kubernetes.io/hostname"] == "ran-ci"
+        assert gnb["global"]["n3network"]["type"] == "ovs"
+        assert (
+            gnb["global"]["n3network"]["masterIf"]
+            == topology["transport"]["workload_interfaces"]["ran"]["n3"]
+        )
+        assert gnb["global"]["n3network"]["cidr"] == net["n3_cidr"]
 
         for name, ue in profile["ues"].items():
             selected_slice = _selected_slice(profile, ue["slice"])
@@ -190,6 +198,7 @@ def _assert_ueransim_source_render(row: dict, profile: dict, topology: dict) -> 
             )
             values = yaml.safe_load(rendered)
             configuration = values["ue"]["configuration"]
+            assert values["ue"]["nodeSelector"]["kubernetes.io/hostname"] == "ran-ci"
             imsi = (
                 f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}{ue['imsi_suffix']}"
             )
@@ -211,6 +220,12 @@ def _assert_ueransim_source_render(row: dict, profile: dict, topology: dict) -> 
         gnb = yaml.safe_load(gnb_rendered)
         assert gnb["gnb"]["n3if"]["ipAddress"] == net["n3"]["gnb_ip"]
         assert gnb["gnb"]["amf"]["n2if"]["ipAddress"] == net["n2"]["amf_ip"]
+        assert gnb["gnb"]["nodeSelector"]["kubernetes.io/hostname"] == "ran-ci"
+        assert gnb["global"]["n3network"]["type"] == "ovs"
+        assert (
+            gnb["global"]["n3network"]["masterIf"]
+            == topology["transport"]["workload_interfaces"]["ran"]["n3"]
+        )
 
         for name, ue in profile["ues"].items():
             selected_slice = _selected_slice(profile, ue["slice"])
@@ -225,6 +240,7 @@ def _assert_ueransim_source_render(row: dict, profile: dict, topology: dict) -> 
             )
             values = yaml.safe_load(rendered)
             configuration = values["ue"]["configuration"]
+            assert values["ue"]["nodeSelector"]["kubernetes.io/hostname"] == "ran-ci"
             imsi = (
                 f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}{ue['imsi_suffix']}"
             )

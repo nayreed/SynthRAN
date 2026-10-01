@@ -5,4 +5,3 @@
 ueransim_free5gc_network: "{{ synthran_topology.network }}"
 ueransim_open5gs_network: "{{ synthran_topology.network }}"
 ueransim_oai_network: "{{ synthran_topology.network }}"
-nad_manifests_path: "{{ ueransim_chart_path }}/nad"

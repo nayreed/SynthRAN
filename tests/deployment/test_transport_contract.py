@@ -498,10 +498,27 @@ def validate_consumers() -> None:
     forbid(ueransim_oai, "gnb_n2_ip", "UERANSIM OAI adapter")
     forbid(ueransim_oai, "gnb_n3_ip", "UERANSIM OAI adapter")
     require(ueransim_oai, "net.gnb_ip", "UERANSIM OAI adapter")
-    nad = read("deployment/roles/5g/ueransim/shared/templates/nad-ovs-gnb.yaml.j2")
     require(
-        nad, "synthran_topology.transport.workload_interfaces.ran.n3", "UERANSIM NAD"
+        ueransim_oai,
+        "synthran_topology.transport.workload_interfaces.ran.n3",
+        "UERANSIM OAI N3 adapter",
     )
+    ueransim_config = read("deployment/roles/5g/ueransim/config/tasks/main.yml")
+    require(
+        ueransim_config,
+        'eq .Values.global.n3network.type "ovs"',
+        "UERANSIM pinned-chart N3 adapter",
+    )
+    require(
+        ueransim_config,
+        '"bridge": {{ .Values.global.n3network.masterIf | quote }}',
+        "UERANSIM pinned-chart N3 adapter",
+    )
+    if (
+        ROOT
+        / "deployment/roles/5g/ueransim/shared/templates/nad-ovs-gnb.yaml.j2"
+    ).exists():
+        fail("UERANSIM duplicate manual OAI N3 NAD owner must stay retired")
 
     site = read("deployment/playbooks/site.yml")
     if site.index("network.yml") >= site.index("attest_transport.yml"):

@@ -22,6 +22,15 @@ ue:
   volume:
     name: "ue-volume-{{ ue_name | lower }}"
 
+  nodeSelector:
+    kubernetes.io/hostname: "{{ ran_node_name }}"
+  affinity: {}
+  tolerations:
+    - key: "test-eviction"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+
   configuration: |-
     supi: "imsi-{{ profile.plmn.mcc }}{{ profile.plmn.mnc }}{{ ue_data.imsi_suffix }}"
     mcc: '{{ profile.plmn.mcc }}'
@@ -65,14 +74,3 @@ ue:
     integrityMaxRate:
       uplink: full
       downlink: full
-
-nodeSelector:
-  kubernetes.io/hostname: "{{ ran_node_name }}"
-
-affinity: {}
-
-tolerations:
-  - key: "test-eviction"
-    operator: "Equal"
-    value: "true"
-    effect: "NoSchedule"

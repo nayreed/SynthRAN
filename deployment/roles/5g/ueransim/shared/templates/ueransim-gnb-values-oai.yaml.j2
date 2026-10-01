@@ -9,6 +9,11 @@ global:
     enabled: false
   n3network:
     enabled: true
+    type: ovs
+    masterIf: "{{ synthran_topology.transport.workload_interfaces.ran.n3 }}"
+    cidr: {{ net.n3_cidr | int }}
+    gatewayIP: ""
+    excludeIP: ""
 
 gnb:
   enabled: true
@@ -29,6 +34,15 @@ gnb:
       ngap:
         enabled: false
 
+  nodeSelector:
+    kubernetes.io/hostname: "{{ ran_node_name }}"
+  tolerations:
+    - key: "test-eviction"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+  affinity: {}
+
   configuration: |-
     mcc: '{{ profile.plmn.mcc }}'
     mnc: '{{ profile.plmn.mnc }}'
@@ -48,14 +62,3 @@ gnb:
 
 ue:
   enabled: false
-
-nodeSelector:
-  kubernetes.io/hostname: "{{ ran_node_name }}"
-
-tolerations:
-  - key: "test-eviction"
-    operator: "Equal"
-    value: "true"
-    effect: "NoSchedule"
-
-affinity: {}
