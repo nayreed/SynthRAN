@@ -114,9 +114,9 @@ class LocalCIRunnerTests(unittest.TestCase):
             )
             self.assertIn(f"python -m nox -s {session}", reusable)
 
-        python_workflow = (
-            ROOT / ".github/workflows/_python.yml"
-        ).read_text(encoding="utf-8")
+        python_workflow = (ROOT / ".github/workflows/_python.yml").read_text(
+            encoding="utf-8"
+        )
         self.assertIn("fail-fast: false", python_workflow)
         for version, session in PYTHON_MATRIX.items():
             self.assertIn(f'python-version: "{version}"', python_workflow)
