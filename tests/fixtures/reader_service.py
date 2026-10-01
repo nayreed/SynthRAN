@@ -10,7 +10,6 @@ from synthran.execution.translation import matching_translations, seal
 from tests.fixtures.reader_path import executions, service
 
 
-
 def fixture():
     plan = build_reader_path_plan(executions(shared=True), service()[1])
     path = plan["paths"][0]
