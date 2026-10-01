@@ -3,7 +3,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 38
+  platform-contract: 39
   deployment-source-render-contract: 26
   external-reference-contract: 8
   retained-live-artifact-validator: 1
@@ -435,6 +435,14 @@ entries:
   destination: .github/workflows/_package.yml
   disposition: retain
   execution_layer: github-hosted
+- path: .github/workflows/legacy-ci.yml
+  category: platform-contract
+  purpose: Temporary exact legacy source-CI orchestration retained for same-SHA comparison.
+  owner: github-actions
+  destination: .github/workflows/ci.yml
+  disposition: retain-until-same-sha-equivalence
+  execution_layer: github-hosted
+  migration_note: Remove only after the reusable caller and later migrated checks prove equivalent coverage.
 - path: .github/workflows/ci.yml
   category: platform-contract
   purpose: CI
