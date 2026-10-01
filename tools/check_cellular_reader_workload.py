@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import json
 import tempfile
-from copy import deepcopy
 from pathlib import Path
 
 import yaml

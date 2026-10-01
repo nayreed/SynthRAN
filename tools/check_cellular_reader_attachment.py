@@ -10,7 +10,6 @@ from pathlib import Path
 
 import yaml
 
-from synthran.ambient_iot.scenario import load_scenario
 from synthran.execution.composition import write_resolved_readers
 
 

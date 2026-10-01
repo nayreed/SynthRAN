@@ -1,6 +1,5 @@
 """Authoritative model invariants formerly checked by study qualification."""
 
-import copy
 import hashlib
 import json
 import math
