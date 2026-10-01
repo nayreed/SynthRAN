@@ -3,7 +3,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 39
+  platform-contract: 40
   deployment-source-render-contract: 26
   external-reference-contract: 8
   retained-live-artifact-validator: 1
