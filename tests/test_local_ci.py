@@ -161,7 +161,7 @@ class LocalCIRunnerTests(unittest.TestCase):
             deployment_workflow,
         )
         self.assertIn(
-            "if: ${{ matrix.needs_ueransim_chart || matrix.needs_free5gc || matrix.needs_srsran_chart }}",
+            "if: ${{ matrix.needs_ueransim_chart || matrix.needs_free5gc || matrix.needs_srsran_chart || matrix.needs_oai_charts }}",
             deployment_workflow,
         )
         self.assertIn(

@@ -119,7 +119,27 @@ def _render(helm: str, chart: Path, values: Path) -> list[dict]:
         text=True,
         capture_output=True,
     )
-    assert lint.returncode == 0, lint.stdout + lint.stderr
+    if lint.returncode != 0:
+        debug = subprocess.run(
+            [
+                helm,
+                "template",
+                "oai-gnb",
+                str(chart),
+                "--namespace",
+                "oai",
+                "-f",
+                str(values),
+                "--debug",
+            ],
+            text=True,
+            capture_output=True,
+        )
+        raise AssertionError(
+            lint.stdout + lint.stderr + "\n--- helm template --debug ---\n"
+            + debug.stdout
+            + debug.stderr
+        )
     rendered = subprocess.run(
         [
             helm,
