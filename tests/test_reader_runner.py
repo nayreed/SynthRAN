@@ -87,6 +87,7 @@ class PublisherReadinessTests(unittest.TestCase):
                         side_effect=lambda name, *a, **kw: calls.append(name),
                     )
                 )
+
                 def action():
                     return runner.publish_paths(
                         run,
@@ -99,6 +100,7 @@ class PublisherReadinessTests(unittest.TestCase):
                         {},
                         plan,
                     )
+
                 if mutation:
                     with self.assertRaises(ValueError):
                         action()
