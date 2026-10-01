@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import re
 import tomllib
 import unittest
 from pathlib import Path
@@ -43,22 +44,21 @@ class LocalCIRunnerTests(unittest.TestCase):
 
     def test_nox_default_sessions_are_the_required_source_ci_surface(self) -> None:
         tree = ast.parse((ROOT / "noxfile.py").read_text(encoding="utf-8"))
-        sessions = None
+        options = {}
         for node in tree.body:
             if not isinstance(node, ast.Assign) or len(node.targets) != 1:
                 continue
             target = node.targets[0]
             if (
                 isinstance(target, ast.Attribute)
-                and target.attr == "sessions"
                 and isinstance(target.value, ast.Attribute)
                 and target.value.attr == "options"
                 and isinstance(target.value.value, ast.Name)
                 and target.value.value.id == "nox"
             ):
-                sessions = ast.literal_eval(node.value)
-                break
-        self.assertEqual(EXPECTED_SESSIONS, sessions)
+                options[target.attr] = ast.literal_eval(node.value)
+        self.assertEqual(EXPECTED_SESSIONS, options.get("sessions"))
+        self.assertTrue(options.get("stop_on_first_error"))
 
     def test_documentation_exposes_the_same_full_source_ci_command(self) -> None:
         text = (ROOT / "docs/ci/local-ci.md").read_text(encoding="utf-8")
@@ -78,6 +78,14 @@ class LocalCIRunnerTests(unittest.TestCase):
         self.assertIn("name: Required", caller)
         self.assertIn("if: ${{ always() }}", caller)
         self.assertIn("name: Repository checks", caller)
+
+        for job in ("python", "contracts", "deployment", "package"):
+            match = re.search(
+                rf"(?ms)^  {job}:\\n(?P<body>.*?)(?=^  [a-z0-9_-]+:|\\Z)",
+                caller,
+            )
+            self.assertIsNotNone(match, job)
+            self.assertIn("needs: quality", match.group("body"), job)
 
         legacy = (ROOT / ".github/workflows/legacy-ci.yml").read_text(encoding="utf-8")
         self.assertIn(FULL_SOURCE_CI, legacy)
