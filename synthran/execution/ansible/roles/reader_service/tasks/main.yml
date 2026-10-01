@@ -1,5 +1,6 @@
 ---
-- ansible.builtin.include_tasks: context.yml
+- name: Resolve reader service execution context
+  ansible.builtin.include_tasks: context.yml
 
 - name: Require a completely prepared runtime
   ansible.builtin.assert:
