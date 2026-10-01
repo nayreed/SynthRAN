@@ -231,9 +231,38 @@ def check_chart(chart: Path) -> None:
     )
 
     n300 = yaml.safe_load(text(chart / "charts/srsran-gnb/values-n300-n78-20MHz.yaml"))
+    n300_log = n300["gnbConfig"]["log"]
+    require(
+        n300_log["filename"] == "/tmp/gnb.log",
+        "N300 upstream log default changed; re-audit local log adapter",
+    )
+    require(
+        n300_log["all_level"] == "warning",
+        "N300 upstream common log threshold changed; re-audit evidence levels",
+    )
+    require(
+        n300_log.get("ngap_level") != "info",
+        "N300 upstream now exposes NGAP INFO by default; re-audit local evidence adapter",
+    )
+    require(
+        n300["gnbConfig"]["remote_control"]["enabled"] is True,
+        "N300 upstream remote-control default changed",
+    )
+    require(
+        n300["gnbConfig"]["remote_control"]["bind_addr"] == "0.0.0.0",
+        "N300 upstream remote-control bind changed",
+    )
     require(
         "addr=192.168.235.103" in n300["gnbConfig"]["ru_sdr"]["device_args"],
         "N300 upstream endpoint changed",
+    )
+    require(
+        "product=n300" in n300["gnbConfig"]["ru_sdr"]["device_args"],
+        "N300 upstream radio identity changed",
+    )
+    require(
+        str(n300["ruPodIp"]) == "192.168.235.240",
+        "N300 upstream RU pod address changed",
     )
 
     rfsim = yaml.safe_load(text(chart / "charts/srsran-gnb/values-rfsim.yaml"))
@@ -423,7 +452,8 @@ def check_local() -> None:
     )
 
 
-def prepare_render_fixture(chart: Path) -> Path:
+def prepare_render_fixture(chart: Path, radio: str = "n320") -> Path:
+    require(radio in {"n300", "n320"}, f"unsupported physical render radio: {radio}")
     deployment_path = chart / "charts/srsran-gnb/templates/deployment.yaml"
     deployment = harden_chart_template(text(deployment_path))
     require(
@@ -432,20 +462,25 @@ def prepare_render_fixture(chart: Path) -> Path:
     )
     deployment_path.write_text(deployment, encoding="utf-8")
 
-    values_path = chart / "charts/srsran-gnb/values-n320-n78-20MHz.yaml"
+    values_path = chart / f"charts/srsran-gnb/values-{radio}-n78-20MHz.yaml"
     values = yaml.safe_load(values_path.read_text(encoding="utf-8"))
     require(
         values["gnbConfig"]["log"]["all_level"] == "warning",
-        "render fixture no longer reproduces the pinned warning-level N320 baseline",
+        f"render fixture no longer reproduces the pinned warning-level {radio} baseline",
     )
-    values["image"]["repository"] = "r2labuser/srsran-gnb-uhd@sha256:" + "a" * 64
+    source_repository = values["image"]["repository"]
+    require(
+        source_repository,
+        f"pinned {radio} values lost the gNB image repository",
+    )
+    values["image"]["repository"] = source_repository + "@sha256:" + "a" * 64
     values["image"]["tag"] = ""
     values["logSidecarImage"] = "busybox@sha256:" + "b" * 64
     values["gnbConfig"]["log"]["filename"] = "/var/log/gnb.log"
     values["gnbConfig"]["log"]["ngap_level"] = "info"
     values["gnbConfig"]["remote_control"]["enabled"] = False
     values["gnbConfig"]["remote_control"]["bind_addr"] = "127.0.0.1"
-    fixture = chart / "synthran-values-n320.yaml"
+    fixture = chart / f"synthran-values-{radio}.yaml"
     fixture.write_text(yaml.safe_dump(values, sort_keys=False), encoding="utf-8")
     return fixture
 
@@ -510,12 +545,12 @@ def test_local():
     check_local()
 
 
-def test_hardened_render(chart_root, helm, tmp_path):
+def assert_hardened_physical_render(chart_root, helm, tmp_path, radio):
     import shutil
 
-    staged = tmp_path / "chart"
+    staged = tmp_path / f"chart-{radio}"
     shutil.copytree(chart_root, staged)
-    values = prepare_render_fixture(staged)
+    values = prepare_render_fixture(staged, radio)
     rendered = subprocess.run(
         [
             helm,
@@ -531,10 +566,28 @@ def test_hardened_render(chart_root, helm, tmp_path):
         capture_output=True,
         check=True,
     ).stdout
+    image_marker = {
+        "n300": "r2labuser/srsran-gnb-uhd-csi@sha256:",
+        "n320": "r2labuser/srsran-gnb-uhd@sha256:",
+    }[radio]
+    rf_marker = {
+        "n300": "addr=192.168.235.103",
+        "n320": "addr=192.168.235.105",
+    }[radio]
     for marker in (
-        "r2labuser/srsran-gnb-uhd@sha256:",
+        image_marker,
+        f"product={radio}",
+        rf_marker,
         "busybox@sha256:",
         "filename: /var/log/gnb.log",
     ):
         assert marker in rendered
     assert "filename: /tmp/gnb.log" not in rendered
+
+
+def test_hardened_render(chart_root, helm, tmp_path):
+    assert_hardened_physical_render(chart_root, helm, tmp_path, "n320")
+
+
+def test_hardened_n300_render(chart_root, helm, tmp_path):
+    assert_hardened_physical_render(chart_root, helm, tmp_path, "n300")
