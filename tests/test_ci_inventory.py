@@ -16,6 +16,9 @@ class MigrationInventoryTests(unittest.TestCase):
             (ROOT / "docs/ci/check-migration.yml").read_text()
         )
         self.entries = self.inventory["entries"]
+        self.active_entries = [
+            entry for entry in self.entries if entry.get("active", True)
+        ]
 
     def test_every_current_test_checker_and_workflow_has_one_owner(self):
         expected = {
@@ -28,10 +31,11 @@ class MigrationInventoryTests(unittest.TestCase):
             )
             for path in (ROOT / directory).rglob(pattern)
         }
-        actual = [entry["path"] for entry in self.entries]
-        self.assertEqual(len(actual), len(set(actual)))
-        self.assertEqual(set(actual), expected)
-        for entry in self.entries:
+        all_paths = [entry["path"] for entry in self.entries]
+        active_paths = [entry["path"] for entry in self.active_entries]
+        self.assertEqual(len(all_paths), len(set(all_paths)))
+        self.assertEqual(set(active_paths), expected)
+        for entry in self.active_entries:
             for key in (
                 "category",
                 "owner",
@@ -67,13 +71,30 @@ class MigrationInventoryTests(unittest.TestCase):
                 )
 
     def test_category_totals_and_absent_live_layers_are_explicit(self):
-        actual = Counter(entry["category"] for entry in self.entries)
+        actual = Counter(entry["category"] for entry in self.active_entries)
         for category, count in self.inventory["category_counts"].items():
             self.assertEqual(actual[category], count)
         self.assertEqual(set(actual) - set(self.inventory["category_counts"]), set())
         for category in ("controller-only-preflight", "sop-integration", "r2lab-hil"):
             self.assertEqual(actual[category], 0)
             self.assertTrue(self.inventory["absent_layers"][category])
+
+    def test_inactive_entries_are_auditable_history(self):
+        for entry in self.entries:
+            if entry.get("active", True):
+                continue
+            self.assertFalse((ROOT / entry["path"]).exists(), entry["path"])
+            self.assertIn(
+                entry["disposition"],
+                {"migrated", "removed-after-equivalence"},
+                entry["path"],
+            )
+            self.assertRegex(
+                entry.get("equivalence_sha", ""),
+                r"^[0-9a-f]{40}$",
+                entry["path"],
+            )
+            self.assertTrue(entry["destination"], entry["path"])
 
     def test_original_baseline_checks_cannot_disappear_from_accounting(self):
         baseline = yaml.safe_load((ROOT / self.inventory["baseline"]).read_text())
@@ -88,7 +109,7 @@ class MigrationInventoryTests(unittest.TestCase):
         # Artifact-only validation must not be relabelled as live execution.
         artifact = next(
             entry
-            for entry in self.entries
+            for entry in self.active_entries
             if entry["path"] == "tools/validate_issue124_physical.py"
         )
         self.assertEqual(artifact["category"], "retained-live-artifact-validator")

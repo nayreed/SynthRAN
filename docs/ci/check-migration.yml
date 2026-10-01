@@ -1,4 +1,8 @@
-schema_version: 1
+schema_version: 2
+entry_state:
+  default_active: true
+  inactive_records_preserve_baseline_history: true
+  inactive_records_require_equivalence_sha: true
 baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
