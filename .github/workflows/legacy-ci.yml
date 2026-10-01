@@ -38,7 +38,7 @@ jobs:
       - name: Validate project metadata
         run: >-
           python -m unittest
-          tests.test_source_configs.SourceConfigurationTests.test_repository_metadata_configs_parse
+          tests.test_project_metadata.ProjectMetadataTests.test_project_metadata_is_well_formed
           -v
 
       - name: Install Nox

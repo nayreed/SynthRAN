@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import tomllib
 import unittest
 
 from jsonschema import Draft202012Validator
@@ -61,19 +60,6 @@ class SourceConfigurationTests(unittest.TestCase):
         for section in ("model", "mqtt", "devices"):
             self.assertIsInstance(document.get(section), dict)
         self.assertTrue(document["devices"])
-
-    def test_repository_metadata_configs_parse(self) -> None:
-        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
-            "project"
-        ]
-        self.assertEqual(project["name"], "synthran")
-        self.assertTrue(project["version"])
-        self.assertTrue(project["requires-python"])
-
-        citation = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
-        self.assertIsInstance(citation, dict)
-        self.assertTrue(citation.get("cff-version"))
-        self.assertTrue(citation.get("title"))
 
 
 if __name__ == "__main__":
