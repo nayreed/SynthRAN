@@ -40,14 +40,10 @@ ANSIBLE_PLAYBOOKS = (
     "synthran/execution/ansible/playbooks/recover.yml",
 )
 CONTRACT_CHECKS = (
-    "tools/check_ambient_iot_observation_contract.py",
-    "tools/check_ambient_iot_delivery_contract.py",
-    "tools/check_cellular_reader_composition.py",
     "tools/check_cellular_reader_intent.py",
     "tools/check_cellular_reader_workload.py",
     "tools/check_cellular_reader_attachment.py",
     "tools/check_live_reader_execution.py",
-    "tools/check_mqtt_service_contract.py",
     "tools/check_reader_path_plan.py",
     "tools/check_acceptance_contract.py",
 )

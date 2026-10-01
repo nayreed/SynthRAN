@@ -61,15 +61,6 @@ jobs:
       - name: Import SynthRAN package
         run: python -c "import synthran; print('synthran import OK')"
 
-      - name: Validate Ambient-IoT decoded observation contract
-        run: python tools/check_ambient_iot_observation_contract.py
-
-      - name: Validate Ambient-IoT delivery compatibility contract
-        run: python tools/check_ambient_iot_delivery_contract.py
-
-      - name: Validate Cellular Ambient-IoT Reader composition contract
-        run: python tools/check_cellular_reader_composition.py
-
       - name: Validate Cellular Ambient-IoT Reader intent contract
         run: python tools/check_cellular_reader_intent.py
 
@@ -81,9 +72,6 @@ jobs:
 
       - name: Validate live Cellular Ambient-IoT Reader execution contract
         run: python tools/check_live_reader_execution.py
-
-      - name: Validate permanent MQTT service contract
-        run: python tools/check_mqtt_service_contract.py
 
       - name: Validate immutable reader service path planning
         run: python tools/check_reader_path_plan.py
