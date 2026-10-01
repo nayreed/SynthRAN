@@ -207,4 +207,3 @@ def test_cellular_reader_workload_contract():
         )
 
     print("Cellular reader workload routing contract OK")
-

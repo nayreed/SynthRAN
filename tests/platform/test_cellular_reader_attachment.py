@@ -174,4 +174,3 @@ def test_cellular_reader_attachment_contract():
         )
 
     print("Accepted-deployment cellular reader binding contract OK")
-

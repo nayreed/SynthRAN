@@ -125,4 +125,3 @@ def test_cellular_reader_intent_contract():
     )
 
     print("Cellular Ambient-IoT Reader intent contract OK")
-

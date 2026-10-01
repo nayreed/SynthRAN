@@ -319,4 +319,3 @@ def test_live_reader_execution_contract():
     )
 
     print("Live Cellular Ambient-IoT Reader execution contract OK")
-

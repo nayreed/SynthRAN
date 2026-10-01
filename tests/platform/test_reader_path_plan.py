@@ -226,4 +226,3 @@ def test_reader_path_plan_contract():
         assert persisted_service["observed_at"] == "2026-09-28T23:51:00Z"
 
     print("Immutable reader service path planning contract OK")
-
