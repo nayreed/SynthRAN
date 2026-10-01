@@ -13,6 +13,7 @@ import nox
 PYTHON = "3.11"
 PYTEST_DEPS = ("pytest==9.1.1", "pytest-cov==7.1.0")
 BUILD_DEPS = ("build==1.6.1",)
+QUALITY_DEPS = ("ruff==0.16.9",)
 
 nox.options.sessions = ["quality", "tests", "deployment", "package"]
 nox.options.error_on_missing_interpreters = True
@@ -36,6 +37,7 @@ ANSIBLE_PLAYBOOKS = (
 @nox.session(python=PYTHON)
 def quality(session: nox.Session) -> None:
     """Cheap syntax/import-independent checks available on every source tree."""
+    session.install(*QUALITY_DEPS)
     session.run(
         "python",
         "-m",
@@ -44,6 +46,17 @@ def quality(session: nox.Session) -> None:
         "synthran",
         "tests",
         "tools",
+        "noxfile.py",
+    )
+    session.run(
+        "ruff",
+        "format",
+        "--check",
+        "--diff",
+        "synthran",
+        "tests",
+        "tools",
+        "deployment",
         "noxfile.py",
     )
     session.run("bash", "-n", "deploy.sh", external=True)
