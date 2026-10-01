@@ -152,7 +152,14 @@ class LocalCIRunnerTests(unittest.TestCase):
             deployment_workflow,
         )
         self.assertIn('--source-row "$SOURCE_ROW"', deployment_workflow)
-        self.assertIn("if: ${{ matrix.needs_ueransim_chart }}", deployment_workflow)
+        self.assertIn(
+            "if: ${{ matrix.needs_free5gc || matrix.needs_ueransim_chart }}",
+            deployment_workflow,
+        )
+        self.assertIn(
+            "if: ${{ matrix.needs_ueransim_chart || matrix.needs_free5gc || matrix.needs_srsran_chart }}",
+            deployment_workflow,
+        )
         self.assertIn(
             "ref: 499ad3d6b0c0c8879f49edcc174f306ee72a4ff4",
             deployment_workflow,
