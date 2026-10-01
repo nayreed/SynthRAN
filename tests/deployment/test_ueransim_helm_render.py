@@ -348,9 +348,7 @@ def test_pinned_ueransim_chart_render(matrix_row, request, tmp_path):
         matrix_row["core"],
         f"synthran-{matrix_row['core']}-gnb",
     )
-    gnb_service_name = _assert_gnb_render(
-        matrix_row, profile, topology, gnb_documents
-    )
+    gnb_service_name = _assert_gnb_render(matrix_row, profile, topology, gnb_documents)
 
     for name, values, selected_slice in ue_values:
         documents = _helm_render(
@@ -360,6 +358,4 @@ def test_pinned_ueransim_chart_render(matrix_row, request, tmp_path):
             matrix_row["core"],
             f"synthran-{matrix_row['core']}-{name}",
         )
-        _assert_ue_render(
-            profile, name, selected_slice, gnb_service_name, documents
-        )
+        _assert_ue_render(profile, name, selected_slice, gnb_service_name, documents)
