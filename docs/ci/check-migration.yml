@@ -445,13 +445,11 @@ entries:
   migration_note: Remove only after the reusable caller and later migrated checks prove equivalent coverage.
 - path: .github/workflows/ci.yml
   category: platform-contract
-  purpose: CI
+  purpose: Top-level reusable source-CI caller and aggregate status.
   owner: github-actions
   destination: .github/workflows/ci.yml
-  disposition: retain-until-same-sha-equivalence
+  disposition: retain
   execution_layer: github-hosted
-  migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
-    are frozen in baseline-inventory.yml.
 - path: .github/workflows/codeql.yml
   category: security
   purpose: CodeQL
@@ -592,7 +590,7 @@ entries:
   execution_layer: local-and-github-hosted
 - path: tests/test_local_ci.py
   category: platform-contract
-  purpose: Enforce one pinned local/GitHub source-CI command and session surface
+  purpose: Enforce one pinned source-CI session surface across local Nox and reusable workflows
   owner: tests
   destination: tests/test_local_ci.py
   disposition: retain

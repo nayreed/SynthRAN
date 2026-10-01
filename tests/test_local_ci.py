@@ -21,6 +21,13 @@ EXPECTED_CI_DEPENDENCIES = {
     "mypy": "2.3.1",
 }
 EXPECTED_SESSIONS = ["quality", "tests", "contracts", "deployment", "package"]
+REUSABLE_SESSIONS = {
+    "_quality.yml": "quality",
+    "_python.yml": "tests",
+    "_contracts.yml": "contracts",
+    "_deployment.yml": "deployment",
+    "_package.yml": "package",
+}
 
 
 class LocalCIRunnerTests(unittest.TestCase):
@@ -34,7 +41,7 @@ class LocalCIRunnerTests(unittest.TestCase):
             parsed[name] = version
         self.assertEqual(EXPECTED_CI_DEPENDENCIES, parsed)
 
-    def test_nox_default_sessions_are_the_required_gate3_surface(self) -> None:
+    def test_nox_default_sessions_are_the_required_source_ci_surface(self) -> None:
         tree = ast.parse((ROOT / "noxfile.py").read_text(encoding="utf-8"))
         sessions = None
         for node in tree.body:
@@ -57,9 +64,25 @@ class LocalCIRunnerTests(unittest.TestCase):
         text = (ROOT / "docs/ci/local-ci.md").read_text(encoding="utf-8")
         self.assertIn(FULL_SOURCE_CI, text)
 
-    def test_github_ci_invokes_the_same_full_source_ci_command(self) -> None:
-        text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-        self.assertIn(FULL_SOURCE_CI, text)
+    def test_github_ci_calls_the_same_nox_sessions_through_reusable_workflows(
+        self,
+    ) -> None:
+        caller = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        for workflow, session in REUSABLE_SESSIONS.items():
+            self.assertIn(f"uses: ./.github/workflows/{workflow}", caller)
+            reusable = (ROOT / ".github/workflows" / workflow).read_text(
+                encoding="utf-8"
+            )
+            self.assertIn(f"python -m nox -s {session}", reusable)
+
+        self.assertIn("name: Required", caller)
+        self.assertIn("if: ${{ always() }}", caller)
+        self.assertIn("name: Repository checks", caller)
+
+        legacy = (ROOT / ".github/workflows/legacy-ci.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(FULL_SOURCE_CI, legacy)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 # Local source CI
 
-Issue #123 gate 3 establishes one versioned command surface for source-side CI.
-The same command is intended for developer machines and GitHub-hosted runners:
+SynthRAN exposes one versioned Nox session surface for source-side CI. The full
+local command runs all source blocks in sequence; GitHub calls the same sessions
+through reusable workflows:
 
 ```bash
 python -m pip install -e '.[model,deployment,ci]'
@@ -10,13 +11,13 @@ python -m nox -s quality tests contracts deployment package
 
 The sessions are deliberately small and composable:
 
-| Session | Gate-3 responsibility |
+| Session | Responsibility |
 | --- | --- |
 | `quality` | Python compilation, Ruff format/correctness lint, Bash syntax/ShellCheck, strict yamllint, ansible-lint, actionlint, progressive mypy, and deterministic validation of committed schemas/configuration. |
 | `tests` | The authoritative Python/platform suite under pytest with coverage measurement. |
-| `contracts` | Deterministic file-backed platform contracts retained during migration. Gate 8 moves their `tools/check_*.py` implementations into structured tests. |
+| `contracts` | Deterministic file-backed platform contracts retained during migration. Their `tools/check_*.py` implementations are temporary ownership debt and will become structured tests before legacy orchestration is retired. |
 | `deployment` | Portable qualification/inventory tests plus Ansible syntax checks for retained service playbooks. It does not claim SOP or RF qualification. |
-| `package` | Isolated sdist/wheel build. Gate 10 adds clean-wheel installation, Twine and package-data assertions. |
+| `package` | Isolated sdist/wheel build. Installed-artifact and package-data qualification is a separate later boundary. |
 
 Tool versions are pinned in `pyproject.toml` under the `ci` extra. The Nox
 sessions use the same pinned pytest/coverage/build versions so GitHub does not
@@ -47,14 +48,14 @@ not claim deployment rendering or live qualification.
 
 ## Migration rule
 
-Gate 3 does **not** retire any legacy workflow or checker. Gate 5 extends the
-shared command with a `contracts` session before reusable workflows are introduced.
-The monolithic workflow invokes that shared command and then continues running its
-existing contract steps, providing same-SHA overlap until later migration gates. Later gates may replace legacy orchestration only after equivalent or
-stronger coverage is green on the same source SHA.
+The public `ci.yml` is orchestration only: it calls one reusable workflow per
+Nox session and aggregates their results. `legacy-ci.yml` temporarily retains the
+pre-reusable monolithic orchestration on the same PR/main triggers. Legacy
+orchestration and checker scripts are retired only after equivalent or stronger
+coverage is proven on the same source SHA.
 
-Coverage is measured here but no minimum is enforced yet. Gate 7 owns the
-measured baseline and ratchet policy.
+Coverage is measured here but no minimum is enforced yet; the baseline and
+ratchet policy are a separate qualification boundary.
 
 The `deployment` session is source-only. Passing it cannot promote a matrix
 row to controller-qualified, software-qualified or physical-qualified.
