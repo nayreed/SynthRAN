@@ -12,7 +12,7 @@ The sessions are deliberately small and composable:
 
 | Session | Gate-3 responsibility |
 | --- | --- |
-| `quality` | Python compilation, Ruff format/correctness lint, Bash syntax/ShellCheck for all shell scripts, and strict yamllint over tracked YAML/CFF files. Gate 4 adds the remaining tools sequentially. |
+| `quality` | Python compilation, Ruff format/correctness lint, Bash syntax/ShellCheck, strict yamllint, ansible-lint, actionlint, progressive mypy, and deterministic validation of committed schemas/configuration. |
 | `tests` | The authoritative Python/platform suite under pytest with coverage measurement. |
 | `deployment` | Portable qualification/inventory tests plus Ansible syntax checks for retained service playbooks. It does not claim SOP or RF qualification. |
 | `package` | Isolated sdist/wheel build. Gate 10 adds clean-wheel installation, Twine and package-data assertions. |
@@ -35,6 +35,14 @@ scripts. The one raw Helm template is excluded until rendering in the retained
 OAI N320 contract; the roadmap issue form retains its intentional Markdown blank
 lines. All other default rules remain active, with explicit boolean spelling,
 two-space indentation and consistent sequence indentation per file.
+
+Committed source configuration is validated through production parsing contracts,
+not a workflow-only heredoc. The quality session runs
+`tests/test_source_configs.py`, which checks the deployment-matrix JSON Schema
+and semantic authority, all committed network profiles, the UE catalog, every
+supported core/RAN topology pair, the reference Ambient-IoT configuration,
+`pyproject.toml`, and `CITATION.cff`. This is source validation only; it does
+not claim deployment rendering or live qualification.
 
 ## Migration rule
 
