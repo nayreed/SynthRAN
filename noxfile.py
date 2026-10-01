@@ -19,6 +19,8 @@ QUALITY_DEPS = (
     "yamllint==1.38.0",
     "ansible-core==2.19.13",
     "ansible-lint==26.9.0",
+    "actionlint-py==1.7.12.25",
+    "pyflakes==4.0.1",
 )
 
 nox.options.sessions = ["quality", "tests", "deployment", "package"]
@@ -95,6 +97,11 @@ def quality(session: nox.Session) -> None:
         "--profile=safety",
         *ANSIBLE_PLAYBOOKS,
         env=env,
+    )
+    session.run(
+        "actionlint",
+        "-shellcheck=shellcheck",
+        "-pyflakes=pyflakes",
     )
 
 

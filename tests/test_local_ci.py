@@ -16,6 +16,8 @@ EXPECTED_CI_DEPENDENCIES = {
     "shellcheck-py": "0.11.0.1",
     "yamllint": "1.38.0",
     "ansible-lint": "26.9.0",
+    "actionlint-py": "1.7.12.25",
+    "pyflakes": "4.0.1",
 }
 EXPECTED_SESSIONS = ["quality", "tests", "deployment", "package"]
 
