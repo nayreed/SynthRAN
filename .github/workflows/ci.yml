@@ -50,7 +50,10 @@ jobs:
           PY
 
       - name: Install package and runtime validation dependencies
-        run: python -m pip install --disable-pip-version-check -e '.[model,deployment]'
+        run: python -m pip install --disable-pip-version-check -e '.[model,deployment,ci]'
+
+      - name: Run shared local source CI
+        run: python -m nox -s quality tests deployment package
 
       - name: Import SynthRAN package
         run: python -c "import synthran; print('synthran import OK')"
