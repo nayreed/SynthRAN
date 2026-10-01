@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 41
+  platform-contract: 46
   deployment-source-render-contract: 26
   external-reference-contract: 8
   retained-live-artifact-validator: 1
@@ -448,6 +448,46 @@ entries:
   destination: tools/validate_issue124_physical.py
   disposition: retain
   execution_layer: artifact-only
+- path: tests/platform/test_cellular_reader_intent.py
+  category: platform-contract
+  purpose: Cellular Ambient-IoT Reader intent contracts.
+  owner: tests
+  destination: tests/platform/test_cellular_reader_intent.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary same-SHA equivalence with tools/check_cellular_reader_intent.py; remove the source checker only after both owners are green.
+- path: tests/platform/test_cellular_reader_workload.py
+  category: platform-contract
+  purpose: Reader-selected workload routing and bundle contracts.
+  owner: tests
+  destination: tests/platform/test_cellular_reader_workload.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary same-SHA equivalence with tools/check_cellular_reader_workload.py; remove the source checker only after both owners are green.
+- path: tests/platform/test_cellular_reader_attachment.py
+  category: platform-contract
+  purpose: Accepted-deployment Cellular Ambient-IoT Reader binding contracts.
+  owner: tests
+  destination: tests/platform/test_cellular_reader_attachment.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary same-SHA equivalence with tools/check_cellular_reader_attachment.py; remove the source checker only after both owners are green.
+- path: tests/platform/test_live_reader_execution.py
+  category: platform-contract
+  purpose: Live Cellular Ambient-IoT Reader execution contracts.
+  owner: tests
+  destination: tests/platform/test_live_reader_execution.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary same-SHA equivalence with tools/check_live_reader_execution.py; remove the source checker only after both owners are green.
+- path: tests/platform/test_reader_path_plan.py
+  category: platform-contract
+  purpose: Immutable reader-to-service path planning contracts.
+  owner: tests
+  destination: tests/platform/test_reader_path_plan.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary same-SHA equivalence with tools/check_reader_path_plan.py; remove the source checker only after both owners are green.
 - path: .github/workflows/_quality.yml
   category: platform-contract
   purpose: Reusable source quality workflow.
