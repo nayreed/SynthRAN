@@ -13,7 +13,13 @@ import nox
 PYTHON = "3.11"
 PYTEST_DEPS = ("pytest==9.1.1", "pytest-cov==7.1.0")
 BUILD_DEPS = ("build==1.6.1",)
-QUALITY_DEPS = ("ruff==0.16.9", "shellcheck-py==0.11.0.1", "yamllint==1.38.0")
+QUALITY_DEPS = (
+    "ruff==0.16.9",
+    "shellcheck-py==0.11.0.1",
+    "yamllint==1.38.0",
+    "ansible-core==2.19.13",
+    "ansible-lint==26.9.0",
+)
 
 nox.options.sessions = ["quality", "tests", "deployment", "package"]
 nox.options.error_on_missing_interpreters = True
@@ -83,6 +89,13 @@ def quality(session: nox.Session) -> None:
         silent=True,
     ).split("\0")
     session.run("yamllint", "--strict", *[path for path in yaml_files if path])
+    env = {"ANSIBLE_ROLES_PATH": ANSIBLE_ROLES_PATH}
+    session.run(
+        "ansible-lint",
+        "--profile=safety",
+        *ANSIBLE_PLAYBOOKS,
+        env=env,
+    )
 
 
 @nox.session(python=PYTHON)
