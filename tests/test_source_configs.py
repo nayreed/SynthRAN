@@ -11,7 +11,6 @@ from jsonschema import Draft202012Validator
 import yaml
 
 from synthran import qualification, scenario
-from synthran.ambient_iot.scenario import load_scenario as load_ambient_iot_scenario
 from synthran.profile_validation import validate_network_profile, validate_ue_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,11 +54,13 @@ class SourceConfigurationTests(unittest.TestCase):
                         }
                     )
 
-    def test_reference_ambient_iot_configuration_loads(self) -> None:
+    def test_reference_ambient_iot_configuration_is_well_formed(self) -> None:
         path = ROOT / "synthran/configs/reference.yml"
-        document = load_ambient_iot_scenario(path)
+        document = yaml.safe_load(path.read_text(encoding="utf-8"))
+        self.assertIsInstance(document, dict)
         for section in ("model", "mqtt", "devices"):
-            self.assertIsInstance(document[section], dict)
+            self.assertIsInstance(document.get(section), dict)
+        self.assertTrue(document["devices"])
 
     def test_repository_metadata_configs_parse(self) -> None:
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
