@@ -47,13 +47,12 @@ jobs:
           tests/platform/test_reservation_wizard_contract.py
           tests/platform/test_reservation_output_contract.py
           tests/platform/test_phase_timing_contract.py
-          tools/check_issue124_regressions.py
+          tests/deployment/test_host_preparation_regressions.py
+          tests/deployment/test_r2lab_handoff_contract.py
           tools/validate_physical_evidence.py
           tests/platform/test_physical_evidence_validator.py
-          tools/check_r2lab_handoff_contract.py
           tests/platform/test_reservation_failure_evidence.py
           tests/platform/test_reservation_cli_fakes.py
-          tools/check_resource_authority_contract.py
 
       - name: Syntax-check interactive deployment entrypoint
         run: bash -n deploy.sh
@@ -80,14 +79,12 @@ jobs:
         run: python -m pytest -q tests/platform/test_phase_timing_contract.py
 
       - name: Validate issue 124 host-preparation regression matrix
-        run: python tools/check_issue124_regressions.py
-
+        run: python -m pytest -q tests/deployment/test_host_preparation_regressions.py
       - name: Validate issue 124 physical artifact gate without hardware
         run: python -m pytest -q tests/platform/test_physical_evidence_validator.py
 
       - name: Validate R2Lab Ansible handoff and cleanup scope
-        run: python tools/check_r2lab_handoff_contract.py
-
+        run: python -m pytest -q tests/deployment/test_r2lab_handoff_contract.py
       - name: Validate failure evidence preservation
         run: python -m pytest -q tests/platform/test_reservation_failure_evidence.py
 

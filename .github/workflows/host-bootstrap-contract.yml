@@ -29,15 +29,6 @@ jobs:
       - name: Install deployment runtime
         run: python -m pip install --disable-pip-version-check -e '.[deployment]'
 
-      - name: Validate host preparation policy contract
-        run: python tools/check_host_preparation_contract.py
-
-      - name: Validate early SOP preflight ordering contract
-        run: python tools/check_sop_preflight_contract.py
-
-      - name: Validate bootstrap reconciliation safety contract
-        run: python tools/check_bootstrap_reconcile_contract.py
-
       - name: Install pinned Ansible collections
         run: ansible-galaxy collection install -r deployment/collections/requirements.yml
 
@@ -307,15 +298,10 @@ jobs:
           grep -F "Verify preserved NetworkAttachmentDefinition API" "$RUNNER_TEMP/bootstrap-preserve.log"
           grep -F '"host_preparation": "preserve"' "$fixture/result/bootstrap-evidence.json"
 
-      - name: Verify issue 53 ownership contract
-        run: >-
-          python tools/check_host_bootstrap_contract.py
-          --reference .synthran/reference/sopnode-5g-ansible/b73fccf87f55060484b3759e9cb347222253534b
-
       - name: Install pinned test runner
         run: python -m pip install pytest==9.1.1
 
-      - name: Verify permanent reference tests alongside retained checkers
+      - name: Verify permanent host bootstrap contracts
         run: >-
           python -m pytest -q --require-deployment-inputs
-          tests/deployment/test_host_bootstrap_contract.py --reference-root .synthran/reference/sopnode-5g-ansible/b73fccf87f55060484b3759e9cb347222253534b
+          tests/deployment/test_host_preparation_contract.py tests/deployment/test_sop_preflight_contract.py tests/deployment/test_bootstrap_reconcile_contract.py tests/deployment/test_host_bootstrap_contract.py --reference-root .synthran/reference/sopnode-5g-ansible/b73fccf87f55060484b3759e9cb347222253534b

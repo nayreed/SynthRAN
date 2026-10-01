@@ -35,16 +35,10 @@ jobs:
           echo "SYNTHRAN_REFERENCE_ROOT=$reference_root" >>"$GITHUB_ENV"
           git -C "$reference_root" rev-parse HEAD
 
-      - name: Check Python syntax
-        run: python -m compileall -q tools/check_transport_contract.py
-
-      - name: Check N2 N3 N4 transport ownership
-        run: python tools/check_transport_contract.py --reference "$SYNTHRAN_REFERENCE_ROOT"
-
       - name: Install pinned test runner
         run: python -m pip install pytest==9.1.1
 
-      - name: Verify permanent reference tests alongside retained checkers
+      - name: Verify permanent N2 N3 N4 transport contract
         run: >-
           python -m pytest -q --require-deployment-inputs
           tests/deployment/test_transport_contract.py --reference-root "$SYNTHRAN_REFERENCE_ROOT"

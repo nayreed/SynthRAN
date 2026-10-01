@@ -36,25 +36,10 @@ jobs:
           echo "SYNTHRAN_REFERENCE_ROOT=$reference_root" >>"$GITHUB_ENV"
           git -C "$reference_root" rev-parse HEAD
 
-      - name: Verify original-upstream execution contract
-        run: >-
-          python3 tools/check_5g_ansible_contract.py
-          --reference "$SYNTHRAN_REFERENCE_ROOT"
-
-      - name: Verify SynthRAN resource authority boundary
-        run: >-
-          python3 tools/check_resource_authority_contract.py
-          --reference "$SYNTHRAN_REFERENCE_ROOT"
-
-      - name: Verify host and Kubernetes bootstrap ownership
-        run: >-
-          python3 tools/check_host_bootstrap_contract.py
-          --reference "$SYNTHRAN_REFERENCE_ROOT"
-
       - name: Install pinned test runner
         run: python -m pip install pytest==9.1.1
 
-      - name: Verify permanent reference tests alongside retained checkers
+      - name: Verify permanent execution-reference contracts
         run: >-
           python -m pytest -q --require-deployment-inputs
           tests/deployment/test_5g_ansible_contract.py tests/deployment/test_resource_authority_contract.py tests/deployment/test_host_bootstrap_contract.py --reference-root "$SYNTHRAN_REFERENCE_ROOT"

@@ -38,7 +38,6 @@ jobs:
           synthran/teardown.py
           synthran/teardown_controller.py
           synthran/reservation_release.py
-          tools/check_selected_cleanup_contract.py
 
       - name: Validate teardown secret boundary
         run: |
@@ -50,5 +49,8 @@ jobs:
           fi
           grep -q 'os.environ.pop("SYNTHRAN_R2LAB_PASSWORD_FD"' synthran/reservation_release.py
 
+      - name: Install pinned test runner
+        run: python -m pip install pytest==9.1.1
+
       - name: Validate selected-resource teardown and release contract
-        run: python tools/check_selected_cleanup_contract.py
+        run: python -m pytest -q tests/deployment/test_selected_cleanup_contract.py

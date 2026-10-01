@@ -26,13 +26,14 @@ jobs:
             synthran/deployment_state.py \
             synthran/inventory.py \
             deployment/scripts/probe_software_ues.py \
-            tools/check_oai_rfsim_ue_contract.py
+
+      - name: Install pinned test runner
+        run: python -m pip install pytest==9.1.1
 
       - name: Validate selected OAI RFSIM UE authority
         env:
           PYTHONPATH: .
-        run: python tools/check_oai_rfsim_ue_contract.py
-
+        run: python -m pytest -q tests/deployment/test_oai_rfsim_ue_contract.py
       - name: Syntax-check physical R2Lab UE verifier task loading
         run: |
           cat > /tmp/synthran-r2lab-ue-verifier-syntax.yml <<EOF

@@ -59,24 +59,10 @@ jobs:
       - name: Compile Sub 08 Python
         run: >-
           python -m compileall -q
-          tools/check_core_lifecycle_contract.py
-          tools/check_core_profile_render.py
           deployment/roles/5g/free5gc/config/files/patch_amf_n2_nad.py
           deployment/roles/5g/free5gc/config/files/patch_iupf_n3_nad.py
           deployment/roles/5g/free5gc/config/files/patch_nads.py
           deployment/roles/5g/free5gc/config/files/patch_upf_wrapper.py
-
-      - name: Validate exact core lifecycle and source contracts
-        run: >-
-          python tools/check_core_lifecycle_contract.py
-          --reference-root reference
-          --open5gs-root open5gs-source
-          --free5gc-root free5gc-source
-
-      - name: Render effective Open5GS and Free5GC profiles
-        run: >-
-          python tools/check_core_profile_render.py
-          --free5gc-root free5gc-source
 
       - name: Exercise production profile validators and negative cases
         run: |
@@ -215,7 +201,7 @@ jobs:
       - name: Install pinned test runner
         run: python -m pip install pytest==9.1.1
 
-      - name: Verify permanent reference tests alongside retained checkers
+      - name: Verify permanent core lifecycle and profile contracts
         run: >-
           python -m pytest -q --require-deployment-inputs
           tests/deployment/test_core_lifecycle_contract.py tests/deployment/test_core_profile_render.py --reference-root reference --open5gs-root open5gs-source --free5gc-root free5gc-source

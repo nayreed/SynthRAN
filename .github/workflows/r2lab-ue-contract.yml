@@ -43,16 +43,10 @@ jobs:
       - name: Compile Sub 09 validation surfaces
         run: >-
           python -m compileall -q
-          tools/check_r2lab_ue_lifecycle_contract.py
           tests/test_reader_service.py
           deployment/scripts/probe_r2lab_ue.py
           synthran/deployment_state.py
           synthran/profile_validation.py
-
-      - name: Validate original-upstream and local UE lifecycle contracts
-        run: >-
-          python tools/check_r2lab_ue_lifecycle_contract.py
-          --reference "$SYNTHRAN_REFERENCE_ROOT"
 
       - name: Validate reader service routing and evidence
         run: python -m unittest discover -s tests -p test_reader_service.py -v
@@ -92,7 +86,7 @@ jobs:
       - name: Install pinned test runner
         run: python -m pip install pytest==9.1.1
 
-      - name: Verify permanent reference tests alongside retained checkers
+      - name: Verify permanent R2Lab UE lifecycle contract
         run: >-
           python -m pytest -q --require-deployment-inputs
           tests/deployment/test_r2lab_ue_lifecycle_contract.py --reference-root "$SYNTHRAN_REFERENCE_ROOT"

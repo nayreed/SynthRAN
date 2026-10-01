@@ -8,8 +8,8 @@ gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
   platform-contract: 42
-  deployment-source-render-contract: 39
-  external-reference-contract: 16
+  deployment-source-render-contract: 26
+  external-reference-contract: 8
   retained-live-artifact-validator: 1
   controller-only-preflight: 0
   sop-integration: 0
@@ -106,11 +106,13 @@ entries:
 - path: tools/check_5g_ansible_contract.py
   category: external-reference-contract
   purpose: Verify the pinned original sopnode/5g_ansible source/task contract.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_5g_ansible_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Source tests against pinned external checkouts; no live testbed access.
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_acceptance_contract.py
   category: platform-contract
   purpose: Validate Sub 10 accepted-testbed and service-readiness contracts.
@@ -159,10 +161,12 @@ entries:
 - path: tools/check_bootstrap_reconcile_contract.py
   category: deployment-source-render-contract
   purpose: 'Issue #124 Tasks 4-6 bootstrap reconciliation safety contract.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_bootstrap_reconcile_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_cellular_reader_attachment.py
   category: platform-contract
   purpose: Contract checks for accepted-deployment Cellular Ambient-IoT Reader binding.
@@ -210,33 +214,41 @@ entries:
 - path: tools/check_core_lifecycle_contract.py
   category: external-reference-contract
   purpose: Executable Sub 08 contract for core lifecycle/profile ownership.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_core_lifecycle_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Source tests against pinned external checkouts; no live testbed access.
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_core_profile_render.py
   category: deployment-source-render-contract
   purpose: Render Sub 08 core adapters against selected profile fixtures.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_core_profile_render.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_host_bootstrap_contract.py
   category: external-reference-contract
   purpose: 'Static contract for issue #53 host/Kubernetes bootstrap ownership.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_host_bootstrap_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Source tests against pinned external checkouts; no live testbed access.
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_host_preparation_contract.py
   category: deployment-source-render-contract
   purpose: 'Regression checks for issue #124 host-preparation policy vocabulary.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_host_preparation_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_issue124_physical_validator.py
   category: platform-contract
   purpose: 'No-hardware contract for the issue #124 physical validation artifact gate.'
@@ -249,11 +261,13 @@ entries:
 - path: tools/check_issue124_regressions.py
   category: deployment-source-render-contract
   purpose: 'Issue #124 Task 12 consolidated host-preparation regression matrix.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_host_preparation_regressions.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Also invokes three earlier checkers; preserve additional cases while deduplicating invocations.
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_live_reader_execution.py
   category: platform-contract
   purpose: Contract checks for fresh live Cellular Ambient-IoT Reader execution.
@@ -283,18 +297,22 @@ entries:
 - path: tools/check_oai_n320_contract.py
   category: external-reference-contract
   purpose: 'Static contract for issue #55: OAI R2Lab N320 adaptation ownership.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_oai_n320_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Source tests against pinned external checkouts; no live testbed access.
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_oai_rfsim_ue_contract.py
   category: deployment-source-render-contract
   purpose: 'Contract regression checks for issue #114 OAI RFSIM UE authority.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_oai_rfsim_ue_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_phase_timing_contract.py
   category: platform-contract
   purpose: 'Issue #124 Task 11 deployment phase timing evidence contract.'
@@ -334,25 +352,31 @@ entries:
 - path: tools/check_r2lab_handoff_contract.py
   category: deployment-source-render-contract
   purpose: No-hardware regression checks for the R2Lab Ansible handoff.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_r2lab_handoff_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_r2lab_ue_lifecycle_contract.py
   category: external-reference-contract
   purpose: Validate the Sub 09 R2Lab UE lifecycle against the pinned original upstream.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_r2lab_ue_lifecycle_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Source tests against pinned external checkouts; no live testbed access.
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_ran_transition_contract.py
   category: deployment-source-render-contract
   purpose: 'Executable contract for the shared #60 physical cross-RAN transition.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_ran_transition_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_reader_path_plan.py
   category: platform-contract
   purpose: Contract checks for immutable reader-to-service path planning.
@@ -376,10 +400,12 @@ entries:
 - path: tools/check_reopened_50_53.py
   category: deployment-source-render-contract
   purpose: 'Regression checks for the reopened #50 and #53 findings.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_network_bootstrap_regressions.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_reservation_authority.py
   category: platform-contract
   purpose: No-hardware behavioral checks for SynthRAN's authoritative reservation layer.
@@ -428,11 +454,13 @@ entries:
 - path: tools/check_resource_authority_contract.py
   category: external-reference-contract
   purpose: Prove original upstream cannot reacquire SynthRAN-owned resources.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_resource_authority_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Source tests against pinned external checkouts; no live testbed access.
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_retirement.py
   category: platform-contract
   purpose: Prove the retired campaign product has zero active repository reachability.
@@ -445,54 +473,68 @@ entries:
 - path: tools/check_selected_cleanup_contract.py
   category: deployment-source-render-contract
   purpose: 'Issue #58 contract checks for selected-resource teardown and owned release.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_selected_cleanup_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_software_ue_diagnostics.py
   category: deployment-source-render-contract
   purpose: 'Behavioral regression checks for issue #115 software-UE diagnostics.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_software_ue_diagnostics.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_sop_preflight_contract.py
   category: deployment-source-render-contract
   purpose: 'Contract checks for issue #124 Tasks 2-3 SOP preflight ordering.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_sop_preflight_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_srsran_contract.py
   category: external-reference-contract
   purpose: Validate the Sub 07 srsRAN ownership and rendered-source contract.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_srsran_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Source tests against pinned external checkouts; no live testbed access.
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_srsran_rfsim_render.py
   category: deployment-source-render-contract
   purpose: Render the production RFSIM srsUE chart for one and multiple selected UEs.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_srsran_rfsim_render.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_srsran_runtime_contract.py
   category: deployment-source-render-contract
   purpose: Validate Sub 07 runtime-image, log, N2, and RFSIM ownership invariants.
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_srsran_runtime_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/check_transport_contract.py
   category: external-reference-contract
   purpose: 'Static contract for issue #54 N2/N3/N4 transport ownership.'
-  owner: legacy-source-check
+  owner: migration-history
   destination: tests/deployment/test_transport_contract.py
-  disposition: migrate-after-equivalence
-  execution_layer: local-and-github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Source tests against pinned external checkouts; no live testbed access.
+  active: false
+  equivalence_sha: df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1
 - path: tools/validate_issue124_physical.py
   category: retained-live-artifact-validator
   purpose: 'Validate issue #124 against two physical R2Lab deployment runs.'
@@ -846,8 +888,7 @@ entries:
   destination: tests/deployment/test_5g_ansible_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_5g_ansible_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_bootstrap_reconcile_contract.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -855,8 +896,7 @@ entries:
   destination: tests/deployment/test_bootstrap_reconcile_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_bootstrap_reconcile_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_core_lifecycle_contract.py
   category: external-reference-contract
   purpose: Permanent deployment contract tests.
@@ -864,8 +904,7 @@ entries:
   destination: tests/deployment/test_core_lifecycle_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_core_lifecycle_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_core_profile_render.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -873,8 +912,7 @@ entries:
   destination: tests/deployment/test_core_profile_render.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_core_profile_render.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_host_bootstrap_contract.py
   category: external-reference-contract
   purpose: Permanent deployment contract tests.
@@ -882,8 +920,7 @@ entries:
   destination: tests/deployment/test_host_bootstrap_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_host_bootstrap_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_host_preparation_contract.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -891,8 +928,7 @@ entries:
   destination: tests/deployment/test_host_preparation_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_host_preparation_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_host_preparation_regressions.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -900,8 +936,7 @@ entries:
   destination: tests/deployment/test_host_preparation_regressions.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_issue124_regressions.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_oai_n320_contract.py
   category: external-reference-contract
   purpose: Permanent deployment contract tests.
@@ -909,8 +944,7 @@ entries:
   destination: tests/deployment/test_oai_n320_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_oai_n320_contract.py; reference workflows
-    must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_oai_rfsim_ue_contract.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -918,8 +952,7 @@ entries:
   destination: tests/deployment/test_oai_rfsim_ue_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_oai_rfsim_ue_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_r2lab_handoff_contract.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -927,8 +960,7 @@ entries:
   destination: tests/deployment/test_r2lab_handoff_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_r2lab_handoff_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_r2lab_ue_lifecycle_contract.py
   category: external-reference-contract
   purpose: Permanent deployment contract tests.
@@ -936,8 +968,7 @@ entries:
   destination: tests/deployment/test_r2lab_ue_lifecycle_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_r2lab_ue_lifecycle_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_ran_transition_contract.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -945,8 +976,7 @@ entries:
   destination: tests/deployment/test_ran_transition_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_ran_transition_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_network_bootstrap_regressions.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -954,8 +984,7 @@ entries:
   destination: tests/deployment/test_network_bootstrap_regressions.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_reopened_50_53.py; reference workflows
-    must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_resource_authority_contract.py
   category: external-reference-contract
   purpose: Permanent deployment contract tests.
@@ -963,8 +992,7 @@ entries:
   destination: tests/deployment/test_resource_authority_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_resource_authority_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_selected_cleanup_contract.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -972,8 +1000,7 @@ entries:
   destination: tests/deployment/test_selected_cleanup_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_selected_cleanup_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_software_ue_diagnostics.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -981,8 +1008,7 @@ entries:
   destination: tests/deployment/test_software_ue_diagnostics.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_software_ue_diagnostics.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_sop_preflight_contract.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -990,8 +1016,7 @@ entries:
   destination: tests/deployment/test_sop_preflight_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_sop_preflight_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_srsran_contract.py
   category: external-reference-contract
   purpose: Permanent deployment contract tests.
@@ -999,8 +1024,7 @@ entries:
   destination: tests/deployment/test_srsran_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_srsran_contract.py; reference workflows
-    must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_srsran_rfsim_render.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -1008,8 +1032,7 @@ entries:
   destination: tests/deployment/test_srsran_rfsim_render.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_srsran_rfsim_render.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_srsran_runtime_contract.py
   category: deployment-source-render-contract
   purpose: Permanent deployment contract tests.
@@ -1017,8 +1040,7 @@ entries:
   destination: tests/deployment/test_srsran_runtime_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_srsran_runtime_contract.py; reference
-    workflows must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/deployment/test_transport_contract.py
   category: external-reference-contract
   purpose: Permanent deployment contract tests.
@@ -1026,8 +1048,7 @@ entries:
   destination: tests/deployment/test_transport_contract.py
   disposition: retain
   execution_layer: local-and-github-hosted
-  migration_note: Temporary equivalence owner alongside tools/check_transport_contract.py; reference workflows
-    must execute selected tests without skips.
+  migration_note: Permanent owner after deployment checker equivalence at df073a0d4f211563c3e5ea99f4c9ea89a25b4ad1.
 - path: tests/test_permanent_entrypoints.py
   category: platform-contract
   purpose: Permanent domain-named contract surface.

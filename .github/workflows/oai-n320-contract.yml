@@ -32,31 +32,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Check contract checker syntax
-        run: python -m compileall -q tools/check_oai_n320_contract.py
-
-      - name: Validate pinned helper prerequisites
-        run: >-
-          python tools/check_oai_n320_contract.py
-          --helper oai5g-rru-reference
-          --section helper
-
-      - name: Validate local N320 adaptation and acceptance
-        run: >-
-          python tools/check_oai_n320_contract.py
-          --helper oai5g-rru-reference
-          --section local
-
-      - name: Validate removed legacy paths stay absent
-        run: >-
-          python tools/check_oai_n320_contract.py
-          --helper oai5g-rru-reference
-          --section legacy
-
       - name: Install pinned test runner
         run: python -m pip install pytest==9.1.1
 
-      - name: Verify permanent reference tests alongside retained checkers
+      - name: Verify permanent OAI N320 contract
         run: >-
           python -m pytest -q --require-deployment-inputs
           tests/deployment/test_oai_n320_contract.py --helper-root oai5g-rru-reference
