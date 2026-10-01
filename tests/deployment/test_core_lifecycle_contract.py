@@ -11,6 +11,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import yaml
+
 REFERENCE_SHA = "b73fccf87f55060484b3759e9cb347222253534b"
 OPEN5GS_SHA = "e53601e5209425867413d45d3d01ed9a1b696de7"
 FREE5GC_SHA = "499ad3d6b0c0c8879f49edcc174f306ee72a4ff4"
@@ -359,6 +361,23 @@ def check_free5gc(repo: Path, reference: Path, downstream: Path) -> None:
                 f"if and .Values.global.{network}.gatewayIP" in source,
                 f"Free5GC {network} default route is no longer conditional",
             )
+
+
+def test_core_lifecycle_yaml_is_parseable():
+    paths = [
+        ROOT / "deployment/roles/5g/oai/core/tasks/main.yml",
+        ROOT / "deployment/roles/5g/oai/core/tasks/materialize_reference.yml",
+        ROOT / "deployment/roles/5g/open5gs/config/tasks/main.yml",
+        ROOT / "deployment/roles/5g/open5gs/config/tasks/validate_profile.yml",
+        ROOT / "deployment/roles/5g/open5gs/deploy/tasks/main.yml",
+        ROOT / "deployment/roles/5g/free5gc/config/defaults/main.yml",
+        ROOT / "deployment/roles/5g/free5gc/config/tasks/main.yml",
+        ROOT / "deployment/roles/5g/free5gc/config/tasks/validate_profile.yml",
+        ROOT / "deployment/roles/5g/free5gc/deploy/tasks/main.yml",
+        ROOT / "deployment/roles/5g/free5gc/verify/tasks/main.yml",
+    ]
+    for path in paths:
+        assert yaml.safe_load(path.read_text(encoding="utf-8")) is not None
 
 
 def test_reference_lifecycle(reference_root):

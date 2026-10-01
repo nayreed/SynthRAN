@@ -66,29 +66,6 @@ jobs:
           deployment/roles/5g/free5gc/config/files/patch_nads.py
           deployment/roles/5g/free5gc/config/files/patch_upf_wrapper.py
 
-      - name: Parse touched Sub 08 Ansible YAML
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import yaml
-
-          paths = [
-              Path("deployment/roles/5g/oai/core/tasks/main.yml"),
-              Path("deployment/roles/5g/oai/core/tasks/materialize_reference.yml"),
-              Path("deployment/roles/5g/open5gs/config/tasks/main.yml"),
-              Path("deployment/roles/5g/open5gs/config/tasks/validate_profile.yml"),
-              Path("deployment/roles/5g/open5gs/deploy/tasks/main.yml"),
-              Path("deployment/roles/5g/free5gc/config/defaults/main.yml"),
-              Path("deployment/roles/5g/free5gc/config/tasks/main.yml"),
-              Path("deployment/roles/5g/free5gc/config/tasks/validate_profile.yml"),
-              Path("deployment/roles/5g/free5gc/deploy/tasks/main.yml"),
-              Path("deployment/roles/5g/free5gc/verify/tasks/main.yml"),
-          ]
-          for path in paths:
-              yaml.safe_load(path.read_text(encoding="utf-8"))
-          print(f"parsed {len(paths)} Sub 08 YAML files")
-          PY
-
       - name: Validate exact core lifecycle and source contracts
         run: >-
           python tools/check_core_lifecycle_contract.py

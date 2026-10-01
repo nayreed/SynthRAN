@@ -40,23 +40,6 @@ jobs:
           synthran/reservation_release.py
           tools/check_selected_cleanup_contract.py
 
-      - name: Parse Sub 11 Ansible YAML
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import yaml
-
-          paths = [
-              Path("deployment/playbooks/provision_r2lab.yml"),
-              Path("deployment/playbooks/teardown.yml"),
-              Path("deployment/roles/r2lab/cleanup/tasks/main.yml"),
-              Path("deployment/roles/r2lab/ue/stop/tasks/main.yml"),
-          ]
-          for path in paths:
-              yaml.safe_load(path.read_text(encoding="utf-8"))
-          print(f"parsed {len(paths)} selected teardown task files")
-          PY
-
       - name: Validate teardown secret boundary
         run: |
           set -euo pipefail

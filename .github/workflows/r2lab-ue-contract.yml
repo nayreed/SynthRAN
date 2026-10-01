@@ -49,26 +49,6 @@ jobs:
           synthran/deployment_state.py
           synthran/profile_validation.py
 
-      - name: Parse Sub 09 Ansible YAML
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import yaml
-
-          paths = [
-              Path("deployment/playbooks/provision_r2lab.yml"),
-              Path("deployment/playbooks/connect_ues.yml"),
-              Path("deployment/roles/r2lab/ue/setup/tasks/main.yml"),
-              Path("deployment/roles/r2lab/ue/setup/tasks/prepare_one.yml"),
-              Path("deployment/roles/r2lab/ue/connect/tasks/main.yml"),
-              Path("deployment/roles/r2lab/ue/connect/tasks/qmi.yml"),
-              Path("deployment/roles/synthran/r2lab_ue_verify/tasks/main.yml"),
-          ]
-          for path in paths:
-              yaml.safe_load(path.read_text(encoding="utf-8"))
-          print(f"parsed {len(paths)} R2Lab UE lifecycle task files")
-          PY
-
       - name: Validate original-upstream and local UE lifecycle contracts
         run: >-
           python tools/check_r2lab_ue_lifecycle_contract.py

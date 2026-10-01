@@ -763,6 +763,17 @@ printf '%s\\n' '{"status":"released","lease_id":77,"slice_name":"slice-ci","rema
         os.environ.update(old_env)
 
 
+def test_selected_cleanup_yaml_is_parseable():
+    paths = [
+        ROOT / "deployment/playbooks/provision_r2lab.yml",
+        ROOT / "deployment/playbooks/teardown.yml",
+        ROOT / "deployment/roles/r2lab/cleanup/tasks/main.yml",
+        ROOT / "deployment/roles/r2lab/ue/stop/tasks/main.yml",
+    ]
+    for path in paths:
+        assert yaml.safe_load(path.read_text(encoding="utf-8")) is not None
+
+
 def test_selected_cleanup_contract() -> None:
     check_static_boundaries()
     with tempfile.TemporaryDirectory(prefix="synthran-sub11-") as directory:

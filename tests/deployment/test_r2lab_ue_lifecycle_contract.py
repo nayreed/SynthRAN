@@ -9,6 +9,8 @@ import json
 import subprocess
 from pathlib import Path
 
+import yaml
+
 from synthran.deployment_state import (
     binding_identity,
     bindings_match_deployment,
@@ -629,6 +631,20 @@ def check_identity_fixtures() -> None:
         ),
         "R2Lab binding accepted a user-plane proof to a non-selected UPF target",
     )
+
+
+def test_r2lab_ue_lifecycle_yaml_is_parseable():
+    paths = [
+        PROVISION,
+        CONNECT_PLAYBOOK,
+        SETUP_MAIN,
+        SETUP_ONE,
+        CONNECT_MAIN,
+        CONNECT_QMI,
+        VERIFY_MAIN,
+    ]
+    for path in paths:
+        assert yaml.safe_load(path.read_text(encoding="utf-8")) is not None
 
 
 def test_reference(reference_root):

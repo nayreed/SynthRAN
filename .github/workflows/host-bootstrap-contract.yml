@@ -44,39 +44,6 @@ jobs:
       - name: Materialize pinned 5g-Ansible reference
         run: python -m synthran.reference_checkout
 
-      - name: Parse issue 53 YAML and JSON artifacts
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          import yaml
-
-          yaml_paths = [
-              Path("deployment/group_vars/all/all.yml"),
-              Path("deployment/playbooks/provision_nodes.yml"),
-              Path("deployment/playbooks/preflight_nodes.yml"),
-              Path("deployment/playbooks/bootstrap_classify.yml"),
-              Path("deployment/playbooks/bootstrap_nodes.yml"),
-              Path("deployment/playbooks/network.yml"),
-              Path("deployment/playbooks/site.yml"),
-              Path("deployment/roles/setup/pre_k8s/tasks/main.yml"),
-              Path("deployment/roles/setup/k8s/cluster_create/tasks/main.yml"),
-              Path("deployment/roles/setup/k8s/cni_dhcp/tasks/main.yml"),
-              Path("deployment/roles/setup/k8s/cluster_join/tasks/main.yml"),
-              Path("deployment/roles/setup/containerd/tasks/main.yml"),
-              Path("deployment/roles/setup/storage/tasks/main.yml"),
-              Path("deployment/roles/setup/k8s/add_taint/tasks/main.yml"),
-              Path("deployment/roles/setup/k8s/remove_cp_taint/tasks/main.yml"),
-              Path("deployment/roles/setup/k8s/remove_taint/tasks/main.yml"),
-          ]
-          for path in yaml_paths:
-              yaml.safe_load(path.read_text(encoding="utf-8"))
-          json.loads(Path(
-              "third_party/sopnode-5g-ansible/HOST_BOOTSTRAP_ADAPTATIONS.json"
-          ).read_text(encoding="utf-8"))
-          print(f"parsed {len(yaml_paths)} bootstrap YAML files and adaptation manifest")
-          PY
-
       - name: Build staged local Ansible fixture
         run: |
           fixture="$RUNNER_TEMP/synthran-bootstrap"

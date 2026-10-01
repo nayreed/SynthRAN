@@ -59,6 +59,31 @@ def _bootstrap_tasks(plays: list[dict]) -> dict[str, dict]:
     return result
 
 
+def test_host_bootstrap_sources_are_parseable():
+    yaml_paths = [
+        ROOT / "deployment/group_vars/all/all.yml",
+        ROOT / "deployment/playbooks/provision_nodes.yml",
+        ROOT / "deployment/playbooks/preflight_nodes.yml",
+        ROOT / "deployment/playbooks/bootstrap_classify.yml",
+        ROOT / "deployment/playbooks/bootstrap_nodes.yml",
+        ROOT / "deployment/playbooks/network.yml",
+        ROOT / "deployment/playbooks/site.yml",
+        ROOT / "deployment/roles/setup/pre_k8s/tasks/main.yml",
+        ROOT / "deployment/roles/setup/k8s/cluster_create/tasks/main.yml",
+        ROOT / "deployment/roles/setup/k8s/cni_dhcp/tasks/main.yml",
+        ROOT / "deployment/roles/setup/k8s/cluster_join/tasks/main.yml",
+        ROOT / "deployment/roles/setup/containerd/tasks/main.yml",
+        ROOT / "deployment/roles/setup/storage/tasks/main.yml",
+        ROOT / "deployment/roles/setup/k8s/add_taint/tasks/main.yml",
+        ROOT / "deployment/roles/setup/k8s/remove_cp_taint/tasks/main.yml",
+        ROOT / "deployment/roles/setup/k8s/remove_taint/tasks/main.yml",
+    ]
+    for path in yaml_paths:
+        assert yaml.safe_load(path.read_text(encoding="utf-8")) is not None
+    parsed = json.loads(ADAPTATIONS.read_text(encoding="utf-8"))
+    assert isinstance(parsed, dict)
+
+
 def test_host_bootstrap_contract(reference_root):
 
     pin = json.loads(PIN.read_text(encoding="utf-8"))
