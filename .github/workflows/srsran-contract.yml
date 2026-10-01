@@ -18,24 +18,24 @@ jobs:
 
     steps:
       - name: Check out SynthRAN
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check out pinned 5g-Ansible reference
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sopnode/5g_ansible
           ref: b73fccf87f55060484b3759e9cb347222253534b
           path: reference
 
       - name: Check out pinned srsRAN chart source
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: turletti/srsran-helm
           ref: 8dfb9890d127734cdcd6eee9df8c5d09b1a8076a
           path: chart
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.11"
           cache: pip
