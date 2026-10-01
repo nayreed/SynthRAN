@@ -19,24 +19,28 @@ jobs:
     uses: ./.github/workflows/_quality.yml
 
   python:
+    needs: quality
     name: Python
     permissions:
       contents: read
     uses: ./.github/workflows/_python.yml
 
   contracts:
+    needs: quality
     name: Contracts
     permissions:
       contents: read
     uses: ./.github/workflows/_contracts.yml
 
   deployment:
+    needs: quality
     name: Deployment
     permissions:
       contents: read
     uses: ./.github/workflows/_deployment.yml
 
   package:
+    needs: quality
     name: Package
     permissions:
       contents: read
