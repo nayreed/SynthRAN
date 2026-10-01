@@ -13,7 +13,7 @@ The sessions are deliberately small and composable:
 
 | Session | Responsibility |
 | --- | --- |
-| `quality` | Python compilation, Ruff format/correctness lint, Bash syntax/ShellCheck, strict yamllint, ansible-lint, actionlint, progressive mypy, and deterministic validation of committed schemas/configuration. |
+| `quality` | Fail-fast source boundary: dependency-free compilation/public import/Bash/retirement/presentation sanity first; Ruff next; ShellCheck/yamllint/actionlint/mypy/schema+CI inventory after that; ansible-lint last. |
 | `tests` | The authoritative Python/platform suite under pytest with coverage measurement. |
 | `contracts` | Deterministic file-backed platform contracts retained during migration. Their `tools/check_*.py` implementations are temporary ownership debt and will become structured tests before legacy orchestration is retired. |
 | `deployment` | Portable qualification/inventory tests plus Ansible syntax checks for retained service playbooks. It does not claim SOP or RF qualification. |
@@ -22,6 +22,17 @@ The sessions are deliberately small and composable:
 Tool versions are pinned in `pyproject.toml` under the `ci` extra. The Nox
 sessions use the same pinned pytest/coverage/build versions so GitHub does not
 own an implicit second toolchain.
+
+Quality deliberately stages its environment instead of installing the complete
+quality stack before doing work. Compilation, the public package/CLI import
+smoke, Bash syntax, retirement reachability, and repository-presentation sanity
+run before third-party quality tools are installed. Ruff is installed and run
+next. ShellCheck, yamllint, actionlint, the declared strict mypy scope, source
+configuration validation and CI migration accounting follow. The heavier
+Ansible quality stack is installed only after those checks pass, and
+`ansible-lint --profile=safety` remains mandatory. Full package-wide import
+smoke remains in `tests`, where the model/deployment extras are legitimately
+available.
 
 ShellCheck is installed through the pinned `shellcheck-py` distribution, so the
 shared session does not depend on the host's ShellCheck version. Its scope covers
