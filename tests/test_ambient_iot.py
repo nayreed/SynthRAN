@@ -13,6 +13,7 @@ import yaml
 
 from synthran.ambient_iot import AmbientIoTRunner
 from synthran.ambient_iot.config import TraceEnergySource, energy_sources
+from synthran.ambient_iot.delivery import EARLIEST_DECODE, select_observations
 from synthran.model.capacitor import Capacitor, CapacitorParams
 from synthran.model.receiver import decode_receptions
 from synthran.workload.bundle import validate_bundle
@@ -107,6 +108,49 @@ class ReceiverTests(unittest.TestCase):
         self.assertEqual(on[1]['decode_stage'],1)
 
 
+class DeliveryPolicyTests(unittest.TestCase):
+    @staticmethod
+    def observation(event_id, reader_id, *, decode_ms, rssi_dbm, index):
+        return {
+            "schema_version": 1,
+            "observation_index": index,
+            "event_id": event_id,
+            "device_id": "tag-1",
+            "model_device_id": 0,
+            "reader_id": reader_id,
+            "model_reader_id": int(reader_id.rsplit("-", 1)[1]),
+            "sequence": 1,
+            "value": 10,
+            "timing": {
+                "generated_time_ms": 10.0,
+                "transmission_start_ms": 12.0,
+                "transmission_end_ms": 15.0,
+                "decode_time_ms": decode_ms,
+            },
+            "radio": {"rssi_dbm": rssi_dbm},
+        }
+
+    def test_earliest_decode_then_rssi_then_first_seen_owns_delivery(self):
+        observations = [
+            self.observation("early", "reader-0", decode_ms=20.0, rssi_dbm=-60.0, index=0),
+            self.observation("early", "reader-1", decode_ms=18.0, rssi_dbm=-80.0, index=1),
+            self.observation("rssi", "reader-0", decode_ms=30.0, rssi_dbm=-70.0, index=2),
+            self.observation("rssi", "reader-1", decode_ms=30.0, rssi_dbm=-60.0, index=3),
+            self.observation("tie", "reader-0", decode_ms=40.0, rssi_dbm=-65.0, index=4),
+            self.observation("tie", "reader-1", decode_ms=40.0, rssi_dbm=-65.0, index=5),
+        ]
+        selected = select_observations(observations, policy=EARLIEST_DECODE)
+        self.assertEqual(
+            {row["event_id"]: row["reader_id"] for row in selected},
+            {"early": "reader-1", "rssi": "reader-1", "tie": "reader-0"},
+        )
+        self.assertEqual([row["event_id"] for row in selected], ["early", "rssi", "tie"])
+
+    def test_unknown_delivery_policy_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unsupported Ambient-IoT delivery policy"):
+            select_observations([], policy="unknown")
+
+
 class ModelLineageTests(unittest.TestCase):
     def test_sensing_opportunities_are_periodic_without_catchup(self):
         result=AmbientIoTRunner(scenario()).run()
@@ -125,6 +169,9 @@ class ModelLineageTests(unittest.TestCase):
             samples=[json.loads(line) for line in (one/'ambient_iot/sample-events.jsonl').read_text().splitlines()]
             ids={r['event_id'] for r in samples if r.get('kind')=='generated'}
             self.assertEqual(manifest['schema_version'],2)
+            self.assertEqual(manifest['event_count'], len(events))
+            self.assertTrue(manifest['transformation']['generation_age_valid'])
+            self.assertEqual(len({event['event_id'] for event in events}), len(events))
             for event in events:
                 self.assertIn(event['event_id'],ids)
                 self.assertEqual(event['reader_id'],'reader-0')
