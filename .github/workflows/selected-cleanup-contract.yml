@@ -61,7 +61,10 @@ jobs:
         run: |
           set -euo pipefail
           grep -q 'SYNTHRAN_R2LAB_PASSWORD_FD' teardown.sh
-          ! grep -q 'set -a' teardown.sh
+          if grep -q 'set -a' teardown.sh; then
+            echo "teardown.sh must not export the full environment" >&2
+            exit 1
+          fi
           grep -q 'os.environ.pop("SYNTHRAN_R2LAB_PASSWORD_FD"' synthran/reservation_release.py
 
       - name: Validate selected-resource teardown and release contract
