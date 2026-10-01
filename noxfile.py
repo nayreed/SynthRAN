@@ -56,6 +56,15 @@ def quality(session: nox.Session) -> None:
         "deployment",
         "noxfile.py",
     )
+    session.run(
+        "ruff",
+        "check",
+        "synthran",
+        "tests",
+        "tools",
+        "deployment",
+        "noxfile.py",
+    )
     session.run("bash", "-n", "deploy.sh", external=True)
     session.run("bash", "-n", "teardown.sh", external=True)
 
