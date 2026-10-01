@@ -2,6 +2,7 @@
 
 from collections import Counter
 from pathlib import Path
+import re
 import unittest
 
 import yaml
@@ -41,6 +42,29 @@ class MigrationInventoryTests(unittest.TestCase):
                 self.assertTrue(entry[key], (entry["path"], key))
             if entry["path"].startswith("tools/check_"):
                 self.assertTrue(entry["destination"].startswith("tests/"), entry)
+
+    def test_external_github_actions_are_pinned_to_full_commits(self):
+        action_line = re.compile(r"^\\s*uses:\\s*(\\S+)(?:\\s+#\\s*(.+))?$")
+        immutable = re.compile(r"^[^@\\s]+@[0-9a-f]{40}$")
+        for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            for line_number, line in enumerate(
+                path.read_text(encoding="utf-8").splitlines(), start=1
+            ):
+                match = action_line.match(line)
+                if match is None:
+                    continue
+                target, version_comment = match.groups()
+                if target.startswith("./"):
+                    continue
+                self.assertRegex(
+                    target,
+                    immutable,
+                    f"{path.relative_to(ROOT)}:{line_number}: external action is not pinned",
+                )
+                self.assertTrue(
+                    version_comment,
+                    f"{path.relative_to(ROOT)}:{line_number}: pinned action needs a version comment",
+                )
 
     def test_category_totals_and_absent_live_layers_are_explicit(self):
         actual = Counter(entry["category"] for entry in self.entries)
