@@ -212,11 +212,21 @@ def _gateway_boundary_failures(root: Path) -> list[str]:
     composition = (root / "synthran" / "composition" / "readers.py").read_text(
         encoding="utf-8"
     )
-    if "competing authorities" not in composition or '"gateway"' not in composition:
+    composition_tree = ast.parse(composition)
+    composition_strings = [
+        node.value
+        for node in ast.walk(composition_tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    ]
+    composition_text = "\n".join(composition_strings)
+    if (
+        "competing authorities" not in composition_text
+        or "gateway" not in composition_strings
+    ):
         failures.append(
             "reader composition no longer explicitly rejects sensor gateway authority"
         )
-    if "must contain exactly one 'ue' reference" not in composition:
+    if "must contain exactly one 'ue' reference" not in composition_text:
         failures.append(
             "reader composition no longer requires explicit reader-to-UE authority"
         )
