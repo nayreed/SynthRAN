@@ -185,8 +185,9 @@ remote MQTT receipt. The report returned by that verifier has
 `status: verified-delivery`; therefore this `RC=0` operation constitutes the
 live OAI software-path qualification required by Gate 4.
 
-This does not qualify a physical modem backend and does not by itself satisfy the
-explicit wrong-route rejection acceptance case.
+This software run does not qualify a physical modem backend. Explicit wrong-route
+rejection was separately live-qualified later on 2026-09-30, and interrupted
+cleanup/recovery was accepted from retained live failure/recovery evidence.
 
 The forward architectural authorities remain #111, #112, #113 and #123. The current
 composition schema is deliberately narrow and does not freeze the full #113 schema.
@@ -239,3 +240,57 @@ framework.
 The four `docs/roadmap/experiment-retirement*` records are also intentionally
 retained as migration/history evidence. They are excluded from active-product
 reachability by `tools/check_retirement.py`.
+
+
+## Gate 7 zero-reachability closure
+
+Gate 7 source-side retirement was completed on 2026-10-01. The zero-reachability
+proof is intentionally broader than a filename grep.
+
+`tools/check_retirement.py` now proves all of the following on the active tree:
+
+- retired launcher/runtime/environment paths do not exist;
+- Python ASTs contain no import of `synthran.experiments`,
+  `synthran.experiment_runtime`, `synthran.experiment_environment`, or
+  `Experiments`;
+- the supported CLI exposes permanent `reader`, `model`, `workload`, and
+  `results` areas and no campaign/calibration/fixed-Ex command surface;
+- `pyproject.toml` contains no campaign entrypoint, optional dependency, or
+  package-data path;
+- GitHub workflows contain no retired campaign dependency;
+- active README/CONTRIBUTING/docs do not expose fixed Ex1–Ex7 campaigns as a
+  product interface;
+- reader composition requires explicit reader→UE authority and rejects
+  sensor-gateway authority in composition mode;
+- permanent execution code does not derive cellular state from a sensor
+  `gateway`;
+- the Ambient-IoT bridge keeps a selected cellular UE explicitly as
+  `ue_device` / `cellular.ue`, rather than aliasing it as `gateway`;
+- README forward-architecture authority is exactly #111, #112, #113 and #123.
+
+Positive replacement tests prove reachability through the permanent architecture,
+not merely absence of old imports:
+
+- `synthran model run` produces an immutable schema-v2 workload with
+  reader-attributed decoded observations/events and explicit `cellular.ue`
+  authority, with no gateway field in composed events;
+- a reader whose identifier happens to equal a UE device name still resolves only
+  through its explicit reader→UE binding;
+- permanent composition tests resolve both physical `qhat01/primary` +
+  `wwan0` and software `uesim01/primary` + `oaitun_ue1` contracts without
+  campaign code.
+
+The final reader→UE/session→N6 requirement reuses the already accepted live
+OAI/OAI/RFSIM Gate-4 evidence rather than manufacturing an offline substitute:
+`results/gate4-live-oai-uesim01-20260930T141552Z` correlated
+`reader-0` → `uesim01/primary` → `12.1.1.11/oaitun_ue1` → the independently
+pinned OAI UPF translation → the declared MQTT endpoint and matching remote
+receipts, yielding `delivery-evidence.json` with `status: verified-delivery`.
+
+Gate 7 does not replace the remaining physical Gate-4 acceptance item. The source
+migration/retirement baseline is complete, while #122 must remain open until one
+selected physical modem/reader path is live-qualified.
+
+Intentional occurrences of `experiment` remain only where they are not retired
+product reachability: historical retirement records, ordinary scientific prose,
+and R2Lab/POS provider API vocabulary.

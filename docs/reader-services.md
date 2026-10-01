@@ -120,10 +120,11 @@ translation, broker-observed source and remote MQTT receipts were correlated by
 `status: verified-delivery`. The successful reader operation also completed
 owned route/runtime/service cleanup.
 
-This software result does not complete the broader retirement acceptance boundary.
-A physical modem path and wrong-route rejection still require live qualification;
-interrupted cleanup/recovery remains a separate acceptance item unless explicitly
-accepted from the retained live failure/recovery evidence.
+This software result does not by itself qualify a physical modem backend.
+Explicit wrong-route rejection was separately live-qualified on 2026-09-30, and
+the retained interrupted cleanup/recovery evidence has been accepted for that
+criterion. The selected physical modem/reader path is therefore the only remaining
+Gate-4 live qualification item.
 
 Direct paths require the N6 endpoint to observe the selected PDU source address
 and port. Translated OAI/Open5GS/free5GC paths require an exact selected-UPF
