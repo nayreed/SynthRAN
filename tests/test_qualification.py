@@ -52,6 +52,31 @@ class QualificationMatrixTests(unittest.TestCase):
                 with self.assertRaises((ValueError, ValidationError)):
                     qualification.validate_matrix(data)
 
+    def test_stable_row_selector_and_github_matrix_use_canonical_rows(self):
+        rows = self.matrix["rows"]
+        for row in rows:
+            self.assertEqual(
+                qualification.deployment_row_by_id(row["id"])["id"], row["id"]
+            )
+        for invalid in ("", " ", "not-a-real-row"):
+            with self.assertRaises(ValueError):
+                qualification.deployment_row_by_id(invalid)
+
+        generated = qualification.github_matrix()["include"]
+        self.assertEqual([entry["id"] for entry in generated], [r["id"] for r in rows])
+        self.assertEqual(len(generated), 27)
+        for entry, row in zip(generated, rows, strict=True):
+            self.assertEqual(entry["core"], row["core"])
+            self.assertEqual(entry["ran"], row["ran"])
+            self.assertEqual(entry["platform"], row["platform"])
+            self.assertEqual(entry["radio_unit"], row["radio_unit"])
+            if row["state"] == "unsupported":
+                self.assertEqual(entry["expected"], "reject")
+                self.assertFalse(entry["needs_reference"])
+            else:
+                self.assertEqual(entry["expected"], "qualify")
+                self.assertTrue(entry["needs_reference"])
+
     def test_backend_and_radio_identity_cannot_be_swapped(self):
         for changes in (
             {"ue_contract": "srsran-software"},

@@ -107,6 +107,47 @@ def load_matrix() -> dict:
     )
 
 
+
+
+
+def deployment_row_by_id(row_id: str) -> dict:
+    """Select one canonical row by stable matrix ID."""
+    if not isinstance(row_id, str) or not row_id.strip():
+        raise ValueError("deployment matrix row ID must be a non-empty string")
+    selected = row_id.strip()
+    for row in load_matrix()["rows"]:
+        if row["id"] == selected:
+            return row
+    raise ValueError(f"unknown deployment matrix row: {selected}")
+
+
+def github_matrix() -> dict:
+    """Return the canonical Actions matrix with fixture requirements per row."""
+    include = []
+    for row in load_matrix()["rows"]:
+        unsupported = row["state"] == "unsupported"
+        physical = row["platform"] == "r2lab"
+        include.append(
+            {
+                "id": row["id"],
+                "core": row["core"],
+                "ran": row["ran"],
+                "platform": row["platform"],
+                "radio_unit": row["radio_unit"],
+                "ue_contract": row["ue_contract"],
+                "expected": "reject" if unsupported else "qualify",
+                "needs_reference": not unsupported,
+                "needs_open5gs": not unsupported and row["core"] == "open5gs",
+                "needs_free5gc": not unsupported and row["core"] == "free5gc",
+                "needs_srsran_chart": not unsupported and row["ran"] == "srsran",
+                "needs_oai_helper": (
+                    not unsupported and physical and row["ran"] == "oai"
+                ),
+            }
+        )
+    return {"include": include}
+
+
 def deployment_row(
     core: str, ran: str, platform: str, radio: str | None = None
 ) -> dict:
@@ -134,13 +175,16 @@ def require_candidate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--github-matrix", action="store_true")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--github-matrix", action="store_true")
+    selection.add_argument("--row-id")
     args = parser.parse_args()
-    matrix = load_matrix()
     if args.github_matrix:
-        print(json.dumps({"include": [{"id": row["id"]} for row in matrix["rows"]]}))
+        print(json.dumps(github_matrix()))
+    elif args.row_id:
+        print(json.dumps(deployment_row_by_id(args.row_id), indent=2))
     else:
-        print(json.dumps(matrix, indent=2))
+        print(json.dumps(load_matrix(), indent=2))
 
 
 if __name__ == "__main__":

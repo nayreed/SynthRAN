@@ -18,6 +18,7 @@ def pytest_addoption(parser):
     ):
         group.addoption("--" + option, default=None)
     group.addoption("--require-deployment-inputs", action="store_true", default=False)
+    group.addoption("--source-row", default=None)
 
 
 def input_value(request, option):
@@ -74,3 +75,16 @@ def helm(request):
     if request.config.getoption("require_deployment_inputs"):
         pytest.fail("selected render contract requires Helm")
     pytest.skip("external render contract requires Helm")
+
+
+def pytest_generate_tests(metafunc):
+    if "matrix_row" not in metafunc.fixturenames:
+        return
+    from synthran import qualification
+
+    selected = metafunc.config.getoption("source_row")
+    if selected:
+        rows = [qualification.deployment_row_by_id(selected)]
+    else:
+        rows = qualification.load_matrix()["rows"]
+    metafunc.parametrize("matrix_row", rows, ids=[row["id"] for row in rows])
