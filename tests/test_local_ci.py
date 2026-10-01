@@ -66,9 +66,14 @@ class LocalCIRunnerTests(unittest.TestCase):
 
     def test_quality_stages_checks_from_cheap_to_heavy(self) -> None:
         source = (ROOT / "noxfile.py").read_text(encoding="utf-8")
-        start = source.index("def quality(")
-        end = source.index("\n\n@nox.session(python=PYTHON)\ndef tests", start)
-        quality = source[start:end]
+        tree = ast.parse(source)
+        quality_node = next(
+            node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == "quality"
+        )
+        quality = ast.get_source_segment(source, quality_node)
+        self.assertIsNotNone(quality)
 
         compile_at = quality.index('"compileall"')
         import_at = quality.index("from synthran.cli import parser")
