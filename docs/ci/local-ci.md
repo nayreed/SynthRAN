@@ -14,7 +14,7 @@ The sessions are deliberately small and composable:
 | Session | Responsibility |
 | --- | --- |
 | `quality` | Fail-fast source boundary: dependency-free compilation/public import/Bash/retirement/presentation sanity first; Ruff next; ShellCheck/yamllint/actionlint/mypy/schema+CI inventory after that; ansible-lint last. |
-| `tests` | The authoritative Python/platform suite under pytest with coverage measurement. |
+| `tests` | Authoritative Python 3.11 full source suite and coverage producer. GitHub also runs the same source suite through `tests312` and `tests313` compatibility sessions without duplicating coverage artifacts. |
 | `contracts` | Deterministic file-backed platform contracts retained during migration. Their `tools/check_*.py` implementations are temporary ownership debt and will become structured tests before legacy orchestration is retired. |
 | `deployment` | Portable qualification/inventory tests plus Ansible syntax checks for retained service playbooks. It does not claim SOP or RF qualification. |
 | `package` | Isolated sdist/wheel build. Installed-artifact and package-data qualification is a separate later boundary. |
@@ -70,8 +70,13 @@ sessions do not continue.
 the same PR/main triggers. Legacy orchestration and checker scripts are retired
 only after equivalent or stronger coverage is proven on the same source SHA.
 
-Coverage is measured here but no minimum is enforced yet; the baseline and
-ratchet policy are a separate qualification boundary.
+Coverage policy is versioned in `docs/ci/coverage-baseline.json`. Python 3.11
+is the sole coverage authority and publishes XML/JSON evidence; the configured
+minimum is a non-decreasing ratchet derived from a measured green SHA. Python
+3.12 and 3.13 run the same source test tree for compatibility without publishing
+duplicate coverage artifacts.
 
-The `deployment` session is source-only. Passing it cannot promote a matrix
-row to controller-qualified, software-qualified or physical-qualified.
+The `deployment` session remains a separate Python 3.11 source-only block and
+is deliberately not multiplied across the compatibility matrix. Passing it
+cannot promote a matrix row to controller-qualified, software-qualified or
+physical-qualified.

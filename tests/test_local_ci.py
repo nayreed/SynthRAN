@@ -24,10 +24,14 @@ EXPECTED_CI_DEPENDENCIES = {
 EXPECTED_SESSIONS = ["quality", "tests", "contracts", "deployment", "package"]
 REUSABLE_SESSIONS = {
     "_quality.yml": "quality",
-    "_python.yml": "tests",
     "_contracts.yml": "contracts",
     "_deployment.yml": "deployment",
     "_package.yml": "package",
+}
+PYTHON_MATRIX = {
+    "3.11": "tests",
+    "3.12": "tests312",
+    "3.13": "tests313",
 }
 
 
@@ -109,6 +113,17 @@ class LocalCIRunnerTests(unittest.TestCase):
                 encoding="utf-8"
             )
             self.assertIn(f"python -m nox -s {session}", reusable)
+
+        python_workflow = (
+            ROOT / ".github/workflows/_python.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("fail-fast: false", python_workflow)
+        for version, session in PYTHON_MATRIX.items():
+            self.assertIn(f'python-version: "{version}"', python_workflow)
+            self.assertIn(f"nox-session: {session}", python_workflow)
+        self.assertIn('name: coverage-python-3.11', python_workflow)
+        self.assertIn('if: ${{ matrix.coverage }}', python_workflow)
+        self.assertNotIn("nox -s deployment", python_workflow)
 
         self.assertIn("name: Required", caller)
         self.assertIn("if: ${{ always() }}", caller)

@@ -171,11 +171,11 @@ def quality(session: nox.Session) -> None:
     )
 
 
-@nox.session(python=PYTHON)
-def tests(session: nox.Session) -> None:
-    """Authoritative Python/platform tests with coverage measurement."""
+def _run_python_tests(session: nox.Session, *, coverage: bool) -> None:
     session.install("-e", ".[model,deployment]")
-    session.install(*PYTEST_DEPS)
+    session.install("pytest==9.1.1")
+    if coverage:
+        session.install("pytest-cov==7.1.0")
     session.run(
         "python",
         "-c",
@@ -187,34 +187,55 @@ def tests(session: nox.Session) -> None:
             "print(f'imported {len(modules)} synthran modules')"
         ),
     )
-    session.run(
-        "python",
-        "-m",
-        "pytest",
-        "tests",
-        "--cov=synthran",
-        "--cov-report=term-missing",
-        "--cov-report=xml:.nox/coverage.xml",
-        "--cov-report=json:.nox/coverage.json",
-    )
-    session.run(
-        "python",
-        "-c",
-        (
-            "import json, pathlib; "
-            "path = pathlib.Path('.nox/coverage.json'); "
-            "totals = json.loads(path.read_text(encoding='utf-8'))['totals']; "
-            "summary = ("
-            "'## Python 3.11 coverage\\n\\n'"
-            "f\"- Total: {totals['percent_covered']:.2f}%\\n\""
-            "f\"- Statements: {totals['num_statements']}\\n\""
-            "f\"- Missing statements: {totals['missing_lines']}\\n\""
-            "f\"- Branches: {totals['num_branches']}\\n\""
-            "f\"- Partial branches: {totals['num_partial_branches']}\\n\""
-            "); "
-            "pathlib.Path('.nox/coverage-summary.md').write_text(summary, encoding='utf-8')"
-        ),
-    )
+    pytest_args = ["python", "-m", "pytest", "tests"]
+    if coverage:
+        pytest_args.extend(
+            (
+                "--cov=synthran",
+                "--cov-report=term-missing",
+                "--cov-report=xml:.nox/coverage.xml",
+                "--cov-report=json:.nox/coverage.json",
+            )
+        )
+    session.run(*pytest_args)
+    if coverage:
+        session.run(
+            "python",
+            "-c",
+            (
+                "import json, pathlib; "
+                "path = pathlib.Path('.nox/coverage.json'); "
+                "totals = json.loads(path.read_text(encoding='utf-8'))['totals']; "
+                "summary = ("
+                "'## Python 3.11 coverage\\n\\n'"
+                "f\"- Total: {totals['percent_covered']:.2f}%\\n\""
+                "f\"- Statements: {totals['num_statements']}\\n\""
+                "f\"- Missing statements: {totals['missing_lines']}\\n\""
+                "f\"- Branches: {totals['num_branches']}\\n\""
+                "f\"- Partial branches: {totals['num_partial_branches']}\\n\""
+                "); "
+                "pathlib.Path('.nox/coverage-summary.md').write_text("
+                "summary, encoding='utf-8')"
+            ),
+        )
+
+
+@nox.session(python=PYTHON)
+def tests(session: nox.Session) -> None:
+    """Authoritative Python 3.11 suite and coverage producer."""
+    _run_python_tests(session, coverage=True)
+
+
+@nox.session(python="3.12")
+def tests312(session: nox.Session) -> None:
+    """Run the full source suite on supported Python 3.12."""
+    _run_python_tests(session, coverage=False)
+
+
+@nox.session(python="3.13")
+def tests313(session: nox.Session) -> None:
+    """Run the full source suite on supported Python 3.13."""
+    _run_python_tests(session, coverage=False)
 
 
 @nox.session(python=PYTHON)
