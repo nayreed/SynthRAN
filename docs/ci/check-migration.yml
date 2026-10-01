@@ -3,7 +3,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 32
+  platform-contract: 33
   deployment-source-render-contract: 25
   external-reference-contract: 8
   retained-live-artifact-validator: 1
@@ -538,5 +538,12 @@ entries:
   purpose: Enforce complete CI ownership and migration accounting
   owner: tests
   destination: tests/test_ci_inventory.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_local_ci.py
+  category: platform-contract
+  purpose: Enforce one pinned local/GitHub source-CI command and session surface
+  owner: tests
+  destination: tests/test_local_ci.py
   disposition: retain
   execution_layer: local-and-github-hosted
