@@ -71,9 +71,7 @@ class QualificationMatrixTests(unittest.TestCase):
             self.assertEqual(entry["platform"], row["platform"])
             self.assertEqual(entry["radio_unit"], row["radio_unit"])
             unsupported = row["state"] == "unsupported"
-            self.assertEqual(
-                entry["expected"], "reject" if unsupported else "qualify"
-            )
+            self.assertEqual(entry["expected"], "reject" if unsupported else "qualify")
             self.assertEqual(entry["needs_reference"], not unsupported)
             self.assertEqual(
                 entry["needs_open5gs"],
@@ -95,9 +93,7 @@ class QualificationMatrixTests(unittest.TestCase):
             )
             self.assertEqual(
                 entry["needs_oai_helper"],
-                not unsupported
-                and row["platform"] == "r2lab"
-                and row["ran"] == "oai",
+                not unsupported and row["platform"] == "r2lab" and row["ran"] == "oai",
             )
 
     def test_backend_and_radio_identity_cannot_be_swapped(self):
