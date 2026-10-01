@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 41
+  platform-contract: 45
   deployment-source-render-contract: 26
   external-reference-contract: 8
   retained-live-artifact-validator: 1
@@ -107,6 +107,15 @@ entries:
   destination: tests/platform/test_ambient_iot_delivery_contract.py
   disposition: migrate-after-equivalence
   execution_layer: local-and-github-hosted
+- path: tests/platform/test_ambient_iot_delivery_contract.py
+  category: platform-contract
+  purpose: Ambient-IoT delivery selection and bridge compatibility contracts.
+  owner: tests
+  destination: tests/platform/test_ambient_iot_delivery_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary same-SHA equivalence with tools/check_ambient_iot_delivery_contract.py; remove the source checker only after both owners are green.
+
 - path: tools/check_ambient_iot_observation_contract.py
   category: platform-contract
   purpose: Contract checks for Gate 2 reader-attributed decoded observations.
@@ -114,6 +123,15 @@ entries:
   destination: tests/platform/test_ambient_iot_observation_contract.py
   disposition: migrate-after-equivalence
   execution_layer: local-and-github-hosted
+- path: tests/platform/test_ambient_iot_observation_contract.py
+  category: platform-contract
+  purpose: Decoded Ambient-IoT observation contracts.
+  owner: tests
+  destination: tests/platform/test_ambient_iot_observation_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary same-SHA equivalence with tools/check_ambient_iot_observation_contract.py; remove the source checker only after both owners are green.
+
 - path: tools/check_bootstrap_reconcile_contract.py
   category: deployment-source-render-contract
   purpose: 'Issue #124 Tasks 4-6 bootstrap reconciliation safety contract.'
@@ -135,6 +153,15 @@ entries:
   destination: tests/platform/test_cellular_reader_composition.py
   disposition: migrate-after-equivalence
   execution_layer: local-and-github-hosted
+- path: tests/platform/test_cellular_reader_composition.py
+  category: platform-contract
+  purpose: Cellular Ambient-IoT Reader composition contracts.
+  owner: tests
+  destination: tests/platform/test_cellular_reader_composition.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary same-SHA equivalence with tools/check_cellular_reader_composition.py; remove the source checker only after both owners are green.
+
 - path: tools/check_cellular_reader_intent.py
   category: platform-contract
   purpose: Contract checks for versioned Cellular Ambient-IoT Reader intent.
@@ -208,6 +235,15 @@ entries:
   destination: tests/platform/test_mqtt_service_contract.py
   disposition: migrate-after-equivalence
   execution_layer: local-and-github-hosted
+- path: tests/platform/test_mqtt_service_contract.py
+  category: platform-contract
+  purpose: Permanent MQTT service ownership contracts.
+  owner: tests
+  destination: tests/platform/test_mqtt_service_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary same-SHA equivalence with tools/check_mqtt_service_contract.py; remove the source checker only after both owners are green.
+
 - path: tools/check_oai_n320_contract.py
   category: external-reference-contract
   purpose: 'Static contract for issue #55: OAI R2Lab N320 adaptation ownership.'
