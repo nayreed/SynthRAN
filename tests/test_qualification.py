@@ -127,9 +127,7 @@ class QualificationMatrixTests(unittest.TestCase):
         for row in valid:
             self.assertEqual(row["state"], "source-qualified")
             source_evidence = [
-                item
-                for item in row["evidence"]
-                if item["level"] == "source-qualified"
+                item for item in row["evidence"] if item["level"] == "source-qualified"
             ]
             self.assertEqual(
                 source_evidence,
