@@ -50,16 +50,16 @@ def events_from_observations(observations, scenario, *, policy=DEFAULT_DELIVERY_
             encoded += " " * missing
         reader = observation["reader_id"]
         if reader_ues is None:
-            gateway = scenario["devices"][device].get("gateway", device)
+            legacy_gateway = scenario["devices"][device].get("gateway", device)
             cellular = None
         else:
-            gateway = reader_ues.get(reader)
-            if gateway is None:
+            ue_device = reader_ues.get(reader)
+            if ue_device is None:
                 raise ValueError(
                     f"selected reader {reader!r} has no cellular composition binding"
                 )
             cellular = {
-                "ue": gateway,
+                "ue": ue_device,
                 "binding_authority": "reader_composition_intent",
             }
         event = {
@@ -84,7 +84,7 @@ def events_from_observations(observations, scenario, *, policy=DEFAULT_DELIVERY_
         if cellular is not None:
             event["cellular"] = cellular
         else:
-            event["gateway"] = gateway
+            event["gateway"] = legacy_gateway
         events.append(event)
     return events
 

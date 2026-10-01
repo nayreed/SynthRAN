@@ -63,6 +63,16 @@ class Gate7ReplacementTests(unittest.TestCase):
             self.assertTrue(all(event["reader_id"] == "reader-0" for event in events))
             self.assertTrue(all("gateway" not in event for event in events))
             self.assertTrue(
+                all(
+                    event["cellular"]
+                    == {
+                        "ue": requested["deployment"]["ues"][0],
+                        "binding_authority": "reader_composition_intent",
+                    }
+                    for event in events
+                )
+            )
+            self.assertTrue(
                 all(row["reader_id"] == "reader-0" for row in observations)
             )
             self.assertTrue(

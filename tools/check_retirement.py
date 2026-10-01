@@ -108,9 +108,10 @@ def _cli_failures(root: Path) -> list[str]:
                 continue
             for name, child in action.choices.items():
                 normalized = name.lower().replace("_", "-")
+                tokens = set(filter(None, re.split(r"[-_.]+", normalized)))
                 if not path:
                     top_level.add(name)
-                if normalized in CLI_FORBIDDEN:
+                if normalized in CLI_FORBIDDEN or tokens & CLI_FORBIDDEN:
                     failures.append(
                         "supported CLI exposes retired campaign command: "
                         + " ".join((*path, name))
@@ -180,7 +181,9 @@ def _active_doc_failures(root: Path) -> list[str]:
         candidates.extend(sorted(docs.rglob("*.md")))
     product_markers = (
         *RETIRED,
-        *RETIRED_MODULES,
+        "synthran.experiments",
+        "synthran.experiment_runtime",
+        "synthran.experiment_environment",
         "Experiment layer (under construction)",
         "scientific campaign follows a prospective lifecycle",
         "versioned Experiment 1 design lives",
@@ -197,6 +200,10 @@ def _active_doc_failures(root: Path) -> list[str]:
                 failures.append(
                     f"{relative}: active documentation presents retired product marker {marker}"
                 )
+        if re.search(r"\b(?:Ex[1-7]|Experiment\s+[1-7])\b", text):
+            failures.append(
+                f"{relative}: active documentation presents a fixed retired campaign"
+            )
     return failures
 
 
@@ -212,6 +219,18 @@ def _gateway_boundary_failures(root: Path) -> list[str]:
     if "must contain exactly one 'ue' reference" not in composition:
         failures.append(
             "reader composition no longer requires explicit reader-to-UE authority"
+        )
+
+    bridge = (root / "synthran" / "ambient_iot" / "bridge.py").read_text(
+        encoding="utf-8"
+    )
+    if re.search(r"\bgateway\s*=\s*reader_ues(?:\.get)?", bridge):
+        failures.append(
+            "Ambient-IoT bridge aliases an explicitly selected cellular UE as gateway"
+        )
+    if "ue_device = reader_ues.get(reader)" not in bridge:
+        failures.append(
+            "Ambient-IoT bridge does not keep composed UE identity explicit"
         )
 
     execution = root / "synthran" / "execution"
@@ -258,7 +277,9 @@ def failures(root: Path = ROOT) -> list[str]:
     files = _git_files(root)
     forbidden_text = (
         *RETIRED,
-        *RETIRED_MODULES,
+        "synthran.experiments",
+        "synthran.experiment_runtime",
+        "synthran.experiment_environment",
         "from Experiments",
         "import Experiments",
     )
