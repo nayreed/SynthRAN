@@ -108,3 +108,11 @@ jobs:
           YAML
           ansible-playbook -i "$fixture/inventory.yml" deployment/playbooks/provision_r2lab.yml --syntax-check
           ansible-playbook -i "$fixture/inventory.yml" deployment/playbooks/connect_ues.yml --syntax-check
+
+      - name: Install pinned test runner
+        run: python -m pip install pytest==9.1.1
+
+      - name: Verify permanent reference tests alongside retained checkers
+        run: >-
+          python -m pytest -q --require-deployment-inputs
+          tests/deployment/test_r2lab_ue_lifecycle_contract.py --reference-root "$SYNTHRAN_REFERENCE_ROOT"

@@ -52,3 +52,11 @@ jobs:
           python tools/check_oai_n320_contract.py
           --helper oai5g-rru-reference
           --section legacy
+
+      - name: Install pinned test runner
+        run: python -m pip install pytest==9.1.1
+
+      - name: Verify permanent reference tests alongside retained checkers
+        run: >-
+          python -m pytest -q --require-deployment-inputs
+          tests/deployment/test_oai_n320_contract.py --helper-root oai5g-rru-reference

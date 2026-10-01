@@ -176,7 +176,7 @@ def _run_python_tests(session: nox.Session, *, coverage: bool) -> None:
             "print(f'imported {len(modules)} synthran modules')"
         ),
     )
-    pytest_args = ["python", "-m", "pytest", "tests"]
+    pytest_args = ["python", "-m", "pytest", "tests", "--ignore=tests/deployment"]
     if coverage:
         pytest_args.extend(
             (
@@ -245,6 +245,7 @@ def deployment(session: nox.Session) -> None:
         "-m",
         "pytest",
         "tests/test_qualification.py",
+        "tests/deployment",
         "-q",
     )
     env = {"ANSIBLE_ROLES_PATH": ANSIBLE_ROLES_PATH}

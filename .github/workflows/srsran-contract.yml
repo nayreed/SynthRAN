@@ -276,3 +276,11 @@ jobs:
             -e @"$fixture/vars.yml" \
             deployment/playbooks/network.yml \
             --syntax-check
+
+      - name: Install pinned test runner
+        run: python -m pip install pytest==9.1.1
+
+      - name: Verify permanent reference tests alongside retained checkers
+        run: >-
+          python -m pytest -q --require-deployment-inputs
+          tests/deployment/test_srsran_contract.py tests/deployment/test_srsran_rfsim_render.py --reference-root reference --chart-root chart --ue-image "$SYNTHRAN_CI_SRSUE_IMAGE"

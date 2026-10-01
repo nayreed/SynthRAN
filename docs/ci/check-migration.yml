@@ -8,8 +8,8 @@ gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
   platform-contract: 52
-  deployment-source-render-contract: 26
-  external-reference-contract: 8
+  deployment-source-render-contract: 39
+  external-reference-contract: 16
   retained-live-artifact-validator: 1
   controller-only-preflight: 0
   sop-integration: 0
@@ -230,7 +230,7 @@ entries:
   category: deployment-source-render-contract
   purpose: 'Issue #124 Task 12 consolidated host-preparation regression matrix.'
   owner: legacy-source-check
-  destination: tests/deployment/test_issue124_regressions.py
+  destination: tests/deployment/test_host_preparation_regressions.py
   disposition: migrate-after-equivalence
   execution_layer: local-and-github-hosted
   migration_note: Also invokes three earlier checkers; preserve additional cases while deduplicating invocations.
@@ -347,7 +347,7 @@ entries:
   category: deployment-source-render-contract
   purpose: 'Regression checks for the reopened #50 and #53 findings.'
   owner: legacy-source-check
-  destination: tests/deployment/test_reopened_50_53.py
+  destination: tests/deployment/test_network_bootstrap_regressions.py
   disposition: migrate-after-equivalence
   execution_layer: local-and-github-hosted
 - path: tools/check_reservation_authority.py
@@ -806,3 +806,192 @@ entries:
   execution_layer: local-and-github-hosted
   migration_note: Temporary equivalence owner alongside tools/check_reservation_wizard_contract.py; old
     checker retained until same-SHA proof.
+- path: tests/deployment/test_5g_ansible_contract.py
+  category: external-reference-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_5g_ansible_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_5g_ansible_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_bootstrap_reconcile_contract.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_bootstrap_reconcile_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_bootstrap_reconcile_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_core_lifecycle_contract.py
+  category: external-reference-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_core_lifecycle_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_core_lifecycle_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_core_profile_render.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_core_profile_render.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_core_profile_render.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_host_bootstrap_contract.py
+  category: external-reference-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_host_bootstrap_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_host_bootstrap_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_host_preparation_contract.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_host_preparation_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_host_preparation_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_host_preparation_regressions.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_host_preparation_regressions.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_issue124_regressions.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_oai_n320_contract.py
+  category: external-reference-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_oai_n320_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_oai_n320_contract.py; reference workflows
+    must execute selected tests without skips.
+- path: tests/deployment/test_oai_rfsim_ue_contract.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_oai_rfsim_ue_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_oai_rfsim_ue_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_r2lab_handoff_contract.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_r2lab_handoff_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_r2lab_handoff_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_r2lab_ue_lifecycle_contract.py
+  category: external-reference-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_r2lab_ue_lifecycle_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_r2lab_ue_lifecycle_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_ran_transition_contract.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_ran_transition_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_ran_transition_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_network_bootstrap_regressions.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_network_bootstrap_regressions.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_reopened_50_53.py; reference workflows
+    must execute selected tests without skips.
+- path: tests/deployment/test_resource_authority_contract.py
+  category: external-reference-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_resource_authority_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_resource_authority_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_selected_cleanup_contract.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_selected_cleanup_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_selected_cleanup_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_software_ue_diagnostics.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_software_ue_diagnostics.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_software_ue_diagnostics.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_sop_preflight_contract.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_sop_preflight_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_sop_preflight_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_srsran_contract.py
+  category: external-reference-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_srsran_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_srsran_contract.py; reference workflows
+    must execute selected tests without skips.
+- path: tests/deployment/test_srsran_rfsim_render.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_srsran_rfsim_render.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_srsran_rfsim_render.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_srsran_runtime_contract.py
+  category: deployment-source-render-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_srsran_runtime_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_srsran_runtime_contract.py; reference
+    workflows must execute selected tests without skips.
+- path: tests/deployment/test_transport_contract.py
+  category: external-reference-contract
+  purpose: Permanent deployment contract tests.
+  owner: tests
+  destination: tests/deployment/test_transport_contract.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+  migration_note: Temporary equivalence owner alongside tools/check_transport_contract.py; reference workflows
+    must execute selected tests without skips.
