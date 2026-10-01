@@ -62,16 +62,14 @@ class SourceConfigurationTests(unittest.TestCase):
             self.assertIsInstance(document[section], dict)
 
     def test_repository_metadata_configs_parse(self) -> None:
-        project = tomllib.loads(
-            (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-        )["project"]
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
+            "project"
+        ]
         self.assertEqual(project["name"], "synthran")
         self.assertTrue(project["version"])
         self.assertTrue(project["requires-python"])
 
-        citation = yaml.safe_load(
-            (ROOT / "CITATION.cff").read_text(encoding="utf-8")
-        )
+        citation = yaml.safe_load((ROOT / "CITATION.cff").read_text(encoding="utf-8"))
         self.assertIsInstance(citation, dict)
         self.assertTrue(citation.get("cff-version"))
         self.assertTrue(citation.get("title"))
