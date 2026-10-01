@@ -39,8 +39,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install pinned test runner
-        run: python -m pip install pytest==9.1.1
+      - name: Install pinned test runner and source dependencies
+        run: >-
+          python -m pip install --disable-pip-version-check
+          -e . pytest==9.1.1
 
       - name: Verify permanent OAI N320 contract
         run: >-
