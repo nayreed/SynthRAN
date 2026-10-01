@@ -327,7 +327,7 @@ def attach_active_deployment(
 
 
 def prove_service_ready(
-    eligibility_evidence_path: str | Path,
+    readiness_evidence_path: str | Path,
     requirements: dict[str, Any] | None = None,
     *,
     endpoint_path: str | Path = ACTIVE_DEPLOYMENT_ENDPOINT,
@@ -351,7 +351,7 @@ def prove_service_ready(
             deployment_hash=str(attachment.get("deployment_hash", "")),
         )
 
-    evidence_path = Path(eligibility_evidence_path).resolve()
+    evidence_path = Path(readiness_evidence_path).resolve()
     if cluster_snapshot_path is None:
         cluster_path = evidence_path.with_name("service-readiness-cluster.json")
     else:
@@ -376,9 +376,9 @@ def prove_service_ready(
     result = copy.deepcopy(attachment)
     result["status"] = "service-ready"
     result["service_ready"] = True
-    result["eligibility_evidence_file"] = str(evidence_path)
-    result["eligibility_cluster_snapshot_file"] = str(cluster_path)
-    result["eligibility_observed_at"] = evidence.get("observed_at")
+    result["readiness_evidence_file"] = str(evidence_path)
+    result["readiness_cluster_snapshot_file"] = str(cluster_path)
+    result["readiness_observed_at"] = evidence.get("observed_at")
     result["claim_boundary"] = (
         "Service readiness proves one fresh selected workload/image/Helm identity, "
         "UE/session identity, and source-bound user-plane observation for this accepted "

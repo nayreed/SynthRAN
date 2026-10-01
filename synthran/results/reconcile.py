@@ -43,7 +43,7 @@ def _configured_devices(expected: str | Path, scenario: str | Path | None) -> li
 
 
 def _deployment_evidence(expected: str | Path) -> dict:
-    """Verify the accepted deployment and the eligibility snapshot used for this run."""
+    """Verify the accepted deployment and service-readiness snapshot used for this run."""
 
     run = Path(expected).parent.parent
     identity_path = run / "deployment-fingerprint.json"
@@ -79,20 +79,20 @@ def _deployment_evidence(expected: str | Path) -> dict:
         decision.get("status") == "service-ready"
         and decision.get("service_ready") is True
         and decision.get("deployment_hash") == identity.get("deployment_hash")
-        and decision.get("eligibility_observed_at") == evidence.get("observed_at")
+        and decision.get("readiness_observed_at") == evidence.get("observed_at")
     )
     status_valid = identity.get("status") == "accepted-testbed"
     verified = binding_verified and decision_verified and status_valid
     return {
         "verified": verified,
         "status": identity.get("status"),
-        "eligibility_status": decision.get("status"),
+        "readiness_status": decision.get("status"),
         "deployment_hash": identity.get("deployment_hash"),
         "scenario_hash": identity.get("scenario_hash"),
         "cluster_identity_verified": evidence.get("cluster_identity_verified") is True,
         "binding_verified": binding_verified,
         "bindings": bindings,
-        "eligibility_observed_at": evidence.get("observed_at"),
+        "readiness_observed_at": evidence.get("observed_at"),
         "reason": (
             None
             if verified

@@ -360,18 +360,22 @@ def main() -> None:
                 cluster_snapshot_path=fresh_cluster,
                 max_age_seconds=120,
             ),
-            "eligibility accepted private-input drift after attachment",
+            "service readiness accepted private-input drift after attachment",
         )
         private_vars.write_text(original, encoding="utf-8")
 
-        eligible = prove_service_ready(
+        ready = prove_service_ready(
             fresh_evidence,
             requirements,
             endpoint_path=endpoint,
             max_age_seconds=120,
         )
-        assert eligible["status"] == "service-ready"
-        assert eligible["service_ready"] is True
+        assert ready["status"] == "service-ready"
+        assert ready["service_ready"] is True
+        assert ready["readiness_evidence_file"] == str(fresh_evidence.resolve())
+        assert ready["readiness_cluster_snapshot_file"] == str(fresh_cluster.resolve())
+        assert ready["readiness_observed_at"] == accepted_evidence["observed_at"]
+        assert not any(key.startswith("eligibility_") for key in ready)
 
         drifted = copy.deepcopy(snapshot)
         drifted["pods"][1]["containers"][0]["runtime_image_id"] = (
@@ -399,7 +403,7 @@ def main() -> None:
                 endpoint_path=endpoint,
                 max_age_seconds=120,
             ),
-            "stale experiment eligibility evidence was accepted",
+            "stale service-readiness evidence was accepted",
         )
 
     print("accepted-testbed and service-readiness contracts OK")
