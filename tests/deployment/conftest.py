@@ -14,6 +14,7 @@ def pytest_addoption(parser):
         "free5gc-root",
         "chart-root",
         "helper-root",
+        "oai-chart-root",
         "ue-image",
     ):
         group.addoption("--" + option, default=None)
@@ -60,6 +61,11 @@ def chart_root(request):
 @pytest.fixture
 def helper_root(request):
     return input_path(request, "helper_root")
+
+
+@pytest.fixture
+def oai_chart_root(request):
+    return input_path(request, "oai_chart_root")
 
 
 @pytest.fixture

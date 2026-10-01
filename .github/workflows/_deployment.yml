@@ -101,6 +101,14 @@ jobs:
           ref: 9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19
           path: oai5g-rru-reference
 
+      - name: Check out pinned OAI orchestration charts
+        if: ${{ matrix.needs_oai_charts }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: openairinterface/orchestration
+          ref: 7925f939ea36a3c4c1df5525f3718ce8470f6b3f
+          path: oai-charts
+
       - name: Set up Python 3.11
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -113,7 +121,7 @@ jobs:
           -e '.[deployment]' pytest==9.1.1
 
       - name: Verify Helm for chart-owned rows
-        if: ${{ matrix.needs_ueransim_chart || matrix.needs_free5gc || matrix.needs_srsran_chart }}
+        if: ${{ matrix.needs_ueransim_chart || matrix.needs_free5gc || matrix.needs_srsran_chart || matrix.needs_oai_charts }}
         run: helm version --short
 
       - name: Qualify canonical source row
@@ -124,9 +132,11 @@ jobs:
             tests/deployment/test_source_qualification_matrix.py \
             tests/deployment/test_ueransim_helm_render.py \
             tests/deployment/test_ueransim_open5gs_render.py \
+            tests/deployment/test_oai_chart_render.py \
             --source-row "$SOURCE_ROW" \
             --open5gs-root open5gs-source \
-            --free5gc-root free5gc-source
+            --free5gc-root free5gc-source \
+            --oai-chart-root oai-charts
 
       - name: Verify pinned 5g-Ansible authority
         if: ${{ matrix.needs_reference }}

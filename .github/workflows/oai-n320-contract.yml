@@ -27,6 +27,13 @@ jobs:
           ref: 9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19
           path: oai5g-rru-reference
 
+      - name: Check out pinned OAI orchestration charts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: openairinterface/orchestration
+          ref: 7925f939ea36a3c4c1df5525f3718ce8470f6b3f
+          path: oai-charts
+
       - name: Set up Python 3.11
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -38,4 +45,8 @@ jobs:
       - name: Verify permanent OAI N320 contract
         run: >-
           python -m pytest -q --require-deployment-inputs
-          tests/deployment/test_oai_n320_contract.py --helper-root oai5g-rru-reference
+          tests/deployment/test_oai_n320_contract.py
+          tests/deployment/test_oai_chart_render.py
+          --source-row oai-oai-r2lab-n320
+          --helper-root oai5g-rru-reference
+          --oai-chart-root oai-charts

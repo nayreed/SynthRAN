@@ -8,7 +8,7 @@ gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
   platform-contract: 42
-  deployment-source-render-contract: 29
+  deployment-source-render-contract: 30
   external-reference-contract: 8
   retained-live-artifact-validator: 1
   controller-only-preflight: 0
@@ -41,6 +41,13 @@ entries:
   purpose: Pinned Open5GS UERANSIM Kustomize render and RAN-node placement contract.
   owner: tests
   destination: tests/deployment/test_ueransim_open5gs_render.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/deployment/test_oai_chart_render.py
+  category: deployment-source-render-contract
+  purpose: Pinned OAI orchestration source and Helm render contract for canonical OAI rows.
+  owner: tests
+  destination: tests/deployment/test_oai_chart_render.py
   disposition: retain
   execution_layer: local-and-github-hosted
 - path: tests/test_project_metadata.py

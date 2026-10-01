@@ -95,6 +95,10 @@ class QualificationMatrixTests(unittest.TestCase):
                 entry["needs_oai_helper"],
                 not unsupported and (row["core"] == "oai" or row["ran"] == "oai"),
             )
+            self.assertEqual(
+                entry["needs_oai_charts"],
+                not unsupported and (row["core"] == "oai" or row["ran"] == "oai"),
+            )
 
     def test_backend_and_radio_identity_cannot_be_swapped(self):
         for changes in (

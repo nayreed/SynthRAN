@@ -144,6 +144,9 @@ def github_matrix() -> dict:
                 "needs_oai_helper": (
                     not unsupported and (row["core"] == "oai" or row["ran"] == "oai")
                 ),
+                "needs_oai_charts": (
+                    not unsupported and (row["core"] == "oai" or row["ran"] == "oai")
+                ),
             }
         )
     return {"include": include}

@@ -47,6 +47,12 @@ synthran_oai_rfsim_gnb_index_digest: "sha256:0dd2bd5507ccbbe08600a6df33a32f7861e
 synthran_oai_rfsim_ue_repository: "docker.io/oaisoftwarealliance/oai-nr-ue"
 synthran_oai_rfsim_ue_index_digest: "sha256:18b7a553088e98187de38e363ebe389ece45db6b54c0ce568c60f681762515c8"
 
+# OAI helper/chart preparation must consume a source revision qualified in GitHub,
+# not resolve a moving upstream branch on Duckburg at deployment time. The GitHub
+# repository is the official read-only mirror of the OAI orchestration GitLab tree.
+synthran_oai_charts_repository: "https://github.com/openairinterface/orchestration.git"
+synthran_oai_charts_revision: "7925f939ea36a3c4c1df5525f3718ce8470f6b3f"
+
 # #124 defines preserve|bootstrap|fresh in the resolved scenario. This policy
 # remains controller-owned and is never inferred from live host state.
 synthran_ran_boot_nodes:

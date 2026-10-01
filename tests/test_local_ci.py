@@ -151,6 +151,10 @@ class LocalCIRunnerTests(unittest.TestCase):
             "tests/deployment/test_ueransim_open5gs_render.py",
             deployment_workflow,
         )
+        self.assertIn(
+            "tests/deployment/test_oai_chart_render.py",
+            deployment_workflow,
+        )
         self.assertIn('--source-row "$SOURCE_ROW"', deployment_workflow)
         self.assertIn(
             "if: ${{ matrix.needs_free5gc || matrix.needs_ueransim_chart }}",
@@ -178,6 +182,10 @@ class LocalCIRunnerTests(unittest.TestCase):
         )
         self.assertIn(
             "ref: 9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19",
+            deployment_workflow,
+        )
+        self.assertIn(
+            "ref: 7925f939ea36a3c4c1df5525f3718ce8470f6b3f",
             deployment_workflow,
         )
         for contract in (
