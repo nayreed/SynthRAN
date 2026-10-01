@@ -14,9 +14,7 @@ def adapt(path: Path) -> bool:
     text = path.read_text(encoding="utf-8")
     changed = False
     for name in RADIO_ENV_NAMES:
-        bad = re.compile(
-            rf"(?m)^ {{12}}- name: {re.escape(name)}\n {{14}}value: true$"
-        )
+        bad = re.compile(rf"(?m)^ {{12}}- name: {re.escape(name)}\n {{14}}value: true$")
         good = re.compile(
             rf"(?m)^ {{10}}- name: {re.escape(name)}\n {{12}}value: true$"
         )

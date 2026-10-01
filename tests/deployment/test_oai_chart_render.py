@@ -16,9 +16,7 @@ ALL_VARS = ROOT / "deployment/group_vars/all/all.yml"
 NETWORK = ROOT / "deployment/playbooks/network.yml"
 OAI_DEFAULTS = ROOT / "deployment/roles/5g/oai/common/defaults/main.yml"
 N320_NAD = ROOT / "deployment/roles/5g/oai/ran/files/r2lab_n320_ipvlan_nad.yaml"
-RADIO_ENV_PATCHER = (
-    ROOT / "deployment/roles/5g/oai/setup/files/patch_oai_radio_env.py"
-)
+RADIO_ENV_PATCHER = ROOT / "deployment/roles/5g/oai/setup/files/patch_oai_radio_env.py"
 
 
 def _source_authority() -> tuple[str, str]:
