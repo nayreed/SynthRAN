@@ -1,0 +1,47 @@
+name: Gate 4 one-shot Ruff safe fixes
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    if: >-
+      github.event.pull_request.head.ref == 'roadmap/123-ci-qualification' &&
+      github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out qualification branch
+        uses: actions/checkout@v7
+        with:
+          ref: roadmap/123-ci-qualification
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned Ruff
+        run: python -m pip install --disable-pip-version-check ruff==0.16.9
+
+      - name: Apply Ruff safe fixes only
+        run: |
+          ruff check --fix synthran tests tools deployment noxfile.py || true
+          ruff format synthran tests tools deployment noxfile.py
+          git diff --check
+
+      - name: Commit safe fixes
+        run: |
+          if git diff --quiet; then
+            echo "No safe Ruff fixes available."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- synthran tests tools deployment noxfile.py
+          git commit -m "style: apply Ruff safe lint fixes"
+          git push origin HEAD:roadmap/123-ci-qualification
