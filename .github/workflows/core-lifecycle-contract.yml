@@ -18,31 +18,31 @@ jobs:
 
     steps:
       - name: Check out SynthRAN
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check out pinned 5g-Ansible reference
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sopnode/5g_ansible
           ref: b73fccf87f55060484b3759e9cb347222253534b
           path: reference
 
       - name: Check out pinned Open5GS source
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sopnode/open5gs-k8s
           ref: e53601e5209425867413d45d3d01ed9a1b696de7
           path: open5gs-source
 
       - name: Check out pinned Free5GC source
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sopnode/free5gc-helm
           ref: 499ad3d6b0c0c8879f49edcc174f306ee72a4ff4
           path: free5gc-source
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.11"
           cache: pip
