@@ -37,17 +37,19 @@ def _jinja_environment() -> Environment:
         keep_trailing_newline=True,
         autoescape=False,
     )
-    environment.filters["regex_replace"] = (
-        lambda value, pattern, replacement: re.sub(pattern, replacement, str(value))
+    environment.filters["regex_replace"] = lambda value, pattern, replacement: re.sub(
+        pattern, replacement, str(value)
     )
     environment.filters["quote"] = lambda value: shlex.quote(str(value))
     return environment
 
 
 def _render_template(path: Path, **variables: object) -> str:
-    return _jinja_environment().from_string(
-        path.read_text(encoding="utf-8")
-    ).render(**variables)
+    return (
+        _jinja_environment()
+        .from_string(path.read_text(encoding="utf-8"))
+        .render(**variables)
+    )
 
 
 def _selected_slice(profile: dict, name: str) -> dict:
@@ -87,9 +89,10 @@ def _assert_core_source_render(row: dict, profile: dict, topology: dict) -> None
         amf_cfg = amf["data"]["amfcfg.yaml"]
         assert profile["plmn"]["mcc"] in amf_cfg
         assert profile["plmn"]["mnc"] in amf_cfg
-        assert topology["transport"]["endpoints"]["amf_ngap_ip"] in amf["data"][
-            "wrapper.sh"
-        ]
+        assert (
+            topology["transport"]["endpoints"]["amf_ngap_ip"]
+            in amf["data"]["wrapper.sh"]
+        )
         for index, entry in enumerate(profile["slices"], 1):
             smf = yaml.safe_load(
                 _render_template(
@@ -141,8 +144,7 @@ def _assert_core_source_render(row: dict, profile: dict, topology: dict) -> None
             assert entry["ip_prefix"] in rendered
         for ue in profile["ues"].values():
             imsi = (
-                f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}"
-                f"{ue['imsi_suffix']}"
+                f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}{ue['imsi_suffix']}"
             )
             assert imsi in rendered
         return
@@ -189,8 +191,7 @@ def _assert_ueransim_source_render(row: dict, profile: dict, topology: dict) -> 
             values = yaml.safe_load(rendered)
             configuration = values["ue"]["configuration"]
             imsi = (
-                f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}"
-                f"{ue['imsi_suffix']}"
+                f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}{ue['imsi_suffix']}"
             )
             assert f"imsi-{imsi}" in configuration
             assert selected_slice["dnn"] in configuration
@@ -225,8 +226,7 @@ def _assert_ueransim_source_render(row: dict, profile: dict, topology: dict) -> 
             values = yaml.safe_load(rendered)
             configuration = values["ue"]["configuration"]
             imsi = (
-                f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}"
-                f"{ue['imsi_suffix']}"
+                f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}{ue['imsi_suffix']}"
             )
             assert f"imsi-{imsi}" in configuration
             assert selected_slice["dnn"] in configuration
@@ -251,8 +251,7 @@ def _assert_ueransim_source_render(row: dict, profile: dict, topology: dict) -> 
             )
             values = yaml.safe_load(rendered)
             imsi = (
-                f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}"
-                f"{ue['imsi_suffix']}"
+                f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}{ue['imsi_suffix']}"
             )
             assert values["supi"] == f"imsi-{imsi}"
             assert values["sessions"][0]["apn"] == selected_slice["dnn"]
