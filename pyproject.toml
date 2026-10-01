@@ -17,6 +17,12 @@ dependencies = ["PyYAML==6.0.3", "jsonschema==4.26.0"]
 model = ["numpy==2.4.6", "pandas==3.0.6", "simpy==4.1.2", "paho-mqtt==2.1.0"]
 analysis = ["matplotlib==3.11.2", "openpyxl==3.1.5"]
 deployment = ["ansible-core==2.19.13"]
+ci = [
+  "pytest==9.1.1",
+  "pytest-cov==7.1.0",
+  "nox==2026.8.17",
+  "build==1.6.1",
+]
 
 [project.scripts]
 synthran = "synthran.cli:main"
@@ -28,3 +34,14 @@ synthran = ["data/*.csv", "configs/*.yml", "configs/*.json", "execution/ansible/
 [tool.setuptools.packages.find]
 include = ["synthran", "synthran.*"]
 exclude = ["deployment*", "results*", "third_party*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+branch = true
+source = ["synthran"]
+
+[tool.coverage.report]
+show_missing = true
