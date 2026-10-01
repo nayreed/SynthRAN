@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static contract for issue #55: OAI R2Lab N320 adaptation ownership."""
+"""Static source contracts for OAI R2Lab N300/N320 adaptation ownership."""
 
 from __future__ import annotations
 
@@ -122,6 +122,67 @@ def validate_helper(helper: Path, pin: str) -> None:
     require(launch, "helm install -n $NS oai-du", "pinned helper start-gnb")
     require(launch, "kubectl -n $NS wait pod", "pinned helper start-gnb")
     forbid(launch, "set -e", "pinned helper start-gnb")
+
+
+
+def validate_n300_helper(helper: Path, pin: str) -> None:
+    actual_head = git_head(helper)
+    if actual_head != pin:
+        fail(f"pinned helper drift: expected {pin}, found {actual_head}")
+
+    n300_env = text(helper / "rru/n300.env")
+    for needle in (
+        'RRU_TYPE="n3xx"',
+        'MULTUS_GNB_RU="true"',
+        'IF_NAME_GNB_RU="r2lab_usrp"',
+        'IP_GNB_RU="dhcp"',
+        'MTU_GNB_RU="9000"',
+        "mgmt_addr=192.168.235.103,addr=192.168.235.103",
+        "product=n300",
+    ):
+        require(n300_env, needle, "pinned helper n300.env")
+
+    prepare = text(helper / "testing/prepare-demo-oai.sh")
+    require(prepare, '#RRU="n300"', "pinned helper N300 selector")
+    require(prepare, 'getopts "apcB:R:"', "pinned helper explicit RRU option")
+
+    demo = text(helper / "demo-oai.sh")
+    require(demo, 'export RRU="@DEF_RRU@"', "pinned helper selected RRU handoff")
+    configure_gnb = shell_function(demo, "configure-gnb")
+    require(
+        configure_gnb,
+        'load_rru_env "$RRU"',
+        "pinned helper configure-gnb RRU loader",
+    )
+    require(
+        configure_gnb,
+        'echo "configure-gnb: gNB on node $NODE_GNB with RRU $RRU',
+        "pinned helper configure-gnb selected RRU identity",
+    )
+
+
+def validate_n300_local_contract(pin: str) -> None:
+    defaults = text(DEFAULTS)
+    setup = text(SETUP)
+    ran = text(RAN)
+
+    if helper_pin(defaults) != pin:
+        fail("OAI defaults helper pin changed during N300 validation")
+
+    require(setup, "line: \"RRU=\\\"{{ rru }}\\\"\"", "OAI selected RRU handoff")
+    require(setup, "ansible.builtin.include_tasks: r2lab_n320.yml", "OAI setup")
+    include_index = setup.index("ansible.builtin.include_tasks: r2lab_n320.yml")
+    gate_window = setup[include_index : include_index + 300]
+    require(gate_window, "rru == 'n320'", "OAI N320-only source adapter gate")
+    forbid(gate_window, "rru == 'n300'", "OAI N320-only source adapter gate")
+
+    require(ran, "Launch OAI RAN through the pinned helper", "OAI RAN lifecycle")
+    require(ran, "Verify N3xx gNB RF-device readiness", "OAI N3xx readiness")
+    require(
+        ran,
+        "when: rru in ['n300', 'n320']",
+        "OAI N3xx RF-device readiness gate",
+    )
 
 
 def validate_local_contract(pin: str) -> None:
@@ -263,6 +324,14 @@ def validate_legacy_absence() -> None:
 
 def test_helper(helper_root):
     validate_helper(helper_root, helper_pin(text(DEFAULTS)))
+
+
+def test_n300_helper(helper_root):
+    validate_n300_helper(helper_root, helper_pin(text(DEFAULTS)))
+
+
+def test_n300_local():
+    validate_n300_local_contract(helper_pin(text(DEFAULTS)))
 
 
 def test_local():
