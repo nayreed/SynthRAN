@@ -88,7 +88,9 @@ class LocalCIRunnerTests(unittest.TestCase):
         self.assertNotIn('".[model,deployment]"', quality)
 
         deployment_start = source.index("def deployment(")
-        deployment_end = source.index("\n\n@nox.session(python=PYTHON)\ndef package", deployment_start)
+        deployment_end = source.index(
+            "\n\n@nox.session(python=PYTHON)\ndef package", deployment_start
+        )
         deployment = source[deployment_start:deployment_end]
         self.assertNotIn("test_ci_inventory.py", deployment)
         self.assertNotIn('"tools/check_retirement.py"', source)
@@ -124,7 +126,9 @@ class LocalCIRunnerTests(unittest.TestCase):
         self.assertIn(FULL_SOURCE_CI, legacy)
         nox_install = legacy.index("name: Install Nox")
         shared_ci = legacy.index(FULL_SOURCE_CI)
-        runtime_install = legacy.index("name: Install package and runtime validation dependencies")
+        runtime_install = legacy.index(
+            "name: Install package and runtime validation dependencies"
+        )
         self.assertLess(nox_install, shared_ci)
         self.assertLess(shared_ci, runtime_install)
 
