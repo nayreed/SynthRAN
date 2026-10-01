@@ -18,7 +18,6 @@ from synthran.workload.bundle import (
 )
 
 
-
 def expect_failure(action, fragment):
     try:
         action()
