@@ -53,7 +53,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check -e '.[model,deployment,ci]'
 
       - name: Run shared local source CI
-        run: python -m nox -s quality tests deployment package
+        run: python -m nox -s quality tests contracts deployment package
 
       - name: Import SynthRAN package
         run: python -c "import synthran; print('synthran import OK')"
