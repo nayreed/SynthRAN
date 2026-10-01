@@ -450,7 +450,6 @@ def prepare_render_fixture(chart: Path) -> Path:
     return fixture
 
 
-
 def test_srsran_task_yaml_is_parseable():
     paths = [
         ROOT / "deployment/roles/5g/ran_transition/defaults/main.yml",
