@@ -22,6 +22,8 @@ QUALITY_DEPS = (
     "actionlint-py==1.7.12.25",
     "pyflakes==4.0.1",
     "mypy==2.3.1",
+    "PyYAML==6.0.3",
+    "jsonschema==4.26.0",
 )
 
 nox.options.sessions = ["quality", "tests", "deployment", "package"]
@@ -114,6 +116,17 @@ def quality(session: nox.Session) -> None:
         "--strict",
         "--follow-imports=skip",
         *TYPECHECK_TARGETS,
+    )
+    session.run(
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_source_configs.py",
+        "-v",
     )
 
 
