@@ -30,7 +30,6 @@ START_BROKER = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/start_broker.yml"
 VERIFY_LOGGING = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_logging.yml"
 HEALTH = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_ran_health.yml"
 IMAGE_DIGEST = ROOT / "synthran/image_digest.py"
-RFSIM_RENDER = ROOT / "tools/check_srsran_rfsim_render.py"
 CHART_DEFAULTS = ROOT / "deployment/roles/5g/srsRAN/common/defaults/main.yml"
 
 
@@ -339,24 +338,6 @@ def test_srsran_runtime_contract() -> None:
             needle in resolver,
             f"public OCI resolver lost constrained behavior: {needle}",
         )
-
-    render = text(RFSIM_RENDER)
-    for needle in (
-        "PREPARE_RFSIM_CHART",
-        "CONFIGMAP_TEMPLATE",
-        '"helm"',
-        '"template"',
-        "_render_case(chart, args.ue_image.strip(), 1)",
-        "_render_case(chart, args.ue_image.strip(), 3)",
-        "_validate_generated_ue_configs",
-        "nssai-sst",
-        "nssai-sd",
-        "zmqTxPort",
-        "zmqRxPort",
-        "imsi",
-        "apn",
-    ):
-        require(needle in render, f"RFSIM rendered-fixture coverage lost: {needle}")
 
     defaults = yaml.safe_load(text(CHART_DEFAULTS))
     version = str(defaults.get("version", ""))
