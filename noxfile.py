@@ -191,6 +191,25 @@ def tests(session: nox.Session) -> None:
         "--cov=synthran",
         "--cov-report=term-missing",
         "--cov-report=xml:.nox/coverage.xml",
+        "--cov-report=json:.nox/coverage.json",
+    )
+    session.run(
+        "python",
+        "-c",
+        (
+            "import json, pathlib; "
+            "path = pathlib.Path('.nox/coverage.json'); "
+            "totals = json.loads(path.read_text(encoding='utf-8'))['totals']; "
+            "summary = ("
+            "'## Python 3.11 coverage\\n\\n'"
+            "f\"- Total: {totals['percent_covered']:.2f}%\\n\""
+            "f\"- Statements: {totals['num_statements']}\\n\""
+            "f\"- Missing statements: {totals['missing_lines']}\\n\""
+            "f\"- Branches: {totals['num_branches']}\\n\""
+            "f\"- Partial branches: {totals['num_partial_branches']}\\n\""
+            "); "
+            "pathlib.Path('.nox/coverage-summary.md').write_text(summary, encoding='utf-8')"
+        ),
     )
 
 
