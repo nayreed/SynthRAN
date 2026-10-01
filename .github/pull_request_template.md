@@ -28,7 +28,7 @@
 - [ ] Reader composition, route ownership and remote delivery contracts
 - [ ] Virtual deployment acceptance when required
 - [ ] Authorized physical R2Lab acceptance when required
-- [ ] Real stochastic campaign execution when a scientific result is claimed
+- [ ] Reproducible scientific run/evidence when a scientific result is claimed
 - [ ] Not applicable; explain why below
 
 Validation evidence / explanation:
@@ -42,7 +42,7 @@ Validation evidence / explanation:
 - [ ] This PR does not describe planned behavior as implemented.
 - [ ] This PR does not describe implemented behavior as physically validated unless a live acceptance run was performed.
 - [ ] This PR does not turn one successful run into a general scientific claim.
-- [ ] Experiment changes preserve enough configuration/provenance to reproduce the study.
+- [ ] Scientific-study changes preserve enough configuration/provenance to reproduce the result.
 - [ ] Immutable event identity and reader ownership policy are preserved.
 
 ## Deployment and service safety

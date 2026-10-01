@@ -32,7 +32,7 @@ body:
         - R2Lab / N300 / N320
         - UE activation / PDU session
         - Evidence / results
-        - Experiment layer (under construction)
+        - Ambient-IoT model / workload
         - Documentation / other
     validations:
       required: true
