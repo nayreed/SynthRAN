@@ -1,8 +1,4 @@
-"""Shared local/GitHub source-CI sessions for SynthRAN.
-
-Gate 3 establishes one versioned command surface. Later #123 gates deepen the
-individual sessions without creating a second GitHub-only implementation.
-"""
+"""Shared local/GitHub source-CI sessions for SynthRAN."""
 
 from __future__ import annotations
 
@@ -13,17 +9,19 @@ import nox
 PYTHON = "3.11"
 PYTEST_DEPS = ("pytest==9.1.1", "pytest-cov==7.1.0")
 BUILD_DEPS = ("build==1.6.1",)
-QUALITY_DEPS = (
-    "ruff==0.16.9",
+RUFF_DEPS = ("ruff==0.16.9",)
+SOURCE_QUALITY_DEPS = (
     "shellcheck-py==0.11.0.1",
     "yamllint==1.38.0",
-    "ansible-core==2.19.13",
-    "ansible-lint==26.9.0",
     "actionlint-py==1.7.12.25",
     "pyflakes==4.0.1",
     "mypy==2.3.1",
     "PyYAML==6.0.3",
     "jsonschema==4.26.0",
+)
+ANSIBLE_QUALITY_DEPS = (
+    "ansible-core==2.19.13",
+    "ansible-lint==26.9.0",
 )
 
 nox.options.sessions = ["quality", "tests", "contracts", "deployment", "package"]
@@ -51,7 +49,6 @@ CONTRACT_CHECKS = (
     "tools/check_live_reader_execution.py",
     "tools/check_mqtt_service_contract.py",
     "tools/check_reader_path_plan.py",
-    "tools/check_retirement.py",
     "tools/check_acceptance_contract.py",
 )
 TYPECHECK_TARGETS = (
@@ -63,8 +60,7 @@ TYPECHECK_TARGETS = (
 
 @nox.session(python=PYTHON)
 def quality(session: nox.Session) -> None:
-    """Cheap syntax/import-independent checks available on every source tree."""
-    session.install(*QUALITY_DEPS)
+    """Reject cheap source defects before expensive CI blocks start."""
     session.run(
         "python",
         "-m",
@@ -75,6 +71,31 @@ def quality(session: nox.Session) -> None:
         "tools",
         "noxfile.py",
     )
+    session.run(
+        "python",
+        "-c",
+        (
+            "import synthran; from synthran.cli import parser; parser(); "
+            "print('public package and CLI import OK')"
+        ),
+    )
+    session.run("bash", "-n", "deploy.sh", external=True)
+    session.run("bash", "-n", "teardown.sh", external=True)
+    session.run("bash", "-n", "deployment/scripts/run_deployment.sh", external=True)
+    session.run("python", "-m", "tools.check_retirement")
+    session.run(
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_repository_sanity.py",
+        "-v",
+    )
+
+    session.install(*RUFF_DEPS)
     session.run(
         "ruff",
         "format",
@@ -95,9 +116,8 @@ def quality(session: nox.Session) -> None:
         "deployment",
         "noxfile.py",
     )
-    session.run("bash", "-n", "deploy.sh", external=True)
-    session.run("bash", "-n", "teardown.sh", external=True)
-    session.run("bash", "-n", "deployment/scripts/run_deployment.sh", external=True)
+
+    session.install(*SOURCE_QUALITY_DEPS)
     session.run(
         "shellcheck", "deploy.sh", "teardown.sh", "deployment/scripts/run_deployment.sh"
     )
@@ -113,13 +133,6 @@ def quality(session: nox.Session) -> None:
         silent=True,
     ).split("\0")
     session.run("yamllint", "--strict", *[path for path in yaml_files if path])
-    env = {"ANSIBLE_ROLES_PATH": ANSIBLE_ROLES_PATH}
-    session.run(
-        "ansible-lint",
-        "--profile=safety",
-        *ANSIBLE_PLAYBOOKS,
-        env=env,
-    )
     session.run(
         "actionlint",
         "-shellcheck=shellcheck",
@@ -131,16 +144,26 @@ def quality(session: nox.Session) -> None:
         "--follow-imports=skip",
         *TYPECHECK_TARGETS,
     )
+    for pattern in ("test_source_configs.py", "test_ci_inventory.py"):
+        session.run(
+            "python",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-p",
+            pattern,
+            "-v",
+        )
+
+    session.install(*ANSIBLE_QUALITY_DEPS)
+    env = {"ANSIBLE_ROLES_PATH": ANSIBLE_ROLES_PATH}
     session.run(
-        "python",
-        "-m",
-        "unittest",
-        "discover",
-        "-s",
-        "tests",
-        "-p",
-        "test_source_configs.py",
-        "-v",
+        "ansible-lint",
+        "--profile=safety",
+        *ANSIBLE_PLAYBOOKS,
+        env=env,
     )
 
 
@@ -189,7 +212,6 @@ def deployment(session: nox.Session) -> None:
         "-m",
         "pytest",
         "tests/test_qualification.py",
-        "tests/test_ci_inventory.py",
         "-q",
     )
     env = {"ANSIBLE_ROLES_PATH": ANSIBLE_ROLES_PATH}
