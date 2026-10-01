@@ -28,6 +28,7 @@ QUALITY_DEPS = (
 
 nox.options.sessions = ["quality", "tests", "contracts", "deployment", "package"]
 nox.options.error_on_missing_interpreters = True
+nox.options.stop_on_first_error = True
 
 ROOT = Path(__file__).parent
 ANSIBLE_ROLES_PATH = "synthran/services/ansible/roles:synthran/execution/ansible/roles"
