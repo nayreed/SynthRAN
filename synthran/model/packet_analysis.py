@@ -507,8 +507,8 @@ def analyze_packets(
 
         if use_precomputed:
             # Use pre-computed collision status from BSEngine (more accurate, done in real-time)
-            decoded_count = len(bs_df[bs_df["collided"] == False])
-            collision_loss_count = len(bs_df[bs_df["collided"] == True])
+            decoded_count = len(bs_df[bs_df["collided"].eq(False)])
+            collision_loss_count = len(bs_df[bs_df["collided"].eq(True)])
             # Count collisions for this BS (collisions_total = number of collided packets)
             result.per_bs[bs_id].collisions_total = collision_loss_count
         else:
