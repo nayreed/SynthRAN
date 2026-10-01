@@ -112,7 +112,9 @@ def pos_failure(tmp: Path) -> None:
             reservation.execute(config, result_dir)
         except reservation.ReservationError as exc:
             if "image provider rejected selected node" not in str(exc):
-                raise CheckError(f"original POS provider error was lost: {exc}") from exc
+                raise CheckError(
+                    f"original POS provider error was lost: {exc}"
+                ) from exc
         else:
             raise CheckError("expected POS image failure")
 
@@ -120,26 +122,35 @@ def pos_failure(tmp: Path) -> None:
         if evidence["status"] != "failed":
             raise CheckError("POS failure did not mark authority evidence failed")
         if evidence.get("pos_calendar", {}).get("id") != "42":
-            raise CheckError("known POS calendar id was lost after later mutation failure")
-        if "image provider rejected selected node" not in evidence["failure"]["message"]:
+            raise CheckError(
+                "known POS calendar id was lost after later mutation failure"
+            )
+        if (
+            "image provider rejected selected node"
+            not in evidence["failure"]["message"]
+        ):
             raise CheckError("POS failure evidence lost the original provider error")
         if evidence["selected_resources"] != nodes:
             raise CheckError("POS failure evidence lost selected allocation identities")
         preparation = evidence.get("host_preparation", {})
         if preparation.get("mode") != "fresh" or preparation.get("status") != "failed":
-            raise CheckError("parallel fresh failure did not retain host-preparation failure evidence")
+            raise CheckError(
+                "parallel fresh failure did not retain host-preparation failure evidence"
+            )
         records = preparation.get("nodes", {})
         if set(records) != set(nodes):
-            raise CheckError(f"parallel fresh failure lost per-node evidence: {records}")
+            raise CheckError(
+                f"parallel fresh failure lost per-node evidence: {records}"
+            )
         failed_nodes = [
-            node for node, record in records.items()
-            if record.get("status") == "failed"
+            node for node, record in records.items() if record.get("status") == "failed"
         ]
         if not failed_nodes:
-            raise CheckError("parallel fresh failure evidence contains no failed node record")
+            raise CheckError(
+                "parallel fresh failure evidence contains no failed node record"
+            )
         if not all(
-            record.get("completed_phases") is not None
-            for record in records.values()
+            record.get("completed_phases") is not None for record in records.values()
         ):
             raise CheckError("parallel fresh failure evidence lost phase history")
         state = json.loads((tmp / "pos-state.json").read_text())
@@ -187,14 +198,22 @@ def r2lab_failure(tmp: Path) -> None:
     module._remote = remote
     module._read_password = lambda: "top-secret"
     argv = [
-        "--host", "faraday.inria.fr",
-        "--username", "ci-slice",
-        "--known-hosts", str(tmp / "known_hosts"),
-        "--email", "ci@example.invalid",
-        "--start", "2026-09-16T00:00",
-        "--end", "2026-09-16T02:00",
-        "--output", str(result_dir / "r2lab-lease.json"),
-        "--log", str(result_dir / "r2lab-reservation.log"),
+        "--host",
+        "faraday.inria.fr",
+        "--username",
+        "ci-slice",
+        "--known-hosts",
+        str(tmp / "known_hosts"),
+        "--email",
+        "ci@example.invalid",
+        "--start",
+        "2026-09-16T00:00",
+        "--end",
+        "2026-09-16T02:00",
+        "--output",
+        str(result_dir / "r2lab-lease.json"),
+        "--log",
+        str(result_dir / "r2lab-reservation.log"),
     ]
     try:
         module.main(argv)
@@ -206,7 +225,10 @@ def r2lab_failure(tmp: Path) -> None:
 
     lease = json.loads((result_dir / "r2lab-lease.json").read_text())
     authority = json.loads(authority_path.read_text())
-    if lease["status"] != "failed" or "provider denied booking" not in lease["failure"]["message"]:
+    if (
+        lease["status"] != "failed"
+        or "provider denied booking" not in lease["failure"]["message"]
+    ):
         raise CheckError("R2Lab failure file did not preserve original provider error")
     if authority["status"] != "failed":
         raise CheckError("R2Lab failure did not fail the canonical authority evidence")

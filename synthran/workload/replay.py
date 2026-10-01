@@ -31,7 +31,9 @@ def _mqtt_auth(username, password_file):
     if not source.is_file():
         raise ValueError("MQTT password file is missing")
     if source.stat().st_mode & 0o077:
-        raise PermissionError("MQTT password file must not be accessible by group or other")
+        raise PermissionError(
+            "MQTT password file must not be accessible by group or other"
+        )
     password = source.read_text(encoding="utf-8").rstrip("\r\n")
     if not password:
         raise ValueError("MQTT password file is empty")
@@ -144,11 +146,16 @@ def replay(
             raise ValueError("reader filter differs from the selected path")
         if bind_address != path_context["source"]["address"]:
             raise ValueError("publisher source differs from selected PDU address")
-        if (broker, int(port)) != (path_context["destination"]["address"], path_context["destination"]["port"]):
+        if (broker, int(port)) != (
+            path_context["destination"]["address"],
+            path_context["destination"]["port"],
+        ):
             raise ValueError("publisher destination differs from selected service")
     client = mqtt.Client(
-        mqtt.CallbackAPIVersion.VERSION2, client_id=client_id,
-        protocol=mqtt.MQTTv311, clean_session=True
+        mqtt.CallbackAPIVersion.VERSION2,
+        client_id=client_id,
+        protocol=mqtt.MQTTv311,
+        clean_session=True,
     )
     if auth:
         client.username_pw_set(*auth)

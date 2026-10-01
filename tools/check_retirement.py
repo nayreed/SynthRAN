@@ -63,7 +63,9 @@ def _git_files(root: Path) -> list[str]:
 
 
 def _is_retired_module(name: str) -> bool:
-    return any(name == module or name.startswith(module + ".") for module in RETIRED_MODULES)
+    return any(
+        name == module or name.startswith(module + ".") for module in RETIRED_MODULES
+    )
 
 
 def _retired_import_failures(relative: str, text: str) -> list[str]:
@@ -135,7 +137,9 @@ def _package_failures(root: Path) -> list[str]:
     for name, target in scripts.items():
         value = f"{name} {target}".lower()
         if "experiment" in value or "campaign" in value:
-            failures.append(f"pyproject script exposes retired campaign surface: {name}")
+            failures.append(
+                f"pyproject script exposes retired campaign surface: {name}"
+            )
 
     extras = data.get("project", {}).get("optional-dependencies", {})
     for name in extras:

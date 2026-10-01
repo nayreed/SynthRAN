@@ -1,4 +1,5 @@
 """Backscatter radio model for SynthRAN Ambient-IoT experiments."""
+
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import List, Optional, Any, Tuple
@@ -37,7 +38,7 @@ class BackscatterModule:
 
     Works with Controller - Controller handles energy/timing,
     BackscatterModule handles protocol.
-    """    
+    """
 
     def __init__(
         self,
@@ -47,7 +48,7 @@ class BackscatterModule:
         uplink_results: dict = None,
         downlink_results: dict = None,
         # params: BackscatterParams = None,
-        log_file: Optional[str] = None, 
+        log_file: Optional[str] = None,
         keep_logs: bool = True,  # if False, skip storing per-packet rx/tx records (flat memory)
     ):
         self.env = env
@@ -184,22 +185,26 @@ class BackscatterModule:
             if target != -1 and target != self.node.id:
                 return  # not for me
             if self.state == "registered":
-                # self.chosen_slot_idx = 0 if self.rx_slots else -1 
+                # self.chosen_slot_idx = 0 if self.rx_slots else -1
                 if self.rx_slots:
                     if target == self.node.id:
                         self.chosen_slot_idx = 0
                     else:
-                        self.chosen_slot_idx = self.rng.randrange(len(self.rx_slots))  # Broadcast: random
+                        self.chosen_slot_idx = self.rng.randrange(
+                            len(self.rx_slots)
+                        )  # Broadcast: random
                 else:
                     self.chosen_slot_idx = -1
                 self.last_tx_command_time = self.env.now
 
-    def controller_tx_ready(self, sensor_data: int, duration_ms: float = 0.0) -> Optional[dict]:
+    def controller_tx_ready(
+        self, sensor_data: int, duration_ms: float = 0.0
+    ) -> Optional[dict]:
         """Called by Controller when it enters TX state.
         Returns what to transmit, or None if not ready.
 
         Checks:
-        
+
         - Node must have received a recent TX command
         - Current time must be within the chosen RX slot window
         - Slot must have been assigned after last command (not stale)
@@ -213,7 +218,7 @@ class BackscatterModule:
         -------
         Optional[dict]
             Dict with "type" ("id" or "data") and "payload", or None if not ready to transmit
-        """        
+        """
         # Must have received a TX command recently
         if self.last_tx_command_time < 0:
             return None
@@ -277,21 +282,33 @@ class BackscatterModule:
         delivered = False
         per_sector = self.uplink_results.get("per_sector_powers", {})
         for bs in self.bs_processes:
-            visible = [(power[self.node.id], name) for name, power in per_sector.items()
-                       if name.startswith(f"BS{bs.id}_") and self.node.id in power]
+            visible = [
+                (power[self.node.id], name)
+                for name, power in per_sector.items()
+                if name.startswith(f"BS{bs.id}_") and self.node.id in power
+            ]
             if not visible:
                 continue
             rssi, name = max(visible)
-            delivered |= bs.receive_packet({
-                "node_id": self.node.id, "rssi_dbm": rssi,
-                "sector_idx": int(name.split("_S")[1]),
-                "subcarrier_shift": getattr(self.node, "subcarrier_shift", 0),
-                "transmission": tx_info,
-            })
-        record = TxRecord(end_ms=tx_info["end_ms"], start_ms=tx_info["start_ms"],
-                          payload_type=tx_info["type"], payload=tx_info["payload"],
-                          slot_idx=self.chosen_slot_idx, delivered=delivered,
-                          event_id=tx_info.get("event_id"), energy_complete=tx_info["energy_complete"])
+            delivered |= bs.receive_packet(
+                {
+                    "node_id": self.node.id,
+                    "rssi_dbm": rssi,
+                    "sector_idx": int(name.split("_S")[1]),
+                    "subcarrier_shift": getattr(self.node, "subcarrier_shift", 0),
+                    "transmission": tx_info,
+                }
+            )
+        record = TxRecord(
+            end_ms=tx_info["end_ms"],
+            start_ms=tx_info["start_ms"],
+            payload_type=tx_info["type"],
+            payload=tx_info["payload"],
+            slot_idx=self.chosen_slot_idx,
+            delivered=delivered,
+            event_id=tx_info.get("event_id"),
+            energy_complete=tx_info["energy_complete"],
+        )
         if self.keep_logs:
             self.tx_records.append(record)
         self.pending_transmission = (tx_info, record)

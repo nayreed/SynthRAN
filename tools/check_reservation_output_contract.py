@@ -29,7 +29,9 @@ def main() -> int:
     with patch("synthran.reservation.subprocess.run", return_value=completed):
         with contextlib.redirect_stdout(quiet):
             result = reservation.run(["pos", "calendar", "list", "--json"])
-    require(result.stdout == machine_json, "quiet command lost captured provider output")
+    require(
+        result.stdout == machine_json, "quiet command lost captured provider output"
+    )
     require(quiet.getvalue() == "", "machine-readable JSON leaked into terminal output")
 
     visible = io.StringIO()

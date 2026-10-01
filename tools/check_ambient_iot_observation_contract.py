@@ -84,7 +84,10 @@ def main():
     assert {row["device_id"] for row in observations} == {"tag-001"}
     assert {row["model_device_id"] for row in observations} == {0}
     assert [row["observation_index"] for row in observations] == [0, 1]
-    assert all(row["schema_version"] == DECODED_OBSERVATION_SCHEMA_VERSION for row in observations)
+    assert all(
+        row["schema_version"] == DECODED_OBSERVATION_SCHEMA_VERSION
+        for row in observations
+    )
 
     for row in observations:
         timing = row["timing"]

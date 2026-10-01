@@ -7,7 +7,9 @@ from synthran.execution.translation import validate_translation
 _CONNECTION = re.compile(r"New client connected from (\S+):(\d+) as (\S+) ")
 
 
-def _remote_source(path, session, observed_peers, translations, authority, context, ended_at):
+def _remote_source(
+    path, session, observed_peers, translations, authority, context, ended_at
+):
     """Resolve direct or independently attested translated broker source identity."""
 
     if not observed_peers:
@@ -18,7 +20,9 @@ def _remote_source(path, session, observed_peers, translations, authority, conte
 
     translation = (translations or {}).get(path["path_id"])
     if not isinstance(translation, dict):
-        raise ValueError("translated N6 source has no independent UPF translation evidence")
+        raise ValueError(
+            "translated N6 source has no independent UPF translation evidence"
+        )
     validate_translation(translation, authority, context, path, session, ended_at)
 
     original = translation.get("original")
@@ -27,19 +31,35 @@ def _remote_source(path, session, observed_peers, translations, authority, conte
         raise ValueError("UPF translation evidence is incomplete")
     expected_peer = [path["destination"]["address"], path["destination"]["port"]]
     if original.get("source") != source or original.get("destination") != expected_peer:
-        raise ValueError("UPF translation original tuple differs from the publisher socket")
+        raise ValueError(
+            "UPF translation original tuple differs from the publisher socket"
+        )
     if reply.get("source") != expected_peer:
-        raise ValueError("UPF translation reply tuple differs from the declared N6 endpoint")
+        raise ValueError(
+            "UPF translation reply tuple differs from the declared N6 endpoint"
+        )
     translated = reply.get("destination")
     if not isinstance(translated, list) or len(translated) != 2:
         raise ValueError("UPF translation evidence has no translated source tuple")
     if any(peer != translated for peer in observed_peers):
-        raise ValueError("broker-observed source differs from the attested UPF translation")
+        raise ValueError(
+            "broker-observed source differs from the attested UPF translation"
+        )
     return translated, "netfilter_conntrack"
 
 
-def attest_delivery(plan, events, publishers, receipts, connections, routes, translations=None,
-                    *, translation_authorities=None, translation_context=None):
+def attest_delivery(
+    plan,
+    events,
+    publishers,
+    receipts,
+    connections,
+    routes,
+    translations=None,
+    *,
+    translation_authorities=None,
+    translation_context=None,
+):
     """Reject incomplete lineage; local source binding alone is never acceptance."""
 
     check_hash(plan, "path_plan_hash")
@@ -92,13 +112,21 @@ def attest_delivery(plan, events, publishers, receipts, connections, routes, tra
         if not session or session.get("bind_address") != path["source"]["address"]:
             raise ValueError("missing or mismatched publisher session")
         source = session.get("socket_source")
-        if (not source or source[0] != path["source"]["address"]
-                or session.get("socket_peer") != [path["destination"]["address"], path["destination"]["port"]]):
+        if (
+            not source
+            or source[0] != path["source"]["address"]
+            or session.get("socket_peer")
+            != [path["destination"]["address"], path["destination"]["port"]]
+        ):
             raise ValueError("publisher socket does not match the selected path")
         remote_source, translation_kind = _remote_source(
-            path, session, peers.get(session.get("client_id"), []), translations,
-            (translation_authorities or {}).get(path_id), translation_context,
-            session_ends.get(session.get("run_id"))
+            path,
+            session,
+            peers.get(session.get("client_id"), []),
+            translations,
+            (translation_authorities or {}).get(path_id),
+            translation_context,
+            session_ends.get(session.get("run_id")),
         )
         evidence = routes.get(path_id, {})
         if evidence.get("path") != path or evidence.get("status") != "active":
@@ -106,30 +134,59 @@ def attest_delivery(plan, events, publishers, receipts, connections, routes, tra
         for label in ("after", "post_publish"):
             rows = evidence.get(label, {}).get("route", [])
             if len(rows) != 1 or rows[0].get("dev") != path["source"]["interface"]:
-                raise ValueError("selected UE route was not verified before and after publication")
+                raise ValueError(
+                    "selected UE route was not verified before and after publication"
+                )
         pub = published.get(event["event_id"], {})
-        if (pub.get("path_id") != path_id or pub.get("reader_id") != event["reader_id"]
-                or pub.get("payload_sha256") != event["payload_sha256"]
-                or pub.get("run_id") != session.get("run_id") or pub.get("accepted") is not True):
+        if (
+            pub.get("path_id") != path_id
+            or pub.get("reader_id") != event["reader_id"]
+            or pub.get("payload_sha256") != event["payload_sha256"]
+            or pub.get("run_id") != session.get("run_id")
+            or pub.get("accepted") is not True
+        ):
             raise ValueError("event publisher lineage is incomplete")
-        matches = [r for r in received.get(event["event_id"], [])
-                   if r.get("payload_sha256") == event["payload_sha256"] and r.get("topic") == event["topic"]
-                   and r.get("device") == event["device"]]
+        matches = [
+            r
+            for r in received.get(event["event_id"], [])
+            if r.get("payload_sha256") == event["payload_sha256"]
+            and r.get("topic") == event["topic"]
+            and r.get("device") == event["device"]
+        ]
         if not matches:
             raise ValueError("event has no matching remote MQTT receipt")
         verified_paths.add(path_id)
-        lineage.append({"event_id": event["event_id"], "device_id": event["device"],
-                        "reader_id": event["reader_id"], "ue_device": path["ue_device"],
-                        "session_ref": path["session_ref"], "path_id": path_id,
-                        "client_id": session["client_id"], "publisher_source": source,
-                        "remote_source": remote_source, "translation_kind": translation_kind,
-                        "translation_hash": translations[path_id]["translation_hash"]
-                        if translation_kind == "netfilter_conntrack" else None,
-                        "payload_sha256": event["payload_sha256"], "receipt_count": len(matches)})
-    return {"schema_version": 1, "status": "verified-delivery",
-            "path_plan_hash": plan["path_plan_hash"], "deployment_hash": plan["deployment_hash"],
-            "composition_hash": plan["composition_hash"], "execution_hash": plan["execution_hash"],
-            "service_hash": plan["service_hash"], "lineage": lineage,
-            "verified_paths": sorted(verified_paths),
-            "idle_paths": sorted(p["path_id"] for p in plan["paths"] if p["path_id"] not in verified_paths),
-            "claim_boundary": "Correlated application delivery, UE interface selection and direct/attested N6 source identity; no RF or latency claim."}
+        lineage.append(
+            {
+                "event_id": event["event_id"],
+                "device_id": event["device"],
+                "reader_id": event["reader_id"],
+                "ue_device": path["ue_device"],
+                "session_ref": path["session_ref"],
+                "path_id": path_id,
+                "client_id": session["client_id"],
+                "publisher_source": source,
+                "remote_source": remote_source,
+                "translation_kind": translation_kind,
+                "translation_hash": translations[path_id]["translation_hash"]
+                if translation_kind == "netfilter_conntrack"
+                else None,
+                "payload_sha256": event["payload_sha256"],
+                "receipt_count": len(matches),
+            }
+        )
+    return {
+        "schema_version": 1,
+        "status": "verified-delivery",
+        "path_plan_hash": plan["path_plan_hash"],
+        "deployment_hash": plan["deployment_hash"],
+        "composition_hash": plan["composition_hash"],
+        "execution_hash": plan["execution_hash"],
+        "service_hash": plan["service_hash"],
+        "lineage": lineage,
+        "verified_paths": sorted(verified_paths),
+        "idle_paths": sorted(
+            p["path_id"] for p in plan["paths"] if p["path_id"] not in verified_paths
+        ),
+        "claim_boundary": "Correlated application delivery, UE interface selection and direct/attested N6 source identity; no RF or latency claim.",
+    }

@@ -74,7 +74,9 @@ def _cluster_attestation(namespace: str) -> dict[str, Any]:
         )
     )
     manifest = json.loads(raw.get("data", {}).get("manifest.json", ""))
-    configuration_hash = manifest.get("configuration_hash", manifest.get("deployment_hash"))
+    configuration_hash = manifest.get(
+        "configuration_hash", manifest.get("deployment_hash")
+    )
     if not isinstance(configuration_hash, str) or not configuration_hash:
         raise RuntimeError("live deployment ConfigMap has no configuration identity")
     return {

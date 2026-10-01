@@ -19,7 +19,9 @@ SCHEMA_VERSION = 2
 
 
 def _canonical(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    ).encode()
 
 
 def content_hash(value: Any) -> str:
@@ -39,7 +41,9 @@ def read_json(path: str | Path) -> dict:
     except FileNotFoundError as error:
         raise ValueError(f"deployment identity is missing: {path}") from error
     except (json.JSONDecodeError, OSError) as error:
-        raise ValueError(f"deployment identity is unreadable: {path}: {error}") from error
+        raise ValueError(
+            f"deployment identity is unreadable: {path}: {error}"
+        ) from error
     if not isinstance(value, dict):
         raise ValueError(f"deployment identity must be a JSON object: {path}")
     return value
@@ -67,7 +71,9 @@ def _address_cidr(core: str, selected_slice: dict) -> str:
     try:
         prefix_length = prefix_lengths[core]
     except KeyError as error:
-        raise ValueError(f"no UE session-network identity rule for core {core!r}") from error
+        raise ValueError(
+            f"no UE session-network identity rule for core {core!r}"
+        ) from error
     prefix = str(selected_slice["ip_prefix"])
     ipaddress.ip_network(prefix + ".0/24", strict=True)
     return f"{prefix}.0/{prefix_length}"
@@ -139,6 +145,7 @@ def resolve_user_plane_targets(
         entry["user_plane_target"] = target
     return resolved
 
+
 def expected_user_plane_target(contract: dict) -> str | None:
     """Return the sealed user-plane target, with legacy-contract compatibility."""
 
@@ -195,7 +202,9 @@ def _r2lab_tunnel(device: str, ue_definition: dict) -> dict:
         "host": device,
         "interface": ue_definition.get("interface", "wwan0"),
         "mode": mode,
-        "mbim_session": ue_definition.get("mbim_session", 0) if mode == "mbim" else None,
+        "mbim_session": ue_definition.get("mbim_session", 0)
+        if mode == "mbim"
+        else None,
     }
 
 
@@ -226,9 +235,15 @@ def binding_identity(item: dict) -> tuple:
         str(item.get("sst")) if item.get("sst") is not None else None,
         str(item.get("sd")) if item.get("sd") is not None else None,
         str(item.get("dnn")) if item.get("dnn") is not None else None,
-        str(_transport_value(item, "host")) if _transport_value(item, "host") is not None else None,
-        str(_transport_value(item, "namespace")) if _transport_value(item, "namespace") is not None else None,
-        str(_transport_value(item, "interface")) if _transport_value(item, "interface") is not None else None,
+        str(_transport_value(item, "host"))
+        if _transport_value(item, "host") is not None
+        else None,
+        str(_transport_value(item, "namespace"))
+        if _transport_value(item, "namespace") is not None
+        else None,
+        str(_transport_value(item, "interface"))
+        if _transport_value(item, "interface") is not None
+        else None,
         str(mode) if mode is not None else None,
         _normalized_index(session),
     )
@@ -252,7 +267,9 @@ def _user_plane_matches_contract(contract: dict, live: dict) -> bool:
     if isinstance(probe, dict):
         if user_plane.get("target_kind") != probe.get("kind"):
             return False
-        if probe.get("interface") is not None and user_plane.get("target_interface") != probe.get("interface"):
+        if probe.get("interface") is not None and user_plane.get(
+            "target_interface"
+        ) != probe.get("interface"):
             return False
     return True
 
@@ -346,13 +363,13 @@ def build_manifest(
         "core": str(deployment["core"]).lower(),
         "ran": str(deployment["ran"]).lower(),
         "platform": str(deployment["platform"]).lower(),
-        "radio_unit": "rfsim" if deployment["platform"] == "rfsim" else deployment.get("ru", deployment["platform"]),
+        "radio_unit": "rfsim"
+        if deployment["platform"] == "rfsim"
+        else deployment.get("ru", deployment["platform"]),
         "reservation_mode": str(reservation.get("mode", "")),
         "host_preparation": host_preparation,
         "pos_image": (
-            str(reservation.get("image", ""))
-            if host_preparation == "fresh"
-            else None
+            str(reservation.get("image", "")) if host_preparation == "fresh" else None
         ),
         "ansible_vars": copy.deepcopy(deployment.get("ansible_vars", {})),
         "host_vars": copy.deepcopy(deployment.get("host_vars", {})),
@@ -363,7 +380,9 @@ def build_manifest(
         "plmn": copy.deepcopy(network_profile["plmn"]),
         "slices": copy.deepcopy(network_profile.get("slices", [])),
         "ues": copy.deepcopy(ue_map),
-        "topology": copy.deepcopy(topology or {"namespace": str(deployment["core"]).lower()}),
+        "topology": copy.deepcopy(
+            topology or {"namespace": str(deployment["core"]).lower()}
+        ),
     }
     return {
         "schema_version": SCHEMA_VERSION,
@@ -374,11 +393,15 @@ def build_manifest(
     }
 
 
-def invalidate(active_path: str | Path, endpoint_path: str | Path | None = None) -> None:
+def invalidate(
+    active_path: str | Path, endpoint_path: str | Path | None = None
+) -> None:
     value = {
         "schema_version": SCHEMA_VERSION,
         "status": "invalidated",
-        "invalidated_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        "invalidated_at": __import__("datetime")
+        .datetime.now(__import__("datetime").timezone.utc)
+        .isoformat(),
     }
     _atomic_text(Path(active_path), json.dumps(value, indent=2, sort_keys=True) + "\n")
     if endpoint_path is not None:

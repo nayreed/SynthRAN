@@ -26,8 +26,7 @@ class ArchiveError(RuntimeError):
 
 def _canonical(value: Any) -> bytes:
     return (
-        json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
-        + "\n"
+        json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
     ).encode("utf-8")
 
 
@@ -60,7 +59,9 @@ def _mc_binary() -> str:
     )
 
 
-def _run(command: list[str], *, input_bytes: bytes | None = None) -> subprocess.CompletedProcess:
+def _run(
+    command: list[str], *, input_bytes: bytes | None = None
+) -> subprocess.CompletedProcess:
     return subprocess.run(
         command,
         input=input_bytes,
@@ -141,7 +142,9 @@ def _destination(settings: dict[str, Any], collection_id: str, suffix: str) -> s
     return f"{alias}/{bucket}/{prefix}/{collection_id}/{suffix}"
 
 
-def _status(path: Path, *, state: str, destination: str, error: str | None = None) -> None:
+def _status(
+    path: Path, *, state: str, destination: str, error: str | None = None
+) -> None:
     value = {
         "schema_version": 1,
         "archive_status": state,

@@ -1,4 +1,5 @@
 """Private MQTT credentials kept outside shareable result artifacts."""
+
 from __future__ import annotations
 
 import base64
@@ -42,7 +43,10 @@ def _validate_existing(output: Path) -> Path:
     value = yaml.safe_load(output.read_text(encoding="utf-8"))
     if not isinstance(value, dict) or not _REQUIRED_FIELDS.issubset(value):
         raise ValueError(f"existing MQTT secrets are incomplete: {output}")
-    if any(not isinstance(value[field], str) or not value[field] for field in _REQUIRED_FIELDS):
+    if any(
+        not isinstance(value[field], str) or not value[field]
+        for field in _REQUIRED_FIELDS
+    ):
         raise ValueError(f"existing MQTT secrets contain invalid values: {output}")
     output.chmod(0o600)
     return output

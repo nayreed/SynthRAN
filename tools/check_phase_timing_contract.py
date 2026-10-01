@@ -74,7 +74,10 @@ def behavioral_contract() -> None:
             worker.start()
         for worker in workers:
             worker.join(timeout=10)
-        require(not any(worker.is_alive() for worker in workers), "timing writer thread did not terminate")
+        require(
+            not any(worker.is_alive() for worker in workers),
+            "timing writer thread did not terminate",
+        )
         require(not failures, f"concurrent timing write failed: {failures}")
 
         phase_timing.start(run_dir, "stack_deployment")
@@ -90,7 +93,9 @@ def behavioral_contract() -> None:
             "close-open lost failed status",
         )
 
-        artifact = json.loads((run_dir / phase_timing.ARTIFACT).read_text(encoding="utf-8"))
+        artifact = json.loads(
+            (run_dir / phase_timing.ARTIFACT).read_text(encoding="utf-8")
+        )
         require(artifact["schema"] == phase_timing.SCHEMA, "timing schema changed")
         records = artifact["records"]
         require(len(records) == 8, f"unexpected timing record count: {len(records)}")
@@ -100,7 +105,9 @@ def behavioral_contract() -> None:
         )
         for record in records:
             require("started_at" in record, f"record lost start timestamp: {record}")
-            require("completed_at" in record, f"record lost completion timestamp: {record}")
+            require(
+                "completed_at" in record, f"record lost completion timestamp: {record}"
+            )
             require(
                 isinstance(record.get("elapsed_seconds"), (int, float))
                 and record["elapsed_seconds"] >= 0,

@@ -32,7 +32,9 @@ def _write_object(path: str | Path, value: dict[str, Any]) -> Path:
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary = destination.with_name(destination.name + ".tmp")
-    temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.write_text(
+        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     temporary.replace(destination)
     return destination
 
@@ -141,7 +143,11 @@ def build_reader_path_plan(
         seen_sessions[identity] = encoded
         validate_path(row)
         port = row["destination"]["port"]
-        if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
+        if (
+            isinstance(port, bool)
+            or not isinstance(port, int)
+            or not 1 <= port <= 65535
+        ):
             raise ValueError("invalid service port")
         if row["destination"]["protocol"] != "tcp":
             raise ValueError("MQTT path requires TCP")
@@ -210,7 +216,11 @@ def main(argv: list[str] | None = None) -> None:
             service_output_path=args.service_output,
             plan_output_path=args.plan_output,
         )
-        print(json.dumps({"path_plan_hash": plan["path_plan_hash"], "paths": len(plan["paths"])}))
+        print(
+            json.dumps(
+                {"path_plan_hash": plan["path_plan_hash"], "paths": len(plan["paths"])}
+            )
+        )
 
 
 if __name__ == "__main__":

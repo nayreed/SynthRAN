@@ -138,7 +138,9 @@ def check_resolved_mapping() -> None:
 def load_probe_module():
     path = ROOT / "deployment/scripts/probe_software_ues.py"
     spec = importlib.util.spec_from_file_location("probe_software_ues", path)
-    require(spec is not None and spec.loader is not None, "cannot load software UE probe")
+    require(
+        spec is not None and spec.loader is not None, "cannot load software UE probe"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -194,10 +196,14 @@ def check_single_device_probe() -> None:
         discovered,
         device="uesim02",
     )
-    require(len(binding) == 1, "single-device readiness probe did not stay single-device")
+    require(
+        len(binding) == 1, "single-device readiness probe did not stay single-device"
+    )
     require(binding[0]["device"] == "uesim02", "single-device probe selected wrong UE")
     require(binding[0]["dnn"] == "internet", "uesim02 readiness used positional DNN")
-    require(binding[0]["address"] == "12.1.1.12", "uesim02 readiness used wrong slice CIDR")
+    require(
+        binding[0]["address"] == "12.1.1.12", "uesim02 readiness used wrong slice CIDR"
+    )
 
     all_bindings = probe.resolve_bindings(manifest, discovered)
     require(
@@ -272,7 +278,10 @@ def check_ansible_contract() -> None:
         "synthran_oai_rfsim_prach_fix_revision",
         "gnb_rendered",
     ):
-        require(marker in chart, f"RFSIM chart authority/runtime contract lost marker: {marker}")
+        require(
+            marker in chart,
+            f"RFSIM chart authority/runtime contract lost marker: {marker}",
+        )
 
     for marker in (
         ".nfimage.repository = strenv(SYNTHRAN_RFSIM_UE_REPOSITORY)",
@@ -288,7 +297,9 @@ def check_ansible_contract() -> None:
         "synthran_oai_rfsim_rendered.sst",
         "synthran_oai_rfsim_rendered.sd",
     ):
-        require(marker in chart_one, f"RFSIM chart readback contract lost marker: {marker}")
+        require(
+            marker in chart_one, f"RFSIM chart readback contract lost marker: {marker}"
+        )
 
     require(
         "range(1, ue_count + 1)" not in ran_main,
@@ -327,10 +338,13 @@ def check_ansible_contract() -> None:
         "synthran_oai_rfsim_ue_index_digest",
         "'@sha256:'",
     ):
-        require(marker in ran_main, f"live RFSIM runtime attestation lost marker: {marker}")
+        require(
+            marker in ran_main, f"live RFSIM runtime attestation lost marker: {marker}"
+        )
 
     require(
-        "synthran_oai_rfsim_" not in text("deployment/roles/5g/oai/setup/tasks/r2lab_n320.yml"),
+        "synthran_oai_rfsim_"
+        not in text("deployment/roles/5g/oai/setup/tasks/r2lab_n320.yml"),
         "RFSIM runtime override leaked into the physical N320 setup contract",
     )
 
@@ -346,13 +360,18 @@ def check_ansible_contract() -> None:
         "resolve_user_plane_targets(c, profile, ue_map, topology)",
         "manifest = build_manifest(c, profile, ue_map, topology)",
     ):
-        require(marker in inventory, f"inventory no longer seals topology-owned probe identity: {marker}")
+        require(
+            marker in inventory,
+            f"inventory no longer seals topology-owned probe identity: {marker}",
+        )
     for marker in (
         "kind: oai-upf-tun0",
         "session_index: 0",
         "interface: tun0",
     ):
-        require(marker in topology, f"OAI topology lost shared UPF probe marker: {marker}")
+        require(
+            marker in topology, f"OAI topology lost shared UPF probe marker: {marker}"
+        )
     for marker in (
         '"kind": "oai-upf-tun0"',
         '"interface": interface',
@@ -368,7 +387,10 @@ def check_ansible_contract() -> None:
         '"target_interface": target_interface',
         '"target_runtime": target_runtime',
     ):
-        require(marker in probe, f"software UE probe lost endpoint identity marker: {marker}")
+        require(
+            marker in probe,
+            f"software UE probe lost endpoint identity marker: {marker}",
+        )
     for marker in (
         "synthran_r2lab_user_plane_kind",
         "synthran_r2lab_user_plane_interface",
@@ -376,7 +398,9 @@ def check_ansible_contract() -> None:
         "'target_kind': synthran_r2lab_user_plane_kind",
         "'target_interface': synthran_r2lab_user_plane_interface",
     ):
-        require(marker in r2lab, f"R2Lab evidence lost endpoint identity marker: {marker}")
+        require(
+            marker in r2lab, f"R2Lab evidence lost endpoint identity marker: {marker}"
+        )
 
 
 def main() -> int:

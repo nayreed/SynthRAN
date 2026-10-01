@@ -40,7 +40,9 @@ def write(
     capacitor_dir = evidence_dir / "capacitor"
     capacitor_dir.mkdir(parents=True, exist_ok=True)
     names = result["node_names"]
-    behaviors = result["bs_behaviors"] if "bs_behaviors" in result else [result["bs_behavior"]]
+    behaviors = (
+        result["bs_behaviors"] if "bs_behaviors" in result else [result["bs_behavior"]]
+    )
     rx = []
     bs_tx = []
     for behavior in behaviors:

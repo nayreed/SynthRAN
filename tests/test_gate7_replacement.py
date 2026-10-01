@@ -16,7 +16,9 @@ from test_ambient_iot import scenario
 
 
 class Gate7ReplacementTests(unittest.TestCase):
-    def test_model_cli_produces_reader_attributed_bundle_without_gateway_authority(self):
+    def test_model_cli_produces_reader_attributed_bundle_without_gateway_authority(
+        self,
+    ):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             config = root / "scenario.yml"
@@ -42,14 +44,16 @@ class Gate7ReplacementTests(unittest.TestCase):
             manifest = validate_bundle(output)
             events = [
                 json.loads(line)
-                for line in (output / "events.jsonl").read_text(encoding="utf-8").splitlines()
+                for line in (output / "events.jsonl")
+                .read_text(encoding="utf-8")
+                .splitlines()
                 if line
             ]
             observations = [
                 json.loads(line)
-                for line in (
-                    output / "ambient_iot" / "decoded-observations.jsonl"
-                ).read_text(encoding="utf-8").splitlines()
+                for line in (output / "ambient_iot" / "decoded-observations.jsonl")
+                .read_text(encoding="utf-8")
+                .splitlines()
                 if line
             ]
 
@@ -72,12 +76,8 @@ class Gate7ReplacementTests(unittest.TestCase):
                     for event in events
                 )
             )
-            self.assertTrue(
-                all(row["reader_id"] == "reader-0" for row in observations)
-            )
-            self.assertTrue(
-                all("gateway" not in row for row in observations)
-            )
+            self.assertTrue(all(row["reader_id"] == "reader-0" for row in observations))
+            self.assertTrue(all("gateway" not in row for row in observations))
 
 
 if __name__ == "__main__":

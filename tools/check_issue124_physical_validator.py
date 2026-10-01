@@ -19,7 +19,9 @@ class CheckError(RuntimeError):
 
 def write_json(path: Path, value: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
 
 def require(condition: bool, message: str) -> None:
@@ -28,7 +30,9 @@ def require(condition: bool, message: str) -> None:
 
 
 def load_validator():
-    spec = importlib.util.spec_from_file_location("issue124_physical_validator", VALIDATOR)
+    spec = importlib.util.spec_from_file_location(
+        "issue124_physical_validator", VALIDATOR
+    )
     if spec is None or spec.loader is None:
         raise CheckError("cannot load physical validation module")
     module = importlib.util.module_from_spec(spec)
@@ -114,8 +118,12 @@ def build_negative(path: Path, revision: str) -> None:
             },
         },
     )
-    write_json(path / "sop-preflight-sopnode-f2.json", preflight("sopnode-f2", kubelet_rc=3))
-    write_json(path / "sop-preflight-sopnode-f3.json", preflight("sopnode-f3", kubelet_rc=3))
+    write_json(
+        path / "sop-preflight-sopnode-f2.json", preflight("sopnode-f2", kubelet_rc=3)
+    )
+    write_json(
+        path / "sop-preflight-sopnode-f3.json", preflight("sopnode-f3", kubelet_rc=3)
+    )
     write_json(
         path / "phase-timings.json",
         timing(success_phase("reservation")),
@@ -127,7 +135,6 @@ def build_negative(path: Path, revision: str) -> None:
         encoding="utf-8",
     )
     write_json(path / "deployment-fingerprint.json", {"status": "failed"})
-
 
 
 def build_reachability_negative(path: Path, revision: str) -> None:
@@ -286,8 +293,14 @@ def main() -> int:
             revision,
             ["qhat01", "qhat03"],
         )
-        require(neg["physical_mutation_started"] is False, "negative proof lost no-mutation result")
-        require(pos["accepted_testbed"] is True, "positive proof lost accepted-testbed result")
+        require(
+            neg["physical_mutation_started"] is False,
+            "negative proof lost no-mutation result",
+        )
+        require(
+            pos["accepted_testbed"] is True,
+            "positive proof lost accepted-testbed result",
+        )
 
         (negative / "ansible.log").write_text(
             (negative / "ansible.log").read_text(encoding="utf-8")
@@ -300,7 +313,9 @@ def main() -> int:
         )
 
         build_negative(negative, revision)
-        timings = json.loads((positive / "phase-timings.json").read_text(encoding="utf-8"))
+        timings = json.loads(
+            (positive / "phase-timings.json").read_text(encoding="utf-8")
+        )
         timings["records"].append(success_phase("pos_reset"))
         write_json(positive / "phase-timings.json", timings)
         expect_failure(

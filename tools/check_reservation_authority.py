@@ -32,7 +32,12 @@ def done(argv, rc=0, out="", err=""):
 
 
 class Fake:
-    def __init__(self, handler: Callable[[list[str], str | None, int], subprocess.CompletedProcess[str]]):
+    def __init__(
+        self,
+        handler: Callable[
+            [list[str], str | None, int], subprocess.CompletedProcess[str]
+        ],
+    ):
         self.handler = handler
         self.calls: list[dict[str, Any]] = []
 
@@ -115,7 +120,10 @@ def policy_checks() -> dict[str, str]:
         "platform": "r2lab",
         "reservation": {"mode": "disabled", "host_preparation": "fresh"},
     }
-    expect_error(lambda: _normalize_reservation_policy(invalid), "fresh host preparation requires")
+    expect_error(
+        lambda: _normalize_reservation_policy(invalid),
+        "fresh host preparation requires",
+    )
     return {
         "legacy_canonicalization": "passed",
         "explicit_independent_policy": "passed",
@@ -152,7 +160,9 @@ def provider_checks() -> dict[str, str]:
             {"mode": "require-existing", "project": "post5g-beta", "experiment": "ci"}
         )
         assert result["experiment_created"] is False
-        assert not any(c["argv"][:3] == ["slices", "experiment", "create"] for c in fake.calls)
+        assert not any(
+            c["argv"][:3] == ["slices", "experiment", "create"] for c in fake.calls
+        )
 
         prefixes = 0
 
@@ -193,7 +203,11 @@ def provider_checks() -> dict[str, str]:
         reservation.run = failed
         expect_error(
             lambda: reservation.provider_context(
-                {"mode": "require-existing", "project": "post5g-beta", "experiment": "ci"}
+                {
+                    "mode": "require-existing",
+                    "project": "post5g-beta",
+                    "experiment": "ci",
+                }
             ),
             "provider unavailable",
         )
@@ -276,8 +290,7 @@ def pos_checks() -> dict[str, str]:
         )
         assert record["status"] == "reused"
         assert not any(
-            call["argv"][:3] == ["pos", "calendar", "create"]
-            for call in reuse.calls
+            call["argv"][:3] == ["pos", "calendar", "create"] for call in reuse.calls
         )
 
         near_expiry = {
@@ -328,7 +341,9 @@ def pos_checks() -> dict[str, str]:
             ),
             "sopnode-f3 is busy",
         )
-        assert sum(c["argv"][:3] == ["pos", "calendar", "create"] for c in fake.calls) == 1
+        assert (
+            sum(c["argv"][:3] == ["pos", "calendar", "create"] for c in fake.calls) == 1
+        )
 
         def ambiguous(argv, _stdin, _n):
             if argv == ["pos", "calendar", "list", "--json"]:
@@ -361,6 +376,7 @@ def pos_checks() -> dict[str, str]:
 def allocation_probe_output_checks() -> dict[str, str]:
     original = reservation.run
     try:
+
         def already_allocated(argv, _stdin, _n):
             if argv[:3] == ["pos", "allocations", "allocate"]:
                 return done(
@@ -410,13 +426,18 @@ def preparation_checks() -> dict[str, str]:
     os.environ["SYNTHRAN_POS_READY_INTERVAL_SECONDS"] = "0"
     node = "sopnode-f3"
     try:
+
         def success(argv, _stdin, _n):
-            if argv[:3] in (
-                ["pos", "allocations", "allocate"],
-                ["pos", "nodes", "image"],
-                ["pos", "nodes", "bootparameter"],
-                ["pos", "nodes", "reset"],
-            ) or argv[0] == "ssh":
+            if (
+                argv[:3]
+                in (
+                    ["pos", "allocations", "allocate"],
+                    ["pos", "nodes", "image"],
+                    ["pos", "nodes", "bootparameter"],
+                    ["pos", "nodes", "reset"],
+                )
+                or argv[0] == "ssh"
+            ):
                 return done(argv)
             raise CheckError(f"unexpected preparation command {argv}")
 
@@ -444,14 +465,22 @@ def preparation_checks() -> dict[str, str]:
             nonlocal allocations
             if argv[:3] == ["pos", "allocations", "allocate"]:
                 allocations += 1
-                return done(argv, rc=1, out="already allocated") if allocations == 1 else done(argv)
+                return (
+                    done(argv, rc=1, out="already allocated")
+                    if allocations == 1
+                    else done(argv)
+                )
             if argv[:4] == ["pos", "allocations", "free", "-k"]:
                 return done(argv)
-            if argv[:3] in (
-                ["pos", "nodes", "image"],
-                ["pos", "nodes", "bootparameter"],
-                ["pos", "nodes", "reset"],
-            ) or argv[0] == "ssh":
+            if (
+                argv[:3]
+                in (
+                    ["pos", "nodes", "image"],
+                    ["pos", "nodes", "bootparameter"],
+                    ["pos", "nodes", "reset"],
+                )
+                or argv[0] == "ssh"
+            ):
                 return done(argv)
             raise CheckError(f"unexpected conflict command {argv}")
 
@@ -462,9 +491,19 @@ def preparation_checks() -> dict[str, str]:
             selected=[node],
             calendar={"status": "required-existing"},
         )
-        assert sum(c["argv"][:4] == ["pos", "allocations", "free", "-k"] for c in fake.calls) == 1
+        assert (
+            sum(
+                c["argv"][:4] == ["pos", "allocations", "free", "-k"]
+                for c in fake.calls
+            )
+            == 1
+        )
 
-        preserve = Fake(lambda argv, _stdin, _n: (_ for _ in ()).throw(CheckError(f"preserve mutated {argv}")))
+        preserve = Fake(
+            lambda argv, _stdin, _n: (_ for _ in ()).throw(
+                CheckError(f"preserve mutated {argv}")
+            )
+        )
         reservation.run = preserve
         result = reservation.prepare_hosts(
             {"host_preparation": "preserve", "image": "configured-image"},
@@ -498,7 +537,6 @@ def preparation_checks() -> dict[str, str]:
             os.environ["SYNTHRAN_POS_READY_INTERVAL_SECONDS"] = old_interval
 
 
-
 def allocation_reuse_checks() -> dict[str, str]:
     original = reservation.run
     original_state = reservation.STATE_PATH
@@ -524,6 +562,7 @@ def allocation_reuse_checks() -> dict[str, str]:
     }
     reservation._write_json(reservation.STATE_PATH, authority)
     try:
+
         def matching(argv, _stdin, _n):
             if argv[:3] == ["pos", "allocations", "allocate"]:
                 assert argv[3:5] == ["--result-folder", "synthran-ci-token"]
@@ -536,11 +575,15 @@ def allocation_reuse_checks() -> dict[str, str]:
                     argv,
                     out=json.dumps({"result_folder": "synthran-ci-token"}),
                 )
-            if argv[:3] in (
-                ["pos", "nodes", "image"],
-                ["pos", "nodes", "bootparameter"],
-                ["pos", "nodes", "reset"],
-            ) or argv[0] == "ssh":
+            if (
+                argv[:3]
+                in (
+                    ["pos", "nodes", "image"],
+                    ["pos", "nodes", "bootparameter"],
+                    ["pos", "nodes", "reset"],
+                )
+                or argv[0] == "ssh"
+            ):
                 return done(argv)
             raise CheckError(f"unexpected managed-reuse command {argv}")
 
@@ -592,11 +635,15 @@ def allocation_reuse_checks() -> dict[str, str]:
                     argv,
                     out=json.dumps({"result_folder": "synthran-ci-token"}),
                 )
-            if argv[:3] in (
-                ["pos", "nodes", "image"],
-                ["pos", "nodes", "bootparameter"],
-                ["pos", "nodes", "reset"],
-            ) or argv[0] == "ssh":
+            if (
+                argv[:3]
+                in (
+                    ["pos", "nodes", "image"],
+                    ["pos", "nodes", "bootparameter"],
+                    ["pos", "nodes", "reset"],
+                )
+                or argv[0] == "ssh"
+            ):
                 return done(argv)
             raise CheckError(f"unexpected mismatched-allocation command {argv}")
 
@@ -618,10 +665,13 @@ def allocation_reuse_checks() -> dict[str, str]:
         record = result["nodes"][node]
         assert record["allocation"] == "reclaimed"
         assert record["allocation_id"] == "alloc-new"
-        assert sum(
-            call["argv"][:4] == ["pos", "allocations", "free", "-k"]
-            for call in stale.calls
-        ) == 1
+        assert (
+            sum(
+                call["argv"][:4] == ["pos", "allocations", "free", "-k"]
+                for call in stale.calls
+            )
+            == 1
+        )
         assert stale_authority["allocations"][node]["id"] == "alloc-new"
 
         # Direct callers have no retained calendar identity and must therefore
@@ -637,11 +687,15 @@ def allocation_reuse_checks() -> dict[str, str]:
                 return done(argv)
             if argv[:4] == ["pos", "allocations", "free", "-k"]:
                 return done(argv)
-            if argv[:3] in (
-                ["pos", "nodes", "image"],
-                ["pos", "nodes", "bootparameter"],
-                ["pos", "nodes", "reset"],
-            ) or argv[0] == "ssh":
+            if (
+                argv[:3]
+                in (
+                    ["pos", "nodes", "image"],
+                    ["pos", "nodes", "bootparameter"],
+                    ["pos", "nodes", "reset"],
+                )
+                or argv[0] == "ssh"
+            ):
                 return done(argv)
             if argv[:3] == ["pos", "allocations", "show"]:
                 raise CheckError("direct caller attempted managed allocation reuse")
@@ -655,10 +709,13 @@ def allocation_reuse_checks() -> dict[str, str]:
             calendar={"status": "required-existing"},
         )
         assert direct_result["nodes"][node]["allocation"] == "reclaimed"
-        assert sum(
-            call["argv"][:4] == ["pos", "allocations", "free", "-k"]
-            for call in direct_fake.calls
-        ) == 1
+        assert (
+            sum(
+                call["argv"][:4] == ["pos", "allocations", "free", "-k"]
+                for call in direct_fake.calls
+            )
+            == 1
+        )
 
         return {
             "provider_identity_reuse": "passed",
@@ -735,15 +792,24 @@ def load_r2lab():
 
 def r2_args(tmp: Path, mode: str) -> list[str]:
     return [
-        "--host", "faraday.inria.fr",
-        "--username", "ci-slice",
-        "--known-hosts", str(tmp / "known_hosts"),
-        "--email", "ci@example.invalid",
-        "--start", "2026-09-16T00:00",
-        "--end", "2026-09-16T02:00",
-        "--output", str(tmp / f"{mode}.json"),
-        "--log", str(tmp / f"{mode}.log"),
-        "--mode", mode,
+        "--host",
+        "faraday.inria.fr",
+        "--username",
+        "ci-slice",
+        "--known-hosts",
+        str(tmp / "known_hosts"),
+        "--email",
+        "ci@example.invalid",
+        "--start",
+        "2026-09-16T00:00",
+        "--end",
+        "2026-09-16T02:00",
+        "--output",
+        str(tmp / f"{mode}.json"),
+        "--log",
+        str(tmp / f"{mode}.log"),
+        "--mode",
+        mode,
     ]
 
 
@@ -753,7 +819,11 @@ def r2lab_checks() -> dict[str, str]:
 
     def payload(leases):
         return json.dumps(
-            {"requested_start_epoch": start, "requested_end_epoch": end, "leases": leases}
+            {
+                "requested_start_epoch": start,
+                "requested_end_epoch": end,
+                "leases": leases,
+            }
         )
 
     covering = {
@@ -770,10 +840,14 @@ def r2lab_checks() -> dict[str, str]:
 
         def existing(_args, argv, *, stdin=None):
             calls.append({"argv": list(argv), "stdin": stdin})
-            return done(argv) if argv == ["true"] else done(argv, out=payload([covering]))
+            return (
+                done(argv) if argv == ["true"] else done(argv, out=payload([covering]))
+            )
 
         module._remote = existing
-        module._read_password = lambda: (_ for _ in ()).throw(CheckError("password read"))
+        module._read_password = lambda: (_ for _ in ()).throw(
+            CheckError("password read")
+        )
         assert module.main(r2_args(tmp, "require-existing")) == 0
         record = json.loads((tmp / "require-existing.json").read_text())
         assert record["status"] == "reused"
@@ -813,7 +887,9 @@ def r2lab_checks() -> dict[str, str]:
 
         module._remote = denied
         module._read_password = lambda: "top-secret"
-        expect_error(lambda: module.main(r2_args(tmp, "book")), "booking denied by provider")
+        expect_error(
+            lambda: module.main(r2_args(tmp, "book")), "booking denied by provider"
+        )
         bookings = [c for c in calls if c["argv"] and module.BOOK_CODE in c["argv"]]
         assert len(bookings) == 1 and bookings[0]["stdin"] == "top-secret\n"
 
@@ -823,8 +899,13 @@ def r2lab_checks() -> dict[str, str]:
             return done(argv, out=payload([covering, covering | {"id": 12}]))
 
         module._remote = ambiguous
-        module._read_password = lambda: (_ for _ in ()).throw(CheckError("password read"))
-        expect_error(lambda: module.main(r2_args(tmp, "book")), "multiple owned R2Lab leases cover")
+        module._read_password = lambda: (_ for _ in ()).throw(
+            CheckError("password read")
+        )
+        expect_error(
+            lambda: module.main(r2_args(tmp, "book")),
+            "multiple owned R2Lab leases cover",
+        )
 
         touched = False
 
@@ -928,5 +1009,12 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (CheckError, reservation.ReservationError, AssertionError, OSError, ValueError, yaml.YAMLError) as exc:
+    except (
+        CheckError,
+        reservation.ReservationError,
+        AssertionError,
+        OSError,
+        ValueError,
+        yaml.YAMLError,
+    ) as exc:
         raise SystemExit(f"reservation-authority-check: {exc}") from exc

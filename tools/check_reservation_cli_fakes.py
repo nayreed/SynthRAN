@@ -20,7 +20,7 @@ class CheckError(RuntimeError):
     pass
 
 
-FAKE = r'''#!/usr/bin/env python3
+FAKE = r"""#!/usr/bin/env python3
 import datetime as dt
 import json
 import os
@@ -142,7 +142,7 @@ if name == "ssh":
 
 print(f"unexpected fake command: {name} {args}", file=sys.stderr)
 raise SystemExit(97)
-'''
+"""
 
 
 def write_state(path: Path, value: dict) -> None:
@@ -152,7 +152,11 @@ def write_state(path: Path, value: dict) -> None:
 def read_log(path: Path) -> list[dict]:
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    return [
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line
+    ]
 
 
 def make_fake_bin(root: Path) -> Path:
@@ -182,7 +186,9 @@ def environment(bindir: Path, state: Path, log: Path) -> dict[str, str]:
     return env
 
 
-def run(command: list[str], *, env: dict[str, str], stdin=None) -> subprocess.CompletedProcess[str]:
+def run(
+    command: list[str], *, env: dict[str, str], stdin=None
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         command,
         cwd=ROOT,
@@ -226,23 +232,36 @@ def sop_scenario(path: Path, *, provider: str, pos: str, preparation: str) -> No
     )
 
 
-def check_sop(root: Path, env: dict[str, str], state: Path, log: Path) -> dict[str, str]:
+def check_sop(
+    root: Path, env: dict[str, str], state: Path, log: Path
+) -> dict[str, str]:
     config = root / "fresh.yml"
     result_dir = root / "fresh-result"
     sop_scenario(config, provider="create", pos="create", preparation="fresh")
     write_state(state, {"prefix_fail_first": True})
     log.write_text("", encoding="utf-8")
     result = run(
-        [sys.executable, "deployment/scripts/reserve_sop.py", str(config), str(result_dir)],
+        [
+            sys.executable,
+            "deployment/scripts/reserve_sop.py",
+            str(config),
+            str(result_dir),
+        ],
         env=env,
     )
     if result.returncode:
-        raise CheckError(f"fresh fake-CLI path failed:\n{result.stdout}\n{result.stderr}")
+        raise CheckError(
+            f"fresh fake-CLI path failed:\n{result.stdout}\n{result.stderr}"
+        )
     calls = read_log(log)
     names = [entry["command"] for entry in calls]
     if names[:6] != ["slices", "slices", "slices", "post5g", "post5g", "pos"]:
         raise CheckError(f"provider/POS ordering changed: {names}")
-    create = next(entry for entry in calls if entry["command"] == "pos" and entry["argv"][:2] == ["calendar", "create"])
+    create = next(
+        entry
+        for entry in calls
+        if entry["command"] == "pos" and entry["argv"][:2] == ["calendar", "create"]
+    )
     selected = [value for value in create["argv"] if value.startswith("sopnode-")]
     if selected != ["sopnode-f2", "sopnode-f3"]:
         raise CheckError(f"fake-CLI path remapped resources: {selected}")
@@ -263,7 +282,9 @@ def check_sop(root: Path, env: dict[str, str], state: Path, log: Path) -> dict[s
         )
     ]
     if len(allocation_indices) != 2 or not mutation_indices:
-        raise CheckError(f"fresh authority/preparation calls are incomplete: {pos_calls}")
+        raise CheckError(
+            f"fresh authority/preparation calls are incomplete: {pos_calls}"
+        )
     if max(allocation_indices) >= min(mutation_indices):
         raise CheckError(
             "fresh per-node preparation started before all allocation probes completed"
@@ -280,14 +301,21 @@ def check_sop(root: Path, env: dict[str, str], state: Path, log: Path) -> dict[s
             elif argv[:2] == ["nodes", "reset"] and argv[-1] == node:
                 phases.append("reset")
         if phases != ["image", "bootparameter", "reset"]:
-            raise CheckError(f"fresh per-node phase ordering changed for {node}: {phases}")
+            raise CheckError(
+                f"fresh per-node phase ordering changed for {node}: {phases}"
+            )
     if any(entry["stdin"] for entry in calls):
         raise CheckError("SOP/provider authority read or forwarded stdin despite EOF")
     evidence = json.loads((result_dir / "reservation-authority.json").read_text())
-    if evidence["pos_calendar"]["id"] != "42" or evidence["selected_resources"] != ["sopnode-f2", "sopnode-f3"]:
+    if evidence["pos_calendar"]["id"] != "42" or evidence["selected_resources"] != [
+        "sopnode-f2",
+        "sopnode-f3",
+    ]:
         raise CheckError("fresh fake-CLI evidence lost exact provider identity")
     if evidence.get("host_preparation", {}).get("parallel_preparation") is not True:
-        raise CheckError("fresh fake-CLI evidence did not record multi-node parallel preparation")
+        raise CheckError(
+            "fresh fake-CLI evidence did not record multi-node parallel preparation"
+        )
     for node in selected:
         if evidence["host_preparation"]["nodes"][node].get("status") != "ready":
             raise CheckError(f"fresh fake-CLI evidence lost ready state for {node}")
@@ -295,13 +323,25 @@ def check_sop(root: Path, env: dict[str, str], state: Path, log: Path) -> dict[s
     before = len(read_log(log))
     config = root / "existing.yml"
     result_dir = root / "existing-result"
-    sop_scenario(config, provider="require-existing", pos="require-existing", preparation="preserve")
+    sop_scenario(
+        config,
+        provider="require-existing",
+        pos="require-existing",
+        preparation="preserve",
+    )
     result = run(
-        [sys.executable, "deployment/scripts/reserve_sop.py", str(config), str(result_dir)],
+        [
+            sys.executable,
+            "deployment/scripts/reserve_sop.py",
+            str(config),
+            str(result_dir),
+        ],
         env=env,
     )
     if result.returncode:
-        raise CheckError(f"require-existing fake-CLI path failed:\n{result.stdout}\n{result.stderr}")
+        raise CheckError(
+            f"require-existing fake-CLI path failed:\n{result.stdout}\n{result.stderr}"
+        )
     later = read_log(log)[before:]
     forbidden = [
         entry
@@ -325,13 +365,25 @@ def check_sop(root: Path, env: dict[str, str], state: Path, log: Path) -> dict[s
     before = len(read_log(log))
     config = root / "bootstrap.yml"
     result_dir = root / "bootstrap-result"
-    sop_scenario(config, provider="require-existing", pos="require-existing", preparation="bootstrap")
+    sop_scenario(
+        config,
+        provider="require-existing",
+        pos="require-existing",
+        preparation="bootstrap",
+    )
     result = run(
-        [sys.executable, "deployment/scripts/reserve_sop.py", str(config), str(result_dir)],
+        [
+            sys.executable,
+            "deployment/scripts/reserve_sop.py",
+            str(config),
+            str(result_dir),
+        ],
         env=env,
     )
     if result.returncode:
-        raise CheckError(f"require-existing/bootstrap fake-CLI path failed:\n{result.stdout}\n{result.stderr}")
+        raise CheckError(
+            f"require-existing/bootstrap fake-CLI path failed:\n{result.stdout}\n{result.stderr}"
+        )
     later = read_log(log)[before:]
     forbidden = [
         entry
@@ -348,10 +400,16 @@ def check_sop(root: Path, env: dict[str, str], state: Path, log: Path) -> dict[s
         )
     ]
     if forbidden or any(entry["command"] == "ssh" for entry in later):
-        raise CheckError(f"require-existing/bootstrap reservation layer mutated hosts: {forbidden}")
-    bootstrap_evidence = json.loads((result_dir / "reservation-authority.json").read_text())
+        raise CheckError(
+            f"require-existing/bootstrap reservation layer mutated hosts: {forbidden}"
+        )
+    bootstrap_evidence = json.loads(
+        (result_dir / "reservation-authority.json").read_text()
+    )
     if bootstrap_evidence["policies"]["host_preparation"] != "bootstrap":
-        raise CheckError("bootstrap fake-CLI evidence lost canonical preparation policy")
+        raise CheckError(
+            "bootstrap fake-CLI evidence lost canonical preparation policy"
+        )
     if bootstrap_evidence["host_preparation"]["mode"] != "bootstrap":
         raise CheckError("bootstrap fake-CLI result lost in-place preparation mode")
 
@@ -367,19 +425,30 @@ def r2_command(root: Path, mode: str) -> list[str]:
     return [
         sys.executable,
         "deployment/scripts/reserve_r2lab.py",
-        "--host", "faraday.inria.fr",
-        "--username", "ci-slice",
-        "--known-hosts", str(root / "known_hosts"),
-        "--email", "ci@example.invalid",
-        "--start", "2026-09-16T00:00",
-        "--end", "2026-09-16T02:00",
-        "--output", str(root / f"r2-{mode}.json"),
-        "--log", str(root / f"r2-{mode}.log"),
-        "--mode", mode,
+        "--host",
+        "faraday.inria.fr",
+        "--username",
+        "ci-slice",
+        "--known-hosts",
+        str(root / "known_hosts"),
+        "--email",
+        "ci@example.invalid",
+        "--start",
+        "2026-09-16T00:00",
+        "--end",
+        "2026-09-16T02:00",
+        "--output",
+        str(root / f"r2-{mode}.json"),
+        "--log",
+        str(root / f"r2-{mode}.log"),
+        "--mode",
+        mode,
     ]
 
 
-def check_r2lab(root: Path, env: dict[str, str], state: Path, log: Path) -> dict[str, str]:
+def check_r2lab(
+    root: Path, env: dict[str, str], state: Path, log: Path
+) -> dict[str, str]:
     covering = {
         "id": 10,
         "slice_name": "ci-slice",
@@ -401,7 +470,9 @@ def check_r2lab(root: Path, env: dict[str, str], state: Path, log: Path) -> dict
     log.write_text("", encoding="utf-8")
     result = run(r2_command(root, "book"), env=env, stdin="top-secret\n")
     if result.returncode == 0 or "booking denied by fake provider" not in result.stderr:
-        raise CheckError(f"R2Lab booking denial was not propagated: {result.stdout} {result.stderr}")
+        raise CheckError(
+            f"R2Lab booking denial was not propagated: {result.stdout} {result.stderr}"
+        )
     calls = read_log(log)
     password_calls = [entry for entry in calls if entry["stdin"] == "top-secret\n"]
     if len(password_calls) != 1:
@@ -412,7 +483,10 @@ def check_r2lab(root: Path, env: dict[str, str], state: Path, log: Path) -> dict
     write_state(state, {"r2_leases": [covering, covering | {"id": 11}]})
     log.write_text("", encoding="utf-8")
     result = run(r2_command(root, "book"), env=env)
-    if result.returncode == 0 or "multiple owned R2Lab leases cover" not in result.stderr:
+    if (
+        result.returncode == 0
+        or "multiple owned R2Lab leases cover" not in result.stderr
+    ):
         raise CheckError("R2Lab ambiguous coverage did not fail closed")
     if any(entry["stdin"] for entry in read_log(log)):
         raise CheckError("R2Lab ambiguous coverage consumed credentials")

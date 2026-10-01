@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate Sub 07 runtime-image, log, N2, and RFSIM ownership invariants."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,12 +10,22 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_MAIN = ROOT / "deployment/roles/5g/srsRAN/config/tasks/main.yml"
 DEPLOY_MAIN = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/main.yml"
-PREPARE_RFSIM_CHART = ROOT / "deployment/roles/5g/srsRAN/config/tasks/prepare_rfsim_chart.yml"
+PREPARE_RFSIM_CHART = (
+    ROOT / "deployment/roles/5g/srsRAN/config/tasks/prepare_rfsim_chart.yml"
+)
 LEGACY_DEPLOY_PATCH = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/patch_charts.yml"
-RFSIM_VERIFY = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_rfsim_ue_runtime.yml"
-RFSIM_HARDEN = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/harden_rfsim_ue_runtime.yml"
-RFSIM_CONFIGMAP = ROOT / "deployment/roles/5g/srsRAN/config/templates/srsue_configmap.yaml.j2"
-LEGACY_DEPLOY_CONFIGMAP = ROOT / "deployment/roles/5g/srsRAN/deploy/templates/srsue_configmap.yaml.j2"
+RFSIM_VERIFY = (
+    ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_rfsim_ue_runtime.yml"
+)
+RFSIM_HARDEN = (
+    ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/harden_rfsim_ue_runtime.yml"
+)
+RFSIM_CONFIGMAP = (
+    ROOT / "deployment/roles/5g/srsRAN/config/templates/srsue_configmap.yaml.j2"
+)
+LEGACY_DEPLOY_CONFIGMAP = (
+    ROOT / "deployment/roles/5g/srsRAN/deploy/templates/srsue_configmap.yaml.j2"
+)
 START_BROKER = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/start_broker.yml"
 VERIFY_LOGGING = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_logging.yml"
 HEALTH = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_ran_health.yml"
@@ -41,9 +52,18 @@ def named_task(tasks: list[dict], name: str) -> dict:
 
 
 def main() -> None:
-    require(not RFSIM_HARDEN.exists(), "duplicate deploy-stage RFSIM hardening owner returned")
-    require(not LEGACY_DEPLOY_PATCH.exists(), "deploy-stage RFSIM chart mutation owner returned")
-    require(not LEGACY_DEPLOY_CONFIGMAP.exists(), "deploy-owned RFSIM chart template returned")
+    require(
+        not RFSIM_HARDEN.exists(),
+        "duplicate deploy-stage RFSIM hardening owner returned",
+    )
+    require(
+        not LEGACY_DEPLOY_PATCH.exists(),
+        "deploy-stage RFSIM chart mutation owner returned",
+    )
+    require(
+        not LEGACY_DEPLOY_CONFIGMAP.exists(),
+        "deploy-owned RFSIM chart template returned",
+    )
 
     config = text(CONFIG_MAIN)
     for needle in (
@@ -58,19 +78,35 @@ def main() -> None:
     ):
         require(needle in config, f"RFSIM/config ownership lost: {needle}")
     for forbidden in ("ue_indices:", "synthran_srsue_image_repository_override"):
-        require(forbidden not in config, f"obsolete RFSIM parallel state returned: {forbidden}")
+        require(
+            forbidden not in config,
+            f"obsolete RFSIM parallel state returned: {forbidden}",
+        )
 
     deploy = text(DEPLOY_MAIN)
     reference_marker = "synthran_srsran_reference_deploy_srsues"
     verify_marker = "verify_rfsim_ue_runtime.yml"
-    require(reference_marker in deploy, "reference-owned RFSIM UE lifecycle is no longer invoked")
-    require(verify_marker in deploy, "live RFSIM UE runtime verification is no longer invoked")
+    require(
+        reference_marker in deploy,
+        "reference-owned RFSIM UE lifecycle is no longer invoked",
+    )
+    require(
+        verify_marker in deploy,
+        "live RFSIM UE runtime verification is no longer invoked",
+    )
     require(
         deploy.index(reference_marker) < deploy.index(verify_marker),
         "RFSIM live verification must follow reference-owned UE deployment",
     )
-    for forbidden in ("patch_charts.yml", "harden_runtime.yml", "prepare_rfsim_chart.yml"):
-        require(forbidden not in deploy, f"deploy role regained chart mutation ownership: {forbidden}")
+    for forbidden in (
+        "patch_charts.yml",
+        "harden_runtime.yml",
+        "prepare_rfsim_chart.yml",
+    ):
+        require(
+            forbidden not in deploy,
+            f"deploy role regained chart mutation ownership: {forbidden}",
+        )
 
     prepared = text(PREPARE_RFSIM_CHART)
     require(
@@ -89,7 +125,10 @@ def main() -> None:
         "iputils-ping",
         "iperf3",
     ):
-        require(forbidden not in prepared, f"obsolete/buggy RFSIM chart code returned: {forbidden}")
+        require(
+            forbidden not in prepared,
+            f"obsolete/buggy RFSIM chart code returned: {forbidden}",
+        )
     require(
         prepared.count("LOG=/var/log/gnu_multi_ue.log") == 1,
         "GNU Radio startup must declare exactly one authoritative log path",
@@ -99,8 +138,14 @@ def main() -> None:
         in prepared,
         "GNU Radio broker must write through the script-owned log exactly once",
     )
-    require('tee "$LOG"' not in prepared, "GNU Radio script must not add a second log writer")
-    require("GNU Radio broker ready" in prepared, "RFSIM broker lost explicit readiness marker")
+    require(
+        'tee "$LOG"' not in prepared,
+        "GNU Radio script must not add a second log writer",
+    )
+    require(
+        "GNU Radio broker ready" in prepared,
+        "RFSIM broker lost explicit readiness marker",
+    )
 
     configmap = text(RFSIM_CONFIGMAP)
     for forbidden in (
@@ -109,11 +154,14 @@ def main() -> None:
         "14.1.0.0/16",
         "/proc/1/fd/1",
     ):
-        require(forbidden not in configmap, f"obsolete RFSIM UE behavior returned: {forbidden}")
+        require(
+            forbidden not in configmap,
+            f"obsolete RFSIM UE behavior returned: {forbidden}",
+        )
     for needle in (
         'CONSOLE_LOG="/var/log/ue${UE_NUMBER}.console.log"',
         '>> "$CONSOLE_LOG" 2>&1 &',
-        'filename = {log_file}',
+        "filename = {log_file}",
         '"[slicing]\\n"',
         '"nssai-sst = {sst}\\n"',
         'slicing += "nssai-sd = {}\\n".format(int(cfg["sd"]))',
@@ -143,7 +191,10 @@ def main() -> None:
         "srsran-rfsim-ue-runtime.json",
         "selected_ues",
     ):
-        require(needle in rfsim, f"RFSIM live-image/runtime evidence contract lost: {needle}")
+        require(
+            needle in rfsim,
+            f"RFSIM live-image/runtime evidence contract lost: {needle}",
+        )
     require(
         "synthran_srsue_live_digest == synthran_srsue_expected_digest" not in rfsim,
         "RFSIM verifier incorrectly equates an OCI index digest with a platform-manifest imageID",
@@ -162,7 +213,10 @@ def main() -> None:
         "PDU Session Establishment successful",
         "-c gnb-logs",
     ):
-        require(forbidden not in broker, f"buggy RFSIM startup/evidence code returned: {forbidden}")
+        require(
+            forbidden not in broker,
+            f"buggy RFSIM startup/evidence code returned: {forbidden}",
+        )
     for needle in (
         "[m]ulti_ue_scenario.py",
         "GNU Radio broker ready",
@@ -182,7 +236,9 @@ def main() -> None:
         broker_tasks, "Stop stale RFSIM UE and broker processes before a new baseline"
     )
     cleanup_command = cleanup.get("ansible.builtin.command", {})
-    cleanup_argv = cleanup_command.get("argv", []) if isinstance(cleanup_command, dict) else []
+    cleanup_argv = (
+        cleanup_command.get("argv", []) if isinstance(cleanup_command, dict) else []
+    )
     cleanup_script = "\n".join(str(value) for value in cleanup_argv)
     for needle in (
         "pkill -TERM -x srsue",
@@ -191,22 +247,34 @@ def main() -> None:
         "pkill -KILL -f '[m]ulti_ue_scenario.py'",
         "stale RFSIM UE or GNU Radio process survived targeted cleanup",
     ):
-        require(needle in cleanup_script, f"targeted stale-process cleanup lost: {needle}")
-    require("failed_when" not in cleanup, "stale RFSIM process cleanup must fail closed")
+        require(
+            needle in cleanup_script, f"targeted stale-process cleanup lost: {needle}"
+        )
     require(
-        cleanup_script.index("pkill -TERM -x srsue") < cleanup_script.index("pkill -KILL -x srsue"),
+        "failed_when" not in cleanup, "stale RFSIM process cleanup must fail closed"
+    )
+    require(
+        cleanup_script.index("pkill -TERM -x srsue")
+        < cleanup_script.index("pkill -KILL -x srsue"),
         "RFSIM cleanup must attempt graceful termination before targeted kill",
     )
 
-    broker_start = named_task(broker_tasks, "Start GNU Radio broker in tmux window 'gnu'")
-    require("failed_when" not in broker_start, "GNU Radio startup mutation must fail immediately")
+    broker_start = named_task(
+        broker_tasks, "Start GNU Radio broker in tmux window 'gnu'"
+    )
+    require(
+        "failed_when" not in broker_start,
+        "GNU Radio startup mutation must fail immediately",
+    )
     tunnel_wait = named_task(broker_tasks, "Wait for all configured UE tunnels")
     require(
         tunnel_wait.get("retries") == 60 and tunnel_wait.get("delay") == 2,
         "outer RFSIM tunnel wait must cover the 100-second in-pod startup window",
     )
     live_addresses = named_task(broker_tasks, "Read live UE tunnel addresses")
-    require("failed_when" not in live_addresses, "final live tunnel evidence must be strict")
+    require(
+        "failed_when" not in live_addresses, "final live tunnel evidence must be strict"
+    )
 
     logging = text(VERIFY_LOGGING)
     for needle in (
@@ -223,7 +291,8 @@ def main() -> None:
     ):
         require(needle in logging, f"live gNB/log ownership proof lost: {needle}")
     require(
-        "synthran_gnb_live_image_digest == synthran_gnb_expected_image_digest" not in logging,
+        "synthran_gnb_live_image_digest == synthran_gnb_expected_image_digest"
+        not in logging,
         "generic gNB verifier incorrectly equates an OCI index digest with a platform-manifest imageID",
     )
 
@@ -248,7 +317,8 @@ def main() -> None:
     ):
         require(needle in health, f"physical live-state evidence lost: {needle}")
     require(
-        "synthran_srsran_live_image_digest == synthran_srsran_expected_image_digest" not in health,
+        "synthran_srsran_live_image_digest == synthran_srsran_expected_image_digest"
+        not in health,
         "physical verifier incorrectly equates an OCI index digest with a platform-manifest imageID",
     )
     require(
@@ -265,7 +335,10 @@ def main() -> None:
         "Docker-Content-Digest",
         "_SUPPORTED_AUTH_HOSTS",
     ):
-        require(needle in resolver, f"public OCI resolver lost constrained behavior: {needle}")
+        require(
+            needle in resolver,
+            f"public OCI resolver lost constrained behavior: {needle}",
+        )
 
     render = text(RFSIM_RENDER)
     for needle in (
@@ -288,7 +361,8 @@ def main() -> None:
     defaults = yaml.safe_load(text(CHART_DEFAULTS))
     version = str(defaults.get("version", ""))
     require(
-        len(version) == 40 and all(character in "0123456789abcdef" for character in version.lower()),
+        len(version) == 40
+        and all(character in "0123456789abcdef" for character in version.lower()),
         "srsRAN downstream chart pin is no longer immutable",
     )
 

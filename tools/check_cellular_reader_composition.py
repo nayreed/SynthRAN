@@ -180,7 +180,9 @@ def main():
         allow_shared_ue=True,
     )
     assert shared["allow_shared_ue"] is True
-    assert {item["cellular"]["ue"]["device"] for item in shared["readers"]} == {"qhat01"}
+    assert {item["cellular"]["ue"]["device"] for item in shared["readers"]} == {
+        "qhat01"
+    }
 
     expect_failure(
         lambda: resolve_cellular_readers(

@@ -81,13 +81,17 @@ class FreshPreparationError(ReservationError):
     ) -> None:
         self.nodes = {name: dict(record) for name, record in nodes.items()}
         self.failures = dict(failures)
-        detail = "; ".join(f"{node}: {message}" for node, message in self.failures.items())
+        detail = "; ".join(
+            f"{node}: {message}" for node, message in self.failures.items()
+        )
         super().__init__("fresh host preparation failed: " + detail)
 
 
 def _output(result: subprocess.CompletedProcess[str]) -> str:
     return "\n".join(
-        part.strip() for part in (result.stdout or "", result.stderr or "") if part.strip()
+        part.strip()
+        for part in (result.stdout or "", result.stderr or "")
+        if part.strip()
     )
 
 
@@ -111,9 +115,13 @@ def run(
         options["input"] = stdin
     result = subprocess.run(list(argv), **options)
     if echo and result.stdout:
-        print(result.stdout, end="" if result.stdout.endswith("\n") else "\n", flush=True)
+        print(
+            result.stdout, end="" if result.stdout.endswith("\n") else "\n", flush=True
+        )
     if echo and result.stderr:
-        print(result.stderr, end="" if result.stderr.endswith("\n") else "\n", flush=True)
+        print(
+            result.stderr, end="" if result.stderr.endswith("\n") else "\n", flush=True
+        )
     if check and result.returncode:
         detail = _output(result) or f"exit status {result.returncode}"
         raise ReservationError(f"command failed: {' '.join(argv)}\n{detail}")
@@ -130,9 +138,13 @@ def run_visible(
 
     result = run(argv, check=check, stdin=stdin)
     if result.stdout:
-        print(result.stdout, end="" if result.stdout.endswith("\n") else "\n", flush=True)
+        print(
+            result.stdout, end="" if result.stdout.endswith("\n") else "\n", flush=True
+        )
     if result.stderr:
-        print(result.stderr, end="" if result.stderr.endswith("\n") else "\n", flush=True)
+        print(
+            result.stderr, end="" if result.stderr.endswith("\n") else "\n", flush=True
+        )
     return result
 
 
@@ -146,7 +158,9 @@ def stamp(value: str) -> dt.datetime:
 def _write_json(path: Path, value: Mapping[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.write_text(
+        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     os.replace(temporary, path)
 
 
@@ -161,7 +175,11 @@ def _safe_mapping(value: Any, label: str) -> dict[str, Any]:
 def _selected_nodes(deployment: Mapping[str, Any]) -> tuple[dict[str, str], list[str]]:
     roles = _safe_mapping(deployment.get("nodes"), "deployment.nodes")
     required = ("core", "ran", "broker")
-    missing = [role for role in required if not isinstance(roles.get(role), str) or not roles[role].strip()]
+    missing = [
+        role
+        for role in required
+        if not isinstance(roles.get(role), str) or not roles[role].strip()
+    ]
     if missing:
         raise ReservationError("deployment.nodes is missing: " + ", ".join(missing))
     selected = list(dict.fromkeys(str(roles[role]) for role in required))
@@ -205,12 +223,17 @@ def _provider_network(experiment: str, *, attempts: int) -> dict[str, str]:
                         if not isinstance(value.get(key), str) or not value[key].strip()
                     ]
                     if not missing:
-                        return {key: str(value[key]) for key in ("subnet", "lb", "expiration_time")}
+                        return {
+                            key: str(value[key])
+                            for key in ("subnet", "lb", "expiration_time")
+                        }
                     last_detail = "provider response was missing " + ", ".join(missing)
                 else:
                     last_detail = "provider response was not one JSON object"
         else:
-            last_detail = _output(result) or f"provider command exit={result.returncode}"
+            last_detail = (
+                _output(result) or f"provider command exit={result.returncode}"
+            )
         if attempt < attempts and interval > 0:
             time.sleep(interval)
     raise ReservationError(
@@ -230,17 +253,24 @@ def provider_context(provider: Mapping[str, Any]) -> dict[str, Any]:
     project = str(provider.get("project", ""))
     experiment = str(provider.get("experiment", ""))
     if _SAFE_CONTEXT.fullmatch(project) is None:
-        raise ReservationError("deployment.provider.project is required and contains unsafe characters")
+        raise ReservationError(
+            "deployment.provider.project is required and contains unsafe characters"
+        )
     if _SAFE_CONTEXT.fullmatch(experiment) is None:
-        raise ReservationError("deployment.provider.experiment is required and contains unsafe characters")
+        raise ReservationError(
+            "deployment.provider.experiment is required and contains unsafe characters"
+        )
     duration = str(provider.get("experiment_duration", "4h"))
     if re.fullmatch(r"[1-9][0-9]*(?:m|h)", duration) is None:
-        raise ReservationError("deployment.provider.experiment_duration must look like 30m or 4h")
+        raise ReservationError(
+            "deployment.provider.experiment_duration must look like 30m or 4h"
+        )
 
     selected = run(["slices", "project", "use", project], check=False)
     if selected.returncode:
         raise ReservationError(
-            "SLICES project selection failed: " + (_output(selected) or f"project={project}")
+            "SLICES project selection failed: "
+            + (_output(selected) or f"project={project}")
         )
 
     shown = run(["slices", "experiment", "show", experiment], check=False)
@@ -263,7 +293,9 @@ def provider_context(provider: Mapping[str, Any]) -> dict[str, Any]:
         created = True
 
     attempts = (
-        PROVIDER_PREFIX_ATTEMPTS_AFTER_CREATE if created else PROVIDER_PREFIX_ATTEMPTS_EXISTING
+        PROVIDER_PREFIX_ATTEMPTS_AFTER_CREATE
+        if created
+        else PROVIDER_PREFIX_ATTEMPTS_EXISTING
     )
     network = _provider_network(experiment, attempts=attempts)
     return {
@@ -321,9 +353,7 @@ def _covering_exact_events(
     end: dt.datetime,
 ) -> list[dict[str, Any]]:
     matches: list[dict[str, Any]] = []
-    for raw in _active_exact_events(
-        events, owner=owner, selected=selected, now=now
-    ):
+    for raw in _active_exact_events(events, owner=owner, selected=selected, now=now):
         try:
             stop = stamp(str(raw["end_date"]))
         except (KeyError, TypeError, ValueError):
@@ -359,7 +389,9 @@ def acquire_calendar(
         )
     duration = reservation.get("duration_minutes", 120)
     if not isinstance(duration, int) or duration < 1:
-        raise ReservationError("deployment.reservation.duration_minutes must be a positive integer")
+        raise ReservationError(
+            "deployment.reservation.duration_minutes must be a positive integer"
+        )
     if mode == "disabled":
         return {
             "status": "disabled",
@@ -384,9 +416,7 @@ def acquire_calendar(
             "no owned active POS calendar event exactly covers the selected nodes for the requested duration"
         )
 
-    active = _active_exact_events(
-        events, owner=owner, selected=selected, now=now
-    )
+    active = _active_exact_events(events, owner=owner, selected=selected, now=now)
     if len(active) > 1:
         raise ReservationError(
             "multiple owned active POS calendar events exactly cover the selected nodes; refusing ambiguous authority"
@@ -464,7 +494,9 @@ def _allocation_state(node: str, result: subprocess.CompletedProcess[str]) -> st
         return "already-active"
     if result.returncode == 0:
         return "new"
-    raise ReservationError(f"POS allocation failed for {node}: {text or result.returncode}")
+    raise ReservationError(
+        f"POS allocation failed for {node}: {text or result.returncode}"
+    )
 
 
 def _allocation_command(node: str, result_folder: str) -> list[str]:
@@ -558,9 +590,14 @@ def _probe_allocation_for_fresh(node: str, *, result_folder: str) -> str:
 
 
 def _reclaim_allocation_for_fresh(node: str, *, result_folder: str) -> str:
-    print(f"[POS allocation] {node}: reclaiming unproven existing allocation", flush=True)
+    print(
+        f"[POS allocation] {node}: reclaiming unproven existing allocation", flush=True
+    )
     released = run_visible(["pos", "allocations", "free", "-k", node], check=False)
-    print(f"[POS allocation] {node}: requesting fresh allocation after reclaim", flush=True)
+    print(
+        f"[POS allocation] {node}: requesting fresh allocation after reclaim",
+        flush=True,
+    )
     retry = run_visible(_allocation_command(node, result_folder), check=False)
     retry_state = _allocation_state(node, retry)
     if retry_state != "new":
@@ -588,9 +625,13 @@ def _boot_parameters(node: str) -> tuple[str, str]:
 
 
 def _wait_for_ssh(node: str) -> int:
-    attempts = int(os.environ.get("SYNTHRAN_POS_READY_ATTEMPTS", str(POS_READY_ATTEMPTS)))
+    attempts = int(
+        os.environ.get("SYNTHRAN_POS_READY_ATTEMPTS", str(POS_READY_ATTEMPTS))
+    )
     interval = float(
-        os.environ.get("SYNTHRAN_POS_READY_INTERVAL_SECONDS", str(POS_READY_INTERVAL_SECONDS))
+        os.environ.get(
+            "SYNTHRAN_POS_READY_INTERVAL_SECONDS", str(POS_READY_INTERVAL_SECONDS)
+        )
     )
     if attempts < 1:
         raise ReservationError("SYNTHRAN_POS_READY_ATTEMPTS must be positive")
@@ -624,8 +665,7 @@ def _wait_for_ssh(node: str) -> int:
         last = _output(result) or f"exit status {result.returncode}"
         if attempt % 5 == 0 and attempt < attempts:
             print(
-                f"[POS readiness] {node}: still waiting for SSH "
-                f"({attempt}/{attempts})",
+                f"[POS readiness] {node}: still waiting for SSH ({attempt}/{attempts})",
                 flush=True,
             )
         if attempt < attempts and interval > 0:
@@ -698,7 +738,9 @@ def _prepare_fresh_node(
         )
         timing = phase_timing.capture_start()
         try:
-            run_visible(["pos", "nodes", "bootparameter", node, "--raw", boot_parameters])
+            run_visible(
+                ["pos", "nodes", "bootparameter", node, "--raw", boot_parameters]
+            )
         except Exception:
             if timing_run_dir is not None:
                 phase_timing.record_interval(
@@ -842,7 +884,9 @@ def prepare_hosts(
 
     image = reservation.get("image", "ubuntu-jammy")
     if not isinstance(image, str) or not image.strip():
-        raise ReservationError("deployment.reservation.image must be a non-empty string")
+        raise ReservationError(
+            "deployment.reservation.image must be a non-empty string"
+        )
 
     print(
         "Preparing selected SOP nodes: first proving allocation authority for every node before image/reset mutation",
@@ -905,9 +949,7 @@ def prepare_hosts(
             result_folder=result_folder,
         )
         live = (
-            _live_allocation_record(node)
-            if persistent_allocation_authority
-            else None
+            _live_allocation_record(node) if persistent_allocation_authority else None
         )
         if live is not None and live.get("result_folder") == result_folder:
             allocation_records[node] = live
@@ -947,8 +989,7 @@ def prepare_hosts(
         }
         done, pending = wait(futures, return_when=FIRST_EXCEPTION)
         if any(
-            not future.cancelled() and future.exception() is not None
-            for future in done
+            not future.cancelled() and future.exception() is not None for future in done
         ):
             for future in pending:
                 future.cancel()
@@ -1079,7 +1120,9 @@ def execute(config_path: Path, run_dir: Path) -> dict[str, Any]:
     deployment = raw["deployment"]
     reservation = _safe_mapping(deployment.get("reservation"), "deployment.reservation")
     provider = _safe_mapping(deployment.get("provider"), "deployment.provider")
-    r2lab = _safe_mapping(deployment.get("r2lab_reservation"), "deployment.r2lab_reservation")
+    r2lab = _safe_mapping(
+        deployment.get("r2lab_reservation"), "deployment.r2lab_reservation"
+    )
     role_nodes, selected = _selected_nodes(deployment)
 
     evidence_path = run_dir / "reservation-authority.json"

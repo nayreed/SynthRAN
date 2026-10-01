@@ -10,7 +10,11 @@ from pathlib import Path
 import yaml
 
 from synthran import reservation
-from synthran.pos_images import POS_IMAGE_ALIASES, resolve_pos_image, resolve_scenario_pos_image
+from synthran.pos_images import (
+    POS_IMAGE_ALIASES,
+    resolve_pos_image,
+    resolve_scenario_pos_image,
+)
 
 
 ALIAS = "ubuntu-jammy"
@@ -56,6 +60,7 @@ def main() -> int:
         calls: list[list[str]] = []
         original = reservation.run
         try:
+
             def fake(argv, *, check=True, stdin=None):
                 command = list(argv)
                 calls.append(command)

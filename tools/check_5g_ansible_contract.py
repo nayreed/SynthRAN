@@ -49,8 +49,14 @@ def verify_profiles(reference: Path, contract: dict[str, Any]) -> dict[str, Any]
         document = yaml.safe_load(text(path))
         require(isinstance(document, dict), f"invalid upstream profile: {profile}")
         require(isinstance(document.get("plmn"), dict), f"{profile}: PLMN missing")
-        require(isinstance(document.get("slices"), list) and document["slices"], f"{profile}: slices missing")
-        require(isinstance(document.get("ues"), dict) and document["ues"], f"{profile}: UEs missing")
+        require(
+            isinstance(document.get("slices"), list) and document["slices"],
+            f"{profile}: slices missing",
+        )
+        require(
+            isinstance(document.get("ues"), dict) and document["ues"],
+            f"{profile}: UEs missing",
+        )
         summary[profile] = {
             "slice_names": [item.get("name") for item in document["slices"]],
             "ue_count": len(document["ues"]),
@@ -70,7 +76,10 @@ def verify_upstream_call_graph(reference: Path) -> dict[str, Any]:
         require(role in deploy_r2lab, f"upstream R2Lab preparation lost role {role}")
 
     deploy = text(reference / "playbooks/deploy.yml")
-    require("playbooks/run_pos.yml" in deploy, "upstream deploy no longer invokes POS preparation")
+    require(
+        "playbooks/run_pos.yml" in deploy,
+        "upstream deploy no longer invokes POS preparation",
+    )
     for marker in (
         "5g/open5gs/config",
         "5g/open5gs/deploy",
@@ -83,13 +92,20 @@ def verify_upstream_call_graph(reference: Path) -> dict[str, Any]:
         "5g/ueransim/config",
         "5g/ueransim/deploy",
     ):
-        require(marker in deploy, f"upstream deploy lost downstream role marker {marker}")
+        require(
+            marker in deploy, f"upstream deploy lost downstream role marker {marker}"
+        )
 
     connect = text(reference / "playbooks/test-ue-connect.yml")
-    require("r2lab/ue/connect" in connect, "upstream UE-connect playbook lost connect role")
+    require(
+        "r2lab/ue/connect" in connect, "upstream UE-connect playbook lost connect role"
+    )
     for group in ("groups['qhats']", "groups['qfits']", "groups['phones']"):
         require(group in connect, f"upstream UE-connect playbook lost {group}")
-    require("ignore_errors: true" in connect, "upstream UE-connect failure policy changed; re-audit")
+    require(
+        "ignore_errors: true" in connect,
+        "upstream UE-connect failure policy changed; re-audit",
+    )
 
     return {
         "deploy_r2lab_owns": ["cleanup", "rru", "ue_setup"],
@@ -99,22 +115,54 @@ def verify_upstream_call_graph(reference: Path) -> dict[str, Any]:
     }
 
 
-def verify_resource_boundary(reference: Path, contract: dict[str, Any]) -> dict[str, Any]:
+def verify_resource_boundary(
+    reference: Path, contract: dict[str, Any]
+) -> dict[str, Any]:
     policy = contract.get("delegation_policy", {})
-    require(policy.get("mode") == "explicit-reviewed-task-files-only", "delegation mode changed")
-    require(policy.get("full_upstream_playbooks_allowed") is False, "full upstream playbooks were re-enabled")
+    require(
+        policy.get("mode") == "explicit-reviewed-task-files-only",
+        "delegation mode changed",
+    )
+    require(
+        policy.get("full_upstream_playbooks_allowed") is False,
+        "full upstream playbooks were re-enabled",
+    )
 
     pos = text(reference / "roles/pos/tasks/main.yml")
-    require("pos allocations free" in pos, "upstream POS free behavior changed; re-audit")
-    require("pos allocations allocate" in pos, "upstream POS allocation behavior changed; re-audit")
-    require('should_boot: "{{ not (no_boot | default(false) | bool) }}"' in pos, "upstream no_boot contract changed")
-    require("pos_manage_allocation" not in pos, "upstream gained an allocation suppression surface; re-audit boundary")
+    require(
+        "pos allocations free" in pos, "upstream POS free behavior changed; re-audit"
+    )
+    require(
+        "pos allocations allocate" in pos,
+        "upstream POS allocation behavior changed; re-audit",
+    )
+    require(
+        'should_boot: "{{ not (no_boot | default(false) | bool) }}"' in pos,
+        "upstream no_boot contract changed",
+    )
+    require(
+        "pos_manage_allocation" not in pos,
+        "upstream gained an allocation suppression surface; re-audit boundary",
+    )
 
     for relative in policy.get("allowed_reference_task_files", []):
-        require((reference / relative).is_file(), f"allowed delegated upstream task missing: {relative}")
+        require(
+            (reference / relative).is_file(),
+            f"allowed delegated upstream task missing: {relative}",
+        )
 
-    forbidden = contract.get("external_resource_authority", {}).get("forbidden_full_upstream_entrypoints", [])
-    require(set(forbidden) == {"playbooks/deploy_r2lab.yml", "playbooks/deploy.yml", "playbooks/run_pos.yml"}, "forbidden entrypoint set changed")
+    forbidden = contract.get("external_resource_authority", {}).get(
+        "forbidden_full_upstream_entrypoints", []
+    )
+    require(
+        set(forbidden)
+        == {
+            "playbooks/deploy_r2lab.yml",
+            "playbooks/deploy.yml",
+            "playbooks/run_pos.yml",
+        },
+        "forbidden entrypoint set changed",
+    )
 
     return {
         "owner": "synthran",
@@ -131,21 +179,43 @@ def main() -> int:
     reference = args.reference.expanduser().resolve()
 
     contract = load_json(CONTRACT)
-    require(contract.get("schema") == "synthran/5g-ansible-execution-reference/v2", "unexpected execution-reference schema")
-    require(contract.get("repository") == EXPECTED_REPOSITORY, "execution reference is not original sopnode/5g_ansible")
+    require(
+        contract.get("schema") == "synthran/5g-ansible-execution-reference/v2",
+        "unexpected execution-reference schema",
+    )
+    require(
+        contract.get("repository") == EXPECTED_REPOSITORY,
+        "execution reference is not original sopnode/5g_ansible",
+    )
 
     expected = str(contract.get("commit", ""))
-    require(len(expected) == 40 and all(ch in "0123456789abcdef" for ch in expected.lower()), "invalid execution-reference commit")
+    require(
+        len(expected) == 40
+        and all(ch in "0123456789abcdef" for ch in expected.lower()),
+        "invalid execution-reference commit",
+    )
     actual = git_head(reference)
-    require(actual == expected, f"reference checkout mismatch: expected {expected}, found {actual}")
+    require(
+        actual == expected,
+        f"reference checkout mismatch: expected {expected}, found {actual}",
+    )
 
     for relative in contract.get("required_paths", []):
-        require((reference / relative).is_file(), f"required original-upstream path missing: {relative}")
+        require(
+            (reference / relative).is_file(),
+            f"required original-upstream path missing: {relative}",
+        )
 
     # These were fork-only surfaces that caused the original Sub 02 contract to
     # point at the wrong authority. Their absence is intentional in pure upstream.
-    require(not (reference / "bin/fiveg").exists(), "pinned upstream unexpectedly contains fork-style bin/fiveg; re-audit")
-    require(not (reference / "tools/fiveg_machine.py").exists(), "pinned upstream unexpectedly contains fork-style fiveg_machine.py; re-audit")
+    require(
+        not (reference / "bin/fiveg").exists(),
+        "pinned upstream unexpectedly contains fork-style bin/fiveg; re-audit",
+    )
+    require(
+        not (reference / "tools/fiveg_machine.py").exists(),
+        "pinned upstream unexpectedly contains fork-style fiveg_machine.py; re-audit",
+    )
 
     result = {
         "schema": "synthran/5g-ansible-contract-check/v2",
@@ -165,5 +235,11 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (ContractError, OSError, json.JSONDecodeError, subprocess.CalledProcessError, yaml.YAMLError) as exc:
+    except (
+        ContractError,
+        OSError,
+        json.JSONDecodeError,
+        subprocess.CalledProcessError,
+        yaml.YAMLError,
+    ) as exc:
         raise SystemExit(f"5g-ansible-contract: {exc}") from exc

@@ -42,7 +42,9 @@ def execution(reader, ue, address, *, interface, execution):
         "live": {
             "address": address,
             "interface": interface,
-            "execution_kind": "physical" if execution["kind"] == "physical_host" else "software",
+            "execution_kind": "physical"
+            if execution["kind"] == "physical_host"
+            else "software",
             "execution": execution,
             "accepted_user_plane_probe": {
                 "verified": True,
@@ -84,16 +86,18 @@ def executions(shared=False):
                 "namespace": "oai",
                 "pod": "oai-nr-ue2-abc",
                 "container": "nr-ue",
-            "pod_uid": "fixture-pod-uid",
+                "pod_uid": "fixture-pod-uid",
             },
         )
         second["ue"].update({"index": 2, "imsi": "001010000000002"})
-        second["session"].update({
-            "session_ref": "uesim02/primary",
-            "slice": "slice2",
-            "sd": "100000",
-            "dnn": "streaming",
-        })
+        second["session"].update(
+            {
+                "session_ref": "uesim02/primary",
+                "slice": "slice2",
+                "sd": "100000",
+                "dnn": "streaming",
+            }
+        )
     document = {
         "schema_version": 1,
         "deployment_hash": "sha256:deployment",
@@ -195,19 +199,21 @@ def main():
         executions_path.write_text(json.dumps(executions()), encoding="utf-8")
         intent_path.write_text(json.dumps(intent), encoding="utf-8")
         observation_path.write_text(
-            json.dumps({
-                "schema_version": 1,
-                "service_id": "mqtt-path-test",
-                "placement_host": "sopnode-f2",
-                "requested_endpoint": "172.28.2.77",
-                "endpoint_authority": "explicit_configuration",
-                "resolved_address": "172.28.2.77",
-                "local_addresses": ["172.28.2.77", "10.10.0.2"],
-                "port": 1883,
-                "protocol": "tcp",
-                "topic_prefix": "synthran",
-                "observed_at": "2026-09-28T23:51:00Z",
-            }),
+            json.dumps(
+                {
+                    "schema_version": 1,
+                    "service_id": "mqtt-path-test",
+                    "placement_host": "sopnode-f2",
+                    "requested_endpoint": "172.28.2.77",
+                    "endpoint_authority": "explicit_configuration",
+                    "resolved_address": "172.28.2.77",
+                    "local_addresses": ["172.28.2.77", "10.10.0.2"],
+                    "port": 1883,
+                    "protocol": "tcp",
+                    "topic_prefix": "synthran",
+                    "observed_at": "2026-09-28T23:51:00Z",
+                }
+            ),
             encoding="utf-8",
         )
         prepared = prepare_path_plan_files(

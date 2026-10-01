@@ -47,16 +47,18 @@ def preserve_regressions() -> None:
         "preserve preflight must execute before any R2Lab mutation",
     )
 
-    preflight = (
-        ROOT / "deployment/playbooks/preflight_nodes.yml"
-    ).read_text(encoding="utf-8")
+    preflight = (ROOT / "deployment/playbooks/preflight_nodes.yml").read_text(
+        encoding="utf-8"
+    )
     for marker in (
         "Require preserved kubelet",
         "synthran_preflight_kubelet.rc == 0",
         "synthran_host_preparation == 'preserve'",
         "Retain per-host SOP preflight evidence before enforcement",
     ):
-        require(marker in preflight, f"preserve missing-kubelet regression lost {marker!r}")
+        require(
+            marker in preflight, f"preserve missing-kubelet regression lost {marker!r}"
+        )
 
     calls: list[list[str]] = []
 
@@ -78,9 +80,9 @@ def preserve_regressions() -> None:
     require(result["mutations"] == [], "healthy preserve path claims mutations")
     require(not calls, f"healthy preserve path mutated POS: {calls}")
 
-    bootstrap = (
-        ROOT / "deployment/playbooks/bootstrap_nodes.yml"
-    ).read_text(encoding="utf-8")
+    bootstrap = (ROOT / "deployment/playbooks/bootstrap_nodes.yml").read_text(
+        encoding="utf-8"
+    )
     for marker in (
         "Verify preserved containerd is active",
         "Verify preserved kubelet is active",
@@ -91,12 +93,12 @@ def preserve_regressions() -> None:
 
 
 def bootstrap_regressions() -> None:
-    classify = (
-        ROOT / "deployment/playbooks/bootstrap_classify.yml"
-    ).read_text(encoding="utf-8")
-    bootstrap = (
-        ROOT / "deployment/playbooks/bootstrap_nodes.yml"
-    ).read_text(encoding="utf-8")
+    classify = (ROOT / "deployment/playbooks/bootstrap_classify.yml").read_text(
+        encoding="utf-8"
+    )
+    bootstrap = (ROOT / "deployment/playbooks/bootstrap_nodes.yml").read_text(
+        encoding="utf-8"
+    )
 
     # Missing kubelet on a supported/otherwise valid host is represented as a
     # repairable prerequisite, while cluster identity determines rebuild/reuse.
@@ -172,11 +174,16 @@ def fresh_regression() -> None:
         else:
             os.environ["SYNTHRAN_POS_READY_INTERVAL_SECONDS"] = old_interval
 
-    require(result["mode"] == "fresh", "fresh path did not remain the clean-baseline policy")
+    require(
+        result["mode"] == "fresh", "fresh path did not remain the clean-baseline policy"
+    )
     phases = []
     for command in calls:
         if command[:3] == ["pos", "allocations", "allocate"]:
-            require("--result-folder" in command, "fresh allocation lost provider ownership tag")
+            require(
+                "--result-folder" in command,
+                "fresh allocation lost provider ownership tag",
+            )
             phases.append("allocate")
         elif command[:3] == ["pos", "nodes", "image"]:
             phases.append("image")
@@ -199,9 +206,9 @@ def main() -> int:
     run_checker("check_bootstrap_reconcile_contract.py")
     run_checker("check_pos_preparation_regression.py")
 
-    preserve_regressions()       # missing kubelet + healthy preserve
-    bootstrap_regressions()      # repairable missing kubelet + requires-fresh
-    fresh_regression()           # known-clean fresh path
+    preserve_regressions()  # missing kubelet + healthy preserve
+    bootstrap_regressions()  # repairable missing kubelet + requires-fresh
+    fresh_regression()  # known-clean fresh path
     # check_pos_preparation_regression.py above is the multi-node concurrency
     # and per-node evidence case.
 

@@ -26,7 +26,9 @@ def _atomic_json(path: str | Path, value: dict[str, Any]) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.write_text(
+        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     os.replace(temporary, path)
 
 
@@ -53,7 +55,9 @@ def accepted_deployment_hash(identity: dict[str, Any]) -> str:
     deployment = identity.get("deployment")
     implementation = identity.get("implementation")
     if not isinstance(deployment, dict) or not isinstance(implementation, dict):
-        raise ValueError("accepted deployment identity is missing implementation identity")
+        raise ValueError(
+            "accepted deployment identity is missing implementation identity"
+        )
     return content_hash({"deployment": deployment, "implementation": implementation})
 
 
@@ -67,7 +71,9 @@ def _read_bound_evidence(path: Path, configuration_hash: str) -> dict[str, Any]:
     return {"file": path.name, "sha256": _file_sha256(path)}
 
 
-def bind_prerequisite_evidence(run_dir: str | Path, configuration_hash: str) -> dict[str, Any]:
+def bind_prerequisite_evidence(
+    run_dir: str | Path, configuration_hash: str
+) -> dict[str, Any]:
     run_dir = Path(run_dir).resolve()
     return {
         Path(name).stem: _read_bound_evidence(run_dir / name, configuration_hash)
@@ -75,13 +81,21 @@ def bind_prerequisite_evidence(run_dir: str | Path, configuration_hash: str) -> 
     }
 
 
-def validate_prerequisite_evidence(identity: dict[str, Any], run_dir: str | Path) -> None:
+def validate_prerequisite_evidence(
+    identity: dict[str, Any], run_dir: str | Path
+) -> None:
     expected = identity.get("prerequisite_evidence")
     if not isinstance(expected, dict):
-        raise ValueError("accepted deployment identity has no prerequisite evidence binding")
-    current = bind_prerequisite_evidence(run_dir, str(identity.get("configuration_hash", "")))
+        raise ValueError(
+            "accepted deployment identity has no prerequisite evidence binding"
+        )
+    current = bind_prerequisite_evidence(
+        run_dir, str(identity.get("configuration_hash", ""))
+    )
     if current != expected:
-        raise ValueError("bootstrap/transport evidence differs from the accepted deployment record")
+        raise ValueError(
+            "bootstrap/transport evidence differs from the accepted deployment record"
+        )
 
 
 def seal_provisioning(
@@ -100,7 +114,9 @@ def seal_provisioning(
     configuration_hash = _configuration_hash(candidate)
     evidence = read_json(evidence_path)
     if evidence.get("deployment_hash") != configuration_hash:
-        raise ValueError("live evidence does not match the provisioned configuration identity")
+        raise ValueError(
+            "live evidence does not match the provisioned configuration identity"
+        )
 
     implementation = build_implementation_identity(candidate, run_dir, private_dir)
     implementation_hash = content_hash(implementation)
@@ -108,12 +124,16 @@ def seal_provisioning(
     candidate["configuration_hash"] = configuration_hash
     candidate["implementation"] = implementation
     candidate["implementation_identity_sha256"] = implementation_hash
-    candidate["prerequisite_evidence"] = bind_prerequisite_evidence(run_dir, configuration_hash)
+    candidate["prerequisite_evidence"] = bind_prerequisite_evidence(
+        run_dir, configuration_hash
+    )
     candidate["deployment_hash"] = content_hash(
         {"deployment": candidate["deployment"], "implementation": implementation}
     )
     candidate["status"] = _PROVISIONED_STATUS
-    candidate["provisioning_completed_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    candidate["provisioning_completed_at"] = dt.datetime.now(
+        dt.timezone.utc
+    ).isoformat()
 
     evidence["configuration_hash"] = configuration_hash
     evidence["deployment_hash"] = candidate["deployment_hash"]
@@ -124,7 +144,9 @@ def seal_provisioning(
     return candidate
 
 
-def _parse_observed_at(value: object, label: str = "live deployment evidence") -> dt.datetime:
+def _parse_observed_at(
+    value: object, label: str = "live deployment evidence"
+) -> dt.datetime:
     if not isinstance(value, str) or not value:
         raise ValueError(f"{label} has no observation timestamp")
     try:
@@ -136,7 +158,9 @@ def _parse_observed_at(value: object, label: str = "live deployment evidence") -
     return parsed.astimezone(dt.timezone.utc)
 
 
-def _validate_binding_proofs(deployment: dict[str, Any], bindings: list[dict[str, Any]]) -> None:
+def _validate_binding_proofs(
+    deployment: dict[str, Any], bindings: list[dict[str, Any]]
+) -> None:
     by_device = {str(item.get("device")): item for item in bindings}
     for contract in deployment.get("ues", []):
         device = str(contract.get("device"))
@@ -147,11 +171,15 @@ def _validate_binding_proofs(deployment: dict[str, Any], bindings: list[dict[str
             if binding.get("modem_verified") is not True:
                 raise ValueError(f"physical UE {device} has no verified modem identity")
         elif binding.get("software_verified") is not True:
-            raise ValueError(f"software UE {device} has no verified live software binding")
+            raise ValueError(
+                f"software UE {device} has no verified live software binding"
+            )
         user_plane = binding.get("user_plane")
         if not isinstance(user_plane, dict):
             raise ValueError(f"UE {device} has no source-bound user-plane evidence")
-        _parse_observed_at(user_plane.get("observed_at"), f"UE {device} user-plane evidence")
+        _parse_observed_at(
+            user_plane.get("observed_at"), f"UE {device} user-plane evidence"
+        )
 
 
 def validate_live_evidence(
@@ -175,20 +203,32 @@ def validate_live_evidence(
         raise ValueError("accepted deployment identity failed its integrity check")
     implementation_hash = content_hash(identity["implementation"])
     if identity.get("implementation_identity_sha256") != implementation_hash:
-        raise ValueError("deployment implementation identity failed its integrity check")
+        raise ValueError(
+            "deployment implementation identity failed its integrity check"
+        )
     if evidence.get("deployment_hash") != expected_hash:
-        raise ValueError("live deployment evidence does not match the executable deployment identity")
+        raise ValueError(
+            "live deployment evidence does not match the executable deployment identity"
+        )
     if evidence.get("configuration_hash") != configuration_hash:
-        raise ValueError("live deployment evidence does not match the configuration identity")
+        raise ValueError(
+            "live deployment evidence does not match the configuration identity"
+        )
     if evidence.get("implementation_identity_sha256") != implementation_hash:
-        raise ValueError("live deployment evidence does not match the implementation identity")
+        raise ValueError(
+            "live deployment evidence does not match the implementation identity"
+        )
     if evidence.get("cluster_identity_verified") is not True:
         raise ValueError("live deployment evidence does not prove the cluster identity")
 
     deployment = identity.get("deployment", {})
     bindings = evidence.get("bindings")
-    if not isinstance(bindings, list) or not bindings_match_deployment(deployment, bindings):
-        raise ValueError("live deployment evidence does not contain complete matching UE bindings")
+    if not isinstance(bindings, list) or not bindings_match_deployment(
+        deployment, bindings
+    ):
+        raise ValueError(
+            "live deployment evidence does not contain complete matching UE bindings"
+        )
     _validate_binding_proofs(deployment, bindings)
 
     observed_at = _parse_observed_at(evidence.get("observed_at"))
@@ -243,7 +283,9 @@ def accept(
     if identity.get("status") != _PROVISIONED_STATUS:
         raise ValueError("deployment must be provisioning-complete before acceptance")
 
-    evidence = validate_live_evidence(candidate_path, evidence_path, max_age_seconds=300)
+    evidence = validate_live_evidence(
+        candidate_path, evidence_path, max_age_seconds=300
+    )
     validate_current_cluster_runtime(identity, cluster_snapshot_path)
     validate_prerequisite_evidence(identity, candidate_path.parent)
     validate_retained_execution_context(identity, candidate_path.parent, private_dir)
@@ -325,7 +367,9 @@ def main(argv: list[str] | None = None) -> None:
     args = _parser().parse_args(argv)
     try:
         if args.command == "provisioning-complete":
-            seal_provisioning(args.candidate, args.evidence, args.run_dir, args.private_dir)
+            seal_provisioning(
+                args.candidate, args.evidence, args.run_dir, args.private_dir
+            )
         elif args.command == "accept":
             accept(
                 args.candidate,

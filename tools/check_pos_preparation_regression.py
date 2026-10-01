@@ -56,7 +56,9 @@ def assert_no_destructive_host_mutation(calls: list[list[str]]) -> None:
     )
     for command in calls:
         if any(command[: len(prefix)] == prefix for prefix in forbidden):
-            raise CheckError(f"destructive command ran before all allocation probes succeeded: {command}")
+            raise CheckError(
+                f"destructive command ran before all allocation probes succeeded: {command}"
+            )
 
 
 def failed_second_probe_is_non_destructive() -> None:
@@ -87,7 +89,11 @@ def failed_second_probe_is_non_destructive() -> None:
     finally:
         reservation.run = original
 
-    if len(fake.calls) != 2 or not is_allocate(fake.calls[0], "sopnode-f2") or not is_allocate(fake.calls[1], "sopnode-f3"):
+    if (
+        len(fake.calls) != 2
+        or not is_allocate(fake.calls[0], "sopnode-f2")
+        or not is_allocate(fake.calls[1], "sopnode-f3")
+    ):
         raise CheckError(f"unexpected probe sequence: {fake.calls}")
     assert_no_destructive_host_mutation(fake.calls)
 
@@ -144,16 +150,24 @@ def all_nodes_are_probed_before_reclaim_or_image() -> None:
     if result["nodes"]["sopnode-f3"]["allocation"] != "new":
         raise CheckError("sopnode-f3 should be recorded as newly allocated")
 
-    probe_f2 = next(index for index, command in enumerate(fake.calls) if is_allocate(command, "sopnode-f2"))
-    probe_f3 = next(index for index, command in enumerate(fake.calls) if is_allocate(command, "sopnode-f3"))
+    probe_f2 = next(
+        index
+        for index, command in enumerate(fake.calls)
+        if is_allocate(command, "sopnode-f2")
+    )
+    probe_f3 = next(
+        index
+        for index, command in enumerate(fake.calls)
+        if is_allocate(command, "sopnode-f3")
+    )
     reclaim_f2 = fake.calls.index(["pos", "allocations", "free", "-k", "sopnode-f2"])
     first_image = next(
-        index for index, command in enumerate(fake.calls)
+        index
+        for index, command in enumerate(fake.calls)
         if command[:3] == ["pos", "nodes", "image"]
     )
     if not (probe_f2 < probe_f3 < reclaim_f2 < first_image):
         raise CheckError(f"two-phase ordering regressed: {fake.calls}")
-
 
 
 def independent_fresh_preparation_overlaps() -> None:
@@ -205,17 +219,26 @@ def independent_fresh_preparation_overlaps() -> None:
             os.environ["SYNTHRAN_POS_READY_INTERVAL_SECONDS"] = old_interval
 
     first_image = next(
-        index for index, command in enumerate(fake.calls)
+        index
+        for index, command in enumerate(fake.calls)
         if command[:3] == ["pos", "nodes", "image"]
     )
     last_probe = max(
-        next(index for index, command in enumerate(fake.calls) if is_allocate(command, node))
+        next(
+            index
+            for index, command in enumerate(fake.calls)
+            if is_allocate(command, node)
+        )
         for node in selected
     )
     if last_probe >= first_image:
-        raise CheckError(f"parallel phase crossed the allocation-authority barrier: {fake.calls}")
+        raise CheckError(
+            f"parallel phase crossed the allocation-authority barrier: {fake.calls}"
+        )
     if result.get("parallel_preparation") is not True:
-        raise CheckError("multi-node fresh preparation did not record parallel execution")
+        raise CheckError(
+            "multi-node fresh preparation did not record parallel execution"
+        )
     for node in selected:
         record = result["nodes"][node]
         if record.get("status") != "ready":
@@ -241,7 +264,9 @@ def parallel_failure_retains_per_node_evidence() -> None:
             try:
                 image_barrier.wait()
             except threading.BrokenBarrierError as exc:
-                raise CheckError("parallel failure fixture never reached both image workers") from exc
+                raise CheckError(
+                    "parallel failure fixture never reached both image workers"
+                ) from exc
             node = argv[-2]
             if node == "sopnode-f2":
                 failed_image_returned.set()
@@ -278,14 +303,23 @@ def parallel_failure_retains_per_node_evidence() -> None:
         except reservation.FreshPreparationError as exc:
             failed = exc.nodes["sopnode-f2"]
             sibling = exc.nodes["sopnode-f3"]
-            if failed.get("status") != "failed" or failed.get("failed_phase") != "image-staging":
+            if (
+                failed.get("status") != "failed"
+                or failed.get("failed_phase") != "image-staging"
+            ):
                 raise CheckError(f"failed node evidence is incomplete: {failed}")
-            if "synthetic image failure" not in failed.get("failure", {}).get("message", ""):
+            if "synthetic image failure" not in failed.get("failure", {}).get(
+                "message", ""
+            ):
                 raise CheckError(f"failed node provider error was lost: {failed}")
             if sibling.get("status") != "cancelled-after-peer-failure":
-                raise CheckError(f"peer did not stop after selected-node failure: {sibling}")
+                raise CheckError(
+                    f"peer did not stop after selected-node failure: {sibling}"
+                )
             if sibling.get("completed_phases") != ["image-staging"]:
-                raise CheckError(f"peer crossed too many phases after failure: {sibling}")
+                raise CheckError(
+                    f"peer crossed too many phases after failure: {sibling}"
+                )
             if sibling.get("cancelled_before_phase") != "boot-parameters":
                 raise CheckError(f"peer cancellation boundary is wrong: {sibling}")
         else:

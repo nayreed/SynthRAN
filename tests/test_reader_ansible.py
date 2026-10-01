@@ -1,4 +1,5 @@
 """Execute recovery tasks locally with a deterministic Kubernetes boundary."""
+
 import hashlib
 import json
 import os
@@ -49,7 +50,9 @@ class ReaderKubernetesContextContractTests(unittest.TestCase):
                 self.assertNotIn("KUBECONFIG", play.get("environment", {}))
 
 
-@unittest.skipUnless(shutil.which("ansible-playbook"), "Ansible deployment extra is required")
+@unittest.skipUnless(
+    shutil.which("ansible-playbook"), "Ansible deployment extra is required"
+)
 class RecoveryPlaybookTests(unittest.TestCase):
     def recover(self, *, software=False, state="running", replaced=False, staged=True):
         temporary = tempfile.TemporaryDirectory()
@@ -60,21 +63,29 @@ class RecoveryPlaybookTests(unittest.TestCase):
             staging.mkdir()
             (staging / "password").write_text("private-fixture")
             (staging / "publisher.jsonl").write_text('{"partial": true}\n')
-        path = build_reader_path_plan(executions(shared=not software), service()[1])["paths"][0]
+        path = build_reader_path_plan(executions(shared=not software), service()[1])[
+            "paths"
+        ][0]
         key = hashlib.sha256(path["path_id"].encode()).hexdigest()
         container = "sr-test-" + key[:12]
-        status = {"metadata": {"uid": "replacement" if replaced else "fixture-pod-uid"},
-                  "spec": {"ephemeralContainers": [{"name": container}]},
-                  "status": {"ephemeralContainerStatuses": [{"name": container, "state": {state: {}}}]}}
+        status = {
+            "metadata": {"uid": "replacement" if replaced else "fixture-pod-uid"},
+            "spec": {"ephemeralContainers": [{"name": container}]},
+            "status": {
+                "ephemeralContainerStatuses": [
+                    {"name": container, "state": {state: {}}}
+                ]
+            },
+        }
         state_file = root / "pod.json"
         state_file.write_text(json.dumps(status))
         kubectl = root / "kubectl"
-        kubectl.write_text(f'''#!{sys.executable}
+        kubectl.write_text(f"""#!{sys.executable}
 import json, sys
 from pathlib import Path
 p = Path({str(state_file)!r})
 pod = json.loads(p.read_text())
-with Path({str(root / 'commands.jsonl')!r}).open('a') as stream:
+with Path({str(root / "commands.jsonl")!r}).open('a') as stream:
     stream.write(json.dumps(sys.argv[1:]) + '\\n')
 if sys.argv[1] == 'get':
     print(json.dumps(pod))
@@ -83,28 +94,64 @@ elif sys.argv[-1] == 'kill -TERM 1':
     p.write_text(json.dumps(pod))
 elif sys.argv[1] != 'exec':
     raise SystemExit(1)
-''')
+""")
         kubectl.chmod(0o700)
-        variables = {"reader_path": path, "reader_directory": str(staging),
-                     "synthran_operation_id": "test", "run_dir": str(root), "kubectl_bin": str(kubectl)}
+        variables = {
+            "reader_path": path,
+            "reader_directory": str(staging),
+            "synthran_operation_id": "test",
+            "run_dir": str(root),
+            "kubectl_bin": str(kubectl),
+        }
         (root / "vars.yml").write_text(yaml.safe_dump(variables))
         (root / "ansible.cfg").write_text("[defaults]\nretry_files_enabled = false\n")
-        (root / "recover.yml").write_text(yaml.safe_dump([{
-            "hosts": "localhost", "connection": "local", "gather_facts": False,
-            "tasks": [{"ansible.builtin.include_role": {"name": "reader_service", "tasks_from": "recover.yml"}}],
-        }]))
-        env = {**os.environ, "ANSIBLE_CONFIG": str(root / "ansible.cfg"),
-               "ANSIBLE_ROLES_PATH": str(ROOT / "synthran/execution/ansible/roles")}
-        result = subprocess.run([shutil.which("ansible-playbook"), "-i", "localhost,", "-e",
-                                 "@" + str(root / "vars.yml"), str(root / "recover.yml")],
-                                env=env, text=True, capture_output=True, timeout=90)
+        (root / "recover.yml").write_text(
+            yaml.safe_dump(
+                [
+                    {
+                        "hosts": "localhost",
+                        "connection": "local",
+                        "gather_facts": False,
+                        "tasks": [
+                            {
+                                "ansible.builtin.include_role": {
+                                    "name": "reader_service",
+                                    "tasks_from": "recover.yml",
+                                }
+                            }
+                        ],
+                    }
+                ]
+            )
+        )
+        env = {
+            **os.environ,
+            "ANSIBLE_CONFIG": str(root / "ansible.cfg"),
+            "ANSIBLE_ROLES_PATH": str(ROOT / "synthran/execution/ansible/roles"),
+        }
+        result = subprocess.run(
+            [
+                shutil.which("ansible-playbook"),
+                "-i",
+                "localhost,",
+                "-e",
+                "@" + str(root / "vars.yml"),
+                str(root / "recover.yml"),
+            ],
+            env=env,
+            text=True,
+            capture_output=True,
+            timeout=90,
+        )
         return result, root, staging, key
 
     def test_partial_physical_preparation_removes_credential_and_keeps_evidence(self):
         result, root, staging, key = self.recover()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertFalse((staging / "password").exists())
-        self.assertEqual(json.loads((root / f"publisher-{key}.jsonl").read_text()), {"partial": True})
+        self.assertEqual(
+            json.loads((root / f"publisher-{key}.jsonl").read_text()), {"partial": True}
+        )
 
     def test_unattempted_path_requires_no_remote_runtime(self):
         result, root, _, _ = self.recover(software=True, staged=False)
@@ -115,7 +162,9 @@ elif sys.argv[1] != 'exec':
         result, root, _, _ = self.recover(software=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         pod = json.loads((root / "pod.json").read_text())
-        self.assertIn("terminated", pod["status"]["ephemeralContainerStatuses"][0]["state"])
+        self.assertIn(
+            "terminated", pod["status"]["ephemeralContainerStatuses"][0]["state"]
+        )
 
     def test_pending_container_retains_operation_for_recovery(self):
         result, root, _, _ = self.recover(software=True, state="waiting")
@@ -126,7 +175,10 @@ elif sys.argv[1] != 'exec':
     def test_replacement_pod_is_never_mutated(self):
         result, root, _, _ = self.recover(software=True, replaced=True)
         self.assertNotEqual(result.returncode, 0)
-        commands = [json.loads(line) for line in (root / "commands.jsonl").read_text().splitlines()]
+        commands = [
+            json.loads(line)
+            for line in (root / "commands.jsonl").read_text().splitlines()
+        ]
         self.assertTrue(commands)
         self.assertTrue(all(command[0] == "get" for command in commands))
 

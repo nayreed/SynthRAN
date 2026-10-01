@@ -10,7 +10,9 @@ class CheckError(RuntimeError):
 
 def require(text: str, needle: str) -> None:
     if needle not in text:
-        raise CheckError(f"deploy.sh is missing reservation wizard contract marker: {needle}")
+        raise CheckError(
+            f"deploy.sh is missing reservation wizard contract marker: {needle}"
+        )
 
 
 def main() -> int:
@@ -57,11 +59,15 @@ def main() -> int:
     bootstrap_choice = text.index("2) SELECTED_HOST_PREPARATION=bootstrap")
     fresh_choice = text.index("3) SELECTED_HOST_PREPARATION=fresh")
     if not preserve_choice < bootstrap_choice < fresh_choice:
-        raise CheckError("interactive preparation choice mapping is not preserve -> bootstrap -> fresh")
+        raise CheckError(
+            "interactive preparation choice mapping is not preserve -> bootstrap -> fresh"
+        )
 
     if text.index("'mode': reservation_mode") > text.index("Path(output).write_text"):
         raise CheckError("reservation mode is not materialized before scenario write")
-    if text.index("'host_preparation': host_preparation") > text.index("Path(output).write_text"):
+    if text.index("'host_preparation': host_preparation") > text.index(
+        "Path(output).write_text"
+    ):
         raise CheckError("host preparation is not materialized before scenario write")
 
     print("Reservation wizard contract checks passed")

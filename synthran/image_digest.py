@@ -1,4 +1,5 @@
 """Resolve public OCI image tags to immutable digest references."""
+
 from __future__ import annotations
 
 import argparse

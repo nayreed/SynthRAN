@@ -34,7 +34,9 @@ def require(text: str, needle: str, context: str) -> None:
 
 def forbid(text: str, needle: str, context: str) -> None:
     if needle in text:
-        fail(f"{context}: forbidden duplicate/legacy transport text remains: {needle!r}")
+        fail(
+            f"{context}: forbidden duplicate/legacy transport text remains: {needle!r}"
+        )
 
 
 def read(path: str) -> str:
@@ -70,7 +72,13 @@ def validate_topology() -> dict:
 
     managed_bridges = {"n2br", "n3br", "n4br"}
     for name, profile in profiles.items():
-        for key in ("bridges", "workload_interfaces", "colocated", "split", "endpoints"):
+        for key in (
+            "bridges",
+            "workload_interfaces",
+            "colocated",
+            "split",
+            "endpoints",
+        ):
             if not isinstance(profile.get(key), dict):
                 fail(f"transport profile {name}: {key} must be a mapping")
 
@@ -83,20 +91,27 @@ def validate_topology() -> dict:
                 fail(f"transport profile {name}: bridges.{role} contains duplicates")
             unknown = set(values) - managed_bridges
             if unknown:
-                fail(f"transport profile {name}: unknown managed bridges: {sorted(unknown)}")
+                fail(
+                    f"transport profile {name}: unknown managed bridges: {sorted(unknown)}"
+                )
 
         interfaces = profile["workload_interfaces"]
         for role in ("core", "ran"):
             values = interfaces.get(role)
             if not isinstance(values, dict) or not isinstance(values.get("n3"), str):
-                fail(f"transport profile {name}: workload_interfaces.{role}.n3 is required")
+                fail(
+                    f"transport profile {name}: workload_interfaces.{role}.n3 is required"
+                )
             for plane, interface in values.items():
                 if not isinstance(interface, str) or not interface:
                     fail(
                         f"transport profile {name}: workload interface {role}.{plane} "
                         "must be a name"
                     )
-                if interface not in {"physical", "primary"} and interface not in bridges[role]:
+                if (
+                    interface not in {"physical", "primary"}
+                    and interface not in bridges[role]
+                ):
                     fail(
                         f"transport profile {name}: workload interface {role}.{plane} "
                         f"references undeclared bridge {interface}"
@@ -108,7 +123,9 @@ def validate_topology() -> dict:
                 fail(f"transport profile {name}: {mode}.addresses must be a mapping")
             for bridge, value in addresses.items():
                 if bridge not in managed_bridges:
-                    fail(f"transport profile {name}: address assigned to unknown bridge {bridge}")
+                    fail(
+                        f"transport profile {name}: address assigned to unknown bridge {bridge}"
+                    )
                 candidates = value.values() if isinstance(value, dict) else (value,)
                 if isinstance(value, dict) and set(value) != {"core", "ran"}:
                     fail(
@@ -119,7 +136,9 @@ def validate_topology() -> dict:
                     try:
                         ipaddress.ip_interface(str(candidate))
                     except ValueError as error:
-                        fail(f"transport profile {name}: invalid interface {candidate!r}: {error}")
+                        fail(
+                            f"transport profile {name}: invalid interface {candidate!r}: {error}"
+                        )
 
         split = profile["split"]
         gre = split.get("gre", [])
@@ -130,12 +149,18 @@ def validate_topology() -> dict:
             fail(f"transport profile {name}: split.gre contains duplicates")
         for bridge in gre:
             if bridge not in split.get("addresses", {}):
-                fail(f"transport profile {name}: GRE bridge {bridge} lacks split addresses")
+                fail(
+                    f"transport profile {name}: GRE bridge {bridge} lacks split addresses"
+                )
             address = split["addresses"][bridge]
             if not isinstance(address, dict) or set(address) != {"core", "ran"}:
-                fail(f"transport profile {name}: GRE bridge {bridge} requires core/ran addresses")
+                fail(
+                    f"transport profile {name}: GRE bridge {bridge} requires core/ran addresses"
+                )
             if bridge not in bridges["core"] or bridge not in bridges["ran"]:
-                fail(f"transport profile {name}: GRE bridge {bridge} must exist on both hosts")
+                fail(
+                    f"transport profile {name}: GRE bridge {bridge} must exist on both hosts"
+                )
         for patch in patches:
             required = {"a", "b", "a_port", "b_port"}
             if not isinstance(patch, dict) or not required <= set(patch):
@@ -150,7 +175,9 @@ def validate_topology() -> dict:
                     )
 
         endpoints = profile["endpoints"]
-        if not endpoints or not all(isinstance(value, str) and value for value in endpoints.values()):
+        if not endpoints or not all(
+            isinstance(value, str) and value for value in endpoints.values()
+        ):
             fail(f"transport profile {name}: endpoints must contain non-empty values")
 
     rans = topology.get("rans")
@@ -163,9 +190,13 @@ def validate_topology() -> dict:
             if core_name not in profiles:
                 fail(f"deployment/topology.yml: no transport profile for {core_name}")
             if selected.get("transport") != profiles[core_name]:
-                fail(f"deployment/topology.yml: {ran_name}+{core_name} does not select its one transport profile")
+                fail(
+                    f"deployment/topology.yml: {ran_name}+{core_name} does not select its one transport profile"
+                )
             if not isinstance(selected.get("network"), dict) or not selected["network"]:
-                fail(f"deployment/topology.yml: {ran_name}+{core_name} network mapping is empty")
+                fail(
+                    f"deployment/topology.yml: {ran_name}+{core_name} network mapping is empty"
+                )
 
     return topology
 
@@ -174,8 +205,12 @@ def validate_source_gate() -> None:
     deploy = read("deploy.sh")
     authoritative_resolve = '--source "$SOURCE_CONFIG" --output "$CONFIG"'
     require(deploy, authoritative_resolve, "deploy.sh")
-    if deploy.index(authoritative_resolve) >= deploy.index("deployment/scripts/reserve_sop.py"):
-        fail("deploy.sh: selected transport must be validated before SOP reservation mutation")
+    if deploy.index(authoritative_resolve) >= deploy.index(
+        "deployment/scripts/reserve_sop.py"
+    ):
+        fail(
+            "deploy.sh: selected transport must be validated before SOP reservation mutation"
+        )
 
     with tempfile.TemporaryDirectory() as temporary:
         fixture = Path(temporary)
@@ -188,7 +223,9 @@ def validate_source_gate() -> None:
                 "platform": "rfsim",
                 "network_profile": "default",
                 "network_profile_file": str(
-                    (ROOT / "deployment/group_vars/all/network_profile_default.yaml").resolve()
+                    (
+                        ROOT / "deployment/group_vars/all/network_profile_default.yaml"
+                    ).resolve()
                 ),
                 "ue_catalog_file": str(
                     (ROOT / "deployment/group_vars/all/ue_catalog.yaml").resolve()
@@ -202,7 +239,9 @@ def validate_source_gate() -> None:
                 "r2lab_reservation": {"mode": "disabled"},
             }
         }
-        scenario_path.write_text(yaml.safe_dump(scenario, sort_keys=False), encoding="utf-8")
+        scenario_path.write_text(
+            yaml.safe_dump(scenario, sort_keys=False), encoding="utf-8"
+        )
 
         missing_transport = {
             "schema_version": 2,
@@ -234,13 +273,19 @@ def validate_source_gate() -> None:
         )
 
         scenario["deployment"]["topology_file"] = str(TOPOLOGY.resolve())
-        scenario_path.write_text(yaml.safe_dump(scenario, sort_keys=False), encoding="utf-8")
+        scenario_path.write_text(
+            yaml.safe_dump(scenario, sort_keys=False), encoding="utf-8"
+        )
         split = load_scenario(scenario_path, deployment_only=True)
         if split["deployment"].get("bridge_enabled") is not True:
-            fail("source gate: split core/RAN placement must derive bridge_enabled=true")
+            fail(
+                "source gate: split core/RAN placement must derive bridge_enabled=true"
+            )
 
         scenario["deployment"]["bridge_enabled"] = False
-        scenario_path.write_text(yaml.safe_dump(scenario, sort_keys=False), encoding="utf-8")
+        scenario_path.write_text(
+            yaml.safe_dump(scenario, sort_keys=False), encoding="utf-8"
+        )
         expect_value_error(
             lambda: load_scenario(scenario_path, deployment_only=True),
             "deployment.bridge_enabled is derived from node placement",
@@ -248,13 +293,19 @@ def validate_source_gate() -> None:
 
         scenario["deployment"].pop("bridge_enabled")
         scenario["deployment"]["nodes"]["ran"] = scenario["deployment"]["nodes"]["core"]
-        scenario_path.write_text(yaml.safe_dump(scenario, sort_keys=False), encoding="utf-8")
+        scenario_path.write_text(
+            yaml.safe_dump(scenario, sort_keys=False), encoding="utf-8"
+        )
         colocated = load_scenario(scenario_path, deployment_only=True)
         if colocated["deployment"].get("bridge_enabled") is not False:
-            fail("source gate: colocated core/RAN placement must derive bridge_enabled=false")
+            fail(
+                "source gate: colocated core/RAN placement must derive bridge_enabled=false"
+            )
 
         scenario["deployment"]["bridge_enabled"] = "false"
-        scenario_path.write_text(yaml.safe_dump(scenario, sort_keys=False), encoding="utf-8")
+        scenario_path.write_text(
+            yaml.safe_dump(scenario, sort_keys=False), encoding="utf-8"
+        )
         expect_value_error(
             lambda: load_scenario(scenario_path, deployment_only=True),
             "deployment.bridge_enabled must be boolean when provided",
@@ -275,7 +326,9 @@ def validate_reference(reference: Path) -> None:
     if actual != expected:
         fail(f"reference checkout mismatch: expected {expected}, found {actual}")
 
-    if (reference / "tools/fiveg_machine.py").exists() or (reference / "bin/fiveg").exists():
+    if (reference / "tools/fiveg_machine.py").exists() or (
+        reference / "bin/fiveg"
+    ).exists():
         fail("original upstream unexpectedly contains the fork-only machine interface")
 
     reference_gre = (reference / "roles/setup/gre_tunnel/tasks/gre_loop.yml").read_text(
@@ -292,20 +345,34 @@ def validate_reference(reference: Path) -> None:
         require(reference_ovs, bridge, "pinned original-upstream OVS role")
 
     reference_deploy = (reference / "playbooks/deploy.yml").read_text(encoding="utf-8")
-    require(reference_deploy, "Configure GRE Tunnel From Core Node to RAN Node", "upstream deploy")
-    require(reference_deploy, "Configure GRE Tunnel From RAN Node to Core Node", "upstream deploy")
+    require(
+        reference_deploy,
+        "Configure GRE Tunnel From Core Node to RAN Node",
+        "upstream deploy",
+    )
+    require(
+        reference_deploy,
+        "Configure GRE Tunnel From RAN Node to Core Node",
+        "upstream deploy",
+    )
     require(reference_deploy, "when: bridge_enabled", "upstream deploy")
 
     reference_free5gc = (
         reference / "roles/5g/free5gc/config/templates/free5gc-values-override.yaml.j2"
     ).read_text(encoding="utf-8")
-    require(reference_free5gc, "'n3br' if multinode", "pinned original-upstream Free5GC adapter")
+    require(
+        reference_free5gc,
+        "'n3br' if multinode",
+        "pinned original-upstream Free5GC adapter",
+    )
 
     reference_srsran = (
         reference / "roles/5g/srsRAN/common/defaults/main.yml"
     ).read_text(encoding="utf-8")
     for marker in ("10.10.3.200", "10.10.3.234", "10.100.50.250", "192.168.3.201"):
-        require(reference_srsran, marker, "pinned original-upstream srsRAN network contract")
+        require(
+            reference_srsran, marker, "pinned original-upstream srsRAN network contract"
+        )
 
 
 def validate_consumers() -> None:
@@ -331,9 +398,14 @@ def validate_consumers() -> None:
     forbid(cni, "network-addons-config-full-oai", "setup/cni")
     forbid(cni, "when: bridge_enabled", "setup/cni")
     require(cni, "Render the shared NetworkAddonsConfig manifest", "setup/cni")
-    cni_manifest = read("deployment/roles/setup/cni/templates/network-addons-config.yaml.j2")
+    cni_manifest = read(
+        "deployment/roles/setup/cni/templates/network-addons-config.yaml.j2"
+    )
     require(cni_manifest, "ovs: {}", "shared CNAO manifest")
-    if (ROOT / "deployment/roles/setup/cni/templates/network-addons-config-full-oai.yaml.j2").exists():
+    if (
+        ROOT
+        / "deployment/roles/setup/cni/templates/network-addons-config-full-oai.yaml.j2"
+    ).exists():
         fail("setup/cni: obsolete bridge-disabled CNAO template still exists")
 
     gre_main = read("deployment/roles/setup/gre_tunnel/tasks/main.yml")
@@ -369,13 +441,23 @@ def validate_consumers() -> None:
     forbid(network, "when: bridge_enabled", "network.yml transport orchestration")
 
     open5gs_deploy = read("deployment/roles/5g/open5gs/deploy/tasks/main.yml")
-    require(open5gs_deploy, "synthran_topology.transport.bridges.core", "Open5GS deploy")
-    require(open5gs_deploy, "synthran_topology.transport.endpoints.amf_ngap_ip", "Open5GS deploy")
+    require(
+        open5gs_deploy, "synthran_topology.transport.bridges.core", "Open5GS deploy"
+    )
+    require(
+        open5gs_deploy,
+        "synthran_topology.transport.endpoints.amf_ngap_ip",
+        "Open5GS deploy",
+    )
     forbid(open5gs_deploy, "ip addr add 10.10.", "Open5GS deploy")
     forbid(open5gs_deploy, 'grep -q "inet 10.10.3.200"', "Open5GS deploy")
 
-    open5gs_amf = read("deployment/roles/5g/open5gs/config/templates/amf-configmap.yaml.j2")
-    require(open5gs_amf, "synthran_topology.transport.endpoints.amf_ngap_ip", "Open5GS AMF")
+    open5gs_amf = read(
+        "deployment/roles/5g/open5gs/config/templates/amf-configmap.yaml.j2"
+    )
+    require(
+        open5gs_amf, "synthran_topology.transport.endpoints.amf_ngap_ip", "Open5GS AMF"
+    )
     forbid(open5gs_amf, "10.10.3.200", "Open5GS AMF")
 
     oai = read("deployment/roles/5g/oai/setup/tasks/main.yml")
@@ -384,10 +466,22 @@ def validate_consumers() -> None:
     forbid(oai, "multus_core_if: n3br", "OAI setup")
     forbid(oai, "multus_ran_if: n3br", "OAI setup")
 
-    free5gc = read("deployment/roles/5g/free5gc/config/templates/free5gc-values-override.yaml.j2")
-    require(free5gc, "synthran_topology.transport.workload_interfaces.core", "Free5GC adapter")
-    require(free5gc, "synthran_topology.transport.endpoints.amf_ngap_ip", "Free5GC adapter")
-    require(free5gc, "synthran_topology.transport.endpoints.branching_upf_n3_ip", "Free5GC adapter")
+    free5gc = read(
+        "deployment/roles/5g/free5gc/config/templates/free5gc-values-override.yaml.j2"
+    )
+    require(
+        free5gc,
+        "synthran_topology.transport.workload_interfaces.core",
+        "Free5GC adapter",
+    )
+    require(
+        free5gc, "synthran_topology.transport.endpoints.amf_ngap_ip", "Free5GC adapter"
+    )
+    require(
+        free5gc,
+        "synthran_topology.transport.endpoints.branching_upf_n3_ip",
+        "Free5GC adapter",
+    )
     forbid(free5gc, 'ipAddress: "10.100.50.234"', "Free5GC adapter")
     forbid(free5gc, "- 10.100.50.233", "Free5GC adapter")
 
@@ -406,7 +500,9 @@ def validate_consumers() -> None:
     forbid(ueransim_oai, "gnb_n3_ip", "UERANSIM OAI adapter")
     require(ueransim_oai, "net.gnb_ip", "UERANSIM OAI adapter")
     nad = read("deployment/roles/5g/ueransim/shared/templates/nad-ovs-gnb.yaml.j2")
-    require(nad, "synthran_topology.transport.workload_interfaces.ran.n3", "UERANSIM NAD")
+    require(
+        nad, "synthran_topology.transport.workload_interfaces.ran.n3", "UERANSIM NAD"
+    )
 
     site = read("deployment/playbooks/site.yml")
     if site.index("network.yml") >= site.index("attest_transport.yml"):

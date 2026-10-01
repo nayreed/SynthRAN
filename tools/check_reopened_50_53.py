@@ -53,9 +53,15 @@ def check_issue_50() -> None:
     deploy = (ROOT / "deploy.sh").read_text(encoding="utf-8")
     authoritative_resolve = '--source "$SOURCE_CONFIG" --output "$CONFIG"'
     if authoritative_resolve not in deploy:
-        fail("#50: deploy.sh no longer resolves the original source into the private snapshot")
-    if deploy.index(authoritative_resolve) >= deploy.index("deployment/scripts/reserve_sop.py"):
-        fail("#50: authoritative source resolution must complete before SOP reservation mutation")
+        fail(
+            "#50: deploy.sh no longer resolves the original source into the private snapshot"
+        )
+    if deploy.index(authoritative_resolve) >= deploy.index(
+        "deployment/scripts/reserve_sop.py"
+    ):
+        fail(
+            "#50: authoritative source resolution must complete before SOP reservation mutation"
+        )
 
     with tempfile.TemporaryDirectory() as temporary:
         fixture = Path(temporary)
@@ -211,7 +217,9 @@ def check_issue_53() -> None:
             fail(f"#53: {name!r} can still mutate an already-correct binding")
 
     filesystem = named_task(tasks, "Require a supported selected storage filesystem")
-    filesystem_assert = str((filesystem.get("ansible.builtin.assert") or {}).get("that", ""))
+    filesystem_assert = str(
+        (filesystem.get("ansible.builtin.assert") or {}).get("that", "")
+    )
     for marker in (
         "containerd_existing_binding.stdout | trim == 'selected'",
         "['ext4', 'xfs', 'btrfs']",
@@ -221,7 +229,9 @@ def check_issue_53() -> None:
 
     keep = named_task(tasks, "Keep containerd running on the retained storage binding")
     if "containerd_existing_binding.stdout | trim == 'selected'" not in when_text(keep):
-        fail("#53: retained binding path must leave containerd running without rebinding")
+        fail(
+            "#53: retained binding path must leave containerd running without rebinding"
+        )
 
     verify = named_task(tasks, "Verify containerd storage is on a real filesystem")
     verify_shell = str(verify.get("ansible.builtin.shell", ""))

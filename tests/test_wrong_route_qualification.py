@@ -1,4 +1,5 @@
 """Regressions for the separately owned live wrong-route qualification helper."""
+
 import copy
 import json
 from pathlib import Path
@@ -41,28 +42,38 @@ class FakeNamespace:
         if argv[:3] == ["ip", "-j", "-4"]:
             command = argv[3:]
             if command[:2] == ["addr", "show"]:
-                rows = [{
-                    "ifname": "oaitun_ue1",
-                    "addr_info": [{"family": "inet", "local": "12.1.1.11"}],
-                }]
-                rows.append({
-                    "ifname": "eth0",
-                    "addr_info": [{"family": "inet", "local": "10.244.0.20"}],
-                })
+                rows = [
+                    {
+                        "ifname": "oaitun_ue1",
+                        "addr_info": [{"family": "inet", "local": "12.1.1.11"}],
+                    }
+                ]
+                rows.append(
+                    {
+                        "ifname": "eth0",
+                        "addr_info": [{"family": "inet", "local": "10.244.0.20"}],
+                    }
+                )
                 if self.include_net1:
-                    rows.append({
-                        "ifname": "net1",
-                        "addr_info": [{"family": "inet", "local": "192.168.3.210"}],
-                    })
+                    rows.append(
+                        {
+                            "ifname": "net1",
+                            "addr_info": [{"family": "inet", "local": "192.168.3.210"}],
+                        }
+                    )
                 return json.dumps(rows)
             if command[:2] == ["route", "get"]:
                 if "from" not in command:
                     return json.dumps([{"dev": self.native_interface}])
-                return json.dumps([{
-                    "dev": self.native_interface
-                    if self.rules and self.routes
-                    else "oaitun_ue1"
-                }])
+                return json.dumps(
+                    [
+                        {
+                            "dev": self.native_interface
+                            if self.rules and self.routes
+                            else "oaitun_ue1"
+                        }
+                    ]
+                )
             if command[:2] == ["rule", "show"]:
                 return json.dumps(self.rules)
             if command[:3] == ["route", "show", "table"]:
@@ -76,24 +87,30 @@ class FakeNamespace:
             table = int(rest[rest.index("table") + 1])
             if kind == "route":
                 if action == "add":
-                    self.routes.append({
-                        "table": table,
-                        "dst": rest[0],
-                        "dev": rest[rest.index("dev") + 1],
-                    })
+                    self.routes.append(
+                        {
+                            "table": table,
+                            "dst": rest[0],
+                            "dev": rest[rest.index("dev") + 1],
+                        }
+                    )
                 else:
                     self.routes = [row for row in self.routes if row["table"] != table]
             elif kind == "rule":
                 priority = int(rest[rest.index("priority") + 1])
                 if action == "add":
-                    self.rules.append({
-                        "priority": priority,
-                        "table": table,
-                        "src": rest[rest.index("from") + 1],
-                        "dst": rest[rest.index("to") + 1],
-                    })
+                    self.rules.append(
+                        {
+                            "priority": priority,
+                            "table": table,
+                            "src": rest[rest.index("from") + 1],
+                            "dst": rest[rest.index("to") + 1],
+                        }
+                    )
                 else:
-                    self.rules = [row for row in self.rules if row["priority"] != priority]
+                    self.rules = [
+                        row for row in self.rules if row["priority"] != priority
+                    ]
             return ""
         raise AssertionError(argv)
 
@@ -121,7 +138,9 @@ class WrongRouteQualificationTests(unittest.TestCase):
             override = WrongRouteOverride(software_path(), journal, run=kernel)
             state = override.apply()
             self.assertEqual(state["wrong_interface"], "eth0")
-            self.assertEqual(state["selection_basis"], "namespace_native_destination_route")
+            self.assertEqual(
+                state["selection_basis"], "namespace_native_destination_route"
+            )
             override.cleanup()
 
     def test_native_destination_path_equal_to_cellular_path_fails_before_mutation(self):
@@ -129,7 +148,9 @@ class WrongRouteQualificationTests(unittest.TestCase):
             kernel = FakeNamespace(native_interface="oaitun_ue1")
             journal = Path(tmp) / "wrong-route.json"
             override = WrongRouteOverride(software_path(), journal, run=kernel)
-            with self.assertRaisesRegex(ValueError, "no distinct namespace-native bypass path"):
+            with self.assertRaisesRegex(
+                ValueError, "no distinct namespace-native bypass path"
+            ):
                 override.apply()
             self.assertEqual(kernel.mutations, [])
             self.assertFalse(journal.exists())

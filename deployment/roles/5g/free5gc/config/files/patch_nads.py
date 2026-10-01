@@ -21,25 +21,25 @@ def patch_nad_file(path: str) -> str:
     old = (
         '            "type": "static",\n'
         '            "routes": [\n'
-        '              {\n'
+        "              {\n"
         '                "dst": "0.0.0.0/0",\n'
         f'                "gw": "{{{{ .Values.global.{netvar}.gatewayIP }}}}"\n'
-        '              }\n'
-        '            ]'
+        "              }\n"
+        "            ]"
     )
     new = (
-        f'{{{{- if and .Values.global.{netvar}.gatewayIP '
+        f"{{{{- if and .Values.global.{netvar}.gatewayIP "
         f'(ne .Values.global.{netvar}.gatewayIP "") }}}}\n'
         '            "type": "static",\n'
         '            "routes": [\n'
-        '              {\n'
+        "              {\n"
         '                "dst": "0.0.0.0/0",\n'
         f'                "gw": "{{{{ .Values.global.{netvar}.gatewayIP }}}}"\n'
-        '              }\n'
-        '            ]\n'
-        '{{- else }}\n'
+        "              }\n"
+        "            ]\n"
+        "{{- else }}\n"
         '            "type": "static"\n'
-        '{{- end }}'
+        "{{- end }}"
     )
 
     if new in content:
@@ -81,7 +81,10 @@ def main() -> int:
         return 1
 
     if applicable == 0:
-        print("ERROR: no gateway-bearing NAD template matched the pinned source", file=sys.stderr)
+        print(
+            "ERROR: no gateway-bearing NAD template matched the pinned source",
+            file=sys.stderr,
+        )
         return 1
 
     print(

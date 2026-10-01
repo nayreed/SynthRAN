@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate Sub 10 accepted-testbed and service-readiness contracts."""
+
 from __future__ import annotations
 
 import copy
@@ -11,7 +12,10 @@ from pathlib import Path
 
 from synthran.acceptance import bind_prerequisite_evidence
 from synthran.cluster_identity import selected_cluster_runtime
-from synthran.deployment_identity import build_implementation_identity, write_execution_manifest
+from synthran.deployment_identity import (
+    build_implementation_identity,
+    write_execution_manifest,
+)
 from synthran.deployment_state import content_hash
 from synthran.testbed_attachment import (
     AttachmentError,
@@ -41,13 +45,15 @@ def pod(name: str, labels: dict[str, str], container: str, digest: str) -> dict:
         "labels": labels,
         "phase": "Running",
         "ready": True,
-        "containers": [{
-            "kind": "container",
-            "name": container,
-            "configured_image": f"example/{container}:ci",
-            "runtime_image_id": "containerd://" + digest,
-            "ready": True,
-        }],
+        "containers": [
+            {
+                "kind": "container",
+                "name": container,
+                "configured_image": f"example/{container}:ci",
+                "runtime_image_id": "containerd://" + digest,
+                "ready": True,
+            }
+        ],
     }
 
 
@@ -92,25 +98,29 @@ def deployment_fixture() -> dict:
         "bridge_enabled": True,
         "nodes": {"core": "f2", "ran": "f3", "broker": "f2"},
         "topology": {"namespace": "open5gs"},
-        "slices": [{
-            "name": "default",
-            "sst": "1",
-            "sd": "000001",
-            "dnn": "internet",
-            "ip_prefix": "12.1.1",
-        }],
-        "ues": [{
-            "device": "uesim01",
-            "index": 1,
-            "imsi": "001010000000001",
-            "slice": "default",
-            "sst": "1",
-            "sd": "000001",
-            "dnn": "internet",
-            "address_cidr": "12.1.1.0/24",
-            "user_plane_target": "12.1.1.1",
-            "tunnel": {"namespace": "open5gs", "interface": "tun_srsue1"},
-        }],
+        "slices": [
+            {
+                "name": "default",
+                "sst": "1",
+                "sd": "000001",
+                "dnn": "internet",
+                "ip_prefix": "12.1.1",
+            }
+        ],
+        "ues": [
+            {
+                "device": "uesim01",
+                "index": 1,
+                "imsi": "001010000000001",
+                "slice": "default",
+                "sst": "1",
+                "sd": "000001",
+                "dnn": "internet",
+                "address_cidr": "12.1.1.0/24",
+                "user_plane_target": "12.1.1.1",
+                "tunnel": {"namespace": "open5gs", "interface": "tun_srsue1"},
+            }
+        ],
     }
 
 
@@ -130,13 +140,15 @@ def cluster_fixture(configuration_hash: str) -> dict:
                 "labels": {"app": "unrelated"},
                 "phase": "Pending",
                 "ready": False,
-                "containers": [{
-                    "kind": "container",
-                    "name": "debug",
-                    "configured_image": "example/debug:latest",
-                    "runtime_image_id": "",
-                    "ready": False,
-                }],
+                "containers": [
+                    {
+                        "kind": "container",
+                        "name": "debug",
+                        "configured_image": "example/debug:latest",
+                        "runtime_image_id": "",
+                        "ready": False,
+                    }
+                ],
             },
         ],
         "helm_releases": [
@@ -186,8 +198,12 @@ def main() -> None:
         result.mkdir()
         (private / "inventory.yml").write_text("all: {}\n", encoding="utf-8")
         (private / "deployment-vars.yml").write_text("{}\n", encoding="utf-8")
-        (private / "network-profile.yml").write_text("plmn: {mcc: '001', mnc: '01'}\n", encoding="utf-8")
-        (private / "ssh-known-hosts").write_text("ci-host ssh-ed25519 test-key\n", encoding="utf-8")
+        (private / "network-profile.yml").write_text(
+            "plmn: {mcc: '001', mnc: '01'}\n", encoding="utf-8"
+        )
+        (private / "ssh-known-hosts").write_text(
+            "ci-host ssh-ed25519 test-key\n", encoding="utf-8"
+        )
 
         deployment = deployment_fixture()
         configuration_hash = content_hash(deployment)
@@ -204,7 +220,9 @@ def main() -> None:
             {"schema_version": 1, "deployment_hash": configuration_hash},
         )
 
-        implementation = build_implementation_identity({"deployment": deployment}, result, private)
+        implementation = build_implementation_identity(
+            {"deployment": deployment}, result, private
+        )
         assert implementation["cluster_runtime"] == cluster_runtime
         prerequisites = bind_prerequisite_evidence(result, configuration_hash)
         deployment_hash = content_hash(
@@ -216,23 +234,26 @@ def main() -> None:
         identity = result / "accepted.json"
         evidence = result / "live-deployment-evidence.json"
         endpoint = root / "endpoint.json"
-        write_json(identity, {
-            "schema_version": 2,
-            "acceptance_schema_version": 1,
-            "status": "accepted-testbed",
-            "configuration_hash": configuration_hash,
-            "deployment_hash": deployment_hash,
-            "implementation_identity_sha256": implementation_hash,
-            "implementation": implementation,
-            "prerequisite_evidence": prerequisites,
-            "deployment": deployment,
-            "accepted_at": now,
-            "acceptance_evidence": {
-                "observed_at": now,
+        write_json(
+            identity,
+            {
+                "schema_version": 2,
+                "acceptance_schema_version": 1,
+                "status": "accepted-testbed",
+                "configuration_hash": configuration_hash,
+                "deployment_hash": deployment_hash,
                 "implementation_identity_sha256": implementation_hash,
+                "implementation": implementation,
                 "prerequisite_evidence": prerequisites,
+                "deployment": deployment,
+                "accepted_at": now,
+                "acceptance_evidence": {
+                    "observed_at": now,
+                    "implementation_identity_sha256": implementation_hash,
+                    "prerequisite_evidence": prerequisites,
+                },
             },
-        })
+        )
 
         binding = {
             "device": "uesim01",
@@ -265,18 +286,21 @@ def main() -> None:
             "observed_at": now,
         }
         write_json(evidence, accepted_evidence)
-        write_json(endpoint, {
-            "schema_version": 2,
-            "status": "accepted-testbed",
-            "configuration_hash": configuration_hash,
-            "deployment_hash": deployment_hash,
-            "run_id": "ci-deployment",
-            "identity_file": str(identity),
-            "evidence_file": str(evidence),
-            "private_execution_dir": str(private),
-            "result_dir": str(result),
-            "published_at": now,
-        })
+        write_json(
+            endpoint,
+            {
+                "schema_version": 2,
+                "status": "accepted-testbed",
+                "configuration_hash": configuration_hash,
+                "deployment_hash": deployment_hash,
+                "run_id": "ci-deployment",
+                "identity_file": str(identity),
+                "evidence_file": str(evidence),
+                "private_execution_dir": str(private),
+                "result_dir": str(result),
+                "published_at": now,
+            },
+        )
 
         requirements = {
             "core": "open5gs",
@@ -288,7 +312,9 @@ def main() -> None:
             "nodes": {"core": "f2", "ran": "f3"},
             "ue_devices": ["uesim01"],
             "exact_ue_devices": True,
-            "ues": [{"device": "uesim01", "dnn": "internet", "interface": "tun_srsue1"}],
+            "ues": [
+                {"device": "uesim01", "dnn": "internet", "interface": "tun_srsue1"}
+            ],
             "slices": [{"name": "default", "dnn": "internet"}],
         }
         attached = attach_active_deployment(requirements, endpoint_path=endpoint)
@@ -343,7 +369,9 @@ def main() -> None:
         unrelated_changed = copy.deepcopy(snapshot)
         unrelated_changed["pods"][3]["name"] = "unrelated-changed"
         unrelated_changed["helm_releases"][2]["status"] = "pending-install"
-        assert selected_cluster_runtime(deployment, unrelated_changed) == cluster_runtime
+        assert (
+            selected_cluster_runtime(deployment, unrelated_changed) == cluster_runtime
+        )
 
         fresh_evidence = root / "service-readiness-evidence.json"
         fresh_cluster = root / "service-readiness-cluster.json"

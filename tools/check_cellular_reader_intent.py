@@ -85,21 +85,27 @@ def main():
     )
 
     extra_binding_field = composed()
-    extra_binding_field["composition"]["cellular_readers"]["bindings"]["reader-0"]["session"] = "invented"
+    extra_binding_field["composition"]["cellular_readers"]["bindings"]["reader-0"][
+        "session"
+    ] = "invented"
     expect_failure(
         lambda: cellular_reader_intent(extra_binding_field),
         "exactly one 'ue' reference",
     )
 
     bad_reader = composed()
-    bad_reader["composition"]["cellular_readers"]["bindings"]["reader/0"] = bad_reader["composition"]["cellular_readers"]["bindings"].pop("reader-0")
+    bad_reader["composition"]["cellular_readers"]["bindings"]["reader/0"] = bad_reader[
+        "composition"
+    ]["cellular_readers"]["bindings"].pop("reader-0")
     expect_failure(
         lambda: cellular_reader_intent(bad_reader),
         "safe identity characters",
     )
 
     bad_ue = composed()
-    bad_ue["composition"]["cellular_readers"]["bindings"]["reader-0"] = {"ue": "../../qhat01"}
+    bad_ue["composition"]["cellular_readers"]["bindings"]["reader-0"] = {
+        "ue": "../../qhat01"
+    }
     expect_failure(
         lambda: cellular_reader_intent(bad_ue),
         "safe identity characters",

@@ -44,9 +44,7 @@ def main() -> int:
         {"device": "qhat03", "tunnel": {"mode": "mbim"}},
     ]
 
-    options = ssh_options(
-        "faraday.inria.fr", faraday_known_hosts, identity
-    )
+    options = ssh_options("faraday.inria.fr", faraday_known_hosts, identity)
     option_text = " ".join(options)
     for token in (
         "-F /dev/null",
@@ -68,9 +66,16 @@ def main() -> int:
     children = inventory["all"]["children"]
     faraday = children["faraday"]["hosts"]["faraday.inria.fr"]
     direct = faraday["ansible_ssh_common_args"]
-    require("-F /dev/null" in direct, "Ansible Faraday connection inherits local ssh config")
-    require("BatchMode=yes" in direct, "Ansible Faraday connection is not non-interactive")
-    require("IdentitiesOnly=yes" in direct, "Ansible Faraday connection can try unrelated identities")
+    require(
+        "-F /dev/null" in direct, "Ansible Faraday connection inherits local ssh config"
+    )
+    require(
+        "BatchMode=yes" in direct, "Ansible Faraday connection is not non-interactive"
+    )
+    require(
+        "IdentitiesOnly=yes" in direct,
+        "Ansible Faraday connection can try unrelated identities",
+    )
     require(
         faraday.get("ansible_ssh_private_key_file") == identity,
         "Ansible Faraday identity differs from reservation identity",
@@ -80,9 +85,14 @@ def main() -> int:
         host = children["qhats"]["hosts"][ue]
         proxy = host["ansible_ssh_common_args"]
         require("ProxyCommand=" in proxy, f"{ue} lost the Faraday jump path")
-        require("-F /dev/null" in proxy, f"{ue} ProxyCommand inherits controller ssh config")
+        require(
+            "-F /dev/null" in proxy, f"{ue} ProxyCommand inherits controller ssh config"
+        )
         require("BatchMode=yes" in proxy, f"{ue} ProxyCommand is not non-interactive")
-        require("IdentitiesOnly=yes" in proxy, f"{ue} ProxyCommand can try unrelated identities")
+        require(
+            "IdentitiesOnly=yes" in proxy,
+            f"{ue} ProxyCommand can try unrelated identities",
+        )
         require(
             "ci-slice@faraday.inria.fr" in proxy,
             f"{ue} ProxyCommand lost the selected R2Lab slice identity",
@@ -107,9 +117,9 @@ def main() -> int:
     connect_role = (
         ROOT / "deployment/roles/r2lab/ue/connect/tasks/main.yml"
     ).read_text(encoding="utf-8")
-    qmi_role = (
-        ROOT / "deployment/roles/r2lab/ue/connect/tasks/qmi.yml"
-    ).read_text(encoding="utf-8")
+    qmi_role = (ROOT / "deployment/roles/r2lab/ue/connect/tasks/qmi.yml").read_text(
+        encoding="utf-8"
+    )
     verify_role = (
         ROOT / "deployment/roles/synthran/r2lab_ue_verify/tasks/main.yml"
     ).read_text(encoding="utf-8")
@@ -118,9 +128,13 @@ def main() -> int:
     # reservation handoff contract now validates the selected deployment map,
     # not the deleted ue_item/nested-ssh implementation details.
     require("all-off" not in cleanup, "cleanup still contains global all-off mutation")
-    require("r2lab/ue/stop" in cleanup, "cleanup no longer invokes the selected UE stop owner")
     require(
-        'r2lab_selected_ues: "{{ synthran_ue_map | map(attribute=\'device\') | list }}"' in cleanup,
+        "r2lab/ue/stop" in cleanup,
+        "cleanup no longer invokes the selected UE stop owner",
+    )
+    require(
+        "r2lab_selected_ues: \"{{ synthran_ue_map | map(attribute='device') | list }}\""
+        in cleanup,
         "cleanup no longer derives UE authority from the deployment contract",
     )
     require(
@@ -153,7 +167,9 @@ def main() -> int:
         "synthran_cleanup_power_settle_seconds | default(20)" in cleanup,
         "N3xx power-off settle default was removed",
     )
-    require("ignore_errors:" not in cleanup, "selected cleanup can silently ignore failure")
+    require(
+        "ignore_errors:" not in cleanup, "selected cleanup can silently ignore failure"
+    )
     require(
         'rhubarbe-pdu on "{{ rru }}"' in rru,
         "selected N3xx RRU power-on no longer uses the maintained SophiaNode helper",
@@ -190,7 +206,10 @@ def main() -> int:
         and "Require the selected UE stop operation to satisfy phase policy" in stop,
         "selected UE stop no longer retains evidence before enforcing lifecycle policy",
     )
-    require("ignore_errors:" not in stop, "selected UE stop can silently ignore lifecycle failure")
+    require(
+        "ignore_errors:" not in stop,
+        "selected UE stop can silently ignore lifecycle failure",
+    )
     require(
         "ignore_unreachable:" not in stop
         and "'already-unreachable'" in stop
@@ -232,7 +251,8 @@ def main() -> int:
         "R2Lab connect owner reintroduced independent profile reconstruction",
     )
     require(
-        "Attach the selected MBIM context with the installed R2Lab helpers" in connect_role
+        "Attach the selected MBIM context with the installed R2Lab helpers"
+        in connect_role
         and "stop.sh; start.sh -F {{ mbim_access_string }}" in connect_role
         and "Require the selected MBIM helper to complete" in connect_role,
         "selected MBIM attachment is no longer explicit and fail closed",
@@ -240,7 +260,8 @@ def main() -> int:
     require(
         "Wait for the selected UE IPv4 session on its modem interface" in connect_role
         and "Wait for the selected modem interface to be operational" in connect_role
-        and "Route the selected UPF endpoint through the modem interface" in connect_role,
+        and "Route the selected UPF endpoint through the modem interface"
+        in connect_role,
         "required selected UE address/link/route handoff tasks disappeared",
     )
     require(

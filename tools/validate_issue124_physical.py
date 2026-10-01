@@ -62,7 +62,9 @@ def read_text(path: Path) -> str:
 def controller_revision(run: Path) -> str:
     provenance = read_json(run / "provenance" / "controller.json")
     source = provenance.get("source")
-    require(isinstance(source, dict), f"{run}: controller provenance has no source mapping")
+    require(
+        isinstance(source, dict), f"{run}: controller provenance has no source mapping"
+    )
     revision = str(source.get("revision", "")).strip()
     require(revision, f"{run}: controller provenance has no source revision")
     require(
@@ -127,8 +129,7 @@ def timing_status(
     return [
         str(item.get("status", ""))
         for item in records
-        if item.get("phase") == phase
-        and (scope is None or item.get("scope") == scope)
+        if item.get("phase") == phase and (scope is None or item.get("scope") == scope)
     ]
 
 
@@ -138,7 +139,9 @@ def host_preflight(run: Path, host: str) -> dict[str, Any]:
 
 def validate_preserve_failure(run: Path, expected_revision: str) -> dict[str, Any]:
     revision = require_revision(run, expected_revision)
-    require(exit_code(run) != 0, f"{run}: negative preserve proof unexpectedly exited 0")
+    require(
+        exit_code(run) != 0, f"{run}: negative preserve proof unexpectedly exited 0"
+    )
 
     authority = read_json(run / "reservation-authority.json")
     policies = authority.get("policies")
@@ -159,18 +162,25 @@ def validate_preserve_failure(run: Path, expected_revision: str) -> dict[str, An
         host: run / f"sop-preflight-{host}.json"
         for host in ("sopnode-f2", "sopnode-f3")
     }
-    detailed_preflight_available = all(path.is_file() for path in preflight_paths.values())
+    detailed_preflight_available = all(
+        path.is_file() for path in preflight_paths.values()
+    )
     unhealthy: dict[str, list[str]] = {}
 
     if detailed_preflight_available:
-        preflights = {
-            host: read_json(path)
-            for host, path in preflight_paths.items()
-        }
+        preflights = {host: read_json(path) for host, path in preflight_paths.items()}
         for host, evidence in preflights.items():
-            services = evidence.get("services") if isinstance(evidence.get("services"), dict) else {}
+            services = (
+                evidence.get("services")
+                if isinstance(evidence.get("services"), dict)
+                else {}
+            )
             cni = evidence.get("cni") if isinstance(evidence.get("cni"), dict) else {}
-            network = evidence.get("network") if isinstance(evidence.get("network"), dict) else {}
+            network = (
+                evidence.get("network")
+                if isinstance(evidence.get("network"), dict)
+                else {}
+            )
             reasons: list[str] = []
             if int(services.get("containerd_rc", 1)) != 0:
                 reasons.append("containerd")
@@ -178,9 +188,15 @@ def validate_preserve_failure(run: Path, expected_revision: str) -> dict[str, An
                 reasons.append("kubelet")
             if int(services.get("cni_dhcp_rc", 1)) != 0:
                 reasons.append("cni-dhcp-service")
-            if cni.get("dhcp_binary_exists") is not True or cni.get("dhcp_binary_executable") is not True:
+            if (
+                cni.get("dhcp_binary_exists") is not True
+                or cni.get("dhcp_binary_executable") is not True
+            ):
                 reasons.append("cni-dhcp-binary")
-            if int(services.get("ovsdb_server_rc", 1)) != 0 or int(services.get("ovs_vswitchd_rc", 1)) != 0:
+            if (
+                int(services.get("ovsdb_server_rc", 1)) != 0
+                or int(services.get("ovs_vswitchd_rc", 1)) != 0
+            ):
                 reasons.append("ovs")
             if str(network.get("ip_forward", "")) != "1":
                 reasons.append("ip-forward")
@@ -226,9 +242,7 @@ def validate_preserve_failure(run: Path, expected_revision: str) -> dict[str, An
 
     timings = timing_records(run)
     physical = {
-        item.get("phase")
-        for item in timings
-        if item.get("phase") in PHYSICAL_PHASES
+        item.get("phase") for item in timings if item.get("phase") in PHYSICAL_PHASES
     }
     require(
         not physical,
@@ -282,7 +296,10 @@ def validate_bootstrap_success(
     )
     host_prep = authority.get("host_preparation")
     require(isinstance(host_prep, dict), f"{run}: host-preparation evidence is missing")
-    require(host_prep.get("mode") == "bootstrap", f"{run}: reservation result lost bootstrap mode")
+    require(
+        host_prep.get("mode") == "bootstrap",
+        f"{run}: reservation result lost bootstrap mode",
+    )
     require(
         host_prep.get("mutations") == [],
         f"{run}: reservation layer claims fresh/destructive host mutations under bootstrap",
@@ -311,7 +328,9 @@ def validate_bootstrap_success(
         f"{run}: deployment did not reach accepted-testbed state",
     )
     deployment = identity.get("deployment")
-    require(isinstance(deployment, dict), f"{run}: accepted deployment mapping is missing")
+    require(
+        isinstance(deployment, dict), f"{run}: accepted deployment mapping is missing"
+    )
     require(deployment.get("core") == "oai", f"{run}: Task 13 requires OAI core")
     require(deployment.get("ran") == "oai", f"{run}: Task 13 requires OAI RAN")
     require(deployment.get("platform") == "r2lab", f"{run}: Task 13 requires R2Lab")
@@ -329,10 +348,12 @@ def validate_bootstrap_success(
 
     contracts = deployment.get("ues")
     require(isinstance(contracts, list), f"{run}: accepted UE contracts are missing")
-    contract_devices = {str(item.get("device")) for item in contracts if isinstance(item, dict)}
+    contract_devices = {
+        str(item.get("device")) for item in contracts if isinstance(item, dict)
+    }
     require(
         set(expected_ues).issubset(contract_devices),
-        f"{run}: accepted deployment is missing expected UE(s) {sorted(set(expected_ues)-contract_devices)}",
+        f"{run}: accepted deployment is missing expected UE(s) {sorted(set(expected_ues) - contract_devices)}",
     )
 
     evidence = read_json(run / "live-deployment-evidence.json")
@@ -355,7 +376,10 @@ def validate_bootstrap_success(
             f"{run}: physical modem identity is not verified for {device}",
         )
         user_plane = binding.get("user_plane")
-        require(isinstance(user_plane, dict), f"{run}: user-plane evidence is missing for {device}")
+        require(
+            isinstance(user_plane, dict),
+            f"{run}: user-plane evidence is missing for {device}",
+        )
         require(
             user_plane.get("verified") is True,
             f"{run}: source-bound user plane is not verified for {device}",
@@ -435,7 +459,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     preserve = args.preserve_failure.resolve()
     bootstrap = args.bootstrap_success.resolve()
-    require(preserve != bootstrap, "Task 13 requires distinct negative and positive physical runs")
+    require(
+        preserve != bootstrap,
+        "Task 13 requires distinct negative and positive physical runs",
+    )
     expected_ues = args.expected_ue or list(DEFAULT_UES)
 
     negative = validate_preserve_failure(preserve, args.expected_revision)
@@ -453,7 +480,9 @@ def main(argv: list[str] | None = None) -> int:
     }
     output = args.output or (bootstrap / "issue124-physical-validation.json")
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     print(output)
     return 0
 

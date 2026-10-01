@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Render the production RFSIM srsUE chart for one and multiple selected UEs."""
+
 from __future__ import annotations
 
 import argparse
@@ -133,13 +134,20 @@ def _configmap_data(rendered: str, key: str) -> str:
         data = document.get("data", {})
         if isinstance(data, dict) and key in data:
             matches.append(str(data[key]))
-    require(len(matches) == 1, f"rendered chart must contain exactly one ConfigMap key {key!r}")
+    require(
+        len(matches) == 1,
+        f"rendered chart must contain exactly one ConfigMap key {key!r}",
+    )
     return matches[0]
 
 
-def _validate_generated_ue_configs(rendered: str, selected: list[dict], root: Path) -> None:
+def _validate_generated_ue_configs(
+    rendered: str, selected: list[dict], root: Path
+) -> None:
     generator = root / "generate_ue_conf.py"
-    generator.write_text(_configmap_data(rendered, "generate_ue_conf.py"), encoding="utf-8")
+    generator.write_text(
+        _configmap_data(rendered, "generate_ue_conf.py"), encoding="utf-8"
+    )
     generated = root / "generated"
     generated.mkdir()
 
@@ -153,7 +161,9 @@ def _validate_generated_ue_configs(rendered: str, selected: list[dict], root: Pa
         )
         config = (generated / f"ue_{index}.conf").read_text(encoding="utf-8")
         require("[slicing]" in config, f"UE {index} lost slicing section")
-        require("enable = true" in config, f"UE {index} did not enable selected slicing")
+        require(
+            "enable = true" in config, f"UE {index} did not enable selected slicing"
+        )
         require(
             f"nssai-sst = {int(ue['sst'])}" in config,
             f"UE {index} lost selected SST {ue['sst']}",
@@ -171,7 +181,9 @@ def _validate_generated_ue_configs(rendered: str, selected: list[dict], root: Pa
 
 
 def _render_case(chart_source: Path, image: str, count: int) -> None:
-    require(DIGEST_RE.fullmatch(image) is not None, f"invalid immutable UE image: {image}")
+    require(
+        DIGEST_RE.fullmatch(image) is not None, f"invalid immutable UE image: {image}"
+    )
     with tempfile.TemporaryDirectory(prefix=f"srsran-rfsim-{count}-") as temporary:
         chart = Path(temporary) / "chart"
         shutil.copytree(chart_source, chart)
@@ -215,8 +227,13 @@ def _render_case(chart_source: Path, image: str, count: int) -> None:
         )
         rendered = result.stdout
         require(image in rendered, f"{count}-UE render lost immutable srsUE image")
-        require(mutable_image not in rendered, f"{count}-UE render retained mutable srsUE tag")
-        require("n3network" in rendered, f"{count}-UE render lost selected N3 attachment")
+        require(
+            mutable_image not in rendered,
+            f"{count}-UE render retained mutable srsUE tag",
+        )
+        require(
+            "n3network" in rendered, f"{count}-UE render lost selected N3 attachment"
+        )
         require(f'value: "{count}"' in rendered, f"{count}-UE render lost UE_COUNT")
 
         selected = _selected_ues(count)
@@ -228,9 +245,14 @@ def _render_case(chart_source: Path, image: str, count: int) -> None:
                 str(ue["zmqTxPort"]),
                 str(ue["zmqRxPort"]),
             ):
-                require(expected in rendered, f"{count}-UE render lost selected value: {expected}")
+                require(
+                    expected in rendered,
+                    f"{count}-UE render lost selected value: {expected}",
+                )
             if ue["sd"]:
-                require(str(ue["sd"]) in rendered, f"{count}-UE render lost selected SD")
+                require(
+                    str(ue["sd"]) in rendered, f"{count}-UE render lost selected SD"
+                )
 
         require(
             rendered.count('"imsi":') == count,
@@ -251,7 +273,10 @@ def main() -> None:
     parser.add_argument("--ue-image", required=True)
     args = parser.parse_args()
     chart = args.chart.resolve()
-    require((chart / "charts/srsue/Chart.yaml").is_file(), f"invalid chart checkout: {chart}")
+    require(
+        (chart / "charts/srsue/Chart.yaml").is_file(),
+        f"invalid chart checkout: {chart}",
+    )
     _render_case(chart, args.ue_image.strip(), 1)
     _render_case(chart, args.ue_image.strip(), 3)
     print("srsRAN RFSIM one/multi-UE render and generated-config contract OK")

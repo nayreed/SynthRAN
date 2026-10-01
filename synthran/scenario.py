@@ -38,7 +38,9 @@ def _network_profile_source(deployment: dict) -> Path:
 
 
 def _ue_catalog_source(deployment: dict) -> Path:
-    return Path(deployment.get("ue_catalog_file") or "deployment/group_vars/all/ue_catalog.yaml")
+    return Path(
+        deployment.get("ue_catalog_file") or "deployment/group_vars/all/ue_catalog.yaml"
+    )
 
 
 def _topology_source(deployment: dict) -> Path:
@@ -91,7 +93,10 @@ def _validate_selected_transport(
                     f"{context}.workload_interfaces.{role}.{plane} must be a "
                     f"non-empty interface name: {topology_source}"
                 )
-            if interface not in {"physical", "primary"} and interface not in declared_bridges[role]:
+            if (
+                interface not in {"physical", "primary"}
+                and interface not in declared_bridges[role]
+            ):
                 raise ValueError(
                     f"{context}.workload_interfaces.{role}.{plane} references "
                     f"undeclared bridge {interface!r}: {topology_source}"
@@ -136,13 +141,18 @@ def _validate_selected_transport(
         or not all(isinstance(bridge, str) and bridge for bridge in gre)
         or len(gre) != len(set(gre))
     ):
-        raise ValueError(f"{context}.split.gre must be a unique list: {topology_source}")
+        raise ValueError(
+            f"{context}.split.gre must be a unique list: {topology_source}"
+        )
     if not isinstance(patches, list):
         raise ValueError(f"{context}.split.patches must be a list: {topology_source}")
 
     for bridge in gre:
         address = split["addresses"].get(bridge)
-        if bridge not in declared_bridges["core"] or bridge not in declared_bridges["ran"]:
+        if (
+            bridge not in declared_bridges["core"]
+            or bridge not in declared_bridges["ran"]
+        ):
             raise ValueError(
                 f"{context}.split.gre bridge {bridge!r} must exist on core and ran: "
                 f"{topology_source}"
@@ -156,12 +166,21 @@ def _validate_selected_transport(
     required_patch = {"a", "b", "a_port", "b_port"}
     for patch in patches:
         if not isinstance(patch, dict) or not required_patch <= set(patch):
-            raise ValueError(f"{context}.split.patches contains a malformed patch: {topology_source}")
-        if not all(isinstance(patch[key], str) and patch[key] for key in required_patch):
-            raise ValueError(f"{context}.split.patches requires non-empty names: {topology_source}")
+            raise ValueError(
+                f"{context}.split.patches contains a malformed patch: {topology_source}"
+            )
+        if not all(
+            isinstance(patch[key], str) and patch[key] for key in required_patch
+        ):
+            raise ValueError(
+                f"{context}.split.patches requires non-empty names: {topology_source}"
+            )
         for bridge_key in ("a", "b"):
             bridge = patch[bridge_key]
-            if bridge not in declared_bridges["core"] or bridge not in declared_bridges["ran"]:
+            if (
+                bridge not in declared_bridges["core"]
+                or bridge not in declared_bridges["ran"]
+            ):
                 raise ValueError(
                     f"{context}.split.patches references bridge {bridge!r} that is "
                     f"not declared on both split hosts: {topology_source}"
@@ -263,7 +282,9 @@ def _normalize_reservation_policy(deployment: dict) -> None:
 
     duration = reservation.get("duration_minutes", 120)
     if not isinstance(duration, int) or isinstance(duration, bool) or duration < 1:
-        raise ValueError("deployment.reservation.duration_minutes must be a positive integer")
+        raise ValueError(
+            "deployment.reservation.duration_minutes must be a positive integer"
+        )
     image = reservation.get("image", "ubuntu-jammy")
     if not isinstance(image, str) or not image.strip():
         raise ValueError("deployment.reservation.image must be a non-empty string")
@@ -291,12 +312,18 @@ def _normalize_reservation_policy(deployment: dict) -> None:
     if provider_mode != "disabled":
         for key in ("project", "experiment"):
             value = provider.get(key)
-            if not isinstance(value, str) or _SAFE_PROVIDER_CONTEXT.fullmatch(value) is None:
+            if (
+                not isinstance(value, str)
+                or _SAFE_PROVIDER_CONTEXT.fullmatch(value) is None
+            ):
                 raise ValueError(
                     f"deployment.provider.{key} is required and must contain safe context characters"
                 )
         experiment_duration = provider.get("experiment_duration", "4h")
-        if not isinstance(experiment_duration, str) or _DURATION.fullmatch(experiment_duration) is None:
+        if (
+            not isinstance(experiment_duration, str)
+            or _DURATION.fullmatch(experiment_duration) is None
+        ):
             raise ValueError(
                 "deployment.provider.experiment_duration must look like 30m or 4h"
             )
@@ -319,7 +346,9 @@ def _normalize_reservation_policy(deployment: dict) -> None:
             "deployment.r2lab_reservation.mode must be book, require-existing, or disabled"
         )
     if deployment.get("platform") != "r2lab" and r2lab_mode != "disabled":
-        raise ValueError("R2Lab reservation must be disabled unless deployment.platform is r2lab")
+        raise ValueError(
+            "R2Lab reservation must be disabled unless deployment.platform is r2lab"
+        )
     if "enabled" in r2lab and r2lab_enabled != (r2lab_mode != "disabled"):
         raise ValueError(
             "deployment.r2lab_reservation.enabled conflicts with deployment.r2lab_reservation.mode"
@@ -370,7 +399,9 @@ def _validate_ssh_policy(deployment: dict, host_vars: dict) -> None:
     ansible_vars = ansible_vars or {}
     for key in ("ansible_ssh_common_args", "ansible_ssh_extra_args"):
         if _INSECURE_SSH.search(str(ansible_vars.get(key, ""))):
-            raise ValueError(f"deployment.ansible_vars.{key} disables SSH server verification")
+            raise ValueError(
+                f"deployment.ansible_vars.{key} disables SSH server verification"
+            )
     for key in ("ansible_host_key_checking", "ansible_ssh_host_key_checking"):
         if key in ansible_vars and str(ansible_vars[key]).strip().lower() in {
             "0",
@@ -395,7 +426,9 @@ def load_scenario(path: str | Path, *, deployment_only: bool = False) -> dict:
         data = {"deployment": data["deployment"]}
     dep = data["deployment"]
 
-    legacy = sorted(key for key in ("profile", "profile_file", "ue_profiles") if key in dep)
+    legacy = sorted(
+        key for key in ("profile", "profile_file", "ue_profiles") if key in dep
+    )
     if legacy:
         raise ValueError(
             "legacy deployment fields are no longer supported: "
@@ -438,8 +471,12 @@ def load_scenario(path: str | Path, *, deployment_only: bool = False) -> dict:
     for role in ("core", "ran"):
         if not isinstance(nodes.get(role), str) or not nodes[role]:
             raise ValueError(f"deployment.nodes.{role} must be a non-empty host name")
-    if "broker" in nodes and (not isinstance(nodes["broker"], str) or not nodes["broker"]):
-        raise ValueError("deployment.nodes.broker must be a non-empty host name when provided")
+    if "broker" in nodes and (
+        not isinstance(nodes["broker"], str) or not nodes["broker"]
+    ):
+        raise ValueError(
+            "deployment.nodes.broker must be a non-empty host name when provided"
+        )
 
     split_transport = nodes["core"] != nodes["ran"]
     if "bridge_enabled" in dep:
@@ -453,8 +490,12 @@ def load_scenario(path: str | Path, *, deployment_only: bool = False) -> dict:
     dep["bridge_enabled"] = split_transport
 
     profile_name = dep.get("network_profile")
-    if not isinstance(profile_name, str) or not _SAFE_PROFILE_NAME.fullmatch(profile_name):
-        raise ValueError("deployment.network_profile must be a safe non-empty profile name")
+    if not isinstance(profile_name, str) or not _SAFE_PROFILE_NAME.fullmatch(
+        profile_name
+    ):
+        raise ValueError(
+            "deployment.network_profile must be a safe non-empty profile name"
+        )
 
     ues = dep.get("ues", [])
     if (

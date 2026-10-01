@@ -37,7 +37,9 @@ class CalendarOnlyFake:
         if command == ["pos", "calendar", "list", "--json"]:
             return done(command, out=json.dumps(self.events))
         if command[:3] == ["pos", "calendar", "create"]:
-            raise CheckError(f"active exact reservation triggered overlapping create: {command}")
+            raise CheckError(
+                f"active exact reservation triggered overlapping create: {command}"
+            )
         raise CheckError(f"unexpected command: {command}")
 
 
@@ -92,8 +94,12 @@ def main() -> int:
             ),
             "remaining coverage",
         )
-        if any(call[:3] == ["pos", "calendar", "create"] for call in insufficient.calls):
-            raise CheckError("insufficient active reservation triggered overlapping create")
+        if any(
+            call[:3] == ["pos", "calendar", "create"] for call in insufficient.calls
+        ):
+            raise CheckError(
+                "insufficient active reservation triggered overlapping create"
+            )
 
         # The same active event may still be reused when its remaining window
         # really covers the requested duration.

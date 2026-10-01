@@ -11,20 +11,33 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class MigrationInventoryTests(unittest.TestCase):
     def setUp(self):
-        self.inventory = yaml.safe_load((ROOT / "docs/ci/check-migration.yml").read_text())
+        self.inventory = yaml.safe_load(
+            (ROOT / "docs/ci/check-migration.yml").read_text()
+        )
         self.entries = self.inventory["entries"]
 
     def test_every_current_test_checker_and_workflow_has_one_owner(self):
         expected = {
             str(path.relative_to(ROOT))
-            for directory, pattern in (("tests", "test_*.py"), ("tools", "check_*.py"), ("tools", "validate_*.py"), (".github/workflows", "*.yml"))
+            for directory, pattern in (
+                ("tests", "test_*.py"),
+                ("tools", "check_*.py"),
+                ("tools", "validate_*.py"),
+                (".github/workflows", "*.yml"),
+            )
             for path in (ROOT / directory).rglob(pattern)
         }
         actual = [entry["path"] for entry in self.entries]
         self.assertEqual(len(actual), len(set(actual)))
         self.assertEqual(set(actual), expected)
         for entry in self.entries:
-            for key in ("category", "owner", "destination", "disposition", "execution_layer"):
+            for key in (
+                "category",
+                "owner",
+                "destination",
+                "disposition",
+                "execution_layer",
+            ):
                 self.assertTrue(entry[key], (entry["path"], key))
             if entry["path"].startswith("tools/check_"):
                 self.assertTrue(entry["destination"].startswith("tests/"), entry)
@@ -40,11 +53,20 @@ class MigrationInventoryTests(unittest.TestCase):
 
     def test_original_baseline_checks_cannot_disappear_from_accounting(self):
         baseline = yaml.safe_load((ROOT / self.inventory["baseline"]).read_text())
-        self.assertEqual(baseline["starting_sha"], "3ebacd05974397e9657b7b1d03c8070985e62916")
+        self.assertEqual(
+            baseline["starting_sha"], "3ebacd05974397e9657b7b1d03c8070985e62916"
+        )
         self.assertEqual(len(baseline["entries"]), 67)
-        self.assertTrue({entry["path"] for entry in baseline["entries"]} <= {entry["path"] for entry in self.entries})
+        self.assertTrue(
+            {entry["path"] for entry in baseline["entries"]}
+            <= {entry["path"] for entry in self.entries}
+        )
         # Artifact-only validation must not be relabelled as live execution.
-        artifact = next(entry for entry in self.entries if entry["path"] == "tools/validate_issue124_physical.py")
+        artifact = next(
+            entry
+            for entry in self.entries
+            if entry["path"] == "tools/validate_issue124_physical.py"
+        )
         self.assertEqual(artifact["category"], "retained-live-artifact-validator")
         self.assertEqual(artifact["execution_layer"], "artifact-only")
 

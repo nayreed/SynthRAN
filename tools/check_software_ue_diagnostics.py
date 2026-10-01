@@ -30,7 +30,9 @@ def done(argv: list[str], rc: int = 0, out: str = "", err: str = ""):
 def load_probe():
     path = ROOT / "deployment/scripts/probe_software_ues.py"
     spec = importlib.util.spec_from_file_location("probe_software_ues_issue115", path)
-    require(spec is not None and spec.loader is not None, "cannot load software UE probe")
+    require(
+        spec is not None and spec.loader is not None, "cannot load software UE probe"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -79,7 +81,9 @@ def pod(*, phase: str = "Running", ready: bool = True) -> dict[str, Any]:
                     "name": "nr-ue",
                     "ready": ready,
                     "restartCount": 0,
-                    "state": {"running": {"startedAt": "fixture"}} if phase == "Running" else {},
+                    "state": {"running": {"startedAt": "fixture"}}
+                    if phase == "Running"
+                    else {},
                 }
             ],
         },
@@ -181,21 +185,32 @@ def stage_checks() -> None:
             require(evidence.exists(), f"{case}: no retained evidence")
             document = json.loads(evidence.read_text(encoding="utf-8"))
             require(document["stage"] == case, f"{case}: evidence stage mismatch")
-            require(document["device"] == "uesim01", f"{case}: evidence device mismatch")
+            require(
+                document["device"] == "uesim01", f"{case}: evidence device mismatch"
+            )
             serialized = evidence.read_text(encoding="utf-8")
-            require("super-secret-value" not in serialized, f"{case}: evidence leaked token")
-            require("<redacted>" in serialized or not document.get("runtime"), f"{case}: token was not redacted")
+            require(
+                "super-secret-value" not in serialized, f"{case}: evidence leaked token"
+            )
+            require(
+                "<redacted>" in serialized or not document.get("runtime"),
+                f"{case}: token was not redacted",
+            )
 
     probe._run = router("success")
     bindings = probe.probe_selected_bindings(manifest())
     require(len(bindings) == 1, "success case did not return one binding")
     require(bindings[0]["device"] == "uesim01", "success case returned wrong device")
     require(bindings[0]["address"] == "12.1.1.2", "success case returned wrong address")
-    require(bindings[0]["user_plane"]["verified"] is True, "success user plane not verified")
+    require(
+        bindings[0]["user_plane"]["verified"] is True, "success user plane not verified"
+    )
 
 
 def playbook_checks() -> None:
-    text = (ROOT / "deployment/playbooks/verify_live_testbed.yml").read_text(encoding="utf-8")
+    text = (ROOT / "deployment/playbooks/verify_live_testbed.yml").read_text(
+        encoding="utf-8"
+    )
     for marker in (
         "--evidence",
         "/tmp/synthran-software-ue-acceptance-failure.json",
@@ -206,10 +221,17 @@ def playbook_checks() -> None:
     ):
         require(marker in text, f"final acceptance lost diagnostic marker: {marker}")
 
-    probe_pos = text.index("Probe every selected software UE without changing testbed state")
-    evidence_pos = text.index("Retain structured software UE acceptance failure evidence")
+    probe_pos = text.index(
+        "Probe every selected software UE without changing testbed state"
+    )
+    evidence_pos = text.index(
+        "Retain structured software UE acceptance failure evidence"
+    )
     gate_pos = text.index("Require the complete read-only software UE acceptance probe")
-    require(probe_pos < evidence_pos < gate_pos, "failure evidence is not retained before the fatal gate")
+    require(
+        probe_pos < evidence_pos < gate_pos,
+        "failure evidence is not retained before the fatal gate",
+    )
 
     forbidden = (
         "kubectl delete",
@@ -220,7 +242,10 @@ def playbook_checks() -> None:
     )
     acceptance_section = text[probe_pos:gate_pos]
     for marker in forbidden:
-        require(marker not in acceptance_section, f"read-only acceptance contains mutation marker: {marker}")
+        require(
+            marker not in acceptance_section,
+            f"read-only acceptance contains mutation marker: {marker}",
+        )
 
 
 def main() -> int:

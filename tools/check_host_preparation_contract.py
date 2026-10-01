@@ -35,21 +35,48 @@ def check_contract_matrix() -> None:
 
     require(not preserve["mutates_host"], "preserve must be non-mutating")
     require(not preserve["allows_image_staging"], "preserve must not stage images")
-    require(not preserve["allows_allocation_reclaim"], "preserve must not reclaim allocations")
+    require(
+        not preserve["allows_allocation_reclaim"],
+        "preserve must not reclaim allocations",
+    )
 
     require(bootstrap["mutates_host"], "bootstrap is the in-place mutating policy")
-    require(bootstrap["requires_pos_calendar_authority"], "bootstrap requires POS authority")
-    require(bootstrap["allows_package_or_service_reconcile"], "bootstrap must permit prerequisite reconciliation")
-    require(not bootstrap["allows_image_staging"], "bootstrap must not stage POS images")
-    require(not bootstrap["allows_allocation_reclaim"], "bootstrap must not reclaim allocation")
-    require(not bootstrap["allows_pos_reset"], "bootstrap must not use the clean-image POS reset")
-    require(not bootstrap["silent_escalation_to_fresh"], "bootstrap must never silently become fresh")
-    require(bootstrap["implementation"] == "active", "bootstrap reconciliation must be active")
+    require(
+        bootstrap["requires_pos_calendar_authority"], "bootstrap requires POS authority"
+    )
+    require(
+        bootstrap["allows_package_or_service_reconcile"],
+        "bootstrap must permit prerequisite reconciliation",
+    )
+    require(
+        not bootstrap["allows_image_staging"], "bootstrap must not stage POS images"
+    )
+    require(
+        not bootstrap["allows_allocation_reclaim"],
+        "bootstrap must not reclaim allocation",
+    )
+    require(
+        not bootstrap["allows_pos_reset"],
+        "bootstrap must not use the clean-image POS reset",
+    )
+    require(
+        not bootstrap["silent_escalation_to_fresh"],
+        "bootstrap must never silently become fresh",
+    )
+    require(
+        bootstrap["implementation"] == "active",
+        "bootstrap reconciliation must be active",
+    )
 
     require(fresh["mutates_host"], "fresh must remain mutating")
     require(fresh["allows_image_staging"], "fresh must retain image staging")
-    require(fresh["allows_allocation_reclaim"], "fresh must retain allocation reclaim authority")
-    require(fresh["allows_pos_reset"], "fresh must retain the known-clean POS reset path")
+    require(
+        fresh["allows_allocation_reclaim"],
+        "fresh must retain allocation reclaim authority",
+    )
+    require(
+        fresh["allows_pos_reset"], "fresh must retain the known-clean POS reset path"
+    )
     require(fresh["implementation"] == "active", "fresh must remain executable")
 
 
@@ -92,7 +119,9 @@ def check_bootstrap_reservation_retains_host() -> None:
 
     def forbidden_run(argv, *, check=True, stdin=None, echo=False):
         calls.append(list(argv))
-        raise CheckError(f"bootstrap reservation unexpectedly executed a POS command: {argv}")
+        raise CheckError(
+            f"bootstrap reservation unexpectedly executed a POS command: {argv}"
+        )
 
     original_run = reservation.run
     reservation.run = forbidden_run
@@ -105,7 +134,9 @@ def check_bootstrap_reservation_retains_host() -> None:
     finally:
         reservation.run = original_run
 
-    require(result["mode"] == "bootstrap", "bootstrap reservation mode was not retained")
+    require(
+        result["mode"] == "bootstrap", "bootstrap reservation mode was not retained"
+    )
     require(not calls, f"bootstrap reservation executed POS commands: {calls}")
     for node in ("sopnode-f2", "sopnode-f3"):
         require(
@@ -130,7 +161,6 @@ def check_bootstrap_reservation_retains_host() -> None:
         )
     else:
         raise CheckError("bootstrap without POS calendar authority was accepted")
-
 
 
 def check_deployment_identity_policy() -> None:

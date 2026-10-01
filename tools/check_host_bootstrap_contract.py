@@ -53,7 +53,9 @@ def _bootstrap_tasks(plays: list[dict]) -> dict[str, dict]:
                     fail(f"bootstrap_nodes.yml: unnamed or invalid task in {section}")
                 name = str(task["name"])
                 if name in result:
-                    fail(f"bootstrap_nodes.yml: duplicate task name prevents lifecycle classification: {name}")
+                    fail(
+                        f"bootstrap_nodes.yml: duplicate task name prevents lifecycle classification: {name}"
+                    )
                 result[name] = task
     return result
 
@@ -67,7 +69,9 @@ def main() -> None:
     adaptations = json.loads(ADAPTATIONS.read_text(encoding="utf-8"))
     expected = pin["commit"]
     if adaptations["reference_commit"] != expected:
-        fail("host bootstrap adaptation manifest does not match execution reference pin")
+        fail(
+            "host bootstrap adaptation manifest does not match execution reference pin"
+        )
 
     actual = subprocess.run(
         ["git", "-C", str(args.reference), "rev-parse", "HEAD"],
@@ -93,7 +97,9 @@ def main() -> None:
             f"delegated wrapper {role}",
         )
         if len([line for line in wrapper.splitlines() if line.strip()]) > 4:
-            fail(f"delegated role wrapper contains lifecycle logic instead of forwarding: {role}")
+            fail(
+                f"delegated role wrapper contains lifecycle logic instead of forwarding: {role}"
+            )
 
     all_vars = (ROOT / "deployment/group_vars/all/all.yml").read_text(encoding="utf-8")
     require(all_vars, "synthran_host_preparation", "all.yml")
@@ -108,21 +114,51 @@ def main() -> None:
     if not provision_at < bootstrap_at < network_at:
         fail("site.yml must run node validation, bootstrap, then transport/workloads")
 
-    provision = (ROOT / "deployment/playbooks/provision_nodes.yml").read_text(encoding="utf-8")
+    provision = (ROOT / "deployment/playbooks/provision_nodes.yml").read_text(
+        encoding="utf-8"
+    )
     require(provision, "synthran_configured_storage", "provision_nodes.yml")
-    require(provision, "Discover containerd storage only when inventory did not select one", "provision_nodes.yml")
-    require(provision, "synthran_configured_storage | length == 0", "provision_nodes.yml")
-    require(provision, "Use discovered storage only when inventory did not select one", "provision_nodes.yml")
+    require(
+        provision,
+        "Discover containerd storage only when inventory did not select one",
+        "provision_nodes.yml",
+    )
+    require(
+        provision, "synthran_configured_storage | length == 0", "provision_nodes.yml"
+    )
+    require(
+        provision,
+        "Use discovered storage only when inventory did not select one",
+        "provision_nodes.yml",
+    )
     require(provision, "refusing to format", "provision_nodes.yml")
     require(provision, "mounted:%s:%s", "provision_nodes.yml")
     require(provision, "unmounted:%s", "provision_nodes.yml")
     require(provision, "host_preparation=preserve", "provision_nodes.yml")
-    forbid(provision, "Record the selected containerd storage device", "provision_nodes.yml")
+    forbid(
+        provision,
+        "Record the selected containerd storage device",
+        "provision_nodes.yml",
+    )
 
-    pre_k8s = (ROOT / "deployment/roles/setup/pre_k8s/tasks/main.yml").read_text(encoding="utf-8")
-    require(pre_k8s, "Find an existing mountpoint for the selected storage device", "pre_k8s")
-    require(pre_k8s, "Bind already-mounted storage to the containerd data directory", "pre_k8s")
-    require(pre_k8s, "Mount unmounted ext4 storage at the containerd data directory", "pre_k8s")
+    pre_k8s = (ROOT / "deployment/roles/setup/pre_k8s/tasks/main.yml").read_text(
+        encoding="utf-8"
+    )
+    require(
+        pre_k8s,
+        "Find an existing mountpoint for the selected storage device",
+        "pre_k8s",
+    )
+    require(
+        pre_k8s,
+        "Bind already-mounted storage to the containerd data directory",
+        "pre_k8s",
+    )
+    require(
+        pre_k8s,
+        "Mount unmounted ext4 storage at the containerd data directory",
+        "pre_k8s",
+    )
     require(pre_k8s, "SynthRAN will not format the device", "pre_k8s")
     require(pre_k8s, "Verify containerd storage is on a real filesystem", "pre_k8s")
     require(pre_k8s, "storage binding only", "pre_k8s")
@@ -172,14 +208,22 @@ def main() -> None:
             when_text = _when_text(role)
             if role_name in mutating_roles:
                 if "synthran_host_preparation" not in when_text:
-                    fail(f"bootstrap_nodes.yml: mutating role lacks preparation-mode guard: {role_name}")
+                    fail(
+                        f"bootstrap_nodes.yml: mutating role lacks preparation-mode guard: {role_name}"
+                    )
                 if "fresh" not in when_text and "bootstrap" not in when_text:
-                    fail(f"bootstrap_nodes.yml: mutating role is not restricted to mutable modes: {role_name}")
+                    fail(
+                        f"bootstrap_nodes.yml: mutating role is not restricted to mutable modes: {role_name}"
+                    )
                 if "preserve" in when_text:
-                    fail(f"bootstrap_nodes.yml: preserve must not execute mutating role: {role_name}")
+                    fail(
+                        f"bootstrap_nodes.yml: preserve must not execute mutating role: {role_name}"
+                    )
             if role_name in rebuild_only_roles and "bootstrap" in when_text:
                 if "synthran_bootstrap_cluster_action == 'rebuild'" not in when_text:
-                    fail(f"bootstrap_nodes.yml: destructive bootstrap role lacks rebuild classification: {role_name}")
+                    fail(
+                        f"bootstrap_nodes.yml: destructive bootstrap role lacks rebuild classification: {role_name}"
+                    )
 
     for role in mutating_roles:
         if role not in seen_roles:
@@ -226,7 +270,9 @@ def main() -> None:
         "Write shareable bootstrap evidence",
     }
 
-    classified = mutable_tasks | bootstrap_only_tasks | preserve_only_tasks | shared_tasks
+    classified = (
+        mutable_tasks | bootstrap_only_tasks | preserve_only_tasks | shared_tasks
+    )
     tasks_by_name = _bootstrap_tasks(bootstrap_data)
     actual_tasks = set(tasks_by_name)
     unclassified = actual_tasks - classified
@@ -246,19 +292,29 @@ def main() -> None:
     for name in mutable_tasks:
         when_text = _when_text(tasks_by_name[name])
         if "synthran_host_preparation" not in when_text or "fresh" not in when_text:
-            fail(f"bootstrap_nodes.yml: mutable task lacks explicit fresh/bootstrap guard: {name}")
+            fail(
+                f"bootstrap_nodes.yml: mutable task lacks explicit fresh/bootstrap guard: {name}"
+            )
     for name in bootstrap_only_tasks:
         when_text = _when_text(tasks_by_name[name])
         if "synthran_host_preparation == 'bootstrap'" not in when_text:
-            fail(f"bootstrap_nodes.yml: bootstrap-only task lacks bootstrap guard: {name}")
+            fail(
+                f"bootstrap_nodes.yml: bootstrap-only task lacks bootstrap guard: {name}"
+            )
         if "synthran_bootstrap_cluster_action == 'reuse'" not in when_text:
-            fail(f"bootstrap_nodes.yml: bootstrap reuse task lacks reuse classification: {name}")
+            fail(
+                f"bootstrap_nodes.yml: bootstrap reuse task lacks reuse classification: {name}"
+            )
     for name in preserve_only_tasks:
         if preserve_guard not in _when_text(tasks_by_name[name]):
-            fail(f"bootstrap_nodes.yml: preserve-only task lacks preserve guard: {name}")
+            fail(
+                f"bootstrap_nodes.yml: preserve-only task lacks preserve guard: {name}"
+            )
     for name in shared_tasks:
         if "synthran_host_preparation" in _when_text(tasks_by_name[name]):
-            fail(f"bootstrap_nodes.yml: shared invariant/evidence task is mode-gated: {name}")
+            fail(
+                f"bootstrap_nodes.yml: shared invariant/evidence task is mode-gated: {name}"
+            )
 
     yq_tasks = {
         "Resolve the supported yq architecture",
@@ -272,10 +328,16 @@ def main() -> None:
         if isinstance(tags, str):
             tags = [tags]
         if "fresh_yq" not in tags:
-            fail(f"bootstrap_nodes.yml: yq mutable-path regression task lacks fresh_yq tag: {name}")
+            fail(
+                f"bootstrap_nodes.yml: yq mutable-path regression task lacks fresh_yq tag: {name}"
+            )
 
     require(bootstrap, "synthran_host_preparation == 'preserve'", "bootstrap_nodes.yml")
-    require(bootstrap, "Verify preserved Kubernetes control plane is reachable", "bootstrap_nodes.yml")
+    require(
+        bootstrap,
+        "Verify preserved Kubernetes control plane is reachable",
+        "bootstrap_nodes.yml",
+    )
     require(bootstrap, "Verify preserved CNI DHCP binary exists", "bootstrap_nodes.yml")
     require(bootstrap, "Write shareable bootstrap evidence", "bootstrap_nodes.yml")
     require(bootstrap, "bootstrap-evidence.json", "bootstrap_nodes.yml")
@@ -294,30 +356,52 @@ def main() -> None:
     forbid(network, "setup/common", "network.yml")
     forbid(network, "setup/pre_k8s", "network.yml")
 
-    common = (ROOT / "deployment/roles/setup/common/tasks/main.yml").read_text(encoding="utf-8")
+    common = (ROOT / "deployment/roles/setup/common/tasks/main.yml").read_text(
+        encoding="utf-8"
+    )
     forbid(common, "cni-dhcp.service", "common")
 
-    cni = (ROOT / "deployment/roles/setup/k8s/cni_dhcp/tasks/main.yml").read_text(encoding="utf-8")
+    cni = (ROOT / "deployment/roles/setup/k8s/cni_dhcp/tasks/main.yml").read_text(
+        encoding="utf-8"
+    )
     binary_check = cni.index("Verify the CNI DHCP binary is installed")
     service_start = cni.index("Enable and start the CNI DHCP daemon")
     if binary_check >= service_start:
         fail("cni_dhcp must verify /opt/cni/bin/dhcp before service startup")
     require(cni, "synthran_cni_dhcp_binary.stat.executable", "cni_dhcp")
 
-    cluster_create_path = ROOT / "deployment/roles/setup/k8s/cluster_create/tasks/main.yml"
+    cluster_create_path = (
+        ROOT / "deployment/roles/setup/k8s/cluster_create/tasks/main.yml"
+    )
     cluster_create = cluster_create_path.read_text(encoding="utf-8")
     cluster_create_tasks = yaml.safe_load(cluster_create)
-    require(cluster_create, "Verify pre-k8s containerd storage binding", "cluster_create")
-    require(cluster_create, "Configure kubelet storage eviction thresholds", "cluster_create")
-    require(cluster_create, "{{ synthran_private_dir }}/kubeadm_join_command.txt", "cluster_create")
+    require(
+        cluster_create, "Verify pre-k8s containerd storage binding", "cluster_create"
+    )
+    require(
+        cluster_create,
+        "Configure kubelet storage eviction thresholds",
+        "cluster_create",
+    )
+    require(
+        cluster_create,
+        "{{ synthran_private_dir }}/kubeadm_join_command.txt",
+        "cluster_create",
+    )
     forbid(cluster_create, "dest: .kubeadm_join_command.txt", "cluster_create")
     forbid(cluster_create, "/etc/kubernetes/config.conf", "cluster_create")
     forbid(cluster_create, "kubeproxy-config.yaml", "cluster_create")
     forbid(cluster_create, "Remount disk directly after reset", "cluster_create")
-    forbid(cluster_create, "Unmount all stacked mounts on /var/lib/containerd after reset", "cluster_create")
+    forbid(
+        cluster_create,
+        "Unmount all stacked mounts on /var/lib/containerd after reset",
+        "cluster_create",
+    )
 
     generate_join = _named_task(cluster_create_tasks, "Generate join command")
-    save_join = _named_task(cluster_create_tasks, "Save join command in private run directory")
+    save_join = _named_task(
+        cluster_create_tasks, "Save join command in private run directory"
+    )
     if generate_join.get("no_log") is not True:
         fail("cluster_create: join-token generation must use no_log")
     if save_join.get("no_log") is not True:
@@ -328,7 +412,9 @@ def main() -> None:
     if str(copy_spec.get("mode")) != "0600":
         fail("cluster_create: private join token must use mode 0600")
 
-    join = (ROOT / "deployment/roles/setup/k8s/cluster_join/tasks/main.yml").read_text(encoding="utf-8")
+    join = (ROOT / "deployment/roles/setup/k8s/cluster_join/tasks/main.yml").read_text(
+        encoding="utf-8"
+    )
     require(join, "{{ synthran_private_dir }}/admin.conf", "cluster_join")
     require(join, "{{ synthran_private_dir }}/kubeadm_join_command.txt", "cluster_join")
     require(join, "mode: '0600'", "cluster_join")
@@ -341,8 +427,13 @@ def main() -> None:
         ROOT / "deployment/roles/setup/k8s/cluster_join/tasks/main.yml",
     }
     for path in (ROOT / "deployment").rglob("*.yml"):
-        if join_material in path.read_text(encoding="utf-8") and path not in allowed_join_paths:
-            fail(f"join material referenced outside private create/join roles: {path.relative_to(ROOT)}")
+        if (
+            join_material in path.read_text(encoding="utf-8")
+            and path not in allowed_join_paths
+        ):
+            fail(
+                f"join material referenced outside private create/join roles: {path.relative_to(ROOT)}"
+            )
 
     reference_containerd = (
         args.reference / "roles/setup/containerd/tasks/main.yml"
@@ -355,7 +446,9 @@ def main() -> None:
         require(reference_containerd, marker, "reference containerd role")
 
     runtime = (ROOT / "synthran/runtime.py").read_text(encoding="utf-8")
-    reference_checkout = (ROOT / "synthran/reference_checkout.py").read_text(encoding="utf-8")
+    reference_checkout = (ROOT / "synthran/reference_checkout.py").read_text(
+        encoding="utf-8"
+    )
     require(runtime, "ensure_execution_reference()", "runtime.py")
     require(reference_checkout, "rev-parse", "reference_checkout.py")
     require(reference_checkout, "status", "reference_checkout.py")

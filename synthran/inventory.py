@@ -139,7 +139,9 @@ def render_inventory(
             group = (
                 "qhats"
                 if name.startswith("qhat")
-                else "qfits" if name.startswith("qfit") else None
+                else "qfits"
+                if name.startswith("qfit")
+                else None
             )
             if group is None:
                 raise SystemExit(
@@ -188,12 +190,16 @@ def main(argv=None):
     controller_known_hosts = private_dir / "ssh-known-hosts"
     controller_known_hosts.touch(exist_ok=True)
     controller_known_hosts.chmod(0o600)
-    faraday_known_hosts = Path(
-        os.environ.get(
-            "R2LAB_FARADAY_KNOWN_HOSTS",
-            ".synthran/r2lab/faraday_known_hosts",
+    faraday_known_hosts = (
+        Path(
+            os.environ.get(
+                "R2LAB_FARADAY_KNOWN_HOSTS",
+                ".synthran/r2lab/faraday_known_hosts",
+            )
         )
-    ).expanduser().resolve()
+        .expanduser()
+        .resolve()
+    )
     faraday_known_hosts.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     faraday_known_hosts.touch(exist_ok=True)
     faraday_known_hosts.chmod(0o600)
@@ -260,7 +266,9 @@ def main(argv=None):
         "third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json",
         context / "reference/EXECUTION_REFERENCE.json",
     )
-    write_execution_manifest(selected, context, args.run_dir / "execution-manifest.json")
+    write_execution_manifest(
+        selected, context, args.run_dir / "execution-manifest.json"
+    )
 
     variables = {
         **d.get("ansible_vars", {}),

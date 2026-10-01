@@ -19,10 +19,7 @@ nox.options.sessions = ["quality", "tests", "deployment", "package"]
 nox.options.error_on_missing_interpreters = True
 
 ROOT = Path(__file__).parent
-ANSIBLE_ROLES_PATH = (
-    "synthran/services/ansible/roles:"
-    "synthran/execution/ansible/roles"
-)
+ANSIBLE_ROLES_PATH = "synthran/services/ansible/roles:synthran/execution/ansible/roles"
 ANSIBLE_PLAYBOOKS = (
     "synthran/execution/ansible/playbooks/service.yml",
     "synthran/execution/ansible/playbooks/cleanup.yml",

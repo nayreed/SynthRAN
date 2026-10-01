@@ -94,8 +94,18 @@ def main():
                 {
                     "schema_version": 1,
                     "readers": [
-                        {"reader_id": "reader-0", "model_reader_id": 0, "x": 0.0, "y": 0.0},
-                        {"reader_id": "reader-1", "model_reader_id": 1, "x": 1.0, "y": 0.0},
+                        {
+                            "reader_id": "reader-0",
+                            "model_reader_id": 0,
+                            "x": 0.0,
+                            "y": 0.0,
+                        },
+                        {
+                            "reader_id": "reader-1",
+                            "model_reader_id": 1,
+                            "x": 1.0,
+                            "y": 0.0,
+                        },
                     ],
                 }
             ),
@@ -114,8 +124,24 @@ def main():
             "deployment_hash": "sha256:accepted-deployment",
             "deployment": {
                 "ues": [
-                    ue("uesim01", 1, "001010000001121", "slice1", "internet", "oaitun_ue1", "oai-nr-ue-"),
-                    ue("uesim02", 2, "001010000001122", "slice2", "streaming", "oaitun_ue1", "oai-nr-ue2-"),
+                    ue(
+                        "uesim01",
+                        1,
+                        "001010000001121",
+                        "slice1",
+                        "internet",
+                        "oaitun_ue1",
+                        "oai-nr-ue-",
+                    ),
+                    ue(
+                        "uesim02",
+                        2,
+                        "001010000001122",
+                        "slice2",
+                        "streaming",
+                        "oaitun_ue1",
+                        "oai-nr-ue2-",
+                    ),
                 ]
             },
         }
@@ -126,14 +152,24 @@ def main():
         assert resolved["composition_hash"].startswith("sha256:")
         by_reader = {item["reader_id"]: item for item in resolved["readers"]}
         assert by_reader["reader-0"]["cellular"]["ue"]["imsi"] == "001010000001121"
-        assert by_reader["reader-0"]["cellular"]["session"]["session_ref"] == "uesim01/primary"
+        assert (
+            by_reader["reader-0"]["cellular"]["session"]["session_ref"]
+            == "uesim01/primary"
+        )
         assert by_reader["reader-0"]["cellular"]["session"]["pdu_session_id"] is None
         assert by_reader["reader-1"]["cellular"]["placement"]["namespace"] == "oai"
-        assert by_reader["reader-1"]["cellular"]["transport_contract"]["interface"] == "oaitun_ue1"
+        assert (
+            by_reader["reader-1"]["cellular"]["transport_contract"]["interface"]
+            == "oaitun_ue1"
+        )
 
-        bad_manifest = deepcopy(json.loads((run / "model/source-manifest.json").read_text()))
+        bad_manifest = deepcopy(
+            json.loads((run / "model/source-manifest.json").read_text())
+        )
         bad_manifest["reader_ues"]["reader-1"] = "uesim01"
-        (run / "model/source-manifest.json").write_text(json.dumps(bad_manifest), encoding="utf-8")
+        (run / "model/source-manifest.json").write_text(
+            json.dumps(bad_manifest), encoding="utf-8"
+        )
         expect_failure(
             lambda: write_resolved_readers(run, loaded, attachment),
             "differs from the prepared workload",

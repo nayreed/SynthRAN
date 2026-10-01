@@ -1,4 +1,5 @@
 """Record sanitized local runtime provenance for a SynthRAN run."""
+
 from __future__ import annotations
 
 import argparse
@@ -23,7 +24,9 @@ def _sanitize_text(value: str) -> str:
 
 def _sanitize(value):
     if isinstance(value, dict):
-        return {_sanitize_text(str(key)): _sanitize(item) for key, item in value.items()}
+        return {
+            _sanitize_text(str(key)): _sanitize(item) for key, item in value.items()
+        }
     if isinstance(value, list):
         return [_sanitize(item) for item in value]
     if isinstance(value, str):
@@ -62,10 +65,20 @@ def collect(run_dir: Path) -> Path:
     pip_freeze = _command([sys.executable, "-m", "pip", "freeze", "--all"])
     ansible = _command([str(Path(sys.executable).with_name("ansible")), "--version"])
     galaxy = _command(
-        [str(Path(sys.executable).with_name("ansible-galaxy")), "collection", "list", "--format", "json"]
+        [
+            str(Path(sys.executable).with_name("ansible-galaxy")),
+            "collection",
+            "list",
+            "--format",
+            "json",
+        ]
     )
     try:
-        collections = _sanitize(json.loads(galaxy["stdout"])) if galaxy["returncode"] == 0 else None
+        collections = (
+            _sanitize(json.loads(galaxy["stdout"]))
+            if galaxy["returncode"] == 0
+            else None
+        )
     except json.JSONDecodeError:
         collections = None
 
@@ -73,7 +86,9 @@ def collect(run_dir: Path) -> Path:
     value = {
         "schema_version": 1,
         "source": {
-            "revision": git_head["stdout"] if git_head["returncode"] == 0 else "unknown",
+            "revision": git_head["stdout"]
+            if git_head["returncode"] == 0
+            else "unknown",
             "dirty_worktree": bool(git_status["stdout"]),
             "worktree_status_sha256": hashlib.sha256(status_bytes).hexdigest(),
         },
@@ -83,7 +98,9 @@ def collect(run_dir: Path) -> Path:
             "platform": _sanitize_text(platform.platform()),
             "machine": platform.machine(),
             "pip_freeze": sorted(
-                _sanitize_text(line) for line in pip_freeze["stdout"].splitlines() if line
+                _sanitize_text(line)
+                for line in pip_freeze["stdout"].splitlines()
+                if line
             ),
             "ansible_version": ansible["stdout"],
             "galaxy_collections": collections,
@@ -99,7 +116,9 @@ def collect(run_dir: Path) -> Path:
     }
     output = run_dir / "provenance" / "controller.json"
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(
+        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     return output
 
 

@@ -52,15 +52,29 @@ def verify_upstream_pos_boundary(reference: Path) -> dict[str, Any]:
     boot_guard_at = pos.find("when: should_boot")
     require(free_at >= 0, "original upstream POS no longer frees allocations; re-audit")
     require(allocate_at >= 0, "original upstream POS no longer allocates; re-audit")
-    require(boot_guard_at >= 0, "original upstream POS no_boot/should_boot shape changed; re-audit")
-    require(free_at < boot_guard_at and allocate_at < boot_guard_at, "upstream allocation unexpectedly moved behind boot guard; re-audit")
-    require("pos_manage_allocation" not in pos, "upstream gained an allocation suppression surface; re-audit")
+    require(
+        boot_guard_at >= 0,
+        "original upstream POS no_boot/should_boot shape changed; re-audit",
+    )
+    require(
+        free_at < boot_guard_at and allocate_at < boot_guard_at,
+        "upstream allocation unexpectedly moved behind boot guard; re-audit",
+    )
+    require(
+        "pos_manage_allocation" not in pos,
+        "upstream gained an allocation suppression surface; re-audit",
+    )
 
     deploy = text(reference / "playbooks/deploy.yml")
-    require("playbooks/run_pos.yml" in deploy, "original upstream deploy no longer invokes POS; re-audit")
+    require(
+        "playbooks/run_pos.yml" in deploy,
+        "original upstream deploy no longer invokes POS; re-audit",
+    )
     r2lab = text(reference / "playbooks/deploy_r2lab.yml")
     for role in ("r2lab/cleanup", "r2lab/rru", "r2lab/ue/setup"):
-        require(role in r2lab, f"original upstream R2Lab ownership changed: missing {role}")
+        require(
+            role in r2lab, f"original upstream R2Lab ownership changed: missing {role}"
+        )
 
     return {
         "allocation_free_before_boot_guard": True,
@@ -71,20 +85,37 @@ def verify_upstream_pos_boundary(reference: Path) -> dict[str, Any]:
     }
 
 
-def verify_local_delegation(contract: dict[str, Any], reference: Path) -> dict[str, Any]:
+def verify_local_delegation(
+    contract: dict[str, Any], reference: Path
+) -> dict[str, Any]:
     authority = contract.get("external_resource_authority", {})
-    require(authority.get("owner") == "synthran", "execution contract no longer names SynthRAN as resource authority")
+    require(
+        authority.get("owner") == "synthran",
+        "execution contract no longer names SynthRAN as resource authority",
+    )
     configured_forbidden = set(authority.get("forbidden_full_upstream_entrypoints", []))
-    require(configured_forbidden == FORBIDDEN_ENTRYPOINTS, "forbidden upstream entrypoint set changed")
+    require(
+        configured_forbidden == FORBIDDEN_ENTRYPOINTS,
+        "forbidden upstream entrypoint set changed",
+    )
 
     policy = contract.get("delegation_policy", {})
-    require(policy.get("mode") == "explicit-reviewed-task-files-only", "selective delegation policy changed")
-    require(policy.get("full_upstream_playbooks_allowed") is False, "full upstream playbooks were re-enabled")
+    require(
+        policy.get("mode") == "explicit-reviewed-task-files-only",
+        "selective delegation policy changed",
+    )
+    require(
+        policy.get("full_upstream_playbooks_allowed") is False,
+        "full upstream playbooks were re-enabled",
+    )
 
     allowed = set(policy.get("allowed_reference_task_files", []))
     require(bool(allowed), "no reviewed upstream task files are declared")
     for relative in allowed:
-        require((reference / relative).is_file(), f"declared delegated task file missing upstream: {relative}")
+        require(
+            (reference / relative).is_file(),
+            f"declared delegated task file missing upstream: {relative}",
+        )
 
     # Runtime code may mention the reference checkout and individual role task
     # files, but it must never launch the full original-upstream entrypoints.
@@ -106,11 +137,21 @@ def verify_local_delegation(contract: dict[str, Any], reference: Path) -> dict[s
                     or ".synthran/reference/sopnode-5g-ansible" in source
                 ):
                     offenders.append(f"{path.relative_to(ROOT)} -> {entrypoint}")
-    require(not offenders, "runtime can invoke forbidden full upstream entrypoints: " + "; ".join(sorted(offenders)))
+    require(
+        not offenders,
+        "runtime can invoke forbidden full upstream entrypoints: "
+        + "; ".join(sorted(offenders)),
+    )
 
     checkout = text(ROOT / "synthran/reference_checkout.py")
-    require("EXECUTION_REFERENCE.json" in checkout, "shared checkout bypasses execution reference")
-    require("git" in checkout and "fetch" in checkout, "shared checkout no longer materializes immutable Git reference")
+    require(
+        "EXECUTION_REFERENCE.json" in checkout,
+        "shared checkout bypasses execution reference",
+    )
+    require(
+        "git" in checkout and "fetch" in checkout,
+        "shared checkout no longer materializes immutable Git reference",
+    )
 
     return {
         "mode": policy["mode"],
@@ -127,10 +168,16 @@ def main() -> int:
     reference = args.reference.expanduser().resolve()
     contract = load_json(CONTRACT)
 
-    require(contract.get("repository") == EXPECTED_REPOSITORY, "execution authority is not original sopnode/5g_ansible")
+    require(
+        contract.get("repository") == EXPECTED_REPOSITORY,
+        "execution authority is not original sopnode/5g_ansible",
+    )
     expected = str(contract.get("commit", ""))
     actual = git_head(reference)
-    require(actual == expected, f"reference commit mismatch: expected {expected}, got {actual}")
+    require(
+        actual == expected,
+        f"reference commit mismatch: expected {expected}, got {actual}",
+    )
 
     result = {
         "schema": "synthran/resource-authority-contract-check/v2",
@@ -148,5 +195,10 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (ContractError, OSError, json.JSONDecodeError, subprocess.CalledProcessError) as exc:
+    except (
+        ContractError,
+        OSError,
+        json.JSONDecodeError,
+        subprocess.CalledProcessError,
+    ) as exc:
         raise SystemExit(f"resource-authority-contract: {exc}") from exc

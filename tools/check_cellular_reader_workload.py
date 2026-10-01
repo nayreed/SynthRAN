@@ -105,7 +105,9 @@ def write_scenario(path, value):
 def write_events(path, events):
     with path.open("w", encoding="utf-8", newline="\n") as stream:
         for event in events:
-            stream.write(json.dumps(event, sort_keys=True, separators=(",", ":")) + "\n")
+            stream.write(
+                json.dumps(event, sort_keys=True, separators=(",", ":")) + "\n"
+            )
 
 
 def main():
@@ -125,7 +127,9 @@ def main():
         expect_failure(lambda: load_scenario(mixed_path), "competing authorities")
 
         outside = scenario()
-        outside["composition"]["cellular_readers"]["bindings"]["reader-1"] = {"ue": "uesim03"}
+        outside["composition"]["cellular_readers"]["bindings"]["reader-1"] = {
+            "ue": "uesim03"
+        }
         outside_path = root / "outside.yml"
         write_scenario(outside_path, outside)
         expect_failure(lambda: load_scenario(outside_path), "outside deployment.ues")
@@ -137,7 +141,10 @@ def main():
         events = events_from_observations(observations, loaded)
         assert all("gateway" not in event for event in events)
         assert [event["cellular"]["ue"] for event in events] == ["uesim01", "uesim02"]
-        assert all(event["cellular"]["binding_authority"] == "reader_composition_intent" for event in events)
+        assert all(
+            event["cellular"]["binding_authority"] == "reader_composition_intent"
+            for event in events
+        )
         assert all("reader_id" not in json.loads(event["payload"]) for event in events)
 
         bundle = root / "bundle"

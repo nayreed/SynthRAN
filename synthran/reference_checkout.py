@@ -25,7 +25,9 @@ def _git(*args: str, cwd: Path | None = None, capture: bool = False) -> str:
             stderr=subprocess.PIPE,
         )
     except FileNotFoundError as error:
-        raise SystemExit("git is required to materialize the pinned 5g-Ansible reference") from error
+        raise SystemExit(
+            "git is required to materialize the pinned 5g-Ansible reference"
+        ) from error
     except subprocess.CalledProcessError as error:
         detail = (error.stderr or "").strip()
         raise SystemExit(

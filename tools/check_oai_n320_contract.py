@@ -40,7 +40,9 @@ def forbid(haystack: str, needle: str, context: str) -> None:
 
 
 def helper_pin(defaults: str) -> str:
-    match = re.search(r'^tag_oai5g_rru:\s*["\']([0-9a-fA-F]{40})["\']\s*$', defaults, re.M)
+    match = re.search(
+        r'^tag_oai5g_rru:\s*["\']([0-9a-fA-F]{40})["\']\s*$', defaults, re.M
+    )
     if not match:
         fail("OAI defaults: immutable 40-hex tag_oai5g_rru pin is missing")
     return match.group(1).lower()
@@ -48,9 +50,13 @@ def helper_pin(defaults: str) -> str:
 
 def git_head(path: Path) -> str:
     try:
-        return subprocess.check_output(
-            ["git", "-C", str(path), "rev-parse", "HEAD"], text=True
-        ).strip().lower()
+        return (
+            subprocess.check_output(
+                ["git", "-C", str(path), "rev-parse", "HEAD"], text=True
+            )
+            .strip()
+            .lower()
+        )
     except (OSError, subprocess.CalledProcessError) as error:
         fail(f"cannot read helper Git revision at {path}: {error}")
 
@@ -170,7 +176,7 @@ def validate_local_contract(pin: str) -> None:
 
     require(chart, "r2lab_n320_ipvlan_nad.yaml", "N320 chart adapter")
     require(chart, "helm template", "N320 chart adapter")
-    require(chart, "test \"$count\" -eq 1", "N320 chart adapter")
+    require(chart, 'test "$count" -eq 1', "N320 chart adapter")
     forbid(chart, "kubectl apply", "N320 chart adapter")
     require(nad, 'eq .type "ipvlan"', "N320 Helm NAD")
     forbid(nad, "macvlan", "N320 Helm NAD")
@@ -194,7 +200,9 @@ def validate_local_contract(pin: str) -> None:
         "A nonzero result is tolerated only for the\n      evidence-backed R2Lab N320 readiness timeout",
         "OAI RAN lifecycle",
     )
-    readiness_index = ran.index("ansible.builtin.include_tasks: r2lab_n320_readiness.yml")
+    readiness_index = ran.index(
+        "ansible.builtin.include_tasks: r2lab_n320_readiness.yml"
+    )
     readiness_window = ran[readiness_index : readiness_index + 220]
     for gate in (
         "platform == 'r2lab'",

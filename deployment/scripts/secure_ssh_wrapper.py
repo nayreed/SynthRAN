@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Enforce run-scoped SSH host verification for pinned upstream nested SSH calls."""
+
 from __future__ import annotations
 
 import os

@@ -97,7 +97,9 @@ class ReaderCompositionTests(unittest.TestCase):
             {"namespace": "oai", "pod_name_prefix": "oai-nr-ue-"},
         )
         self.assertEqual(software["transport_contract"], {"interface": "oaitun_ue1"})
-        self.assertEqual(software["session"]["user_plane_probe"]["kind"], "oai-upf-tun0")
+        self.assertEqual(
+            software["session"]["user_plane_probe"]["kind"], "oai-upf-tun0"
+        )
 
         repeated = resolve_cellular_readers(
             readers(),
@@ -110,52 +112,64 @@ class ReaderCompositionTests(unittest.TestCase):
     def test_invalid_binding_authorities_fail_closed(self):
         cases = []
 
-        cases.append((
-            {"reader-0": {"ue": "qhat01"}},
-            [physical_ue(), software_ue()],
-            "missing for reader",
-            False,
-        ))
-        cases.append((
-            {
-                "reader-0": {"ue": "qhat01"},
-                "reader-1": {"ue": "uesim01"},
-                "reader-2": {"ue": "qhat01"},
-            },
-            [physical_ue(), software_ue()],
-            "unknown reader",
-            False,
-        ))
-        cases.append((
-            {"reader-0": {"ue": "missing"}, "reader-1": {"ue": "uesim01"}},
-            [physical_ue(), software_ue()],
-            "unknown cellular UE",
-            False,
-        ))
-        cases.append((
-            {"reader-0": {"ue": "qhat01"}, "reader-1": {"ue": "qhat01"}},
-            [physical_ue(), software_ue()],
-            "without explicit sharing",
-            False,
-        ))
-        cases.append((
-            {
-                "reader-0": {"ue": "qhat01", "session": "invented"},
-                "reader-1": {"ue": "uesim01"},
-            },
-            [physical_ue(), software_ue()],
-            "exactly one 'ue' reference",
-            False,
-        ))
+        cases.append(
+            (
+                {"reader-0": {"ue": "qhat01"}},
+                [physical_ue(), software_ue()],
+                "missing for reader",
+                False,
+            )
+        )
+        cases.append(
+            (
+                {
+                    "reader-0": {"ue": "qhat01"},
+                    "reader-1": {"ue": "uesim01"},
+                    "reader-2": {"ue": "qhat01"},
+                },
+                [physical_ue(), software_ue()],
+                "unknown reader",
+                False,
+            )
+        )
+        cases.append(
+            (
+                {"reader-0": {"ue": "missing"}, "reader-1": {"ue": "uesim01"}},
+                [physical_ue(), software_ue()],
+                "unknown cellular UE",
+                False,
+            )
+        )
+        cases.append(
+            (
+                {"reader-0": {"ue": "qhat01"}, "reader-1": {"ue": "qhat01"}},
+                [physical_ue(), software_ue()],
+                "without explicit sharing",
+                False,
+            )
+        )
+        cases.append(
+            (
+                {
+                    "reader-0": {"ue": "qhat01", "session": "invented"},
+                    "reader-1": {"ue": "uesim01"},
+                },
+                [physical_ue(), software_ue()],
+                "exactly one 'ue' reference",
+                False,
+            )
+        )
 
         duplicate_ue = copy.deepcopy(physical_ue())
         duplicate_ue["imsi"] = "001010000009999"
-        cases.append((
-            {"reader-0": {"ue": "qhat01"}, "reader-1": {"ue": "uesim01"}},
-            [physical_ue(), duplicate_ue, software_ue()],
-            "duplicate cellular UE identity",
-            False,
-        ))
+        cases.append(
+            (
+                {"reader-0": {"ue": "qhat01"}, "reader-1": {"ue": "uesim01"}},
+                [physical_ue(), duplicate_ue, software_ue()],
+                "duplicate cellular UE identity",
+                False,
+            )
+        )
 
         for bindings, contracts, fragment, shared in cases:
             with self.subTest(fragment=fragment):

@@ -1,7 +1,12 @@
 """Persist workload-to-accepted-deployment reader identity."""
+
 import json
 from pathlib import Path
-from synthran.composition.readers import cellular_reader_intent, resolve_cellular_readers_for_deployment
+from synthran.composition.readers import (
+    cellular_reader_intent,
+    resolve_cellular_readers_for_deployment,
+)
+
 
 def write_resolved_readers(
     run: Path,
@@ -14,9 +19,7 @@ def write_resolved_readers(
 
     readers_path = run / "model/ambient_iot/readers.json"
     if not readers_path.is_file():
-        raise FileNotFoundError(
-            "composed workload has no Ambient-IoT reader inventory"
-        )
+        raise FileNotFoundError("composed workload has no Ambient-IoT reader inventory")
     reader_document = json.loads(readers_path.read_text(encoding="utf-8"))
     readers = reader_document.get("readers")
     if reader_document.get("schema_version") != 1 or not isinstance(readers, list):
@@ -29,9 +32,13 @@ def write_resolved_readers(
         deployment_hash=attachment["deployment_hash"],
     )
     if resolved is None:
-        raise ValueError("cellular reader composition unexpectedly resolved to legacy mode")
+        raise ValueError(
+            "cellular reader composition unexpectedly resolved to legacy mode"
+        )
 
-    manifest = json.loads((run / "model/source-manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads(
+        (run / "model/source-manifest.json").read_text(encoding="utf-8")
+    )
     if manifest.get("schema_version") != 2:
         raise ValueError("composed workload must use workload manifest schema v2")
     manifest_mapping = manifest.get("reader_ues")
@@ -50,5 +57,3 @@ def write_resolved_readers(
         encoding="utf-8",
     )
     return path
-
-

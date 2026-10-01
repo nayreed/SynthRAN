@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Issue #58 contract checks for selected-resource teardown and owned release."""
+
 from __future__ import annotations
 
 import datetime as dt
@@ -79,9 +80,7 @@ def inventory(path: Path, *, ssh_failure: bool = False) -> None:
     data = {
         "all": {
             "children": {
-                "faraday": {
-                    "hosts": {"faraday-ci": {"ansible_connection": "local"}}
-                },
+                "faraday": {"hosts": {"faraday-ci": {"ansible_connection": "local"}}},
                 "qhats": {
                     "hosts": {
                         "qhat01": {"ansible_connection": "local"},
@@ -91,16 +90,16 @@ def inventory(path: Path, *, ssh_failure: bool = False) -> None:
                 },
                 "qfits": {"hosts": {}},
                 "physical_ues": {"children": {"qhats": {}, "qfits": {}}},
-                "core_node": {
-                    "hosts": {"core-ci": {"ansible_connection": "local"}}
-                },
+                "core_node": {"hosts": {"core-ci": {"ansible_connection": "local"}}},
             }
         }
     }
     path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
 
 
-def variables(path: Path, run_dir: Path, kubectl: Path, namespace: str = "synthran-ci") -> None:
+def variables(
+    path: Path, run_dir: Path, kubectl: Path, namespace: str = "synthran-ci"
+) -> None:
     data = {
         "platform": "r2lab",
         "rru": "n320",
@@ -135,7 +134,9 @@ def variables(path: Path, run_dir: Path, kubectl: Path, namespace: str = "synthr
     path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
 
 
-def ansible_command(ansible: str, inv: Path, vars_file: Path, tag: str, *extra: str) -> list[str]:
+def ansible_command(
+    ansible: str, inv: Path, vars_file: Path, tag: str, *extra: str
+) -> list[str]:
     return [
         ansible,
         "-i",
@@ -186,7 +187,11 @@ def check_static_boundaries() -> None:
     ).read_text()
     controller = (ROOT / "synthran/teardown_controller.py").read_text()
 
-    for label, text in (("cleanup role", cleanup), ("UE stop role", stop), ("provisioning", provision)):
+    for label, text in (
+        ("cleanup role", cleanup),
+        ("UE stop role", stop),
+        ("provisioning", provision),
+    ):
         require("all-off" not in text, f"{label} still contains global R2Lab all-off")
     require("ignore_errors:" not in cleanup, "selected cleanup still ignores failures")
     require("ignore_errors:" not in stop, "selected UE stop still ignores failures")
@@ -212,13 +217,18 @@ def check_static_boundaries() -> None:
         "r2lab_inventory_ues | difference(r2lab_selected_ues)" not in cleanup,
         "cleanup rejects unrelated inventory UEs instead of preserving them",
     )
-    require("loop: \"{{ synthran_ue_map }}\"" in cleanup, "cleanup is not contract-selected")
+    require(
+        'loop: "{{ synthran_ue_map }}"' in cleanup, "cleanup is not contract-selected"
+    )
     require(
         "selected_rru_power_off.rc == 1" in cleanup
         and "rhubarbe_status_contract=0:ON,1:OFF,255:failure" in cleanup,
         "selected RRU cleanup no longer honors Rhubarbe OFF success status",
     )
-    require("synthran_delete_namespace" in TEARDOWN_PLAYBOOK.read_text(), "namespace opt-in is missing")
+    require(
+        "synthran_delete_namespace" in TEARDOWN_PLAYBOOK.read_text(),
+        "namespace opt-in is missing",
+    )
     for forbidden in ("rhubarbe-pdu", "r2lab/cleanup", "teardown.yml", "pos calendar"):
         require(
             forbidden not in experiment_cleanup,
@@ -303,7 +313,10 @@ def check_state_machine(tmp: Path) -> None:
 def check_ansible_selected_cleanup(tmp: Path) -> None:
     tmp.mkdir(parents=True, exist_ok=True)
     ansible = shutil.which("ansible-playbook")
-    require(ansible is not None, "ansible-playbook is required for the selected cleanup contract")
+    require(
+        ansible is not None,
+        "ansible-playbook is required for the selected cleanup contract",
+    )
     fake = tmp / "fake-bin"
     fake.mkdir()
     stop_log = tmp / "stop.log"
@@ -389,7 +402,10 @@ printf 'namespace/%s deleted\\n' "${3:-unknown}"
     )
 
     selected = run(ansible_command(ansible, inv, vars_file, "resources"), env=env)
-    require(selected.returncode == 0, "selected two-UE cleanup failed:\n" + selected.stdout + selected.stderr)
+    require(
+        selected.returncode == 0,
+        "selected two-UE cleanup failed:\n" + selected.stdout + selected.stderr,
+    )
     stopped = stop_log.read_text(encoding="utf-8").splitlines()
     require(stopped.count("qhat01") == 1, "qhat01 was not stopped exactly once")
     require(stopped.count("qhat03") == 1, "qhat03 was not stopped exactly once")
@@ -413,20 +429,36 @@ printf 'namespace/%s deleted\\n' "${3:-unknown}"
     require(failed.returncode != 0, "RRU power-off failure was masked")
     rru_evidence = fail_dir / "r2lab-rru-n320-teardown-stop.log"
     require(rru_evidence.is_file(), "RRU failure evidence was not retained")
-    require("rc=255" in rru_evidence.read_text(encoding="utf-8"), "RRU failure rc was not retained")
+    require(
+        "rc=255" in rru_evidence.read_text(encoding="utf-8"),
+        "RRU failure rc was not retained",
+    )
 
     ue_fail_dir = tmp / "run-ue-helper-fail"
     ue_fail_dir.mkdir()
     ue_fail_vars = tmp / "vars-ue-helper-fail.yml"
     variables(ue_fail_vars, ue_fail_dir, fake / "kubectl")
     ue_fail_env = env | {"SYNTHRAN_FAIL_UE": "qhat03"}
-    ue_failed = run(ansible_command(ansible, inv, ue_fail_vars, "resources"), env=ue_fail_env)
-    require(ue_failed.returncode != 0, "reachable selected UE helper failure was masked")
+    ue_failed = run(
+        ansible_command(ansible, inv, ue_fail_vars, "resources"), env=ue_fail_env
+    )
+    require(
+        ue_failed.returncode != 0, "reachable selected UE helper failure was masked"
+    )
     ue_fail_evidence = ue_fail_dir / "r2lab-ue-qhat03-teardown-stop.log"
-    require(ue_fail_evidence.is_file(), "reachable UE helper failure evidence was not retained")
+    require(
+        ue_fail_evidence.is_file(),
+        "reachable UE helper failure evidence was not retained",
+    )
     ue_fail_text = ue_fail_evidence.read_text(encoding="utf-8")
-    require("outcome=failed-helper" in ue_fail_text, "reachable UE helper failure was misclassified")
-    require("helper_rc=31" in ue_fail_text, "reachable UE helper failure rc was not retained")
+    require(
+        "outcome=failed-helper" in ue_fail_text,
+        "reachable UE helper failure was misclassified",
+    )
+    require(
+        "helper_rc=31" in ue_fail_text,
+        "reachable UE helper failure rc was not retained",
+    )
 
     ssh_inv = tmp / "inventory-ssh-fail.yml"
     inventory(ssh_inv)
@@ -453,11 +485,23 @@ printf 'namespace/%s deleted\\n' "${3:-unknown}"
         + predeploy.stderr,
     )
     predeploy_stopped = stop_log.read_text(encoding="utf-8").splitlines()
-    require(predeploy_stopped.count("qhat01") == 1, "reachable predeploy UE was not stopped once")
-    require("qhat03" not in predeploy_stopped, "unreachable predeploy UE unexpectedly executed stop.sh")
-    require("qhat99" not in predeploy_stopped, "unselected sentinel was touched during predeploy")
+    require(
+        predeploy_stopped.count("qhat01") == 1,
+        "reachable predeploy UE was not stopped once",
+    )
+    require(
+        "qhat03" not in predeploy_stopped,
+        "unreachable predeploy UE unexpectedly executed stop.sh",
+    )
+    require(
+        "qhat99" not in predeploy_stopped,
+        "unselected sentinel was touched during predeploy",
+    )
     predeploy_evidence = predeploy_dir / "r2lab-ue-qhat03-predeploy-stop.log"
-    require(predeploy_evidence.is_file(), "predeploy unreachable UE evidence was not retained")
+    require(
+        predeploy_evidence.is_file(),
+        "predeploy unreachable UE evidence was not retained",
+    )
     predeploy_text = predeploy_evidence.read_text(encoding="utf-8")
     require(
         "outcome=already-unreachable" in predeploy_text,
@@ -499,7 +543,9 @@ printf 'namespace/%s deleted\\n' "${3:-unknown}"
 
     if kubectl_log.exists():
         kubectl_log.unlink()
-    namespace_false = run(ansible_command(ansible, inv, vars_file, "namespace"), env=env)
+    namespace_false = run(
+        ansible_command(ansible, inv, vars_file, "namespace"), env=env
+    )
     require(namespace_false.returncode == 0, "namespace-preserve path failed")
     require(not kubectl_log.exists(), "namespace was deleted without explicit opt-in")
 
@@ -522,7 +568,9 @@ printf 'namespace/%s deleted\\n' "${3:-unknown}"
     )
 
     system_vars = tmp / "vars-system-namespace.yml"
-    variables(system_vars, tmp / "run-system", fake / "kubectl", namespace="kube-system")
+    variables(
+        system_vars, tmp / "run-system", fake / "kubectl", namespace="kube-system"
+    )
     (tmp / "run-system").mkdir()
     before = list(calls)
     system = run(
@@ -613,7 +661,9 @@ printf '%s\\n' '{"status":"released","lease_id":77,"slice_name":"slice-ci","rema
         }
         authority.write_text(json.dumps({"pos_calendar": calendar}), encoding="utf-8")
         outcome = release.release_pos_calendar(authority)
-        require(outcome["status"] == "released", "created POS calendar was not released")
+        require(
+            outcome["status"] == "released", "created POS calendar was not released"
+        )
         require(
             pos_log.read_text(encoding="utf-8").splitlines()
             == ["calendar delete --id 42 sopnode-f2 sopnode-f3"],
@@ -624,8 +674,13 @@ printf '%s\\n' '{"status":"released","lease_id":77,"slice_name":"slice-ci","rema
         authority.write_text(json.dumps({"pos_calendar": calendar}), encoding="utf-8")
         before = pos_log.read_text(encoding="utf-8")
         outcome = release.release_pos_calendar(authority)
-        require(outcome["status"] == "preserved", "reused POS calendar was not preserved")
-        require(pos_log.read_text(encoding="utf-8") == before, "reused POS calendar was mutated")
+        require(
+            outcome["status"] == "preserved", "reused POS calendar was not preserved"
+        )
+        require(
+            pos_log.read_text(encoding="utf-8") == before,
+            "reused POS calendar was mutated",
+        )
 
         calendar["status"] = "created"
         authority.write_text(json.dumps({"pos_calendar": calendar}), encoding="utf-8")
@@ -675,15 +730,23 @@ printf '%s\\n' '{"status":"released","lease_id":77,"slice_name":"slice-ci","rema
         require(outcome["status"] == "released", "booked R2Lab lease was not released")
         ssh_call = ssh_log.read_text(encoding="utf-8")
         for coordinate in ("77", "slice-ci", "2026-09-17T20:00", "2026-09-17T22:00"):
-            require(coordinate in ssh_call, f"R2Lab release omitted recorded coordinate {coordinate}")
+            require(
+                coordinate in ssh_call,
+                f"R2Lab release omitted recorded coordinate {coordinate}",
+            )
         require("not-on-argv" not in ssh_call, "R2Lab password leaked into SSH argv")
 
         lease["status"] = "extended"
         (run_dir / "r2lab-lease.json").write_text(json.dumps(lease), encoding="utf-8")
         before = ssh_log.read_text(encoding="utf-8")
         outcome = release.release_r2lab_lease(run_dir, private)
-        require(outcome["status"] == "preserved", "extended R2Lab lease was not preserved")
-        require(ssh_log.read_text(encoding="utf-8") == before, "extended R2Lab lease was mutated")
+        require(
+            outcome["status"] == "preserved", "extended R2Lab lease was not preserved"
+        )
+        require(
+            ssh_log.read_text(encoding="utf-8") == before,
+            "extended R2Lab lease was mutated",
+        )
 
         lease["status"] = "booked"
         (run_dir / "r2lab-lease.json").write_text(json.dumps(lease), encoding="utf-8")

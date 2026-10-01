@@ -36,8 +36,13 @@ def main() -> int:
     bootstrap = host_preparation.PREPARATION_CONTRACT["bootstrap"]
     require(bootstrap["implementation"] == "active", "bootstrap policy is not active")
     require(host_preparation.is_executable("bootstrap"), "bootstrap must be executable")
-    require(not bootstrap["allows_image_staging"], "bootstrap must not allow image staging")
-    require(not bootstrap["allows_allocation_reclaim"], "bootstrap must not reclaim allocation")
+    require(
+        not bootstrap["allows_image_staging"], "bootstrap must not allow image staging"
+    )
+    require(
+        not bootstrap["allows_allocation_reclaim"],
+        "bootstrap must not reclaim allocation",
+    )
     require(not bootstrap["allows_pos_reset"], "bootstrap must not use fresh POS reset")
     require(bootstrap["allows_reboot"], "bootstrap must allow bounded reboot")
     require(
@@ -47,7 +52,9 @@ def main() -> int:
 
     prepare_source = inspect.getsource(reservation.prepare_hosts)
     require_text(prepare_source, '"mode": "bootstrap"', "reservation.prepare_hosts")
-    require_text(prepare_source, '"allocation": "retained"', "reservation.prepare_hosts")
+    require_text(
+        prepare_source, '"allocation": "retained"', "reservation.prepare_hosts"
+    )
     require_text(prepare_source, '"image": "retained"', "reservation.prepare_hosts")
     bootstrap_segment = prepare_source.split("if mode == BOOTSTRAP:", 1)[1].split(
         'image = reservation.get("image"', 1
@@ -148,9 +155,9 @@ def main() -> int:
         "bootstrap CNI repair predicate must guard exactly the six bounded repair tasks",
     )
 
-    preflight_text = (
-        ROOT / "deployment/playbooks/preflight_nodes.yml"
-    ).read_text(encoding="utf-8")
+    preflight_text = (ROOT / "deployment/playbooks/preflight_nodes.yml").read_text(
+        encoding="utf-8"
+    )
     for marker in (
         "Probe Kubernetes node identity",
         "Probe generated kubelet configuration",

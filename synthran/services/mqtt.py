@@ -118,7 +118,9 @@ def seal_mqtt_service_endpoint(
     try:
         address = str(ipaddress.ip_address(resolved_address))
     except ValueError as exc:
-        raise ValueError("resolved MQTT service endpoint must be an IP address") from exc
+        raise ValueError(
+            "resolved MQTT service endpoint must be an IP address"
+        ) from exc
     if ipaddress.ip_address(address).version != 4:
         raise ValueError("MQTT service adapter currently requires IPv4")
     try:
@@ -132,9 +134,13 @@ def seal_mqtt_service_endpoint(
         try:
             normalized_local.add(str(ipaddress.ip_address(candidate)))
         except ValueError as exc:
-            raise ValueError("MQTT service local address inventory contains invalid IP") from exc
+            raise ValueError(
+                "MQTT service local address inventory contains invalid IP"
+            ) from exc
     if address not in normalized_local:
-        raise ValueError("resolved MQTT service endpoint is not local to its placement host")
+        raise ValueError(
+            "resolved MQTT service endpoint is not local to its placement host"
+        )
 
     result = {
         **intent,

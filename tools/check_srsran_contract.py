@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Validate the Sub 07 srsRAN ownership and rendered-source contract."""
+
 from __future__ import annotations
 
 import argparse
@@ -15,14 +16,18 @@ ROOT = Path(__file__).resolve().parents[1]
 EXECUTION_REFERENCE = ROOT / "third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json"
 COMMON_DEFAULTS = ROOT / "deployment/roles/5g/srsRAN/common/defaults/main.yml"
 CONFIG_MAIN = ROOT / "deployment/roles/5g/srsRAN/config/tasks/main.yml"
-APPLY_PROFILE = ROOT / "deployment/roles/5g/srsRAN/config/tasks/apply_network_profile.yaml"
+APPLY_PROFILE = (
+    ROOT / "deployment/roles/5g/srsRAN/config/tasks/apply_network_profile.yaml"
+)
 HARDEN = ROOT / "deployment/roles/5g/srsRAN/config/tasks/harden_runtime.yml"
 DEPLOY_MAIN = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/main.yml"
 DEPLOY_GNB = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/deploy_gnb.yml"
 MATERIALIZE = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/materialize_reference.yml"
 HEALTH = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_ran_health.yml"
 START_BROKER = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/start_broker.yml"
-LOCAL_DEPLOY_WITH_CHECK = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/deploy_with_check.yml"
+LOCAL_DEPLOY_WITH_CHECK = (
+    ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/deploy_with_check.yml"
+)
 LOCAL_DEPLOY_SRSUES = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/deploy_srsues.yml"
 
 IMAGE_SOURCE = 'image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"'
@@ -66,7 +71,10 @@ def git_head(path: Path) -> str:
 
 def pin_from_defaults() -> str:
     match = re.search(r"^version:\s*([0-9a-f]{40})\s*$", text(COMMON_DEFAULTS), re.M)
-    require(match is not None, "srsRAN downstream chart version is not an immutable 40-hex pin")
+    require(
+        match is not None,
+        "srsRAN downstream chart version is not an immutable 40-hex pin",
+    )
     return match.group(1)
 
 
@@ -74,7 +82,7 @@ def harden_chart_template(source: str) -> str:
     result = source.replace(IMAGE_SOURCE, IMAGE_HARDENED)
     result = re.sub(
         r"(?m)^(\s*)image:\s*busybox\s*$",
-        rf'\1{SIDECAR_HARDENED}',
+        rf"\1{SIDECAR_HARDENED}",
         result,
     )
     return result
@@ -100,17 +108,27 @@ def check_reference(reference: Path) -> None:
         "5g-Ansible checkout does not match EXECUTION_REFERENCE.json",
     )
 
-    allowed = set(contract.get("delegation_policy", {}).get("allowed_reference_task_files", []))
+    allowed = set(
+        contract.get("delegation_policy", {}).get("allowed_reference_task_files", [])
+    )
     for relative in (
         "roles/5g/srsRAN/deploy/tasks/deploy_with_check.yml",
         "roles/5g/srsRAN/deploy/tasks/deploy_srsues.yml",
     ):
-        require(relative in allowed, f"srsRAN delegated task is not declared by execution policy: {relative}")
+        require(
+            relative in allowed,
+            f"srsRAN delegated task is not declared by execution policy: {relative}",
+        )
 
     physical = text(reference / "roles/5g/srsRAN/deploy/tasks/deploy_with_check.yml")
-    require("Stability window" in physical and "seconds: 45" in physical, "original-upstream physical stability window changed")
     require(
-        "restartCount" in physical and "pod_initial" in physical and "pod_final" in physical,
+        "Stability window" in physical and "seconds: 45" in physical,
+        "original-upstream physical stability window changed",
+    )
+    require(
+        "restartCount" in physical
+        and "pod_initial" in physical
+        and "pod_final" in physical,
         "original-upstream physical lifecycle lost restart-stability comparison",
     )
     require(
@@ -123,7 +141,10 @@ def check_reference(reference: Path) -> None:
         "192.168.235.105",
         "192.168.235.106",
     ):
-        require(address in physical, f"original-upstream alternate-address contract changed: {address}")
+        require(
+            address in physical,
+            f"original-upstream alternate-address contract changed: {address}",
+        )
     require(
         "Remove failed Helm release" in physical,
         "original-upstream retry lifecycle lost failed-release cleanup",
@@ -374,7 +395,8 @@ def check_local() -> None:
         "physical acceptance must prove live N2 SCTP both before and after RF-health observation",
     )
     require(
-        "synthran_srsran_n2_signal" not in health and "N2: Connection to AMF" not in health,
+        "synthran_srsran_n2_signal" not in health
+        and "N2: Connection to AMF" not in health,
         "warning-suppressed CU text must not return as a mandatory physical N2 gate",
     )
     require(

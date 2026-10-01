@@ -58,7 +58,9 @@ def _run_json(command: list[str], *, stage: str, device: str) -> dict[str, Any]:
         raise ProbeFailure(
             stage=stage,
             device=device,
-            detail=_bounded(result.stderr or result.stdout or f"exit status {result.returncode}"),
+            detail=_bounded(
+                result.stderr or result.stdout or f"exit status {result.returncode}"
+            ),
             evidence={
                 "command": command,
                 "returncode": result.returncode,
@@ -105,7 +107,9 @@ def _pod_summary(pod: dict[str, Any]) -> dict[str, Any]:
         "name": str((pod.get("metadata", {}) or {}).get("name", "")),
         "phase": str(status.get("phase", "")),
         "ready": _ready(pod),
-        "containers": [str(item.get("name", "")) for item in spec.get("containers", []) or []],
+        "containers": [
+            str(item.get("name", "")) for item in spec.get("containers", []) or []
+        ],
         "container_statuses": [
             {
                 "name": str(item.get("name", "")),
@@ -144,7 +148,9 @@ def _release_name(deployment: dict[str, Any], ue: dict[str, Any]) -> str | None:
 def _helm_snapshot(namespace: str, release: str | None) -> dict[str, Any]:
     if not release:
         return {"release": None, "checked": False}
-    result = _run(["helm", "status", release, "--namespace", namespace, "--output", "json"])
+    result = _run(
+        ["helm", "status", release, "--namespace", namespace, "--output", "json"]
+    )
     snapshot: dict[str, Any] = {
         "release": release,
         "checked": True,
@@ -168,10 +174,37 @@ def _pod_runtime_evidence(namespace: str, pod: dict[str, Any]) -> dict[str, Any]
     details: dict[str, Any] = {"pod": summary, "containers": {}}
     for container in summary["containers"]:
         links = _run(
-            ["kubectl", "exec", "-n", namespace, name, "-c", container, "--", "ip", "-o", "link", "show"]
+            [
+                "kubectl",
+                "exec",
+                "-n",
+                namespace,
+                name,
+                "-c",
+                container,
+                "--",
+                "ip",
+                "-o",
+                "link",
+                "show",
+            ]
         )
         addresses = _run(
-            ["kubectl", "exec", "-n", namespace, name, "-c", container, "--", "ip", "-4", "-o", "addr", "show"]
+            [
+                "kubectl",
+                "exec",
+                "-n",
+                namespace,
+                name,
+                "-c",
+                container,
+                "--",
+                "ip",
+                "-4",
+                "-o",
+                "addr",
+                "show",
+            ]
         )
         logs = _run(
             [
@@ -236,7 +269,9 @@ def _write_failure(path: str | None, evidence: dict[str, Any]) -> None:
         return
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    target.write_text(
+        json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
 
 def discover(namespace: str) -> list[dict]:
@@ -334,7 +369,10 @@ def _matches(candidate: dict, selector: dict) -> bool:
     if prefix and not candidate["pod"].startswith(prefix):
         return False
     labels = selector.get("pod_labels", {})
-    return all(candidate.get("pod_labels", {}).get(key) == value for key, value in labels.items())
+    return all(
+        candidate.get("pod_labels", {}).get(key) == value
+        for key, value in labels.items()
+    )
 
 
 def _read_remote_config(candidate: dict, path: str) -> str:
@@ -370,7 +408,9 @@ def _check_config(ue: dict, candidate: dict) -> None:
         "DNN": rf"(?m)^\s*apn\s*=\s*{re.escape(ue['dnn'])}\s*$",
         "interface": rf"(?m)^\s*ip_devname\s*=\s*{re.escape(ue['tunnel']['interface'])}\s*$",
     }
-    missing = [label for label, pattern in checks.items() if not re.search(pattern, content)]
+    missing = [
+        label for label, pattern in checks.items() if not re.search(pattern, content)
+    ]
     if missing:
         raise ValueError(
             f"{ue['device']} tunnel exists in {candidate['pod']}, but {path} "
@@ -412,7 +452,11 @@ def _verify_oai_upf_probe(namespace: str, probe: dict, device: str) -> dict:
             detail=f"OAI UPF pod {summary['name']} is not Running/Ready",
             evidence={"pod": summary},
         )
-    container = "upf" if "upf" in summary["containers"] else (summary["containers"][0] if summary["containers"] else "")
+    container = (
+        "upf"
+        if "upf" in summary["containers"]
+        else (summary["containers"][0] if summary["containers"] else "")
+    )
     if not container:
         raise ProbeFailure(
             stage="user-plane-target-absent",
@@ -467,11 +511,9 @@ def _verify_oai_upf_probe(namespace: str, probe: dict, device: str) -> dict:
 
 def _probe_user_plane(candidate: dict, ue: dict) -> dict:
     probe = ue.get("user_plane_probe", {})
-    target = (
-        str(probe.get("address", ""))
-        if isinstance(probe, dict)
-        else ""
-    ) or str(ue.get("user_plane_target", ""))
+    target = (str(probe.get("address", "")) if isinstance(probe, dict) else "") or str(
+        ue.get("user_plane_target", "")
+    )
     try:
         ipaddress.ip_address(target)
     except ValueError as exc:
@@ -536,12 +578,16 @@ def _validate_candidate(
 ) -> dict[str, Any]:
     identity = (candidate["namespace"], candidate["pod"], candidate["interface"])
     if identity in used:
-        raise ValueError(f"multiple devices resolve to the same live tunnel: {identity}")
+        raise ValueError(
+            f"multiple devices resolve to the same live tunnel: {identity}"
+        )
     try:
         network = ipaddress.ip_network(ue["address_cidr"], strict=False)
         address = ipaddress.ip_address(candidate["address"])
     except ValueError as exc:
-        raise ValueError(f"invalid tunnel address contract for {ue['device']}: {exc}") from exc
+        raise ValueError(
+            f"invalid tunnel address contract for {ue['device']}: {exc}"
+        ) from exc
     if address not in network:
         raise ValueError(
             f"{ue['device']} has {address} on {candidate['interface']}, "
@@ -592,10 +638,13 @@ def resolve_bindings(
     used: set[tuple[str, str, str]] = set()
 
     for ue in expected:
-        matches = [candidate for candidate in discovered if _matches(candidate, ue["tunnel"])]
+        matches = [
+            candidate for candidate in discovered if _matches(candidate, ue["tunnel"])
+        ]
         if len(matches) != 1:
             locations = [
-                f"{item['namespace']}/{item['pod']}:{item['interface']}" for item in matches
+                f"{item['namespace']}/{item['pod']}:{item['interface']}"
+                for item in matches
             ]
             raise ValueError(
                 f"expected exactly one live tunnel for {ue['device']} "
@@ -605,7 +654,9 @@ def resolve_bindings(
     return bindings
 
 
-def _select_expected(manifest: dict[str, Any], device: str | None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+def _select_expected(
+    manifest: dict[str, Any], device: str | None
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     deployment = manifest.get("deployment", {})
     if deployment.get("platform") != "rfsim":
         raise ProbeFailure(
@@ -615,7 +666,11 @@ def _select_expected(manifest: dict[str, Any], device: str | None) -> tuple[dict
         )
     expected = deployment.get("ues", [])
     if not expected:
-        raise ProbeFailure(stage="contract", device=device or "<all>", detail="deployment identity contains no UEs")
+        raise ProbeFailure(
+            stage="contract",
+            device=device or "<all>",
+            detail="deployment identity contains no UEs",
+        )
     if device is not None:
         expected = [ue for ue in expected if str(ue.get("device")) == device]
         if len(expected) != 1:
@@ -903,7 +958,12 @@ def main(argv: list[str] | None = None) -> None:
             device=args.device,
             evidence_path=args.evidence,
         )
-    except (KeyError, ProbeFailure, subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+    except (
+        KeyError,
+        ProbeFailure,
+        subprocess.CalledProcessError,
+        json.JSONDecodeError,
+    ) as exc:
         if isinstance(exc, ProbeFailure):
             raise SystemExit(
                 f"live software UE acceptance check failed at stage={exc.stage} "

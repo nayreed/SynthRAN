@@ -128,9 +128,30 @@ def main():
     reader0 = behavior(
         0,
         [
-            packet("event-early", bs_id=0, decode_ms=20.0, rssi_dbm=-60.0, value=10, sequence=1),
-            packet("event-rssi", bs_id=0, decode_ms=30.0, rssi_dbm=-70.0, value=20, sequence=2),
-            packet("event-tie", bs_id=0, decode_ms=40.0, rssi_dbm=-65.0, value=30, sequence=3),
+            packet(
+                "event-early",
+                bs_id=0,
+                decode_ms=20.0,
+                rssi_dbm=-60.0,
+                value=10,
+                sequence=1,
+            ),
+            packet(
+                "event-rssi",
+                bs_id=0,
+                decode_ms=30.0,
+                rssi_dbm=-70.0,
+                value=20,
+                sequence=2,
+            ),
+            packet(
+                "event-tie",
+                bs_id=0,
+                decode_ms=40.0,
+                rssi_dbm=-65.0,
+                value=30,
+                sequence=3,
+            ),
             packet(
                 "event-collision",
                 bs_id=0,
@@ -145,9 +166,30 @@ def main():
     reader1 = behavior(
         1,
         [
-            packet("event-early", bs_id=1, decode_ms=18.0, rssi_dbm=-80.0, value=10, sequence=1),
-            packet("event-rssi", bs_id=1, decode_ms=30.0, rssi_dbm=-60.0, value=20, sequence=2),
-            packet("event-tie", bs_id=1, decode_ms=40.0, rssi_dbm=-65.0, value=30, sequence=3),
+            packet(
+                "event-early",
+                bs_id=1,
+                decode_ms=18.0,
+                rssi_dbm=-80.0,
+                value=10,
+                sequence=1,
+            ),
+            packet(
+                "event-rssi",
+                bs_id=1,
+                decode_ms=30.0,
+                rssi_dbm=-60.0,
+                value=20,
+                sequence=2,
+            ),
+            packet(
+                "event-tie",
+                bs_id=1,
+                decode_ms=40.0,
+                rssi_dbm=-65.0,
+                value=30,
+                sequence=3,
+            ),
         ],
     )
     result = {
@@ -178,7 +220,10 @@ def main():
     direct = events_from_observations(observations, scenario)
     assert current == direct
     frozen = legacy_reference(result, scenario)
-    stripped = [{key: value for key, value in row.items() if key != "reader_id"} for row in current]
+    stripped = [
+        {key: value for key, value in row.items() if key != "reader_id"}
+        for row in current
+    ]
     assert stripped == frozen, (stripped, frozen)
 
     expected_reader = {
@@ -191,7 +236,10 @@ def main():
         assert len(event["payload"].encode("utf-8")) == 256
         payload = json.loads(event["payload"])
         assert "reader_id" not in payload
-        assert hashlib.sha256(event["payload"].encode()).hexdigest() == event["payload_sha256"]
+        assert (
+            hashlib.sha256(event["payload"].encode()).hexdigest()
+            == event["payload_sha256"]
+        )
 
     try:
         select_observations(observations, policy="unknown")
