@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
+import shlex
 import tempfile
 from unittest.mock import patch
 
+from jinja2 import Environment, StrictUndefined
 import pytest
 import yaml
 
@@ -26,6 +29,237 @@ ROOT = Path(__file__).resolve().parents[2]
 PROFILE = ROOT / "deployment/group_vars/all/network_profile_default.yaml"
 CATALOG = ROOT / "deployment/group_vars/all/ue_catalog.yaml"
 TOPOLOGY = ROOT / "deployment/topology.yml"
+
+
+def _jinja_environment() -> Environment:
+    environment = Environment(
+        undefined=StrictUndefined,
+        keep_trailing_newline=True,
+        autoescape=False,
+    )
+    environment.filters["regex_replace"] = (
+        lambda value, pattern, replacement: re.sub(pattern, replacement, str(value))
+    )
+    environment.filters["quote"] = lambda value: shlex.quote(str(value))
+    return environment
+
+
+def _render_template(path: Path, **variables: object) -> str:
+    return _jinja_environment().from_string(
+        path.read_text(encoding="utf-8")
+    ).render(**variables)
+
+
+def _selected_slice(profile: dict, name: str) -> dict:
+    return next(entry for entry in profile["slices"] if entry["name"] == name)
+
+
+def _assert_core_source_render(row: dict, profile: dict, topology: dict) -> None:
+    core = row["core"]
+    if core == "oai":
+        rendered = _render_template(
+            ROOT / "deployment/roles/5g/oai/config/templates/5g-env.sh.j2",
+            plmn=profile["plmn"],
+            dnns=profile["dnns"],
+            slices=profile["slices"],
+            security=profile["security"],
+            ues=profile["ues"],
+        )
+        assert f"MCC={profile['plmn']['mcc']}" in rendered
+        assert f"MNC={profile['plmn']['mnc']}" in rendered
+        assert f"TAC={profile['plmn']['tac']}" in rendered
+        for entry in profile["slices"]:
+            assert entry["dnn"] in rendered
+            assert entry["ip_prefix"] in rendered
+        for ue in profile["ues"].values():
+            assert ue["imsi_suffix"] in rendered
+        return
+
+    if core == "open5gs":
+        template_root = ROOT / "deployment/roles/5g/open5gs/config/templates"
+        amf = yaml.safe_load(
+            _render_template(
+                template_root / "amf-configmap.yaml.j2",
+                fiveg=profile,
+                synthran_topology=topology,
+            )
+        )
+        amf_cfg = amf["data"]["amfcfg.yaml"]
+        assert profile["plmn"]["mcc"] in amf_cfg
+        assert profile["plmn"]["mnc"] in amf_cfg
+        assert topology["transport"]["endpoints"]["amf_ngap_ip"] in amf["data"][
+            "wrapper.sh"
+        ]
+        for index, entry in enumerate(profile["slices"], 1):
+            smf = yaml.safe_load(
+                _render_template(
+                    template_root / "smf-configmap.yaml.j2",
+                    fiveg=profile,
+                    smf_name=f"smf{index}",
+                    smf_slice=entry["name"],
+                )
+            )
+            assert entry["dnn"] in smf["data"]["smfcfg.yaml"]
+            upf = yaml.safe_load(
+                _render_template(
+                    template_root / "upf-configmap.yaml.j2",
+                    upf_name=f"upf{index}",
+                    upf_slice_data=entry,
+                )
+            )
+            assert entry["dnn"] in upf["data"]["upfcfg.yaml"]
+        subscribers = _render_template(
+            template_root / "generate-data-fiveg.py.j2",
+            profile=profile,
+        )
+        compile(subscribers, "rendered-open5gs-subscribers.py", "exec")
+        for name, ue in profile["ues"].items():
+            assert name in subscribers
+            assert ue["imsi_suffix"] in subscribers
+        return
+
+    if core == "free5gc":
+        rendered = _render_template(
+            ROOT
+            / "deployment/roles/5g/free5gc/config/templates/free5gc-values-override.yaml.j2",
+            profile=profile,
+            core_node_name="core-ci",
+            ran_node_name="ran-ci",
+            nic_interface="eth0",
+            synthran_topology=topology,
+        )
+        values = yaml.safe_load(rendered)
+        transport = topology["transport"]["workload_interfaces"]["core"]
+        assert values["global"]["n2network"]["masterIf"] == transport["n2"]
+        assert values["global"]["n3network"]["masterIf"] == transport["n3"]
+        assert (
+            values["global"]["amf"]["n2if"]["ipAddress"]
+            == topology["transport"]["endpoints"]["amf_ngap_ip"]
+        )
+        for entry in profile["slices"]:
+            assert entry["dnn"] in rendered
+            assert entry["ip_prefix"] in rendered
+        for ue in profile["ues"].values():
+            imsi = (
+                f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}"
+                f"{ue['imsi_suffix']}"
+            )
+            assert imsi in rendered
+        return
+
+    raise AssertionError(f"unhandled core renderer: {core}")
+
+
+def _assert_ueransim_source_render(row: dict, profile: dict, topology: dict) -> None:
+    if row["ran"] != "ueransim":
+        return
+
+    net = topology["network"]
+    if row["core"] == "oai":
+        gnb_template = (
+            ROOT
+            / "deployment/roles/5g/ueransim/shared/templates/ueransim-gnb-values-oai.yaml.j2"
+        )
+        ue_template = (
+            ROOT
+            / "deployment/roles/5g/ueransim/shared/templates/ueransim-ue-values-oai.yaml.j2"
+        )
+        gnb_rendered = _render_template(
+            gnb_template,
+            profile=profile,
+            net=net,
+            ran_node_name="ran-ci",
+        )
+        gnb = yaml.safe_load(gnb_rendered)
+        assert gnb["gnb"]["n2if"]["ipAddress"] == net["gnb_ip"]
+        assert gnb["gnb"]["n3if"]["ipAddress"] == net["gnb_ip"]
+        assert gnb["gnb"]["amf"]["n2if"]["ipAddress"] == net["amf_ip"]
+
+        for name, ue in profile["ues"].items():
+            selected_slice = _selected_slice(profile, ue["slice"])
+            rendered = _render_template(
+                ue_template,
+                profile=profile,
+                net=net,
+                ue_name=name,
+                ue_data=ue,
+                slice_data=selected_slice,
+                ran_node_name="ran-ci",
+            )
+            values = yaml.safe_load(rendered)
+            configuration = values["ue"]["configuration"]
+            imsi = (
+                f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}"
+                f"{ue['imsi_suffix']}"
+            )
+            assert f"imsi-{imsi}" in configuration
+            assert selected_slice["dnn"] in configuration
+        return
+
+    if row["core"] == "free5gc":
+        template_root = ROOT / "deployment/roles/5g/ueransim/config/templates"
+        gnb_rendered = _render_template(
+            template_root / "ueransim-gnb-values.yaml.j2",
+            profile=profile,
+            net=net,
+            core_node_name="core-ci",
+            ran_node_name="ran-ci",
+            nic_interface="eth0",
+            synthran_topology=topology,
+        )
+        gnb = yaml.safe_load(gnb_rendered)
+        assert gnb["gnb"]["n3if"]["ipAddress"] == net["n3"]["gnb_ip"]
+        assert gnb["gnb"]["amf"]["n2if"]["ipAddress"] == net["n2"]["amf_ip"]
+
+        for name, ue in profile["ues"].items():
+            selected_slice = _selected_slice(profile, ue["slice"])
+            rendered = _render_template(
+                template_root / "ueransim-ue-values.yaml.j2",
+                profile=profile,
+                net=net,
+                ue_name=name,
+                ue_data=ue,
+                slice_data=selected_slice,
+                ran_node_name="ran-ci",
+            )
+            values = yaml.safe_load(rendered)
+            configuration = values["ue"]["configuration"]
+            imsi = (
+                f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}"
+                f"{ue['imsi_suffix']}"
+            )
+            assert f"imsi-{imsi}" in configuration
+            assert selected_slice["dnn"] in configuration
+        return
+
+    if row["core"] == "open5gs":
+        template = ROOT / "deployment/roles/5g/ueransim/config/templates/ue-config.j2"
+        for ue in profile["ues"].values():
+            selected_slice = _selected_slice(profile, ue["slice"])
+            curr_sd = (
+                "FFFFFF"
+                if str(selected_slice["sd"]).upper() == "EMPTY"
+                else str(selected_slice["sd"])
+            )
+            rendered = _render_template(
+                template,
+                fiveg=profile,
+                ue_data=ue,
+                slice_data=selected_slice,
+                curr_sd=curr_sd,
+                ueransim_open5gs_network=net,
+            )
+            values = yaml.safe_load(rendered)
+            imsi = (
+                f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}"
+                f"{ue['imsi_suffix']}"
+            )
+            assert values["supi"] == f"imsi-{imsi}"
+            assert values["sessions"][0]["apn"] == selected_slice["dnn"]
+            assert values["gnbSearchList"] == [net["gnb_ip"]]
+        return
+
+    raise AssertionError(f"unhandled UERANSIM core renderer: {row['core']}")
 
 
 def _selected_ues(row: dict, matrix: dict) -> list[str]:
@@ -226,6 +460,21 @@ def test_canonical_source_resolution(matrix_row):
             _assert_unsupported_row(matrix_row, matrix, root)
         else:
             _assert_supported_row(matrix_row, matrix, root)
+
+
+def test_local_owned_render_surfaces(matrix_row):
+    if matrix_row["state"] == "unsupported":
+        return
+
+    matrix = qualification.load_matrix()
+    with tempfile.TemporaryDirectory(prefix="synthran-render-row-") as temporary:
+        source = _write_scenario(Path(temporary), matrix_row, matrix)
+        resolved = scenario.load_scenario(source, deployment_only=True)
+        deployment = resolved["deployment"]
+        profile, _ = resolve_network_profile(deployment)
+        topology = resolve_topology(deployment)
+        _assert_core_source_render(matrix_row, profile, topology)
+        _assert_ueransim_source_render(matrix_row, profile, topology)
 
 
 def test_selected_row_contract_accounting(matrix_row):
