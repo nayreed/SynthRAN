@@ -2,11 +2,6 @@ name: Software UE acceptance diagnostics
 
 on:
   pull_request:
-    paths:
-      - 'deployment/scripts/probe_software_ues.py'
-      - 'deployment/playbooks/verify_live_testbed.yml'
-      - 'tools/check_software_ue_diagnostics.py'
-      - '.github/workflows/software-ue-acceptance-diagnostics.yml'
   workflow_dispatch:
 
 permissions:

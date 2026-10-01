@@ -2,21 +2,7 @@ name: OAI RFSIM UE contract
 
 on:
   pull_request:
-    branches:
-      - rework
-    paths:
-      - 'synthran/deployment_state.py'
-      - 'synthran/inventory.py'
-      - 'deployment/group_vars/all/network_profile_default.yaml'
-      - 'deployment/group_vars/all/ue_catalog.yaml'
-      - 'deployment/group_vars/all/all.yml'
-      - 'deployment/roles/5g/oai/**'
-      - 'deployment/scripts/probe_software_ues.py'
-      - 'deployment/playbooks/verify_live_testbed.yml'
-      - 'deployment/topology.yml'
-      - 'deployment/roles/synthran/r2lab_ue_verify/tasks/main.yml'
-      - 'tools/check_oai_rfsim_ue_contract.py'
-      - '.github/workflows/oai-rfsim-ue-contract.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
