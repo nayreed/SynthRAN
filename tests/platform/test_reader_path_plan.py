@@ -13,6 +13,7 @@ from synthran.execution.path import (
 )
 from tests.fixtures.reader_path import executions, service
 
+
 def expect_failure(action, fragment):
     try:
         action()
@@ -20,6 +21,7 @@ def expect_failure(action, fragment):
         assert fragment in str(exc), exc
     else:
         raise AssertionError(f"expected failure containing {fragment!r}")
+
 
 def test_reader_path_plan_contract():
     intent, sealed = service()

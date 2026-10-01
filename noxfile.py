@@ -39,9 +39,7 @@ ANSIBLE_PLAYBOOKS = (
     "synthran/execution/ansible/playbooks/prepare.yml",
     "synthran/execution/ansible/playbooks/recover.yml",
 )
-CONTRACT_CHECKS = (
-    "tools/check_acceptance_contract.py",
-)
+CONTRACT_CHECKS = ("tools/check_acceptance_contract.py",)
 TYPECHECK_TARGETS = (
     "synthran/reference_checkout.py",
     "synthran/cluster_identity.py",
