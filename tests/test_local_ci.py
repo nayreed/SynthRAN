@@ -79,9 +79,7 @@ class LocalCIRunnerTests(unittest.TestCase):
         self.assertIn("if: ${{ always() }}", caller)
         self.assertIn("name: Repository checks", caller)
 
-        legacy = (ROOT / ".github/workflows/legacy-ci.yml").read_text(
-            encoding="utf-8"
-        )
+        legacy = (ROOT / ".github/workflows/legacy-ci.yml").read_text(encoding="utf-8")
         self.assertIn(FULL_SOURCE_CI, legacy)
 
 
