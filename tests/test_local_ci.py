@@ -116,7 +116,7 @@ class LocalCIRunnerTests(unittest.TestCase):
 
         for job in ("python", "contracts", "deployment", "package"):
             match = re.search(
-                rf"(?ms)^  {job}:\\n(?P<body>.*?)(?=^  [a-z0-9_-]+:|\\Z)",
+                rf"(?ms)^  {job}:\n(?P<body>.*?)(?=^  [a-z0-9_-]+:|\Z)",
                 caller,
             )
             self.assertIsNotNone(match, job)
