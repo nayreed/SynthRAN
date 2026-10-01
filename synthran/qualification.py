@@ -108,8 +108,6 @@ def load_matrix() -> dict:
 
 
 
-
-
 def deployment_row_by_id(row_id: str) -> dict:
     """Select one canonical row by stable matrix ID."""
     if not isinstance(row_id, str) or not row_id.strip():
