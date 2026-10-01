@@ -43,11 +43,11 @@ The PR needs completed CI and live qualification of the selected physical and
 software UE service paths, including route failure and recovery. OAI/Open5GS/free5GC translated N6 paths are covered by an exact selected-UPF conntrack translation contract;
 missing or ambiguous translation evidence fails closed.
 
-The OAI/OAI/RFSIM software UE path is now live-qualified on 2026-09-30. The
-remaining retirement acceptance boundary still includes the selected physical UE
-path and explicit wrong-route rejection; interrupted cleanup/recovery remains a
-separate acceptance item unless the accumulated retained live failure/recovery
-evidence is explicitly accepted for that criterion.
+The OAI/OAI/RFSIM software UE path is live-qualified on 2026-09-30. Explicit
+wrong-route rejection and interrupted cleanup/recovery are also accepted from
+retained live evidence. The selected physical modem/reader path is the remaining
+Gate-4 live qualification item. Source-side retirement Gates 5 and 6 are complete;
+Gate 7 remains the final zero-reachability audit before #122 can close.
 
 ## Live software-path qualification finding — 2026-09-30
 
@@ -190,3 +190,52 @@ explicit wrong-route rejection acceptance case.
 
 The forward architectural authorities remain #111, #112, #113 and #123. The current
 composition schema is deliberately narrow and does not freeze the full #113 schema.
+
+
+## Gate 6 retirement closure
+
+Gate 6 was completed on 2026-10-01 after Gate 5 moved retained semantics into
+permanent platform tests.
+
+The active campaign product surface is absent:
+
+- `experiment.sh`;
+- `Experiments/`;
+- `synthran/experiments.py`;
+- `synthran/experiment_runtime/`;
+- `synthran/experiment_environment.py`;
+- experiment-specific package extras/data;
+- experiment-specific CI execution;
+- README/CONTRIBUTING product claims for a built-in campaign subsystem.
+
+Remaining active templates were rewritten so they no longer present an
+"Experiment layer" or campaign runner as a SynthRAN product. Ordinary scientific
+language such as "prior experiments" in the research-roadmap template is retained
+because Gate 6 retires a software subsystem, not the scientific concept of an
+experiment.
+
+The accepted-deployment handoff now uses service-readiness terminology end to end:
+`readiness_evidence_file`, `readiness_cluster_snapshot_file`, and
+`readiness_observed_at`. Result reconciliation likewise reports
+`readiness_status` and `readiness_observed_at`; the active platform no longer
+emits experiment-eligibility field names.
+
+Function-by-function retained helpers were classified as follows:
+
+- `synthran/archive.py` / `archive_cli.py`: keep — generic immutable platform
+  evidence archival;
+- `synthran/results/metrics.py`: keep — generic offline measurement helpers;
+- `synthran/results/reconcile.py`: keep — generic workload/publisher/receipt and
+  accepted-deployment reconciliation;
+- `synthran/testbed_attachment.py`: keep — accepted-deployment attachment and
+  fresh service-readiness proof.
+
+R2Lab/POS provider commands and fields such as `slices experiment show`,
+`slices experiment create`, and provider reservation `experiment` identifiers
+are intentionally retained. "experiment" is vocabulary of the external provider
+API in those locations; it is not reachability to SynthRAN's retired campaign
+framework.
+
+The four `docs/roadmap/experiment-retirement*` records are also intentionally
+retained as migration/history evidence. They are excluded from active-product
+reachability by `tools/check_retirement.py`.
