@@ -207,6 +207,7 @@ jobs:
             tests/deployment/test_core_lifecycle_contract.py \
             tests/deployment/test_core_profile_render.py \
             tests/deployment/test_ueransim_helm_render.py \
+            tests/deployment/test_ueransim_open5gs_render.py \
             --reference-root reference \
             --open5gs-root open5gs-source \
             --free5gc-root free5gc-source

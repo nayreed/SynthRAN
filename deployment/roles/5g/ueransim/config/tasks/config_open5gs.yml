@@ -55,6 +55,27 @@
       .slices = {{ ueransim_slices | to_json }}
     ' "{{ ueransim_root }}/ueransim-gnb/config/open5gs-gnb.yaml"
 
+- name: Pin ueransim gNB to the selected RAN node (open5gs)
+  ansible.builtin.command:
+    argv:
+      - "{{ yq_bin_path }}"
+      - eval
+      - -i
+      - '.spec.template.spec.nodeSelector."kubernetes.io/hostname" = "{{ ran_node_name }}"'
+      - "{{ ueransim_root }}/ueransim-gnb/gnb-deployment.yaml"
+  changed_when: true
+
+- name: Pin ueransim UEs to the selected RAN node (open5gs)
+  ansible.builtin.command:
+    argv:
+      - "{{ yq_bin_path }}"
+      - eval
+      - -i
+      - '.spec.template.spec.nodeSelector."kubernetes.io/hostname" = "{{ ran_node_name }}"'
+      - "{{ ueransim_root }}/ueransim-ue/ue{{ item }}/ue-deployment.yaml"
+  loop: [1, 2, 3]
+  changed_when: true
+
 - name: Rewrite ueransim UE configs (open5gs)
   ansible.builtin.copy:
     dest: "{{ ueransim_root }}/ueransim-ue/ue{{ ue_num }}/ue{{ ue_num }}.yaml"

@@ -147,10 +147,18 @@ class LocalCIRunnerTests(unittest.TestCase):
             "tests/deployment/test_ueransim_helm_render.py",
             deployment_workflow,
         )
+        self.assertIn(
+            "tests/deployment/test_ueransim_open5gs_render.py",
+            deployment_workflow,
+        )
         self.assertIn('--source-row "$SOURCE_ROW"', deployment_workflow)
         self.assertIn("if: ${{ matrix.needs_ueransim_chart }}", deployment_workflow)
         self.assertIn(
             "ref: 499ad3d6b0c0c8879f49edcc174f306ee72a4ff4",
+            deployment_workflow,
+        )
+        self.assertIn(
+            "ref: e53601e5209425867413d45d3d01ed9a1b696de7",
             deployment_workflow,
         )
 

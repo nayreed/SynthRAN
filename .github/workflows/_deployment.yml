@@ -69,6 +69,14 @@ jobs:
           ref: 499ad3d6b0c0c8879f49edcc174f306ee72a4ff4
           path: free5gc-source
 
+      - name: Check out pinned Open5GS source
+        if: ${{ matrix.needs_open5gs }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sopnode/open5gs-k8s
+          ref: e53601e5209425867413d45d3d01ed9a1b696de7
+          path: open5gs-source
+
       - name: Set up Python 3.11
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -91,5 +99,7 @@ jobs:
           python -m pytest -q --require-deployment-inputs \
             tests/deployment/test_source_qualification_matrix.py \
             tests/deployment/test_ueransim_helm_render.py \
+            tests/deployment/test_ueransim_open5gs_render.py \
             --source-row "$SOURCE_ROW" \
+            --open5gs-root open5gs-source \
             --free5gc-root free5gc-source
