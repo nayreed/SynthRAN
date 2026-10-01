@@ -21,6 +21,7 @@ QUALITY_DEPS = (
     "ansible-lint==26.9.0",
     "actionlint-py==1.7.12.25",
     "pyflakes==4.0.1",
+    "mypy==2.3.1",
 )
 
 nox.options.sessions = ["quality", "tests", "deployment", "package"]
@@ -36,6 +37,11 @@ ANSIBLE_PLAYBOOKS = (
     "synthran/execution/ansible/playbooks/collect.yml",
     "synthran/execution/ansible/playbooks/prepare.yml",
     "synthran/execution/ansible/playbooks/recover.yml",
+)
+TYPECHECK_TARGETS = (
+    "synthran/reference_checkout.py",
+    "synthran/cluster_identity.py",
+    "synthran/image_digest.py",
 )
 
 
@@ -102,6 +108,12 @@ def quality(session: nox.Session) -> None:
         "actionlint",
         "-shellcheck=shellcheck",
         "-pyflakes=pyflakes",
+    )
+    session.run(
+        "mypy",
+        "--strict",
+        "--follow-imports=skip",
+        *TYPECHECK_TARGETS,
     )
 
 

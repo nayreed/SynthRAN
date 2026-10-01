@@ -18,6 +18,7 @@ EXPECTED_CI_DEPENDENCIES = {
     "ansible-lint": "26.9.0",
     "actionlint-py": "1.7.12.25",
     "pyflakes": "4.0.1",
+    "mypy": "2.3.1",
 }
 EXPECTED_SESSIONS = ["quality", "tests", "deployment", "package"]
 
