@@ -574,6 +574,13 @@ entries:
   destination: tests/test_source_configs.py
   disposition: retain
   execution_layer: local-and-github-hosted
+- path: tests/test_repository_sanity.py
+  category: platform-contract
+  purpose: Enforce repository layout and presentation invariants without runtime dependencies.
+  owner: tests
+  destination: tests/test_repository_sanity.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
 - path: tests/test_qualification.py
   category: platform-contract
   purpose: Canonical matrix schema, qualification and UE/backend semantics
