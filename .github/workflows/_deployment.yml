@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   deployment:
-    name: Deployment
+    name: Deployment contracts
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -25,3 +25,71 @@ jobs:
 
       - name: Run deployment session
         run: python -m nox -s deployment
+
+  source_matrix:
+    name: Deployment matrix
+    runs-on: ubuntu-latest
+    outputs:
+      rows: ${{ steps.matrix.outputs.rows }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install matrix runtime
+        run: python -m pip install --disable-pip-version-check -e .
+
+      - name: Generate canonical deployment matrix
+        id: matrix
+        run: |
+          rows="$(python -m synthran.qualification --github-matrix)"
+          printf 'rows=%s\n' "$rows" >>"$GITHUB_OUTPUT"
+
+  source_row:
+    name: Deployment / ${{ matrix.id }}
+    needs: source_matrix
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.source_matrix.outputs.rows) }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check out pinned UERANSIM chart
+        if: ${{ matrix.needs_ueransim_chart }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sopnode/free5gc-helm
+          ref: 499ad3d6b0c0c8879f49edcc174f306ee72a4ff4
+          path: free5gc-source
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install row qualification runtime
+        run: >-
+          python -m pip install --disable-pip-version-check
+          -e '.[deployment]' pytest==9.1.1
+
+      - name: Verify Helm for chart-owned rows
+        if: ${{ matrix.needs_ueransim_chart }}
+        run: helm version --short
+
+      - name: Qualify canonical source row
+        env:
+          SOURCE_ROW: ${{ matrix.id }}
+        run: |
+          python -m pytest -q --require-deployment-inputs \
+            tests/deployment/test_source_qualification_matrix.py \
+            tests/deployment/test_ueransim_helm_render.py \
+            --source-row "$SOURCE_ROW" \
+            --free5gc-root free5gc-source

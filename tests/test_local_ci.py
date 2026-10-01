@@ -130,6 +130,30 @@ class LocalCIRunnerTests(unittest.TestCase):
         self.assertIn("if: ${{ matrix.coverage }}", python_workflow)
         self.assertNotIn("nox -s deployment", python_workflow)
 
+        deployment_workflow = (ROOT / ".github/workflows/_deployment.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(
+            "python -m synthran.qualification --github-matrix",
+            deployment_workflow,
+        )
+        self.assertIn("name: Deployment / ${{ matrix.id }}", deployment_workflow)
+        self.assertIn("fail-fast: false", deployment_workflow)
+        self.assertIn(
+            "tests/deployment/test_source_qualification_matrix.py",
+            deployment_workflow,
+        )
+        self.assertIn(
+            "tests/deployment/test_ueransim_helm_render.py",
+            deployment_workflow,
+        )
+        self.assertIn('--source-row "$SOURCE_ROW"', deployment_workflow)
+        self.assertIn("if: ${{ matrix.needs_ueransim_chart }}", deployment_workflow)
+        self.assertIn(
+            "ref: 499ad3d6b0c0c8879f49edcc174f306ee72a4ff4",
+            deployment_workflow,
+        )
+
         self.assertIn("name: Required", caller)
         self.assertIn("if: ${{ always() }}", caller)
         self.assertIn("name: Repository checks", caller)
