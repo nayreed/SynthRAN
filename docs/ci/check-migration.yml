@@ -8,7 +8,7 @@ gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
   platform-contract: 42
-  deployment-source-render-contract: 27
+  deployment-source-render-contract: 28
   external-reference-contract: 8
   retained-live-artifact-validator: 1
   controller-only-preflight: 0
@@ -27,6 +27,13 @@ entries:
   purpose: Canonical per-row source resolution and pre-mutation rejection contract.
   owner: tests
   destination: tests/deployment/test_source_qualification_matrix.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/deployment/test_ueransim_helm_render.py
+  category: deployment-source-render-contract
+  purpose: Pinned downstream Helm lint/render contract for canonical OAI and Free5GC UERANSIM rows.
+  owner: tests
+  destination: tests/deployment/test_ueransim_helm_render.py
   disposition: retain
   execution_layer: local-and-github-hosted
 - path: tests/test_project_metadata.py
