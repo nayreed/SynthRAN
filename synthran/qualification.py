@@ -123,7 +123,6 @@ def github_matrix() -> dict:
     include = []
     for row in load_matrix()["rows"]:
         unsupported = row["state"] == "unsupported"
-        physical = row["platform"] == "r2lab"
         include.append(
             {
                 "id": row["id"],
