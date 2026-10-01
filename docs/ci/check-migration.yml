@@ -3,8 +3,8 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 34
-  deployment-source-render-contract: 25
+  platform-contract: 38
+  deployment-source-render-contract: 26
   external-reference-contract: 8
   retained-live-artifact-validator: 1
   controller-only-preflight: 0
@@ -400,6 +400,41 @@ entries:
   destination: tools/validate_issue124_physical.py
   disposition: retain
   execution_layer: artifact-only
+- path: .github/workflows/_quality.yml
+  category: platform-contract
+  purpose: Reusable source quality workflow.
+  owner: github-actions
+  destination: .github/workflows/_quality.yml
+  disposition: retain
+  execution_layer: github-hosted
+- path: .github/workflows/_python.yml
+  category: platform-contract
+  purpose: Reusable Python test workflow.
+  owner: github-actions
+  destination: .github/workflows/_python.yml
+  disposition: retain
+  execution_layer: github-hosted
+- path: .github/workflows/_contracts.yml
+  category: platform-contract
+  purpose: Reusable deterministic platform-contract workflow.
+  owner: github-actions
+  destination: .github/workflows/_contracts.yml
+  disposition: retain
+  execution_layer: github-hosted
+- path: .github/workflows/_deployment.yml
+  category: deployment-source-render-contract
+  purpose: Reusable portable deployment-contract workflow.
+  owner: github-actions
+  destination: .github/workflows/_deployment.yml
+  disposition: retain
+  execution_layer: github-hosted
+- path: .github/workflows/_package.yml
+  category: platform-contract
+  purpose: Reusable package-build workflow.
+  owner: github-actions
+  destination: .github/workflows/_package.yml
+  disposition: retain
+  execution_layer: github-hosted
 - path: .github/workflows/ci.yml
   category: platform-contract
   purpose: CI
