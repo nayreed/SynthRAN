@@ -5,7 +5,7 @@ The same command is intended for developer machines and GitHub-hosted runners:
 
 ```bash
 python -m pip install -e '.[model,deployment,ci]'
-python -m nox -s quality tests deployment package
+python -m nox -s quality tests contracts deployment package
 ```
 
 The sessions are deliberately small and composable:
@@ -14,6 +14,7 @@ The sessions are deliberately small and composable:
 | --- | --- |
 | `quality` | Python compilation, Ruff format/correctness lint, Bash syntax/ShellCheck, strict yamllint, ansible-lint, actionlint, progressive mypy, and deterministic validation of committed schemas/configuration. |
 | `tests` | The authoritative Python/platform suite under pytest with coverage measurement. |
+| `contracts` | Deterministic file-backed platform contracts retained during migration. Gate 8 moves their `tools/check_*.py` implementations into structured tests. |
 | `deployment` | Portable qualification/inventory tests plus Ansible syntax checks for retained service playbooks. It does not claim SOP or RF qualification. |
 | `package` | Isolated sdist/wheel build. Gate 10 adds clean-wheel installation, Twine and package-data assertions. |
 
@@ -46,9 +47,10 @@ not claim deployment rendering or live qualification.
 
 ## Migration rule
 
-Gate 3 does **not** retire any legacy workflow or checker. The monolithic
-workflow invokes the shared Nox command and then continues running its existing
-steps. Later gates may replace legacy orchestration only after equivalent or
+Gate 3 does **not** retire any legacy workflow or checker. Gate 5 extends the
+shared command with a `contracts` session before reusable workflows are introduced.
+The monolithic workflow invokes that shared command and then continues running its
+existing contract steps, providing same-SHA overlap until later migration gates. Later gates may replace legacy orchestration only after equivalent or
 stronger coverage is green on the same source SHA.
 
 Coverage is measured here but no minimum is enforced yet. Gate 7 owns the
