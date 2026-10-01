@@ -11,17 +11,16 @@ from jinja2 import Environment, StrictUndefined
 import pytest
 import yaml
 
+from synthran.inventory import resolve_network_profile
+
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = ROOT / "deployment/group_vars/all/network_profile_default.yaml"
+CATALOG = ROOT / "deployment/group_vars/all/ue_catalog.yaml"
 TOPOLOGY = ROOT / "deployment/topology.yml"
 OPEN5GS_DEFAULTS = ROOT / "deployment/roles/5g/open5gs/config/defaults/main.yml"
-OPEN5GS_CONFIG = (
-    ROOT / "deployment/roles/5g/ueransim/config/tasks/config_open5gs.yml"
-)
+OPEN5GS_CONFIG = ROOT / "deployment/roles/5g/ueransim/config/tasks/config_open5gs.yml"
 UE_TEMPLATE = ROOT / "deployment/roles/5g/ueransim/config/templates/ue-config.j2"
-SLICE_SD_TEMPLATE = (
-    ROOT / "deployment/roles/5g/ueransim/config/templates/slice_sd.j2"
-)
+SLICE_SD_TEMPLATE = ROOT / "deployment/roles/5g/ueransim/config/templates/slice_sd.j2"
 
 
 def _fixture_root(request) -> Path:
@@ -69,9 +68,7 @@ def _assert_production_placement_contract() -> None:
     assert selector in gnb_argv[-2]
     assert selector in ue_argv[-2]
     assert gnb_argv[-1].endswith("/ueransim-gnb/gnb-deployment.yaml")
-    assert ue_argv[-1].endswith(
-        "/ueransim-ue/ue{{ item }}/ue-deployment.yaml"
-    )
+    assert ue_argv[-1].endswith("/ueransim-ue/ue{{ item }}/ue-deployment.yaml")
     assert ue["loop"] == [1, 2, 3]
 
 
@@ -106,10 +103,23 @@ def _patch_manifest_placement(path: Path) -> None:
 
 def _stage_inputs(source: Path, staged: Path) -> tuple[dict, dict]:
     shutil.copytree(source / "ueransim", staged)
-    profile = yaml.safe_load(PROFILE.read_text(encoding="utf-8"))
-    topology = yaml.safe_load(TOPOLOGY.read_text(encoding="utf-8"))["rans"][
-        "ueransim"
-    ]["open5gs"]
+    profile, _ = resolve_network_profile(
+        {
+            "network_profile": "default",
+            "network_profile_file": str(PROFILE),
+            "ue_catalog_file": str(CATALOG),
+            "ues": ["uesim01", "uesim02", "uesim03"],
+            "ue_slices": {
+                "uesim01": "slice1",
+                "uesim02": "slice2",
+                "uesim03": "slice1",
+            },
+            "platform": "rfsim",
+        }
+    )
+    topology = yaml.safe_load(TOPOLOGY.read_text(encoding="utf-8"))["rans"]["ueransim"][
+        "open5gs"
+    ]
     network = topology["network"]
 
     gnb_path = staged / "ueransim-gnb/config/open5gs-gnb.yaml"
@@ -173,8 +183,7 @@ def _component(documents: list[dict], kind: str, component: str) -> list[dict]:
         document
         for document in documents
         if document.get("kind") == kind
-        and document.get("metadata", {}).get("labels", {}).get("component")
-        == component
+        and document.get("metadata", {}).get("labels", {}).get("component") == component
     ]
 
 
@@ -251,9 +260,7 @@ def test_pinned_open5gs_ueransim_render(matrix_row, request, tmp_path):
     for index, ue in enumerate(profile["ues"].values(), 1):
         selected_slice = _selected_slice(profile, ue["slice"])
         config = configs[f"ue{index}.yaml"]
-        imsi = (
-            f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}{ue['imsi_suffix']}"
-        )
+        imsi = f"{profile['plmn']['mcc']}{profile['plmn']['mnc']}{ue['imsi_suffix']}"
         assert config["supi"] == f"imsi-{imsi}"
         assert config["gnbSearchList"] == [topology["network"]["gnb_ip"]]
         assert config["sessions"][0]["apn"] == selected_slice["dnn"]
