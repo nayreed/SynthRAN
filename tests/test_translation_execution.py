@@ -15,7 +15,7 @@ import yaml
 
 from synthran.execution import translation
 from synthran.execution.evidence import attest_delivery
-from test_reader_service import nat_fixture
+from tests.fixtures.reader_service import nat_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 ROLE = ROOT / "synthran/execution/ansible/roles/reader_service/tasks/main.yml"

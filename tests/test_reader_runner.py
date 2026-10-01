@@ -12,7 +12,7 @@ from unittest.mock import patch
 from synthran.execution import runner
 from synthran.deployment_state import content_hash
 from tests.fixtures.reader_path import executions, service
-from test_reader_service import fixture
+from tests.fixtures.reader_service import fixture
 
 
 class PublisherReadinessTests(unittest.TestCase):

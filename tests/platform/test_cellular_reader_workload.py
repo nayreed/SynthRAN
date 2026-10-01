@@ -16,7 +16,7 @@ from synthran.workload.bundle import (
     validate_bundle,
     write_manifest,
 )
-
+from tests.fixtures.cellular_reader_workload import scenario
 
 def expect_failure(action, fragment):
     try:
@@ -25,38 +25,6 @@ def expect_failure(action, fragment):
         assert fragment in str(exc), exc
     else:
         raise AssertionError(f"expected failure containing {fragment!r}")
-
-
-def scenario():
-    return {
-        "deployment": {
-            "core": "oai",
-            "ran": "oai",
-            "platform": "rfsim",
-            "nodes": {"core": "sopnode-f2", "ran": "sopnode-f3"},
-            "network_profile": "default",
-            "ues": ["uesim01", "uesim02"],
-            "ue_slices": {"uesim01": "slice1", "uesim02": "slice2"},
-            "reservation": {"mode": "disabled", "host_preparation": "preserve"},
-        },
-        "model": {},
-        "mqtt": {
-            "qos": 1,
-            "payload_bytes": 0,
-            "topic_prefix": "synthran",
-        },
-        "devices": {"tag-001": {}, "tag-002": {}},
-        "composition": {
-            "schema_version": 1,
-            "cellular_readers": {
-                "bindings": {
-                    "reader-0": {"ue": "uesim01"},
-                    "reader-1": {"ue": "uesim02"},
-                }
-            },
-        },
-    }
-
 
 def observation(event_id, device, reader, index, decode_ms):
     return {
@@ -92,10 +60,8 @@ def observation(event_id, device, reader, index, decode_ms):
         },
     }
 
-
 def write_scenario(path, value):
     path.write_text(yaml.safe_dump(value, sort_keys=False), encoding="utf-8")
-
 
 def write_events(path, events):
     with path.open("w", encoding="utf-8", newline="\n") as stream:
@@ -103,7 +69,6 @@ def write_events(path, events):
             stream.write(
                 json.dumps(event, sort_keys=True, separators=(",", ":")) + "\n"
             )
-
 
 def test_cellular_reader_workload_contract():
     with tempfile.TemporaryDirectory() as temporary:

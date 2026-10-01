@@ -18,42 +18,7 @@ from synthran.model.capacitor import Capacitor, CapacitorParams
 from synthran.model.receiver import decode_receptions
 from synthran.workload.bundle import validate_bundle
 from synthran.workload.trace import generate
-
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def scenario():
-    value = yaml.safe_load((ROOT / "synthran/configs/reference.yml").read_text())
-    from tools.check_cellular_reader_workload import scenario as composed_scenario
-
-    value["deployment"] = composed_scenario()["deployment"]
-    value["model"]["seed"] = 4242
-    value["model"]["duration_seconds"] = 3.5
-    value["model"].pop("duration_ms", None)
-    value["model"]["energy"] = {
-        "mode": "always_powered",
-        "source": "trace",
-        "constant_power_w": 0.0,
-        "repeat": False,
-    }
-    value["model"]["controller"]["max_startup_time_ms"] = 0
-    value["devices"] = {
-        "tag-1": {
-            "energy_mode": "always_powered",
-            "sensing_interval_ms": 500,
-            "sensing_phase_ms": 100,
-            "x": 10,
-            "y": 0,
-        }
-    }
-    value["composition"] = {
-        "schema_version": 1,
-        "cellular_readers": {
-            "bindings": {"reader-0": {"ue": value["deployment"]["ues"][0]}}
-        },
-    }
-    return value
-
+from tests.fixtures.ambient_iot import scenario
 
 class CapacitorTests(unittest.TestCase):
     def capacitor(self, **kwargs):
@@ -94,7 +59,6 @@ class CapacitorTests(unittest.TestCase):
         )
         self.assertAlmostEqual(inputs, outputs, delta=max(1e-12, abs(inputs) * 1e-9))
         self.assertTrue(all(value >= 0 for value in account.values()))
-
 
 class EnergyTests(unittest.TestCase):
     def test_constant_source_is_time_invariant(self):
@@ -151,7 +115,6 @@ class EnergyTests(unittest.TestCase):
         self.assertFalse(np.array_equal(independent[0].values, independent[1].values))
         np.testing.assert_array_equal(independent[0].values, repeated[0].values)
 
-
 class ReceiverTests(unittest.TestCase):
     @staticmethod
     def packet(power, start=0, end=5):
@@ -184,7 +147,6 @@ class ReceiverTests(unittest.TestCase):
         self.assertEqual([p["outcome"] for p in off], ["capture", "collision"])
         self.assertEqual([p["outcome"] for p in on], ["capture", "sic_recovered"])
         self.assertEqual(on[1]["decode_stage"], 1)
-
 
 class DeliveryPolicyTests(unittest.TestCase):
     @staticmethod
@@ -244,7 +206,6 @@ class DeliveryPolicyTests(unittest.TestCase):
         ):
             select_observations([], policy="unknown")
 
-
 class ModelLineageTests(unittest.TestCase):
     def test_sensing_opportunities_are_periodic_without_catchup(self):
         result = AmbientIoTRunner(scenario()).run()
@@ -296,7 +257,6 @@ class ModelLineageTests(unittest.TestCase):
                 stream.write("{}\n")
             with self.assertRaises(ValueError):
                 validate_bundle(one)
-
 
 if __name__ == "__main__":
     unittest.main()

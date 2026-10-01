@@ -12,7 +12,7 @@ import yaml
 from synthran import cli
 from synthran.composition.readers import CELLULAR_READER_MODE
 from synthran.workload.bundle import validate_bundle
-from test_ambient_iot import scenario
+from tests.fixtures.ambient_iot import scenario
 
 
 class Gate7ReplacementTests(unittest.TestCase):
