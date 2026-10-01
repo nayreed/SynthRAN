@@ -515,8 +515,7 @@ def validate_consumers() -> None:
         "UERANSIM pinned-chart N3 adapter",
     )
     if (
-        ROOT
-        / "deployment/roles/5g/ueransim/shared/templates/nad-ovs-gnb.yaml.j2"
+        ROOT / "deployment/roles/5g/ueransim/shared/templates/nad-ovs-gnb.yaml.j2"
     ).exists():
         fail("UERANSIM duplicate manual OAI N3 NAD owner must stay retired")
 
