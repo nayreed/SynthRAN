@@ -18,7 +18,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install contract dependencies
-        run: python -m pip install PyYAML ansible-core==2.19.13
+        run: python -m pip install --disable-pip-version-check -e '.[deployment]'
 
       - name: Compile OAI RFSIM acceptance code
         run: |

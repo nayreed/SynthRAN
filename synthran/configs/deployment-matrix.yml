@@ -1,0 +1,415 @@
+# Qualification authority; topology presence alone does not imply support.
+schema_version: 1
+ue_contracts:
+  oai-software:
+    backend: oai-nr-ue
+    platform: rfsim
+    catalog_profiles:
+    - uesim01
+    - uesim02
+    - uesim03
+    transport_modes: []
+    interface_pattern: oaitun_ue1
+  srsran-software:
+    backend: srsue
+    platform: rfsim
+    catalog_profiles:
+    - uesim01
+    - uesim02
+    - uesim03
+    transport_modes: []
+    interface_pattern: tun_srsue{index}
+  ueransim-software:
+    backend: ueransim-ue
+    platform: rfsim
+    catalog_profiles:
+    - uesim01
+    - uesim02
+    - uesim03
+    transport_modes: []
+    interface_pattern: uesimtun0
+  r2lab-modem:
+    backend: r2lab-modem
+    platform: r2lab
+    catalog_profiles:
+    - qhat01
+    - qhat02
+    - qhat03
+    - qhat10
+    - qhat11
+    - qhat20
+    - qhat21
+    - qhat22
+    - qhat23
+    - qfit07
+    - qfit09
+    - qfit18
+    - qfit29
+    - qfit32
+    - qfit34
+    transport_modes:
+    - mbim
+    - qmi
+    interface_pattern: wwan0
+rows:
+- id: oai-oai-rfsim
+  core: oai
+  ran: oai
+  platform: rfsim
+  radio_unit: rfsim
+  ue_contract: oai-software
+  intended_qualification: software-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: &id001
+  - scenario
+  - topology
+  - network-profile
+  - deployment-state
+  - subscriber-session
+  - inventory
+  - core-render
+  - ran-render
+  - ue-backend
+  - transport
+  - ansible-syntax
+  - helm-template
+  - resource-identity
+  - cleanup
+  - secret-boundary
+  required_live_evidence: sop-rfsim
+  evidence: []
+- id: oai-oai-r2lab-n300
+  core: oai
+  ran: oai
+  platform: r2lab
+  radio_unit: n300
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: r2lab-n300
+  evidence: []
+- id: oai-oai-r2lab-n320
+  core: oai
+  ran: oai
+  platform: r2lab
+  radio_unit: n320
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: r2lab-n320
+  evidence: []
+- id: oai-srsran-rfsim
+  core: oai
+  ran: srsran
+  platform: rfsim
+  radio_unit: rfsim
+  ue_contract: srsran-software
+  intended_qualification: software-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: sop-rfsim
+  evidence: []
+- id: oai-srsran-r2lab-n300
+  core: oai
+  ran: srsran
+  platform: r2lab
+  radio_unit: n300
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: r2lab-n300
+  evidence: []
+- id: oai-srsran-r2lab-n320
+  core: oai
+  ran: srsran
+  platform: r2lab
+  radio_unit: n320
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: r2lab-n320
+  evidence: []
+- id: oai-ueransim-rfsim
+  core: oai
+  ran: ueransim
+  platform: rfsim
+  radio_unit: rfsim
+  ue_contract: ueransim-software
+  intended_qualification: software-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: sop-rfsim
+  evidence: []
+- id: oai-ueransim-r2lab-n300
+  core: oai
+  ran: ueransim
+  platform: r2lab
+  radio_unit: n300
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: unsupported
+  reason: UERANSIM cannot drive an R2Lab physical radio
+  required_contracts: &id002
+  - pre-mutation-rejection
+  required_live_evidence: none
+  evidence: []
+- id: oai-ueransim-r2lab-n320
+  core: oai
+  ran: ueransim
+  platform: r2lab
+  radio_unit: n320
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: unsupported
+  reason: UERANSIM cannot drive an R2Lab physical radio
+  required_contracts: *id002
+  required_live_evidence: none
+  evidence: []
+- id: open5gs-oai-rfsim
+  core: open5gs
+  ran: oai
+  platform: rfsim
+  radio_unit: rfsim
+  ue_contract: oai-software
+  intended_qualification: software-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: sop-rfsim
+  evidence: []
+- id: open5gs-oai-r2lab-n300
+  core: open5gs
+  ran: oai
+  platform: r2lab
+  radio_unit: n300
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: r2lab-n300
+  evidence: []
+- id: open5gs-oai-r2lab-n320
+  core: open5gs
+  ran: oai
+  platform: r2lab
+  radio_unit: n320
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: r2lab-n320
+  evidence: []
+- id: open5gs-srsran-rfsim
+  core: open5gs
+  ran: srsran
+  platform: rfsim
+  radio_unit: rfsim
+  ue_contract: srsran-software
+  intended_qualification: software-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: sop-rfsim
+  evidence: []
+- id: open5gs-srsran-r2lab-n300
+  core: open5gs
+  ran: srsran
+  platform: r2lab
+  radio_unit: n300
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: r2lab-n300
+  evidence: []
+- id: open5gs-srsran-r2lab-n320
+  core: open5gs
+  ran: srsran
+  platform: r2lab
+  radio_unit: n320
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: r2lab-n320
+  evidence: []
+- id: open5gs-ueransim-rfsim
+  core: open5gs
+  ran: ueransim
+  platform: rfsim
+  radio_unit: rfsim
+  ue_contract: ueransim-software
+  intended_qualification: software-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: sop-rfsim
+  evidence: []
+- id: open5gs-ueransim-r2lab-n300
+  core: open5gs
+  ran: ueransim
+  platform: r2lab
+  radio_unit: n300
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: unsupported
+  reason: UERANSIM cannot drive an R2Lab physical radio
+  required_contracts: *id002
+  required_live_evidence: none
+  evidence: []
+- id: open5gs-ueransim-r2lab-n320
+  core: open5gs
+  ran: ueransim
+  platform: r2lab
+  radio_unit: n320
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: unsupported
+  reason: UERANSIM cannot drive an R2Lab physical radio
+  required_contracts: *id002
+  required_live_evidence: none
+  evidence: []
+- id: free5gc-oai-rfsim
+  core: free5gc
+  ran: oai
+  platform: rfsim
+  radio_unit: rfsim
+  ue_contract: oai-software
+  intended_qualification: software-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: sop-rfsim
+  evidence: []
+- id: free5gc-oai-r2lab-n300
+  core: free5gc
+  ran: oai
+  platform: r2lab
+  radio_unit: n300
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: r2lab-n300
+  evidence: []
+- id: free5gc-oai-r2lab-n320
+  core: free5gc
+  ran: oai
+  platform: r2lab
+  radio_unit: n320
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: r2lab-n320
+  evidence: []
+- id: free5gc-srsran-rfsim
+  core: free5gc
+  ran: srsran
+  platform: rfsim
+  radio_unit: rfsim
+  ue_contract: srsran-software
+  intended_qualification: software-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: sop-rfsim
+  evidence: []
+- id: free5gc-srsran-r2lab-n300
+  core: free5gc
+  ran: srsran
+  platform: r2lab
+  radio_unit: n300
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: r2lab-n300
+  evidence: []
+- id: free5gc-srsran-r2lab-n320
+  core: free5gc
+  ran: srsran
+  platform: r2lab
+  radio_unit: n320
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: r2lab-n320
+  evidence: []
+- id: free5gc-ueransim-rfsim
+  core: free5gc
+  ran: ueransim
+  platform: rfsim
+  radio_unit: rfsim
+  ue_contract: ueransim-software
+  intended_qualification: software-qualified
+  state: declared
+  reason: 'Awaiting per-row source/render and protected live qualification under issue
+    #123.'
+  required_contracts: *id001
+  required_live_evidence: sop-rfsim
+  evidence: []
+- id: free5gc-ueransim-r2lab-n300
+  core: free5gc
+  ran: ueransim
+  platform: r2lab
+  radio_unit: n300
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: unsupported
+  reason: UERANSIM cannot drive an R2Lab physical radio
+  required_contracts: *id002
+  required_live_evidence: none
+  evidence: []
+- id: free5gc-ueransim-r2lab-n320
+  core: free5gc
+  ran: ueransim
+  platform: r2lab
+  radio_unit: n320
+  ue_contract: r2lab-modem
+  intended_qualification: physical-qualified
+  state: unsupported
+  reason: UERANSIM cannot drive an R2Lab physical radio
+  required_contracts: *id002
+  required_live_evidence: none
+  evidence: []

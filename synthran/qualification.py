@@ -1,0 +1,116 @@
+"""Canonical deployment candidates and honest qualification claims."""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+from pathlib import Path
+from typing import Any
+
+import yaml
+from jsonschema import Draft202012Validator
+
+CONFIGS = Path(__file__).parent / "configs"
+LEVELS = (
+    "source-qualified",
+    "controller-qualified",
+    "software-qualified",
+    "physical-qualified",
+)
+
+
+def validate_matrix(document: Any) -> dict:
+    """Validate shape, complete candidate coverage, backend and evidence policy."""
+    schema = json.loads((CONFIGS / "deployment-matrix.schema.json").read_text())
+    Draft202012Validator(schema).validate(document)
+    rows = document["rows"]
+    identities = [row["id"] for row in rows]
+    coordinates = [(row["core"], row["ran"], row["radio_unit"]) for row in rows]
+    properties = schema["properties"]["rows"]["items"]["properties"]
+    expected = set(itertools.product(*(properties[k]["enum"] for k in ("core", "ran", "radio_unit"))))
+    if len(set(identities)) != len(rows) or len(set(coordinates)) != len(rows):
+        raise ValueError("matrix IDs and deployment coordinates must be unique")
+    if set(coordinates) != expected:
+        raise ValueError("matrix must enumerate every core/RAN/radio candidate")
+    for row in rows:
+        physical = row["radio_unit"] != "rfsim"
+        platform = "r2lab" if physical else "rfsim"
+        identity = f"{row['core']}-{row['ran']}-{platform}"
+        if physical:
+            identity += "-" + row["radio_unit"]
+        if row["platform"] != platform or row["id"] != identity:
+            raise ValueError(f"matrix coordinate/ID mismatch: {row['id']}")
+        contract = document["ue_contracts"].get(row["ue_contract"])
+        backend = {"oai": "oai-nr-ue", "srsran": "srsue", "ueransim": "ueransim-ue"}[row["ran"]]
+        if physical:
+            backend = "r2lab-modem"
+        if not contract or contract["platform"] != platform or contract["backend"] != backend:
+            raise ValueError(f"wrong UE backend contract: {row['id']}")
+        invalid = physical and row["ran"] == "ueransim"
+        if invalid and (row["state"] != "unsupported" or row["required_live_evidence"] != "none"):
+            raise ValueError("UERANSIM cannot drive an R2Lab physical radio")
+        if invalid and row["required_contracts"] != ["pre-mutation-rejection"]:
+            raise ValueError("invalid physical rows require pre-mutation rejection")
+        required_contracts = set(properties["required_contracts"]["items"]["enum"]) - {"pre-mutation-rejection"}
+        if not invalid and set(row["required_contracts"]) != required_contracts:
+            raise ValueError(f"incomplete source contract suite: {row['id']}")
+        target = "physical-qualified" if physical else "software-qualified"
+        evidence_class = "r2lab-" + row["radio_unit"] if physical else "sop-rfsim"
+        if row["intended_qualification"] != target:
+            raise ValueError(f"wrong qualification target: {row['id']}")
+        if not invalid and row["required_live_evidence"] != evidence_class:
+            raise ValueError(f"wrong live evidence class: {row['id']}")
+        if row["state"] in LEVELS:
+            required = LEVELS[: LEVELS.index(row["state"]) + 1]
+            # Physical paths need source/controller and physical proof, not a
+            # different software-radio deployment as an implicit prerequisite.
+            if physical:
+                required = tuple(level for level in required if level != "software-qualified")
+            if not physical and row["state"] == "physical-qualified":
+                raise ValueError("software radio cannot claim physical qualification")
+            if physical and row["state"] == "software-qualified":
+                raise ValueError("physical radio cannot claim software-radio qualification")
+            evidence_levels = {item["level"] for item in row["evidence"]}
+            if not set(required) <= evidence_levels:
+                raise ValueError(f"qualification claim lacks evidence references: {row['id']}")
+            if len({item["source_sha"] for item in row["evidence"]}) != 1:
+                raise ValueError(f"qualification evidence mixes source revisions: {row['id']}")
+    return document
+
+
+def load_matrix() -> dict:
+    return validate_matrix(yaml.safe_load((CONFIGS / "deployment-matrix.yml").read_text()))
+
+
+def deployment_row(core: str, ran: str, platform: str, radio: str | None = None) -> dict:
+    """Select a declared coordinate; never infer a higher qualification state."""
+    selected_radio = "rfsim" if platform == "rfsim" else radio
+    for row in load_matrix()["rows"]:
+        if (row["core"], row["ran"], row["platform"], row["radio_unit"]) == (
+            core, ran.lower(), platform, selected_radio
+        ):
+            return row
+    raise ValueError("deployment coordinate is absent from the qualification matrix")
+
+
+def require_candidate(core: str, ran: str, platform: str, radio: str | None = None) -> dict:
+    row = deployment_row(core, ran, platform, radio)
+    if row["state"] in {"unsupported", "deferred"}:
+        raise ValueError(row["reason"])
+    return row
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--github-matrix", action="store_true")
+    args = parser.parse_args()
+    matrix = load_matrix()
+    if args.github_matrix:
+        print(json.dumps({"include": [{"id": row["id"]} for row in matrix["rows"]]}))
+    else:
+        print(json.dumps(matrix, indent=2))
+
+
+if __name__ == "__main__":
+    main()

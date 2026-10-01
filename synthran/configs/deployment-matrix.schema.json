@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SynthRAN deployment qualification matrix v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ue_contracts",
+    "rows"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "ue_contracts": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "backend",
+          "platform",
+          "catalog_profiles",
+          "transport_modes",
+          "interface_pattern"
+        ],
+        "properties": {
+          "backend": {
+            "enum": [
+              "oai-nr-ue",
+              "srsue",
+              "ueransim-ue",
+              "r2lab-modem"
+            ]
+          },
+          "platform": {
+            "enum": [
+              "rfsim",
+              "r2lab"
+            ]
+          },
+          "catalog_profiles": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "transport_modes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "mbim",
+                "qmi"
+              ]
+            }
+          },
+          "interface_pattern": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "core",
+          "ran",
+          "platform",
+          "radio_unit",
+          "ue_contract",
+          "intended_qualification",
+          "state",
+          "reason",
+          "required_contracts",
+          "required_live_evidence",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "core": {
+            "enum": [
+              "oai",
+              "open5gs",
+              "free5gc"
+            ]
+          },
+          "ran": {
+            "enum": [
+              "oai",
+              "srsran",
+              "ueransim"
+            ]
+          },
+          "platform": {
+            "enum": [
+              "rfsim",
+              "r2lab"
+            ]
+          },
+          "radio_unit": {
+            "enum": [
+              "rfsim",
+              "n300",
+              "n320"
+            ]
+          },
+          "ue_contract": {
+            "type": "string",
+            "minLength": 1
+          },
+          "intended_qualification": {
+            "enum": [
+              "source-qualified",
+              "controller-qualified",
+              "software-qualified",
+              "physical-qualified"
+            ]
+          },
+          "state": {
+            "enum": [
+              "declared",
+              "source-qualified",
+              "controller-qualified",
+              "software-qualified",
+              "physical-qualified",
+              "unsupported",
+              "deferred"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "required_contracts": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "pre-mutation-rejection",
+                "scenario",
+                "topology",
+                "network-profile",
+                "deployment-state",
+                "subscriber-session",
+                "inventory",
+                "core-render",
+                "ran-render",
+                "ue-backend",
+                "transport",
+                "ansible-syntax",
+                "helm-template",
+                "resource-identity",
+                "cleanup",
+                "secret-boundary"
+              ]
+            }
+          },
+          "required_live_evidence": {
+            "enum": [
+              "sop-rfsim",
+              "r2lab-n300",
+              "r2lab-n320",
+              "none"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "level",
+                "source_sha",
+                "run_url"
+              ],
+              "properties": {
+                "level": {
+                  "enum": [
+                    "source-qualified",
+                    "controller-qualified",
+                    "software-qualified",
+                    "physical-qualified"
+                  ]
+                },
+                "source_sha": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}$"
+                },
+                "run_url": {
+                  "type": "string",
+                  "pattern": "^https://github.com/nayreed/SynthRAN/actions/runs/[0-9]+$"
+                }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "enum": [
+                    "unsupported",
+                    "deferred"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

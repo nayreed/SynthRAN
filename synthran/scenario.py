@@ -417,6 +417,9 @@ def load_scenario(path: str | Path, *, deployment_only: bool = False) -> dict:
             "unsupported R2Lab radio; supported radios are: "
             + ", ".join(sorted(SUPPORTED_R2LAB_RADIOS))
         )
+    from .qualification import require_candidate
+
+    require_candidate(dep["core"], dep["ran"], dep["platform"], dep.get("ru"))
     if dep.get("radio") not in (None, {}):
         raise ValueError(
             "deployment.radio is not a supported effective configuration surface; "

@@ -11,7 +11,7 @@ authors = [{ name = "Rezwan Ahmad Nayreed" }]
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "third_party/NOTICE.md", "third_party/amber/LICENSE"]
-dependencies = ["PyYAML==6.0.3"]
+dependencies = ["PyYAML==6.0.3", "jsonschema==4.26.0"]
 
 [project.optional-dependencies]
 model = ["numpy==2.4.6", "pandas==3.0.6", "simpy==4.1.2", "paho-mqtt==2.1.0"]
@@ -22,7 +22,7 @@ deployment = ["ansible-core==2.19.13"]
 synthran = "synthran.cli:main"
 
 [tool.setuptools.package-data]
-synthran = ["data/*.csv", "configs/*.yml", "execution/ansible/**/*.yml", "services/ansible/**/*.yml", "services/ansible/**/*.j2"]
+synthran = ["data/*.csv", "configs/*.yml", "configs/*.json", "execution/ansible/**/*.yml", "services/ansible/**/*.yml", "services/ansible/**/*.j2"]
 "synthran.ambient_iot" = ["examples/*.yml", "examples/README.md"]
 
 [tool.setuptools.packages.find]

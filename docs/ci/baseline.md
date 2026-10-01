@@ -49,6 +49,7 @@ SOP/R2Lab qualification. No old checker or workflow is deleted at gate 0.
 
 ## Exit evidence
 
-Gate 0 remains in progress until all 14 workflows report success for one recorded
-candidate SHA. See [PR #154](https://github.com/nayreed/SynthRAN/pull/154) and the
-issue progress comments for candidate runs. Gate 1 must not start before that exit.
+Gate 0 passed on `410b135e0ac8fda6e05d2f2a0f81841757d9d5f7`: all 14 workflows
+succeeded. [Retained run identities](baseline-runs.json) record the exact candidate
+and run URLs. The original 69-test suite also passed locally on Python 3.12;
+GitHub CI ran the authoritative Python 3.11 suite.
