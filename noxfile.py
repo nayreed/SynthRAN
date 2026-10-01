@@ -144,7 +144,11 @@ def quality(session: nox.Session) -> None:
         "--follow-imports=skip",
         *TYPECHECK_TARGETS,
     )
-    for pattern in ("test_source_configs.py", "test_ci_inventory.py"):
+    for pattern in (
+        "test_source_configs.py",
+        "test_ci_inventory.py",
+        "test_coverage_policy.py",
+    ):
         session.run(
             "python",
             "-m",
