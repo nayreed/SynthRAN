@@ -169,6 +169,9 @@ def validate_n300_local_contract(pin: str) -> None:
         fail("OAI defaults helper pin changed during N300 validation")
 
     require(setup, r'line: "RRU=\"{{ rru }}\""', "OAI selected RRU handoff")
+    require(setup, "patch_oai_radio_env.py", "OAI chart source adapter")
+    require(setup, "oai-gnb", "OAI chart source adapter")
+    require(setup, "oai-du", "OAI chart source adapter")
     require(setup, "ansible.builtin.include_tasks: r2lab_n320.yml", "OAI setup")
     include_index = setup.index("ansible.builtin.include_tasks: r2lab_n320.yml")
     gate_window = setup[include_index : include_index + 300]

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 import pytest
 import yaml
@@ -15,6 +16,9 @@ ALL_VARS = ROOT / "deployment/group_vars/all/all.yml"
 NETWORK = ROOT / "deployment/playbooks/network.yml"
 OAI_DEFAULTS = ROOT / "deployment/roles/5g/oai/common/defaults/main.yml"
 N320_NAD = ROOT / "deployment/roles/5g/oai/ran/files/r2lab_n320_ipvlan_nad.yaml"
+RADIO_ENV_PATCHER = (
+    ROOT / "deployment/roles/5g/oai/setup/files/patch_oai_radio_env.py"
+)
 
 
 def _source_authority() -> tuple[str, str]:
@@ -67,10 +71,27 @@ def _assert_pinned_checkout(root: Path) -> None:
     assert expected in network
     assert repository in network
 
+    setup = (ROOT / "deployment/roles/5g/oai/setup/tasks/main.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "patch_oai_radio_env.py" in setup
+    assert "oai-gnb" in setup and "oai-du" in setup
+
 
 def _stage_gnb_chart(source: Path, destination: Path) -> Path:
     chart = destination / "oai-gnb"
     shutil.copytree(source / "oai-5g-ran/oai-gnb", chart)
+    patched = subprocess.run(
+        [
+            sys.executable,
+            str(RADIO_ENV_PATCHER),
+            str(chart / "templates/deployment.yaml"),
+        ],
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    assert patched.stdout.strip() in {"changed", "unchanged"}
     shutil.copy2(
         N320_NAD,
         chart / "templates/synthran-r2lab-n320-ipvlan-nad.yaml",
@@ -136,7 +157,9 @@ def _render(helm: str, chart: Path, values: Path) -> list[dict]:
             capture_output=True,
         )
         raise AssertionError(
-            lint.stdout + lint.stderr + "\n--- helm template --debug ---\n"
+            lint.stdout
+            + lint.stderr
+            + "\n--- helm template --debug ---\n"
             + debug.stdout
             + debug.stderr
         )

@@ -92,6 +92,18 @@
     fail_msg: >-
       OAI charts checkout does not match pinned revision {{ tag_oai_cn5g_fed }}.
 
+- name: Repair the pinned OAI radio environment rendering
+  ansible.builtin.script:
+    cmd: >-
+      patch_oai_radio_env.py
+      {{ dir_oai }}/charts/oai-5g-ran/{{ item }}/templates/deployment.yaml
+    executable: python3
+  loop:
+    - oai-gnb
+    - oai-du
+  register: oai_radio_env_patch
+  changed_when: "'changed' in oai_radio_env_patch.stdout"
+
 - name: Report the immutable OAI source revisions used by this run
   ansible.builtin.debug:
     msg: >-
