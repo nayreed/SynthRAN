@@ -459,4 +459,3 @@
       delegate_to: localhost
       become: false
       when: synthran_bootstrap_reused_cluster_rebooted | bool
-

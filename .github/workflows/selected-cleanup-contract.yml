@@ -1,6 +1,6 @@
 name: Selected testbed teardown contract
 
-on:
+'on':
   pull_request:
   workflow_dispatch:
 

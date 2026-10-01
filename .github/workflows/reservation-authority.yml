@@ -1,6 +1,6 @@
 name: Reservation authority contract
 
-on:
+'on':
   pull_request:
   workflow_dispatch:
 

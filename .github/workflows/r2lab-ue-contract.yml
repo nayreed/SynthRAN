@@ -1,6 +1,6 @@
 name: R2Lab UE lifecycle contract
 
-on:
+'on':
   pull_request:
   workflow_dispatch:
 

@@ -12,7 +12,7 @@ The sessions are deliberately small and composable:
 
 | Session | Gate-3 responsibility |
 | --- | --- |
-| `quality` | Python compilation, Ruff format/correctness lint, and Bash syntax/ShellCheck for both entrypoints and the deployment controller. Gate 4 adds the remaining tools sequentially. |
+| `quality` | Python compilation, Ruff format/correctness lint, Bash syntax/ShellCheck for all shell scripts, and strict yamllint over tracked YAML/CFF files. Gate 4 adds the remaining tools sequentially. |
 | `tests` | The authoritative Python/platform suite under pytest with coverage measurement. |
 | `deployment` | Portable qualification/inventory tests plus Ansible syntax checks for retained service playbooks. It does not claim SOP or RF qualification. |
 | `package` | Isolated sdist/wheel build. Gate 10 adds clean-wheel installation, Twine and package-data assertions. |
@@ -27,6 +27,14 @@ all three tracked shell scripts. The cancellation callback has a narrow SC2329
 exception because it is invoked through signal traps. See
 [quality-tool research](quality-tool-research.md) for the measured findings,
 behavior-preserving fixes, and subsequent tool boundaries.
+
+YAML policy is versioned in `.yamllint.yml`. The session checks tracked YAML/CFF
+files, including workflows, scenarios, Ansible and CI inventories. Document-start
+markers are optional, and line length is unrestricted to preserve embedded
+scripts. The one raw Helm template is excluded until rendering in the retained
+OAI N320 contract; the roadmap issue form retains its intentional Markdown blank
+lines. All other default rules remain active, with explicit boolean spelling,
+two-space indentation and consistent sequence indentation per file.
 
 ## Migration rule
 

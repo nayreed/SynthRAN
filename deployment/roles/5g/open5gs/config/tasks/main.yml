@@ -4,8 +4,8 @@
     repo: "{{ repo_url }}"
     dest: "{{ repo_dest }}"
     version: "{{ repo_branch }}"
-    update: yes
-    force: yes
+    update: true
+    force: true
 
 - name: Load resolved network profile
   ansible.builtin.include_vars:

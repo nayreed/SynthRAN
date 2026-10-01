@@ -1,6 +1,6 @@
 name: OAI RFSIM UE contract
 
-on:
+'on':
   pull_request:
   workflow_dispatch:
 

@@ -1,0 +1,28 @@
+extends: default
+
+yaml-files:
+  - '*.yaml'
+  - '*.yml'
+  - '*.cff'
+
+ignore: |
+  # Raw Helm Go template; validated after rendering by the OAI N320 contract.
+  deployment/roles/5g/oai/ran/files/r2lab_n320_ipvlan_nad.yaml
+
+rules:
+  # Explicit document markers are optional for single-document inputs.
+  document-start: disable
+  # Wrapping embedded shell, Python and Jinja can change execution semantics.
+  line-length: disable
+  empty-lines:
+    # Blank lines inside the roadmap form's Markdown defaults are user content.
+    ignore: .github/ISSUE_TEMPLATE/02-research-roadmap.yml
+  indentation:
+    spaces: 2
+    indent-sequences: consistent
+  braces:
+    min-spaces-inside: 0
+    max-spaces-inside: 1
+  truthy:
+    allowed-values: ['true', 'false']
+    level: error

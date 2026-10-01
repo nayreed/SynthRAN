@@ -11,4 +11,3 @@
     reader_directory: "/opt/synthran/readers/{{ synthran_operation_id }}/{{ reader_key }}"
     reader_container: "sr-{{ synthran_operation_id }}-{{ reader_key[:12] }}"
     reader_location: "{{ reader_path.source.execution }}"
-

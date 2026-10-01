@@ -1,6 +1,6 @@
 name: Reopened predecessor contracts
 
-on:
+'on':
   pull_request:
   workflow_dispatch:
 

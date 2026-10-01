@@ -1,6 +1,6 @@
 name: Transport contract
 
-on:
+'on':
   pull_request:
   workflow_dispatch:
 

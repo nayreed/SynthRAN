@@ -79,8 +79,8 @@
     repo: "{{ free5gc_repo_url }}"
     dest: "{{ free5gc_repo_dest }}"
     version: "{{ free5gc_repo_branch }}"
-    update: yes
-    force: yes
+    update: true
+    force: true
   when: core == 'oai'
 
 - name: Fix chart templates - use $.Values in gnb/ue context
