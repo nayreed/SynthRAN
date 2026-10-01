@@ -1,0 +1,106 @@
+"""Shared local/GitHub source-CI sessions for SynthRAN.
+
+Gate 3 establishes one versioned command surface. Later #123 gates deepen the
+individual sessions without creating a second GitHub-only implementation.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import nox
+
+PYTHON = "3.11"
+PYTEST_DEPS = ("pytest==9.1.1", "pytest-cov==7.1.0")
+BUILD_DEPS = ("build==1.6.1",)
+
+nox.options.sessions = ["quality", "tests", "deployment", "package"]
+nox.options.error_on_missing_interpreters = True
+
+ROOT = Path(__file__).parent
+ANSIBLE_ROLES_PATH = (
+    "synthran/services/ansible/roles:"
+    "synthran/execution/ansible/roles"
+)
+ANSIBLE_PLAYBOOKS = (
+    "synthran/execution/ansible/playbooks/service.yml",
+    "synthran/execution/ansible/playbooks/cleanup.yml",
+    "synthran/execution/ansible/playbooks/publish.yml",
+    "synthran/execution/ansible/playbooks/qualify_wrong_route.yml",
+    "synthran/execution/ansible/playbooks/collect.yml",
+    "synthran/execution/ansible/playbooks/prepare.yml",
+    "synthran/execution/ansible/playbooks/recover.yml",
+)
+
+
+@nox.session(python=PYTHON)
+def quality(session: nox.Session) -> None:
+    """Cheap syntax/import-independent checks available on every source tree."""
+    session.run(
+        "python",
+        "-m",
+        "compileall",
+        "-q",
+        "synthran",
+        "tests",
+        "tools",
+        "noxfile.py",
+    )
+    session.run("bash", "-n", "deploy.sh", external=True)
+    session.run("bash", "-n", "teardown.sh", external=True)
+
+
+@nox.session(python=PYTHON)
+def tests(session: nox.Session) -> None:
+    """Authoritative Python/platform tests with coverage measurement."""
+    session.install("-e", ".[model,deployment]")
+    session.install(*PYTEST_DEPS)
+    session.run(
+        "python",
+        "-m",
+        "pytest",
+        "tests",
+        "--cov=synthran",
+        "--cov-report=term-missing",
+        "--cov-report=xml:.nox/coverage.xml",
+    )
+
+
+@nox.session(python=PYTHON)
+def deployment(session: nox.Session) -> None:
+    """Portable deployment contracts that do not claim live SOP/RF evidence."""
+    session.install("-e", ".[deployment]")
+    session.install(*PYTEST_DEPS)
+    session.run(
+        "python",
+        "-m",
+        "pytest",
+        "tests/test_qualification.py",
+        "tests/test_ci_inventory.py",
+        "-q",
+    )
+    env = {"ANSIBLE_ROLES_PATH": ANSIBLE_ROLES_PATH}
+    for playbook in ANSIBLE_PLAYBOOKS:
+        session.run(
+            "ansible-playbook",
+            "--syntax-check",
+            "-i",
+            "localhost,",
+            playbook,
+            env=env,
+        )
+
+
+@nox.session(python=PYTHON)
+def package(session: nox.Session) -> None:
+    """Build the distributable package from a clean isolated session."""
+    session.install(*BUILD_DEPS)
+    dist_dir = session.create_tmp() / "dist"
+    session.run(
+        "python",
+        "-m",
+        "build",
+        "--outdir",
+        str(dist_dir),
+        str(ROOT),
+    )
