@@ -1,5 +1,6 @@
 ---
-- ansible.builtin.include_tasks: identity.yml
+- name: Resolve reader service identity for preparation
+  ansible.builtin.include_tasks: identity.yml
 
 - name: Create operation-owned staging directory
   ansible.builtin.file:

@@ -1,5 +1,6 @@
 ---
-- ansible.builtin.include_tasks: identity.yml
+- name: Resolve reader service identity
+  ansible.builtin.include_tasks: identity.yml
 
 - name: Resolve physical recovery context
   ansible.builtin.set_fact:

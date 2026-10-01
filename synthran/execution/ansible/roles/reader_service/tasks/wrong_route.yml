@@ -1,5 +1,6 @@
 ---
-- ansible.builtin.include_tasks: context.yml
+- name: Resolve reader service context for wrong-route qualification
+  ansible.builtin.include_tasks: context.yml
 
 - name: Require a prepared software reader runtime for wrong-route qualification
   ansible.builtin.assert:

@@ -15,6 +15,7 @@ EXPECTED_CI_DEPENDENCIES = {
     "ruff": "0.16.9",
     "shellcheck-py": "0.11.0.1",
     "yamllint": "1.38.0",
+    "ansible-lint": "26.9.0",
 }
 EXPECTED_SESSIONS = ["quality", "tests", "deployment", "package"]
 

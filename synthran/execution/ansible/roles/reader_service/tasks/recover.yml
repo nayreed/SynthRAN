@@ -1,5 +1,6 @@
 ---
-- ansible.builtin.include_tasks: identity.yml
+- name: Resolve reader service identity for recovery
+  ansible.builtin.include_tasks: identity.yml
 
 - name: Inspect whether this path acquired staging
   ansible.builtin.stat:
@@ -9,5 +10,7 @@
 - name: Recover only a path with retained staging
   when: reader_staging.stat.exists
   block:
-    - ansible.builtin.include_tasks: context.yml
-    - ansible.builtin.include_tasks: cleanup.yml
+    - name: Resolve retained reader runtime context
+      ansible.builtin.include_tasks: context.yml
+    - name: Clean up retained reader runtime
+      ansible.builtin.include_tasks: cleanup.yml

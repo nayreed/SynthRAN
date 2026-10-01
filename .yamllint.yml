@@ -10,6 +10,13 @@ ignore: |
   deployment/roles/5g/oai/ran/files/r2lab_n320_ipvlan_nad.yaml
 
 rules:
+  # Match ansible-lint's YAML parser so the standalone and Ansible checks agree.
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: disable
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
   # Explicit document markers are optional for single-document inputs.
   document-start: disable
   # Wrapping embedded shell, Python and Jinja can change execution semantics.

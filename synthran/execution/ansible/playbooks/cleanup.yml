@@ -4,6 +4,7 @@
   become: true
   gather_facts: false
   tasks:
-    - ansible.builtin.include_role:
+    - name: Run MQTT service cleanup
+      ansible.builtin.include_role:
         name: mqtt_service
         tasks_from: cleanup.yml
