@@ -121,8 +121,8 @@ class LocalCIRunnerTests(unittest.TestCase):
         for version, session in PYTHON_MATRIX.items():
             self.assertIn(f'python-version: "{version}"', python_workflow)
             self.assertIn(f"nox-session: {session}", python_workflow)
-        self.assertIn('name: coverage-python-3.11', python_workflow)
-        self.assertIn('if: ${{ matrix.coverage }}', python_workflow)
+        self.assertIn("name: coverage-python-3.11", python_workflow)
+        self.assertIn("if: ${{ matrix.coverage }}", python_workflow)
         self.assertNotIn("nox -s deployment", python_workflow)
 
         self.assertIn("name: Required", caller)
