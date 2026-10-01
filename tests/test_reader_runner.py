@@ -87,17 +87,18 @@ class PublisherReadinessTests(unittest.TestCase):
                         side_effect=lambda name, *a, **kw: calls.append(name),
                     )
                 )
-                action = lambda: runner.publish_paths(
-                    run,
-                    run,
-                    {
-                        "synthran_operation_id": "op-1",
-                        "synthran_translation_core": "oai",
-                    },
-                    attachment,
-                    {},
-                    plan,
-                )
+                def action():
+                    return runner.publish_paths(
+                        run,
+                        run,
+                        {
+                            "synthran_operation_id": "op-1",
+                            "synthran_translation_core": "oai",
+                        },
+                        attachment,
+                        {},
+                        plan,
+                    )
                 if mutation:
                     with self.assertRaises(ValueError):
                         action()
