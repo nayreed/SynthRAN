@@ -174,6 +174,126 @@ jobs:
           printf 'SOFTWARE_CAMPAIGN_BOOTSTRAP_ROOT=%s\n' "${bootstrap}" >>"${GITHUB_ENV}"
           printf 'SOFTWARE_CAMPAIGN_PYTHON=%s\n' "${bootstrap}/bin/python" >>"${GITHUB_ENV}"
 
+      - name: Ensure SOP baseline before counted campaign
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          evidence_root="${GITHUB_WORKSPACE}/artifacts/software-baseline"
+          rm -rf "${evidence_root}"
+          mkdir -p "${evidence_root}"
+          export SOFTWARE_BASELINE_EVIDENCE="${evidence_root}"
+
+          # Prove the same exact caller-owned calendar coverage that the counted
+          # campaign will require, but do not create or extend a reservation.
+          "${SOFTWARE_CAMPAIGN_PYTHON}" - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          from synthran.live_policy import check_coverage, live_scenario, software_rows
+
+          minutes = int(os.environ["MINIMUM_REMAINING_MINUTES"])
+          document = live_scenario(software_rows("qualification")[0], minutes)
+          authority = check_coverage(document)
+          path = Path(os.environ["SOFTWARE_BASELINE_EVIDENCE"]) / "reservation-coverage.json"
+          path.write_text(json.dumps(authority, indent=2, sort_keys=True) + "\n")
+          PY
+
+          baseline_healthy=true
+          for node in sopnode-f2 sopnode-f3; do
+            allocation="${evidence_root}/pre-${node}-allocation.json"
+            allocation_error="${evidence_root}/pre-${node}-allocation.stderr"
+            if ! pos allocations show "${node}" >"${allocation}" 2>"${allocation_error}"; then
+              baseline_healthy=false
+              continue
+            fi
+            if ! jq --exit-status --arg owner "${USER}" --arg node "${node}"               '.owner == $owner and (.nodes | index($node) != null)'               "${allocation}" >/dev/null; then
+              baseline_healthy=false
+              continue
+            fi
+            if ! ssh               -o BatchMode=yes               -o ConnectTimeout=5               -o StrictHostKeyChecking=accept-new               "root@${node}"               'set -eu; . /etc/os-release; test "${VERSION_CODENAME:-}" = jammy'; then
+              baseline_healthy=false
+            fi
+          done
+
+          if "${baseline_healthy}"; then
+            baseline_status="reused-existing"
+            echo "Existing caller-owned f2/f3 allocations are SSH-ready on Ubuntu Jammy; fresh recovery is unnecessary."
+          else
+            baseline_status="fresh-prepared"
+            baseline_source="${RUNNER_TEMP}/synthran-rfsim-baseline-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            scenario="${RUNNER_TEMP}/synthran-rfsim-fresh-baseline-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.yml"
+            recovery_dir="${evidence_root}/fresh-recovery"
+
+            rm -rf "${baseline_source}" "${recovery_dir}"
+            git clone --no-checkout --no-hardlinks               "${GITHUB_WORKSPACE}/target" "${baseline_source}"
+            git -C "${baseline_source}" checkout --detach "${TARGET_SHA}"
+            git -C "${baseline_source}" remote remove origin
+
+            export SOFTWARE_BASELINE_SCENARIO="${scenario}"
+            "${SOFTWARE_CAMPAIGN_PYTHON}" - <<'PY'
+          import os
+          from pathlib import Path
+
+          import yaml
+
+          from synthran.controller_qualification import fixture_for_row
+          from synthran.live_policy import software_rows
+
+          row = software_rows("qualification")[0]
+          document = fixture_for_row(row)
+          document["deployment"]["reservation"] = {
+              "mode": "require-existing",
+              "host_preparation": "fresh",
+              "duration_minutes": int(os.environ["MINIMUM_REMAINING_MINUTES"]),
+              "image": "ubuntu-jammy",
+          }
+          document["deployment"]["provider"] = {"mode": "disabled"}
+          document["deployment"]["r2lab_reservation"] = {"mode": "disabled"}
+          Path(os.environ["SOFTWARE_BASELINE_SCENARIO"]).write_text(
+              yaml.safe_dump(document, sort_keys=False),
+              encoding="utf-8",
+          )
+          PY
+
+            (
+              cd "${baseline_source}"
+              PYTHONPATH="${baseline_source}" "${SOFTWARE_CAMPAIGN_PYTHON}"                 deployment/scripts/reserve_sop.py                 "${scenario}"                 "${recovery_dir}"
+            )
+
+            rm -rf "${baseline_source}"
+
+            # Fresh is accepted only after provider allocation identity, owner,
+            # selected-node membership, SSH and Jammy are independently re-proven.
+            for node in sopnode-f2 sopnode-f3; do
+              allocation="${evidence_root}/post-${node}-allocation.json"
+              pos allocations show "${node}" >"${allocation}"
+              jq --exit-status --arg owner "${USER}" --arg node "${node}"                 '.owner == $owner and (.nodes | index($node) != null)'                 "${allocation}" >/dev/null
+              ssh                 -o BatchMode=yes                 -o ConnectTimeout=5                 -o StrictHostKeyChecking=accept-new                 "root@${node}"                 'set -eu; . /etc/os-release; test "${VERSION_CODENAME:-}" = jammy'
+            done
+          fi
+
+          export SOFTWARE_BASELINE_STATUS="${baseline_status}"
+          "${SOFTWARE_CAMPAIGN_PYTHON}" - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path(os.environ["SOFTWARE_BASELINE_EVIDENCE"])
+          result = {
+              "schema": "synthran/software-baseline/v1",
+              "status": os.environ["SOFTWARE_BASELINE_STATUS"],
+              "target_source_sha": os.environ["TARGET_SHA"],
+              "workflow_control_sha": os.environ["WORKFLOW_CONTROL_SHA"],
+              "nodes": ["sopnode-f2", "sopnode-f3"],
+              "counted_campaign_mutation": False,
+          }
+          (root / "baseline-result.json").write_text(
+              json.dumps(result, indent=2, sort_keys=True) + "\n"
+          )
+          PY
+
       - name: Run canonical protected software campaign
         shell: bash
         run: |
@@ -196,7 +316,9 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: software-qualification-${{ inputs.target_sha }}-${{ inputs.mode }}
-          path: target/artifacts/software-qualification
+          path: |
+            artifacts/software-baseline
+            target/artifacts/software-qualification
           if-no-files-found: warn
           retention-days: 30
 
