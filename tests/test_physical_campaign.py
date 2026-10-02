@@ -371,7 +371,6 @@ def test_unreconciled_failure_blocks_another_campaign(tmp_path):
             pass
 
 
-
 def test_changed_authority_stops_before_deploy(tmp_path, monkeypatch):
     source = tmp_path / "source"
     source.mkdir()
@@ -382,13 +381,10 @@ def test_changed_authority_stops_before_deploy(tmp_path, monkeypatch):
         physical_campaign,
         "_prove_rejections",
         lambda **kwargs: [
-            row["id"]
-            for row in physical_policy.unsupported_rows(kwargs["radio_unit"])
+            row["id"] for row in physical_policy.unsupported_rows(kwargs["radio_unit"])
         ],
     )
-    monkeypatch.setattr(
-        physical_campaign, "discover_resources", lambda: _discovery()
-    )
+    monkeypatch.setattr(physical_campaign, "discover_resources", lambda: _discovery())
 
     calls = {"authority": 0}
 
