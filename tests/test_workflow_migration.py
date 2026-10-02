@@ -92,7 +92,10 @@ class WorkflowMigrationTests(unittest.TestCase):
             for job_name, job in workflow["jobs"].items():
                 if "runs-on" in job:
                     expected_runner = "ubuntu-24.04"
-                    if name == "controller-qualification.yml" and job_name == "controller":
+                    if (
+                        name == "controller-qualification.yml"
+                        and job_name == "controller"
+                    ):
                         expected_runner = [
                             "self-hosted",
                             "linux",
