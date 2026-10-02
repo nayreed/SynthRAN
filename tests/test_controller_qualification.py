@@ -49,9 +49,7 @@ def test_controller_fixtures_cover_all_rows_with_deterministic_ue_policy():
     policy = controller_qualification.load_policy()
     matrix = qualification.load_matrix()
     catalog = yaml.safe_load(
-        (ROOT / "deployment/group_vars/all/ue_catalog.yaml").read_text(
-            encoding="utf-8"
-        )
+        (ROOT / "deployment/group_vars/all/ue_catalog.yaml").read_text(encoding="utf-8")
     )["ues"]
 
     assert policy["ue_selection"]["rfsim"] == ["uesim01", "uesim02", "uesim03"]
@@ -190,9 +188,7 @@ def test_controller_workflow_is_manual_private_gated_and_exact_sha_bound():
     authorize = workflow["jobs"]["authorize"]
     assert authorize["runs-on"] == "ubuntu-24.04"
     assert authorize["permissions"] == {"actions": "read", "contents": "read"}
-    authorize_source = "\n".join(
-        step.get("run", "") for step in authorize["steps"]
-    )
+    authorize_source = "\n".join(step.get("run", "") for step in authorize["steps"])
     assert "REPOSITORY_PRIVATE" in authorize_source
     assert "repository is public" in authorize_source
     assert "actions/workflows/ci.yml/runs" in authorize_source
@@ -211,7 +207,9 @@ def test_controller_workflow_is_manual_private_gated_and_exact_sha_bound():
     assert "needs.authorize.result == 'success'" in controller["if"]
 
     checkout = next(
-        step for step in controller["steps"] if step["name"] == "Check out exact target source"
+        step
+        for step in controller["steps"]
+        if step["name"] == "Check out exact target source"
     )
     assert checkout["with"]["ref"] == "${{ needs.authorize.outputs.target_sha }}"
     assert checkout["with"]["persist-credentials"] is False
@@ -251,10 +249,10 @@ def test_no_automatic_workflow_can_target_duckburg():
 
 
 def test_controller_engine_routes_supported_rows_through_production_owners():
-    source = (
-        ROOT / "synthran/controller_qualification.py"
-    ).read_text(encoding="utf-8")
+    source = (ROOT / "synthran/controller_qualification.py").read_text(encoding="utf-8")
     assert "resolve_scenario(raw_scenario, resolved_private)" in source
-    assert "render_production_inventory([str(resolved_private), str(staging)])" in source
+    assert (
+        "render_production_inventory([str(resolved_private), str(staging)])" in source
+    )
     assert "scenario.load_scenario(source, deployment_only=True)" in source
     assert "remote_mutation_performed" in source
