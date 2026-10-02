@@ -90,7 +90,9 @@ class WorkflowMigrationTests(unittest.TestCase):
             self.assertNotIn("ubuntu-latest", (workflows / name).read_text())
             for job in workflow["jobs"].values():
                 if "runs-on" in job:
-                    self.assertEqual(job["runs-on"], "ubuntu-24.04", (name, job.get("name")))
+                    self.assertEqual(
+                        job["runs-on"], "ubuntu-24.04", (name, job.get("name"))
+                    )
                 for label in [
                     job.get("name", ""),
                     *[step.get("name", "") for step in job.get("steps", [])],
