@@ -81,6 +81,7 @@ class WorkflowMigrationTests(unittest.TestCase):
             "_deployment.yml",
             "_package.yml",
             "controller-qualification.yml",
+            "integration-rfsim.yml",
         }
         workflows = ROOT / ".github/workflows"
         if all(row["retired"] for row in migration["workflows"]):
@@ -93,8 +94,8 @@ class WorkflowMigrationTests(unittest.TestCase):
                 if "runs-on" in job:
                     expected_runner = "ubuntu-24.04"
                     if (
-                        name == "controller-qualification.yml"
-                        and job_name == "controller"
+                        (name == "controller-qualification.yml" and job_name == "controller")
+                        or (name == "integration-rfsim.yml" and job_name == "live")
                     ):
                         expected_runner = [
                             "self-hosted",
@@ -114,6 +115,33 @@ class WorkflowMigrationTests(unittest.TestCase):
                     command = step.get("run", "")
                     self.assertNotIn("<<", command, (name, step.get("name")))
                     self.assertNotRegex(command, r"python(?:3)?\s+-c\b")
+
+    def test_protected_rfsim_workflow_is_manual_serialized_and_canonical(self):
+        path = ROOT / ".github/workflows/integration-rfsim.yml"
+        workflow = yaml.safe_load(path.read_text())
+        self.assertEqual(set(workflow["on"]), {"workflow_dispatch"})
+        self.assertEqual(
+            workflow["concurrency"],
+            {"group": "integration-rfsim", "cancel-in-progress": False},
+        )
+        inputs = workflow["on"]["workflow_dispatch"]["inputs"]
+        self.assertEqual(inputs["mode"]["options"], ["qualification", "debug"])
+        self.assertTrue(inputs["target_sha"]["required"])
+        self.assertTrue(inputs["minimum_remaining_minutes"]["required"])
+        live = workflow["jobs"]["live"]
+        self.assertEqual(
+            live["runs-on"],
+            ["self-hosted", "linux", "x64", "duckburg-controller"],
+        )
+        command = next(
+            step["run"]
+            for step in live["steps"]
+            if step.get("name") == "Run canonical protected software campaign"
+        )
+        self.assertIn("-m synthran.software_campaign", command)
+        self.assertNotIn("--no-reservation", command)
+        self.assertIn("--minimum-remaining-minutes", command)
+        self.assertIn("--row-id", command)
 
     def test_reusable_execution_preserves_hosted_and_external_boundaries(self):
         workflow = yaml.safe_load(
