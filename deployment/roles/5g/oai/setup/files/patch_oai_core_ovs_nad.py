@@ -27,6 +27,7 @@ metadata:
 spec:
   config: '{
     "cniVersion": "0.3.1",
+    "name": "{{ $.Release.Name }}-{{ .name }}",
     "type": "ovs",
     "bridge": "{{ .hostInterface }}",
     "ipam": {
