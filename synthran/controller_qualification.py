@@ -50,7 +50,9 @@ PUBLIC_INVENTORY_ARTIFACTS = (
 
 def _write_json(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
 
 def _write_yaml(path: Path, value: Any) -> None:
@@ -100,7 +102,9 @@ def load_policy(path: str | Path = POLICY_PATH) -> dict[str, Any]:
         if not isinstance(placement.get(role), str) or not placement[role]:
             raise ValueError(f"controller qualification placement.{role} is required")
     if placement["core"] == placement["ran"]:
-        raise ValueError("controller qualification must exercise split core/RAN placement")
+        raise ValueError(
+            "controller qualification must exercise split core/RAN placement"
+        )
 
     selection = policy.get("ue_selection")
     if not isinstance(selection, dict):
@@ -169,13 +173,21 @@ def load_policy(path: str | Path = POLICY_PATH) -> dict[str, Any]:
 
     reservation = policy.get("reservation_intent", {})
     if reservation.get("sop", {}).get("mode") != "require-existing":
-        raise ValueError("Controller qualification SOP reservation intent must be require-existing")
+        raise ValueError(
+            "Controller qualification SOP reservation intent must be require-existing"
+        )
     if reservation.get("sop", {}).get("host_preparation") != "preserve":
-        raise ValueError("Controller qualification host preparation intent must be preserve")
+        raise ValueError(
+            "Controller qualification host preparation intent must be preserve"
+        )
     if reservation.get("r2lab", {}).get("mode") != "require-existing":
-        raise ValueError("Controller qualification R2Lab intent must be require-existing")
+        raise ValueError(
+            "Controller qualification R2Lab intent must be require-existing"
+        )
     if reservation.get("provider", {}).get("mode") != "disabled":
-        raise ValueError("Controller qualification external provider creation must be disabled")
+        raise ValueError(
+            "Controller qualification external provider creation must be disabled"
+        )
 
     preflight = policy.get("preflight")
     if not isinstance(preflight, dict):
@@ -226,9 +238,7 @@ def fixture_for_row(
     }
     if row["platform"] == "r2lab":
         deployment["ru"] = row["radio_unit"]
-        deployment["r2lab_reservation"] = dict(
-            policy["reservation_intent"]["r2lab"]
-        )
+        deployment["r2lab_reservation"] = dict(policy["reservation_intent"]["r2lab"])
         deployment["r2lab_ssh"] = {"host": policy["r2lab"]["gateway"]}
     return {"deployment": deployment}
 
@@ -241,7 +251,9 @@ def assert_read_only_command(argv: list[str] | tuple[str, ...]) -> None:
     allowed = READ_ONLY_COMMANDS.get(executable, set())
     if arguments not in allowed:
         rendered = " ".join([executable, *arguments])
-        raise ValueError(f"controller probe command is not read-only allowlisted: {rendered}")
+        raise ValueError(
+            f"controller probe command is not read-only allowlisted: {rendered}"
+        )
 
 
 def _run_read_only_command(argv: list[str], *, timeout: int = 15) -> dict[str, Any]:
@@ -418,9 +430,7 @@ def run_preflight(
     return result
 
 
-def _execution_plan(
-    deployment: dict[str, Any], row: dict[str, Any]
-) -> dict[str, Any]:
+def _execution_plan(deployment: dict[str, Any], row: dict[str, Any]) -> dict[str, Any]:
     physical = row["platform"] == "r2lab"
     return {
         "schema": "synthran/controller-execution-plan/v1",
@@ -490,7 +500,9 @@ def _render_supported_row(
     row_dir.mkdir(parents=True, exist_ok=True)
     fixture = fixture_for_row(row, policy)
 
-    with tempfile.TemporaryDirectory(prefix="synthran-controller-qualification-row-") as temporary:
+    with tempfile.TemporaryDirectory(
+        prefix="synthran-controller-qualification-row-"
+    ) as temporary:
         temporary_root = Path(temporary)
         raw_scenario = temporary_root / "input-scenario.yml"
         resolved_private = temporary_root / "resolved-scenario.yml"
@@ -557,7 +569,9 @@ def _reject_unsupported_row(
 ) -> dict[str, Any]:
     row_dir.mkdir(parents=True, exist_ok=True)
     fixture = fixture_for_row(row, policy)
-    with tempfile.TemporaryDirectory(prefix="synthran-controller-qualification-reject-") as temporary:
+    with tempfile.TemporaryDirectory(
+        prefix="synthran-controller-qualification-reject-"
+    ) as temporary:
         source = Path(temporary) / "input-scenario.yml"
         _write_yaml(source, fixture)
         try:
