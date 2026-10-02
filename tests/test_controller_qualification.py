@@ -256,3 +256,118 @@ def test_controller_engine_routes_supported_rows_through_production_owners():
     )
     assert "scenario.load_scenario(source, deployment_only=True)" in source
     assert "remote_mutation_performed" in source
+
+
+def test_physical_controller_row_executes_production_inventory_and_redacts_private_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    policy = controller_qualification.load_policy()
+    row = qualification.deployment_row_by_id("open5gs-srsran-r2lab-n320")
+    identity = tmp_path / "gate12-test-identity"
+    identity.write_text("PRIVATE-KEY-SENTINEL\n", encoding="utf-8")
+    monkeypatch.setenv("R2LAB_USERNAME", "controller-test-user")
+    monkeypatch.setenv("R2LAB_IDENTITY_FILE", str(identity))
+
+    addresses = {
+        "sopnode-f2": "192.0.2.10",
+        "sopnode-f3": "192.0.2.11",
+    }
+    with patch(
+        "synthran.inventory.socket.gethostbyname",
+        side_effect=lambda host: addresses[host],
+    ):
+        result = controller_qualification._render_supported_row(
+            row,
+            row_dir=tmp_path / "row",
+            target_sha="a" * 40,
+            workflow_control_sha="b" * 40,
+            policy=policy,
+        )
+
+    assert result["status"] == "controller-qualified"
+    assert result["remote_mutation_performed"] is False
+    for name in controller_qualification.PUBLIC_INVENTORY_ARTIFACTS:
+        artifact = tmp_path / "row" / name
+        assert artifact.is_file(), name
+        text = artifact.read_text(encoding="utf-8")
+        assert "PRIVATE-KEY-SENTINEL" not in text
+        assert str(identity) not in text
+
+    plan = yaml.safe_load(
+        (tmp_path / "row/execution-plan.json").read_text(encoding="utf-8")
+    )
+    assert plan["remote_mutation_performed"] is False
+    assert all(
+        stage["executed"] is False
+        for stage in plan["stages"]
+        if stage["mutation"] == "forbidden-in-controller-qualification"
+    )
+
+
+def test_controller_preflight_retains_capability_without_secret_values(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    target_sha = "a" * 40
+    control_sha = "b" * 40
+    identity = tmp_path / "r2lab-private-key"
+    identity.write_text("TOP-SECRET-KEY-MATERIAL\n", encoding="utf-8")
+    monkeypatch.setenv("R2LAB_USERNAME", "qualification-user")
+    monkeypatch.setenv("R2LAB_IDENTITY_FILE", str(identity))
+    monkeypatch.setenv("POS_PASSWORD", "TOP-SECRET-POS-PASSWORD")
+
+    monkeypatch.setattr(
+        controller_qualification,
+        "current_source_sha",
+        lambda: target_sha,
+    )
+    monkeypatch.setattr(
+        controller_qualification.shutil,
+        "which",
+        lambda name: f"/usr/bin/{name}",
+    )
+    monkeypatch.setattr(
+        controller_qualification,
+        "_run_read_only_command",
+        lambda argv, timeout=15: {
+            "returncode": 0,
+            "output": f"{Path(argv[0]).name} version-ok",
+        },
+    )
+    monkeypatch.setattr(
+        controller_qualification.socket,
+        "getaddrinfo",
+        lambda host, port, type: [
+            (2, 1, 6, "", ("192.0.2.20", 0)),
+        ],
+    )
+
+    class _Connection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            return False
+
+    monkeypatch.setattr(
+        controller_qualification.socket,
+        "create_connection",
+        lambda address, timeout: _Connection(),
+    )
+
+    output = tmp_path / "controller-preflight.json"
+    result = controller_qualification.run_preflight(
+        output=output,
+        target_sha=target_sha,
+        workflow_control_sha=control_sha,
+    )
+
+    assert result["status"] == "passed"
+    assert result["target_source_sha"] == target_sha
+    assert result["workflow_control_sha"] == control_sha
+    assert result["remote_mutation_performed"] is False
+    retained = output.read_text(encoding="utf-8")
+    assert "TOP-SECRET-KEY-MATERIAL" not in retained
+    assert "TOP-SECRET-POS-PASSWORD" not in retained
+    assert "qualification-user" not in retained
+    assert str(identity) not in retained
+    assert identity.name in retained
