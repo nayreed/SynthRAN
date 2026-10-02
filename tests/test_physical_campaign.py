@@ -1,7 +1,7 @@
 """Protected physical campaign sequencing and failure boundaries."""
 
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 import pytest
 
