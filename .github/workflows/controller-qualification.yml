@@ -42,7 +42,8 @@ jobs:
             exit 1
           fi
           if [[ "${REPOSITORY_PRIVATE}" != "true" ]]; then
-            echo "Duckburg self-hosted qualification is forbidden while the repository is public." >&2
+            echo "Duckburg self-hosted qualification is forbidden while the" \\
+              "repository is public." >&2
             exit 1
           fi
           if [[ ! "${TARGET_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
@@ -52,7 +53,13 @@ jobs:
 
           commit_json="${RUNNER_TEMP}/controller-qualification-commit.json"
           commit_status="$(
-            curl --silent --show-error --location               --output "${commit_json}"               --write-out '%{http_code}'               --header "Accept: application/vnd.github+json"               --header "Authorization: Bearer ${GH_TOKEN}"               --header "X-GitHub-Api-Version: 2026-03-10"               "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}"
+            curl --silent --show-error --location \\
+              --output "${commit_json}" \\
+              --write-out '%{http_code}' \\
+              --header "Accept: application/vnd.github+json" \\
+              --header "Authorization: Bearer ${GH_TOKEN}" \\
+              --header "X-GitHub-Api-Version: 2022-11-28" \\
+              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}"
           )"
           if [[ "${commit_status}" != "200" ]]; then
             echo "target_sha does not resolve in this repository." >&2
@@ -60,7 +67,13 @@ jobs:
           fi
 
           runs_json="${RUNNER_TEMP}/controller-qualification-ci-runs.json"
-          curl --fail --silent --show-error --location             --output "${runs_json}"             --header "Accept: application/vnd.github+json"             --header "Authorization: Bearer ${GH_TOKEN}"             --header "X-GitHub-Api-Version: 2026-03-10"             "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${TARGET_SHA}&status=success&per_page=100"
+          runs_url="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs"
+          curl --fail --silent --show-error --location \\
+            --output "${runs_json}" \\
+            --header "Accept: application/vnd.github+json" \\
+            --header "Authorization: Bearer ${GH_TOKEN}" \\
+            --header "X-GitHub-Api-Version: 2022-11-28" \\
+            "${runs_url}?head_sha=${TARGET_SHA}&status=success&per_page=100"
 
           ci_run="$(
             jq --compact-output --arg sha "${TARGET_SHA}"               '[.workflow_runs[]
@@ -117,11 +130,14 @@ jobs:
         run: |
           set -euo pipefail
           command -v python3.11 >/dev/null
-          bootstrap="${RUNNER_TEMP}/synthran-controller-qualification-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          bootstrap="${RUNNER_TEMP}/synthran-controller-qualification-"
+          bootstrap+="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           rm -rf "${bootstrap}"
           python3.11 -m venv "${bootstrap}"
-          "${bootstrap}/bin/python" -m pip install --disable-pip-version-check             nox==2026.8.17
-          "${bootstrap}/bin/python" -m pip install --disable-pip-version-check             -e "${GITHUB_WORKSPACE}/target"
+          "${bootstrap}/bin/python" -m pip install --disable-pip-version-check \\
+            nox==2026.8.17
+          "${bootstrap}/bin/python" -m pip install --disable-pip-version-check \\
+            -e "${GITHUB_WORKSPACE}/target"
           printf 'CONTROLLER_QUALIFICATION_BOOTSTRAP_ROOT=%s\n' "${bootstrap}" >>"${GITHUB_ENV}"
           printf 'CONTROLLER_QUALIFICATION_PYTHON=%s\n' "${bootstrap}/bin/python" >>"${GITHUB_ENV}"
 
@@ -130,7 +146,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${CONTROLLER_QUALIFICATION_PYTHON}" -m synthran.controller_qualification preflight             --output artifacts/controller/controller-preflight.json             --target-sha "${TARGET_SHA}"             --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
+          "${CONTROLLER_QUALIFICATION_PYTHON}" \\
+            -m synthran.controller_qualification preflight \\
+            --output artifacts/controller/controller-preflight.json \\
+            --target-sha "${TARGET_SHA}" \\
+            --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
 
       - name: Reproduce canonical source CI on Duckburg
         working-directory: target
@@ -145,7 +165,17 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts/controller
-          printf '%s\n'             '{'             "  \"schema\": \"synthran/controller-source-ci/v1\","             "  \"workflow_control_sha\": \"${WORKFLOW_CONTROL_SHA}\","             "  \"target_source_sha\": \"${TARGET_SHA}\","             "  \"hosted_ci_run_id\": ${HOSTED_CI_RUN_ID},"             "  \"hosted_ci_run_url\": \"${HOSTED_CI_RUN_URL}\","             '  "duckburg_source_ci": "passed",'             '  "remote_mutation_performed": false'             '}'             >artifacts/controller/source-ci.json
+          printf '%s\\n' \\
+            '{' \\
+            "  \"schema\": \"synthran/controller-source-ci/v1\"," \\
+            "  \"workflow_control_sha\": \"${WORKFLOW_CONTROL_SHA}\"," \\
+            "  \"target_source_sha\": \"${TARGET_SHA}\"," \\
+            "  \"hosted_ci_run_id\": ${HOSTED_CI_RUN_ID}," \\
+            "  \"hosted_ci_run_url\": \"${HOSTED_CI_RUN_URL}\"," \\
+            '  "duckburg_source_ci": "passed",' \\
+            '  "remote_mutation_performed": false' \\
+            '}' \\
+            >artifacts/controller/source-ci.json
 
       - name: Check out pinned Free5GC source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -176,7 +206,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bash tests/deployment/fixtures/fetch_pinned_public_source.sh             https://github.com/sopnode/oai5g-rru.git             9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19             oai5g-rru-reference
+          bash tests/deployment/fixtures/fetch_pinned_public_source.sh \\
+            https://github.com/sopnode/oai5g-rru.git \\
+            9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19 \\
+            oai5g-rru-reference
 
       - name: Reproduce pinned external-source contracts on Duckburg
         working-directory: target
@@ -184,14 +217,19 @@ jobs:
         run: |
           set -euo pipefail
           "${CONTROLLER_QUALIFICATION_PYTHON}" -m nox -s deployment_sources
-          cp artifacts/deployment-sources.xml             artifacts/controller/external-source-results.xml
+          cp artifacts/deployment-sources.xml \\
+            artifacts/controller/external-source-results.xml
 
       - name: Controller-qualify all canonical rows
         working-directory: target
         shell: bash
         run: |
           set -euo pipefail
-          "${CONTROLLER_QUALIFICATION_PYTHON}" -m synthran.controller_qualification qualify             --output-root artifacts/controller             --target-sha "${TARGET_SHA}"             --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
+          "${CONTROLLER_QUALIFICATION_PYTHON}" \\
+            -m synthran.controller_qualification qualify \\
+            --output-root artifacts/controller \\
+            --target-sha "${TARGET_SHA}" \\
+            --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
 
       - name: Retain controller qualification evidence
         if: ${{ always() }}
@@ -207,4 +245,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          rm -rf "${CONTROLLER_QUALIFICATION_BOOTSTRAP_ROOT:-}" "${GITHUB_WORKSPACE}/target/.synthran"
+          rm -rf \\
+            "${CONTROLLER_QUALIFICATION_BOOTSTRAP_ROOT:-}" \\
+            "${GITHUB_WORKSPACE}/target/.synthran"
