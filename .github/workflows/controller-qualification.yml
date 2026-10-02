@@ -50,7 +50,7 @@ jobs:
             exit 1
           fi
 
-          commit_json="${RUNNER_TEMP}/gate12-commit.json"
+          commit_json="${RUNNER_TEMP}/controller-qualification-commit.json"
           commit_status="$(
             curl --silent --show-error --location               --output "${commit_json}"               --write-out '%{http_code}'               --header "Accept: application/vnd.github+json"               --header "Authorization: Bearer ${GH_TOKEN}"               --header "X-GitHub-Api-Version: 2026-03-10"               "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}"
           )"
@@ -59,7 +59,7 @@ jobs:
             exit 1
           fi
 
-          runs_json="${RUNNER_TEMP}/gate12-ci-runs.json"
+          runs_json="${RUNNER_TEMP}/controller-qualification-ci-runs.json"
           curl --fail --silent --show-error --location             --output "${runs_json}"             --header "Accept: application/vnd.github+json"             --header "Authorization: Bearer ${GH_TOKEN}"             --header "X-GitHub-Api-Version: 2026-03-10"             "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${TARGET_SHA}&status=success&per_page=100"
 
           ci_run="$(
@@ -117,27 +117,27 @@ jobs:
         run: |
           set -euo pipefail
           command -v python3.11 >/dev/null
-          bootstrap="${RUNNER_TEMP}/synthran-gate12-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          bootstrap="${RUNNER_TEMP}/synthran-controller-qualification-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           rm -rf "${bootstrap}"
           python3.11 -m venv "${bootstrap}"
           "${bootstrap}/bin/python" -m pip install --disable-pip-version-check             nox==2026.8.17
           "${bootstrap}/bin/python" -m pip install --disable-pip-version-check             -e "${GITHUB_WORKSPACE}/target"
-          printf 'GATE12_BOOTSTRAP_ROOT=%s\n' "${bootstrap}" >>"${GITHUB_ENV}"
-          printf 'GATE12_PYTHON=%s\n' "${bootstrap}/bin/python" >>"${GITHUB_ENV}"
+          printf 'CONTROLLER_QUALIFICATION_BOOTSTRAP_ROOT=%s\n' "${bootstrap}" >>"${GITHUB_ENV}"
+          printf 'CONTROLLER_QUALIFICATION_PYTHON=%s\n' "${bootstrap}/bin/python" >>"${GITHUB_ENV}"
 
       - name: Inspect native Duckburg controller
         working-directory: target
         shell: bash
         run: |
           set -euo pipefail
-          "${GATE12_PYTHON}" -m synthran.controller_qualification preflight             --output artifacts/controller/controller-preflight.json             --target-sha "${TARGET_SHA}"             --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
+          "${CONTROLLER_QUALIFICATION_PYTHON}" -m synthran.controller_qualification preflight             --output artifacts/controller/controller-preflight.json             --target-sha "${TARGET_SHA}"             --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
 
       - name: Reproduce canonical source CI on Duckburg
         working-directory: target
         shell: bash
         run: |
           set -euo pipefail
-          "${GATE12_PYTHON}" -m nox -s quality tests contracts deployment package
+          "${CONTROLLER_QUALIFICATION_PYTHON}" -m nox -s quality tests contracts deployment package
 
       - name: Record hosted and Duckburg source authority
         working-directory: target
@@ -183,7 +183,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${GATE12_PYTHON}" -m nox -s deployment_sources
+          "${CONTROLLER_QUALIFICATION_PYTHON}" -m nox -s deployment_sources
           cp artifacts/deployment-sources.xml             artifacts/controller/external-source-results.xml
 
       - name: Controller-qualify all canonical rows
@@ -191,9 +191,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${GATE12_PYTHON}" -m synthran.controller_qualification qualify             --output-root artifacts/controller             --target-sha "${TARGET_SHA}"             --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
+          "${CONTROLLER_QUALIFICATION_PYTHON}" -m synthran.controller_qualification qualify             --output-root artifacts/controller             --target-sha "${TARGET_SHA}"             --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
 
-      - name: Retain Gate 12 evidence
+      - name: Retain controller qualification evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -202,9 +202,9 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: Remove disposable Gate 12 private state
+      - name: Remove disposable controller qualification private state
         if: ${{ always() }}
         shell: bash
         run: |
           set -euo pipefail
-          rm -rf "${GATE12_BOOTSTRAP_ROOT:-}" "${GITHUB_WORKSPACE}/target/.synthran"
+          rm -rf "${CONTROLLER_QUALIFICATION_BOOTSTRAP_ROOT:-}" "${GITHUB_WORKSPACE}/target/.synthran"
