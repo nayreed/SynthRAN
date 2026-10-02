@@ -27,7 +27,7 @@ POLICY_PATH = Path(__file__).parent / "configs" / "controller-qualification.yml"
 SHA_RE = re.compile(r"[0-9a-f]{40}\Z")
 UNSUPPORTED_PHYSICAL_REASON = "UERANSIM cannot drive an R2Lab physical radio"
 
-# Gate 12 may execute local/read-only inspection commands only.  Testbed/resource
+# Controller qualification may execute local/read-only inspection commands only.  Testbed/resource
 # mutation is deliberately absent from this allowlist.
 READ_ONLY_COMMANDS: dict[str, set[tuple[str, ...]]] = {
     "python3.11": {("--version",)},
@@ -169,13 +169,13 @@ def load_policy(path: str | Path = POLICY_PATH) -> dict[str, Any]:
 
     reservation = policy.get("reservation_intent", {})
     if reservation.get("sop", {}).get("mode") != "require-existing":
-        raise ValueError("Gate 12 SOP reservation intent must be require-existing")
+        raise ValueError("Controller qualification SOP reservation intent must be require-existing")
     if reservation.get("sop", {}).get("host_preparation") != "preserve":
-        raise ValueError("Gate 12 host preparation intent must be preserve")
+        raise ValueError("Controller qualification host preparation intent must be preserve")
     if reservation.get("r2lab", {}).get("mode") != "require-existing":
-        raise ValueError("Gate 12 R2Lab intent must be require-existing")
+        raise ValueError("Controller qualification R2Lab intent must be require-existing")
     if reservation.get("provider", {}).get("mode") != "disabled":
-        raise ValueError("Gate 12 external provider creation must be disabled")
+        raise ValueError("Controller qualification external provider creation must be disabled")
 
     preflight = policy.get("preflight")
     if not isinstance(preflight, dict):
@@ -377,7 +377,18 @@ def run_preflight(
             and os.access(Path(identity_file).expanduser(), os.R_OK)
         ),
     }
-    if identity_file and not r2lab_access["identity_file_readable"]:
+    credential_policy = policy["preflight"].get("r2lab_credentials", {})
+    if (
+        credential_policy.get("require_username", False)
+        and not r2lab_access["username_configured"]
+    ):
+        failures.append("R2Lab username is not configured")
+    if (
+        credential_policy.get("require_identity_file", False)
+        and not r2lab_access["identity_file_configured"]
+    ):
+        failures.append("R2Lab identity file is not configured")
+    elif identity_file and not r2lab_access["identity_file_readable"]:
         failures.append("configured R2Lab identity file is not readable")
 
     uname = platform.uname()
@@ -438,26 +449,26 @@ def _execution_plan(
                 "name": "sop-reservation",
                 "owner": "deployment/scripts/reserve_sop.py",
                 "executed": False,
-                "mutation": "forbidden-in-gate12",
+                "mutation": "forbidden-in-controller-qualification",
             },
             {
                 "name": "r2lab-reservation",
                 "owner": "deployment/scripts/reserve_r2lab.py",
                 "applicable": physical,
                 "executed": False,
-                "mutation": "forbidden-in-gate12",
+                "mutation": "forbidden-in-controller-qualification",
             },
             {
                 "name": "provisioning",
                 "owner": "deployment/playbooks/site.yml",
                 "executed": False,
-                "mutation": "forbidden-in-gate12",
+                "mutation": "forbidden-in-controller-qualification",
             },
             {
                 "name": "accepted-testbed-verification",
                 "owner": "synthran.acceptance",
                 "executed": False,
-                "mutation": "forbidden-in-gate12",
+                "mutation": "forbidden-in-controller-qualification",
             },
         ],
         "cleanup": {
@@ -479,11 +490,11 @@ def _render_supported_row(
     row_dir.mkdir(parents=True, exist_ok=True)
     fixture = fixture_for_row(row, policy)
 
-    with tempfile.TemporaryDirectory(prefix="synthran-gate12-row-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="synthran-controller-qualification-row-") as temporary:
         temporary_root = Path(temporary)
         raw_scenario = temporary_root / "input-scenario.yml"
         resolved_private = temporary_root / "resolved-scenario.yml"
-        staging = temporary_root / f"gate12-{row['id']}"
+        staging = temporary_root / f"controller-qualification-{row['id']}"
         _write_yaml(raw_scenario, fixture)
 
         with chdir(ROOT):
@@ -546,7 +557,7 @@ def _reject_unsupported_row(
 ) -> dict[str, Any]:
     row_dir.mkdir(parents=True, exist_ok=True)
     fixture = fixture_for_row(row, policy)
-    with tempfile.TemporaryDirectory(prefix="synthran-gate12-reject-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="synthran-controller-qualification-reject-") as temporary:
         source = Path(temporary) / "input-scenario.yml"
         _write_yaml(source, fixture)
         try:
