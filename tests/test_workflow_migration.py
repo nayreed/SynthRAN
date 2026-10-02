@@ -113,6 +113,15 @@ class WorkflowMigrationTests(unittest.TestCase):
                     for step in definition["steps"]
                 )
             )
+        for job_name in ("source_row", "sources"):
+            for step in workflow["jobs"][job_name]["steps"]:
+                inputs = step.get("with", {})
+                if step.get("uses", "").startswith("actions/checkout@") and inputs.get("repository"):
+                    self.assertIs(
+                        inputs.get("persist-credentials"),
+                        False,
+                        (job_name, step.get("name")),
+                    )
         caller = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
         self.assertIn("deployment", caller["jobs"]["required"]["needs"])
         nox = (ROOT / "noxfile.py").read_text()
