@@ -4,11 +4,11 @@
 
 - name: Inspect whether this path acquired staging
   ansible.builtin.stat:
-    path: "{{ reader_directory }}"
-  register: reader_staging
+    path: "{{ reader_service_directory }}"
+  register: reader_service_staging
 
 - name: Recover only a path with retained staging
-  when: reader_staging.stat.exists
+  when: reader_service_staging.stat.exists
   block:
     - name: Resolve retained reader runtime context
       ansible.builtin.include_tasks: context.yml
