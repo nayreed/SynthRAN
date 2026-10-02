@@ -73,8 +73,8 @@ jobs:
             exit 1
           fi
 
-          hosted_ci_run_id="$(jq --raw-output '.id' <<<"${ci_run}")"
-          hosted_ci_run_url="$(jq --raw-output '.html_url' <<<"${ci_run}")"
+          hosted_ci_run_id="$(printf '%s' "${ci_run}" | jq --raw-output '.id')"
+          hosted_ci_run_url="$(printf '%s' "${ci_run}" | jq --raw-output '.html_url')"
           printf 'target_sha=%s\n' "${TARGET_SHA}" >>"${GITHUB_OUTPUT}"
           printf 'workflow_control_sha=%s\n' "${GITHUB_SHA}" >>"${GITHUB_OUTPUT}"
           printf 'hosted_ci_run_id=%s\n' "${hosted_ci_run_id}" >>"${GITHUB_OUTPUT}"
