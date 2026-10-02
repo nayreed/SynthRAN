@@ -17,6 +17,9 @@ NETWORK = ROOT / "deployment/playbooks/network.yml"
 OAI_DEFAULTS = ROOT / "deployment/roles/5g/oai/common/defaults/main.yml"
 N320_NAD = ROOT / "deployment/roles/5g/oai/ran/files/r2lab_n320_ipvlan_nad.yaml"
 RADIO_ENV_PATCHER = ROOT / "deployment/roles/5g/oai/setup/files/patch_oai_radio_env.py"
+CORE_OVS_NAD_PATCHER = (
+    ROOT / "deployment/roles/5g/oai/setup/files/patch_oai_core_ovs_nad.py"
+)
 
 
 def _source_authority() -> tuple[str, str]:
@@ -73,6 +76,7 @@ def _assert_pinned_checkout(root: Path) -> None:
         encoding="utf-8"
     )
     assert "patch_oai_radio_env.py" in setup
+    assert "patch_oai_core_ovs_nad.py" in setup
     assert "oai-gnb" in setup and "oai-du" in setup
 
 
@@ -195,6 +199,132 @@ def _nad(documents: list[dict], name: str) -> tuple[dict, dict]:
     assert len(matches) == 1
     document = matches[0]
     return document, json.loads(document["spec"]["config"])
+
+
+def _stage_oai_core_chart(source: Path, chart_name: str, destination: Path) -> Path:
+    chart = destination / chart_name
+    shutil.copytree(source / "oai-5g-core" / chart_name, chart)
+    patched = subprocess.run(
+        [
+            sys.executable,
+            str(CORE_OVS_NAD_PATCHER),
+            str(chart / "templates/nad.yaml"),
+        ],
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    assert patched.stdout.strip() == "changed"
+    patched_again = subprocess.run(
+        [
+            sys.executable,
+            str(CORE_OVS_NAD_PATCHER),
+            str(chart / "templates/nad.yaml"),
+        ],
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    assert patched_again.stdout.strip() == "unchanged"
+    return chart
+
+
+def _render_core_chart(
+    helm: str, chart: Path, values: Path, release: str = "oai-5g-basic"
+) -> list[dict]:
+    rendered = subprocess.run(
+        [
+            helm,
+            "template",
+            release,
+            str(chart),
+            "--namespace",
+            "oai",
+            "-f",
+            str(values),
+        ],
+        text=True,
+        capture_output=True,
+    )
+    assert rendered.returncode == 0, rendered.stdout + rendered.stderr
+    return [doc for doc in yaml.safe_load_all(rendered.stdout) if doc]
+
+
+def _core_ovs_values(
+    chart: Path,
+    destination: Path,
+    *,
+    interface_name: str,
+    ip_address: str,
+) -> Path:
+    values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
+    values["imagePullSecrets"] = []
+    values["multus"]["enabled"] = True
+    for interface in values["multus"]["interfaces"]:
+        selected = interface["name"] == interface_name
+        interface["enabled"] = selected
+        if not selected:
+            continue
+        interface["type"] = "ovs"
+        interface["hostInterface"] = "n3br"
+        interface["ipAdd"] = ip_address
+        interface["netmask"] = "24"
+        interface.pop("gateway", None)
+        interface.pop("defaultRoute", None)
+        interface["routes"] = ""
+    path = destination / f"values-{chart.name}-{interface_name}.yaml"
+    path.write_text(yaml.safe_dump(values, sort_keys=False), encoding="utf-8")
+    return path
+
+
+def _assert_core_ovs_attachment(
+    documents: list[dict],
+    *,
+    nad_name: str,
+    interface_name: str,
+    address: str,
+) -> None:
+    deployment = _deployment(documents)
+    annotation = deployment["spec"]["template"]["metadata"]["annotations"][
+        "k8s.v1.cni.cncf.io/networks"
+    ]
+    assert nad_name in annotation
+    assert f'"interface": "{interface_name}"' in annotation
+
+    _, config = _nad(documents, nad_name)
+    assert config["type"] == "ovs"
+    assert config["bridge"] == "n3br"
+    assert config["ipam"]["type"] == "static"
+    assert config["ipam"]["addresses"] == [{"address": f"{address}/24"}]
+    assert "master" not in config
+
+
+def test_oai_core_ovs_nads_render_for_split_transport(request, tmp_path):
+    source = _fixture_root(request)
+    _assert_pinned_checkout(source)
+    helm = _helm_binary(request)
+
+    cases = (
+        ("oai-amf", "n2", "192.168.3.201"),
+        ("oai-upf", "n3", "192.168.3.202"),
+    )
+    for chart_name, interface_name, address in cases:
+        case_root = tmp_path / chart_name
+        case_root.mkdir()
+        chart = _stage_oai_core_chart(source, chart_name, case_root)
+        values = _core_ovs_values(
+            chart,
+            case_root,
+            interface_name=interface_name,
+            ip_address=address,
+        )
+        documents = _render_core_chart(helm, chart, values)
+        _assert_core_ovs_attachment(
+            documents,
+            nad_name=f"oai-5g-basic-{interface_name}",
+            interface_name=interface_name,
+            address=address,
+        )
 
 
 def test_pinned_oai_chart_source_and_render(matrix_row, request, tmp_path):
