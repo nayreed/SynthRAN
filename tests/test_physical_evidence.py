@@ -2,7 +2,6 @@
 
 import datetime as dt
 import ipaddress
-import json
 from pathlib import Path
 
 import pytest
