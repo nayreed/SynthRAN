@@ -1,0 +1,260 @@
+"""Permanent contracts for manual Duckburg controller qualification."""
+
+from __future__ import annotations
+
+from contextlib import chdir
+from pathlib import Path
+import tempfile
+from unittest.mock import patch
+
+import pytest
+import yaml
+
+from synthran import controller_qualification, qualification, scenario
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW = ROOT / ".github/workflows/controller-qualification.yml"
+CANONICAL_REJECTION = "UERANSIM cannot drive an R2Lab physical radio"
+
+
+def _write_fixture(path: Path, document: dict) -> None:
+    path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
+
+
+def test_controller_policy_uses_canonical_matrix_without_second_support_table():
+    policy = controller_qualification.load_policy()
+    matrix = qualification.load_matrix()
+    assert len(matrix["rows"]) == 27
+    assert sum(row["state"] != "unsupported" for row in matrix["rows"]) == 21
+    assert sum(row["state"] == "unsupported" for row in matrix["rows"]) == 6
+
+    for forbidden in ("rows", "cores", "rans", "radios", "radio_units"):
+        assert forbidden not in policy
+
+    placement = policy["placement"]
+    assert placement == {
+        "core": "sopnode-f2",
+        "ran": "sopnode-f3",
+        "broker": "sopnode-f2",
+    }
+    assert policy["reservation_intent"]["sop"] == {
+        "mode": "require-existing",
+        "host_preparation": "preserve",
+    }
+    assert policy["reservation_intent"]["r2lab"]["mode"] == "require-existing"
+    assert policy["reservation_intent"]["provider"]["mode"] == "disabled"
+
+
+def test_controller_fixtures_cover_all_rows_with_deterministic_ue_policy():
+    policy = controller_qualification.load_policy()
+    matrix = qualification.load_matrix()
+    catalog = yaml.safe_load(
+        (ROOT / "deployment/group_vars/all/ue_catalog.yaml").read_text(
+            encoding="utf-8"
+        )
+    )["ues"]
+
+    assert policy["ue_selection"]["rfsim"] == ["uesim01", "uesim02", "uesim03"]
+    assert policy["ue_selection"]["r2lab"] == ["qhat01", "qhat20"]
+    assert catalog["qhat01"]["mode"] == "mbim"
+    assert catalog["qhat20"]["mode"] == "qmi"
+
+    generated = {}
+    for row in matrix["rows"]:
+        fixture = controller_qualification.fixture_for_row(row, policy)
+        deployment = fixture["deployment"]
+        generated[row["id"]] = fixture
+        assert deployment["nodes"]["core"] == "sopnode-f2"
+        assert deployment["nodes"]["ran"] == "sopnode-f3"
+        assert deployment["nodes"]["core"] != deployment["nodes"]["ran"]
+        assert deployment["provider"]["mode"] == "disabled"
+        assert deployment["reservation"]["mode"] == "require-existing"
+        assert deployment["reservation"]["host_preparation"] == "preserve"
+        if row["platform"] == "rfsim":
+            assert deployment["ues"] == policy["ue_selection"]["rfsim"]
+            assert deployment["r2lab_reservation"]["mode"] == "disabled"
+            assert "ru" not in deployment
+        else:
+            assert deployment["ues"] == policy["ue_selection"]["r2lab"]
+            assert deployment["r2lab_reservation"]["mode"] == "require-existing"
+            assert deployment["ru"] == row["radio_unit"]
+
+    assert len(generated) == 27
+
+
+def test_supported_controller_fixtures_pass_production_scenario_authority():
+    policy = controller_qualification.load_policy()
+    rows = [
+        row
+        for row in qualification.load_matrix()["rows"]
+        if row["state"] != "unsupported"
+    ]
+    with tempfile.TemporaryDirectory(prefix="synthran-controller-supported-") as tmp:
+        root = Path(tmp)
+        with chdir(ROOT):
+            for row in rows:
+                source = root / f"{row['id']}.yml"
+                _write_fixture(
+                    source,
+                    controller_qualification.fixture_for_row(row, policy),
+                )
+                resolved = scenario.load_scenario(source, deployment_only=True)
+                deployment = resolved["deployment"]
+                assert deployment["core"] == row["core"]
+                assert deployment["ran"] == row["ran"]
+                assert deployment["platform"] == row["platform"]
+                assert deployment["bridge_enabled"] is True
+
+
+def test_physical_ueransim_rejects_before_reservation_normalization():
+    policy = controller_qualification.load_policy()
+    rows = [
+        row
+        for row in qualification.load_matrix()["rows"]
+        if row["state"] == "unsupported"
+    ]
+    assert len(rows) == 6
+
+    with tempfile.TemporaryDirectory(prefix="synthran-controller-reject-") as tmp:
+        root = Path(tmp)
+        with chdir(ROOT):
+            for row in rows:
+                source = root / f"{row['id']}.yml"
+                _write_fixture(
+                    source,
+                    controller_qualification.fixture_for_row(row, policy),
+                )
+                with patch(
+                    "synthran.scenario._normalize_reservation_policy",
+                    side_effect=AssertionError(
+                        "reservation normalization must not be reached"
+                    ),
+                ):
+                    with pytest.raises(ValueError, match=CANONICAL_REJECTION):
+                        scenario.load_scenario(source, deployment_only=True)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["python3.11", "--version"],
+        ["git", "--version"],
+        ["git", "rev-parse", "HEAD"],
+        ["ssh", "-V"],
+        ["ansible", "--version"],
+        ["ansible-playbook", "--version"],
+        ["helm", "version", "--short"],
+        ["kubectl", "version", "--client=true", "--output=json"],
+    ],
+)
+def test_controller_read_only_probe_allowlist_accepts_only_reviewed_commands(command):
+    controller_qualification.assert_read_only_command(command)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["git", "clean", "-ffdx"],
+        ["helm", "install", "core", "chart"],
+        ["helm", "upgrade", "core", "chart"],
+        ["helm", "uninstall", "core"],
+        ["kubectl", "apply", "-f", "object.yml"],
+        ["kubectl", "delete", "namespace", "open5gs"],
+        ["kubectl", "rollout", "restart", "deployment/core"],
+        ["ansible-playbook", "deployment/playbooks/site.yml"],
+        ["ansible-playbook", "deployment/playbooks/network.yml"],
+        ["pos", "allocations", "free"],
+        ["pos", "nodes", "load"],
+        ["rhubarbe", "load", "1"],
+        ["rhubarbe", "on", "1"],
+        ["rhubarbe", "bye"],
+        ["deploy.sh"],
+        ["teardown.sh"],
+        ["deployment/scripts/reserve_sop.py"],
+        ["deployment/scripts/reserve_r2lab.py"],
+        ["deployment/scripts/run_deployment.sh"],
+    ],
+)
+def test_controller_probe_allowlist_rejects_mutation_commands(command):
+    with pytest.raises(ValueError, match="not read-only allowlisted"):
+        controller_qualification.assert_read_only_command(command)
+
+
+def test_controller_workflow_is_manual_private_gated_and_exact_sha_bound():
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    assert set(workflow["on"]) == {"workflow_dispatch"}
+    dispatch = workflow["on"]["workflow_dispatch"]
+    assert dispatch["inputs"]["target_sha"]["required"] is True
+    assert workflow["permissions"] == {}
+
+    authorize = workflow["jobs"]["authorize"]
+    assert authorize["runs-on"] == "ubuntu-24.04"
+    assert authorize["permissions"] == {"actions": "read", "contents": "read"}
+    authorize_source = "\n".join(
+        step.get("run", "") for step in authorize["steps"]
+    )
+    assert "REPOSITORY_PRIVATE" in authorize_source
+    assert "repository is public" in authorize_source
+    assert "actions/workflows/ci.yml/runs" in authorize_source
+    assert "head_sha=" in authorize_source
+    assert "status=success" in authorize_source
+
+    controller = workflow["jobs"]["controller"]
+    assert controller["needs"] == "authorize"
+    assert controller["runs-on"] == [
+        "self-hosted",
+        "linux",
+        "x64",
+        "duckburg-controller",
+    ]
+    assert controller["permissions"] == {"contents": "read"}
+    assert "needs.authorize.result == 'success'" in controller["if"]
+
+    checkout = next(
+        step for step in controller["steps"] if step["name"] == "Check out exact target source"
+    )
+    assert checkout["with"]["ref"] == "${{ needs.authorize.outputs.target_sha }}"
+    assert checkout["with"]["persist-credentials"] is False
+    assert checkout["with"]["fetch-depth"] == 1
+
+    workflow_text = WORKFLOW.read_text(encoding="utf-8")
+    assert "actions/setup-python@" not in workflow_text
+    assert "workflow_control_sha" in workflow_text
+    assert "target_source_sha" in workflow_text
+    for forbidden in (
+        "deploy.sh",
+        "teardown.sh",
+        "reserve_sop.py",
+        "reserve_r2lab.py",
+        "run_deployment.sh",
+        "playbooks/site.yml",
+        "helm install",
+        "helm upgrade",
+        "helm uninstall",
+        "kubectl apply",
+        "kubectl delete",
+    ):
+        assert forbidden not in workflow_text
+
+
+def test_no_automatic_workflow_can_target_duckburg():
+    workflows = sorted((ROOT / ".github/workflows").glob("*.yml"))
+    users = [
+        path
+        for path in workflows
+        if "duckburg-controller" in path.read_text(encoding="utf-8")
+    ]
+    assert users == [WORKFLOW]
+
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    assert set(workflow["on"]) == {"workflow_dispatch"}
+
+
+def test_controller_engine_routes_supported_rows_through_production_owners():
+    source = (
+        ROOT / "synthran/controller_qualification.py"
+    ).read_text(encoding="utf-8")
+    assert "resolve_scenario(raw_scenario, resolved_private)" in source
+    assert "render_production_inventory([str(resolved_private), str(staging)])" in source
+    assert "scenario.load_scenario(source, deployment_only=True)" in source
+    assert "remote_mutation_performed" in source
