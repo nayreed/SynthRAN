@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 3
-  platform-contract: 45
+  platform-contract: 46
   deployment-source-render-contract: 20
   external-reference-contract: 8
   retained-live-artifact-validator: 2
@@ -1201,5 +1201,13 @@ entries:
   purpose: Artifact-only physical row, radio-campaign and final MBIM/QMI qualification evidence.
   owner: tests
   destination: tests/test_physical_evidence.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+
+- path: tests/test_physical_campaign.py
+  category: platform-contract
+  purpose: Protected sequential R2Lab campaign sequencing, no-acquisition preflight and failure-boundary contract.
+  owner: tests
+  destination: tests/test_physical_campaign.py
   disposition: retain
   execution_layer: local-and-github-hosted
