@@ -178,3 +178,73 @@ reservation availability may be observed, but it is not controller
 qualification evidence. Live allocation, Kubernetes/5G deployment and RF/UE
 mutation belong to the subsequent protected software and physical qualification
 layers.
+
+
+## Protected SOP/RFSIM software qualification
+
+Software qualification is a separate protected live boundary after controller
+qualification. The reviewed `.github/workflows/integration-rfsim.yml` launcher
+is `workflow_dispatch` only and must live on `main` before use. Its hosted
+authorization job requires a private repository, an exact 40-character
+`target_sha` that resolves in the repository, and a successful normal hosted
+CI run for that exact source SHA. The reviewed workflow-control SHA is retained
+separately from the source revision under test.
+
+Qualification mode has no arbitrary scenario input. It always selects the nine
+canonical RFSIM rows in matrix order. Debug mode may select exactly one
+canonical RFSIM row, but its result is explicitly non-promoting. Both modes use
+the persistent Duckburg live workspace
+`~/.synthran/live-rfsim-qualification`; running, failed, unreconciled, or
+non-terminal retained state blocks a new campaign before infrastructure
+mutation.
+
+The operator owns the POS reservation. Before dispatch, acquire one existing
+reservation covering exactly `sopnode-f2` and `sopnode-f3`. The campaign
+forces canonical split placement (core on f2, RAN on f3), POS
+`require-existing`, host preparation `bootstrap`, disabled provider
+acquisition, and disabled R2Lab reservation. The production deployment command
+is invoked without `--no-reservation`, so the existing-reservation authority
+is checked by the normal deployment path. Teardown always uses
+`--keep-reservations`; the workflow does not create, extend, or release the
+operator's reservation.
+
+The dispatch requires an explicit positive `minimum_remaining_minutes`.
+Coverage is checked before the campaign and rechecked against the same
+caller-owned reservation identity before every row. This is a minimum-coverage
+policy, not a fixed two-hour requirement. The workflow timeout is only an
+execution bound and does not define reservation guidance. After a real
+campaign, measured phase and cleanup timings can be used to version practical
+reservation guidance with a documented safety margin.
+
+The versioned `synthran.software_campaign` controller clones one isolated
+campaign source at the exact target SHA and revalidates a clean source before
+every row. Each row materializes only its canonical scenario and executes the
+real `deploy.sh --config ... --no-input` production controller through
+`accepted-testbed`. The retained artifact validator then checks the exact
+resolved configuration, selected software UE bindings, source-bound user-plane
+evidence, cluster identity, provenance, prerequisite evidence, and required
+phase timings.
+
+An accepted row is not allowed to bleed into the next row. The campaign invokes
+the real `teardown.sh --delete-namespace --keep-reservations`, requires the
+RFSIM resource phase to be skipped, requires exact selected-namespace deletion,
+requires operator reservations to remain preserved, and validates both terminal
+`torn-down` state and retained namespace-absence proof before advancing. If a
+deployment fails before acceptance, the campaign stops immediately and retains a
+failed journal for explicit recovery. If post-acceptance artifact validation
+fails, cleanup is still attempted before the campaign is failed.
+
+The final qualifying campaign uses `bootstrap` for every counted row and never
+silently escalates to `fresh`. If bootstrap classifies the initial baseline as
+`requires-fresh`, the operator must stop and perform an explicit initial
+baseline recovery outside the qualifying campaign; after that recovery, the
+final nine-row campaign starts again on the exact source SHA using
+`bootstrap`. A code change after any counted row likewise requires a new
+nine-row qualification campaign.
+
+Only the artifact-only campaign validator may emit `software-qualified`, and
+only when all nine canonical rows are retained in order on one exact target
+source SHA, each row reached `accepted-testbed`, each row passed its evidence
+checks, every row was terminally torn down before the next began, and one
+unchanged operator reservation identity covered the campaign. Source tests,
+debug runs, or a partial live campaign are not promotion evidence.
