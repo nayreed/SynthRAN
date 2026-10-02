@@ -18,7 +18,7 @@ from typing import Any, Iterator
 import yaml
 
 from .controller_qualification import fixture_for_row, validate_target_sha
-from .live_policy import assert_source, read_record, reservation_identity, write_record
+from .live_policy import assert_source, read_record, write_record
 from .physical_evidence import (
     CAMPAIGN_SCHEMA,
     REJECTION_SCHEMA,

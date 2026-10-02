@@ -10,17 +10,16 @@ category_counts:
   platform-contract: 46
   deployment-source-render-contract: 20
   external-reference-contract: 8
-  retained-live-artifact-validator: 2
+  retained-live-artifact-validator: 3
   controller-only-preflight: 2
   sop-integration: 1
-  r2lab-hil: 0
+  r2lab-hil: 1
   duplicate-obsolete: 0
   security: 1
 absent_layers:
   controller-only-preflight: false
   sop-integration: false
-  r2lab-hil: No protected exact-SHA HIL workflow yet; gate 14. Artifact validators and local physical-UE
-    fixtures do not count.
+  r2lab-hil: false
 entries:
 - path: tests/deployment/test_source_qualification_matrix.py
   category: deployment-source-render-contract
@@ -1211,3 +1210,19 @@ entries:
   destination: tests/test_physical_campaign.py
   disposition: retain
   execution_layer: local-and-github-hosted
+
+- path: tools/validate_physical_qualification.py
+  category: retained-live-artifact-validator
+  purpose: Offline one-radio or same-SHA N300/N320 physical qualification aggregate validator.
+  owner: tools
+  destination: tools/validate_physical_qualification.py
+  disposition: retain
+  execution_layer: artifact-only
+
+- path: .github/workflows/hil-r2lab.yml
+  category: r2lab-hil
+  purpose: Manual exact-SHA sequential protected R2Lab N300/N320 physical qualification using caller-owned reservation authority.
+  owner: workflow-orchestration
+  destination: .github/workflows/hil-r2lab.yml
+  disposition: retain
+  execution_layer: protected-duckburg-live

@@ -15,6 +15,7 @@ from synthran import controller_qualification, qualification, scenario
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/controller-qualification.yml"
 SOFTWARE_WORKFLOW = ROOT / ".github/workflows/integration-rfsim.yml"
+PHYSICAL_WORKFLOW = ROOT / ".github/workflows/hil-r2lab.yml"
 CANONICAL_REJECTION = "UERANSIM cannot drive an R2Lab physical radio"
 
 
@@ -255,12 +256,17 @@ def test_only_reviewed_manual_workflows_can_target_self_hosted_runner():
             ["self-hosted", "linux", "x64", "duckburg-controller"],
         ),
         (
+            PHYSICAL_WORKFLOW,
+            "live",
+            ["self-hosted", "linux", "x64", "duckburg-controller"],
+        ),
+        (
             SOFTWARE_WORKFLOW,
             "live",
             ["self-hosted", "linux", "x64", "duckburg-controller"],
         ),
     ]
-    for path in (WORKFLOW, SOFTWARE_WORKFLOW):
+    for path in (WORKFLOW, PHYSICAL_WORKFLOW, SOFTWARE_WORKFLOW):
         workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
         assert set(workflow["on"]) == {"workflow_dispatch"}
 

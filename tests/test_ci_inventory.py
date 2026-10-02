@@ -83,8 +83,8 @@ class MigrationInventoryTests(unittest.TestCase):
         self.assertFalse(self.inventory["absent_layers"]["controller-only-preflight"])
         self.assertEqual(actual["sop-integration"], 1)
         self.assertFalse(self.inventory["absent_layers"]["sop-integration"])
-        self.assertEqual(actual["r2lab-hil"], 0)
-        self.assertTrue(self.inventory["absent_layers"]["r2lab-hil"])
+        self.assertEqual(actual["r2lab-hil"], 1)
+        self.assertFalse(self.inventory["absent_layers"]["r2lab-hil"])
 
     def test_inactive_entries_are_auditable_history(self):
         for entry in self.entries:
@@ -121,6 +121,13 @@ class MigrationInventoryTests(unittest.TestCase):
         )
         self.assertEqual(artifact["category"], "retained-live-artifact-validator")
         self.assertEqual(artifact["execution_layer"], "artifact-only")
+        physical = next(
+            entry
+            for entry in self.active_entries
+            if entry["path"] == "tools/validate_physical_qualification.py"
+        )
+        self.assertEqual(physical["category"], "retained-live-artifact-validator")
+        self.assertEqual(physical["execution_layer"], "artifact-only")
 
 
 if __name__ == "__main__":

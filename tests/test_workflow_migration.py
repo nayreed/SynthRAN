@@ -81,6 +81,7 @@ class WorkflowMigrationTests(unittest.TestCase):
             "_deployment.yml",
             "_package.yml",
             "controller-qualification.yml",
+            "hil-r2lab.yml",
             "integration-rfsim.yml",
         }
         workflows = ROOT / ".github/workflows"
@@ -93,10 +94,11 @@ class WorkflowMigrationTests(unittest.TestCase):
             for job_name, job in workflow["jobs"].items():
                 if "runs-on" in job:
                     expected_runner = "ubuntu-24.04"
-                    if (
-                        name == "controller-qualification.yml"
-                        and job_name == "controller"
-                    ) or (name == "integration-rfsim.yml" and job_name == "live"):
+                    if (name, job_name) in {
+                        ("controller-qualification.yml", "controller"),
+                        ("hil-r2lab.yml", "live"),
+                        ("integration-rfsim.yml", "live"),
+                    }:
                         expected_runner = [
                             "self-hosted",
                             "linux",
@@ -142,6 +144,39 @@ class WorkflowMigrationTests(unittest.TestCase):
         self.assertNotIn("--no-reservation", command)
         self.assertIn("--minimum-remaining-minutes", command)
         self.assertIn("--row-id", command)
+
+    def test_physical_hil_workflow_is_manual_serialized_and_non_acquiring(self):
+        path = ROOT / ".github/workflows/hil-r2lab.yml"
+        workflow = yaml.safe_load(path.read_text())
+        self.assertEqual(set(workflow["on"]), {"workflow_dispatch"})
+        self.assertEqual(
+            workflow["concurrency"],
+            {"group": "hil-r2lab", "cancel-in-progress": False},
+        )
+        inputs = workflow["on"]["workflow_dispatch"]["inputs"]
+        self.assertEqual(inputs["radio_unit"]["options"], ["n300", "n320"])
+        self.assertEqual(inputs["mode"]["options"], ["qualification", "debug"])
+        self.assertTrue(inputs["target_sha"]["required"])
+        self.assertTrue(inputs["minimum_remaining_minutes"]["required"])
+        live = workflow["jobs"]["live"]
+        self.assertEqual(
+            live["runs-on"],
+            ["self-hosted", "linux", "x64", "duckburg-controller"],
+        )
+        command = next(
+            step["run"]
+            for step in live["steps"]
+            if step.get("name") == "Run canonical protected physical campaign"
+        )
+        self.assertIn("-m synthran.physical_campaign", command)
+        self.assertIn("--radio-unit", command)
+        self.assertIn("--minimum-remaining-minutes", command)
+        self.assertIn("--row-id", command)
+        self.assertNotIn("--no-reservation", command)
+        text = path.read_text()
+        self.assertNotIn("reserve_r2lab.py", text)
+        self.assertNotRegex(text, r"(?m)^\s*(?:pos|rhubarbe)\s+")
+        self.assertNotIn("--mode book", text)
 
     def test_reusable_execution_preserves_hosted_and_external_boundaries(self):
         workflow = yaml.safe_load(
