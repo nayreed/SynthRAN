@@ -12,13 +12,13 @@ category_counts:
   external-reference-contract: 8
   retained-live-artifact-validator: 2
   controller-only-preflight: 2
-  sop-integration: 0
+  sop-integration: 1
   r2lab-hil: 0
   duplicate-obsolete: 0
   security: 1
 absent_layers:
   controller-only-preflight: false
-  sop-integration: No protected exact-SHA SOP workflow yet; gate 13.
+  sop-integration: false
   r2lab-hil: No protected exact-SHA HIL workflow yet; gate 14. Artifact validators and local physical-UE
     fixtures do not count.
 entries:
@@ -1179,3 +1179,11 @@ entries:
   destination: tools/validate_live_evidence.py
   disposition: retain
   execution_layer: artifact-only
+
+- path: .github/workflows/integration-rfsim.yml
+  category: sop-integration
+  purpose: Manual exact-SHA sequential protected SOP/RFSIM qualification with operator-owned reservation preservation.
+  owner: workflow-orchestration
+  destination: .github/workflows/integration-rfsim.yml
+  disposition: retain
+  execution_layer: protected-duckburg-live
