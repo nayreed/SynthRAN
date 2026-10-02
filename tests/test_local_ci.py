@@ -182,7 +182,15 @@ class LocalCIRunnerTests(unittest.TestCase):
             deployment_workflow,
         )
         self.assertIn(
-            "ref: 9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19",
+            "tests/deployment/fixtures/fetch_pinned_public_source.sh",
+            deployment_workflow,
+        )
+        self.assertIn(
+            "https://github.com/sopnode/oai5g-rru.git",
+            deployment_workflow,
+        )
+        self.assertIn(
+            "9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19",
             deployment_workflow,
         )
         self.assertIn(
