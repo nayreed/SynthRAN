@@ -1,0 +1,210 @@
+name: Controller qualification
+
+'on':
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        description: Exact 40-character SynthRAN commit SHA to controller-qualify
+        required: true
+        type: string
+
+concurrency:
+  group: controller-qualification
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  authorize:
+    name: Authorize exact source
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      target_sha: ${{ steps.authorize.outputs.target_sha }}
+      workflow_control_sha: ${{ steps.authorize.outputs.workflow_control_sha }}
+      hosted_ci_run_id: ${{ steps.authorize.outputs.hosted_ci_run_id }}
+      hosted_ci_run_url: ${{ steps.authorize.outputs.hosted_ci_run_url }}
+    steps:
+      - name: Require private repository, main control plane, and green hosted CI
+        id: authorize
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+          TARGET_SHA: ${{ inputs.target_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "${GITHUB_REF}" != "refs/heads/main" ]]; then
+            echo "Controller qualification must be dispatched from main." >&2
+            exit 1
+          fi
+          if [[ "${REPOSITORY_PRIVATE}" != "true" ]]; then
+            echo "Duckburg self-hosted qualification is forbidden while the repository is public." >&2
+            exit 1
+          fi
+          if [[ ! "${TARGET_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "target_sha must be an exact lowercase 40-character Git SHA." >&2
+            exit 1
+          fi
+
+          commit_json="${RUNNER_TEMP}/gate12-commit.json"
+          commit_status="$(
+            curl --silent --show-error --location               --output "${commit_json}"               --write-out '%{http_code}'               --header "Accept: application/vnd.github+json"               --header "Authorization: Bearer ${GH_TOKEN}"               --header "X-GitHub-Api-Version: 2026-03-10"               "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}"
+          )"
+          if [[ "${commit_status}" != "200" ]]; then
+            echo "target_sha does not resolve in this repository." >&2
+            exit 1
+          fi
+
+          runs_json="${RUNNER_TEMP}/gate12-ci-runs.json"
+          curl --fail --silent --show-error --location             --output "${runs_json}"             --header "Accept: application/vnd.github+json"             --header "Authorization: Bearer ${GH_TOKEN}"             --header "X-GitHub-Api-Version: 2026-03-10"             "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${TARGET_SHA}&status=success&per_page=100"
+
+          ci_run="$(
+            jq --compact-output --arg sha "${TARGET_SHA}"               '[.workflow_runs[]
+                | select(.head_sha == $sha and .conclusion == "success")]
+               | sort_by(.run_number)
+               | last // empty'               "${runs_json}"
+          )"
+          if [[ -z "${ci_run}" ]]; then
+            echo "No successful hosted CI run exists for target_sha ${TARGET_SHA}." >&2
+            exit 1
+          fi
+
+          hosted_ci_run_id="$(jq --raw-output '.id' <<<"${ci_run}")"
+          hosted_ci_run_url="$(jq --raw-output '.html_url' <<<"${ci_run}")"
+          printf 'target_sha=%s\n' "${TARGET_SHA}" >>"${GITHUB_OUTPUT}"
+          printf 'workflow_control_sha=%s\n' "${GITHUB_SHA}" >>"${GITHUB_OUTPUT}"
+          printf 'hosted_ci_run_id=%s\n' "${hosted_ci_run_id}" >>"${GITHUB_OUTPUT}"
+          printf 'hosted_ci_run_url=%s\n' "${hosted_ci_run_url}" >>"${GITHUB_OUTPUT}"
+
+  controller:
+    name: Duckburg controller matrix
+    needs: authorize
+    if: ${{ needs.authorize.result == 'success' }}
+    runs-on: [self-hosted, linux, x64, duckburg-controller]
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      TARGET_SHA: ${{ needs.authorize.outputs.target_sha }}
+      WORKFLOW_CONTROL_SHA: ${{ needs.authorize.outputs.workflow_control_sha }}
+      HOSTED_CI_RUN_ID: ${{ needs.authorize.outputs.hosted_ci_run_id }}
+      HOSTED_CI_RUN_URL: ${{ needs.authorize.outputs.hosted_ci_run_url }}
+    steps:
+      - name: Check out exact target source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.authorize.outputs.target_sha }}
+          path: target
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify exact target source
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git -C target rev-parse HEAD)"
+          if [[ "${actual}" != "${TARGET_SHA}" ]]; then
+            echo "Checked-out source ${actual} does not match target ${TARGET_SHA}." >&2
+            exit 1
+          fi
+
+      - name: Bootstrap Nox from native Python 3.11
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v python3.11 >/dev/null
+          bootstrap="${RUNNER_TEMP}/synthran-gate12-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          rm -rf "${bootstrap}"
+          python3.11 -m venv "${bootstrap}"
+          "${bootstrap}/bin/python" -m pip install --disable-pip-version-check             nox==2026.8.17
+          "${bootstrap}/bin/python" -m pip install --disable-pip-version-check             -e "${GITHUB_WORKSPACE}/target"
+          printf 'GATE12_BOOTSTRAP_ROOT=%s\n' "${bootstrap}" >>"${GITHUB_ENV}"
+          printf 'GATE12_PYTHON=%s\n' "${bootstrap}/bin/python" >>"${GITHUB_ENV}"
+
+      - name: Inspect native Duckburg controller
+        working-directory: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${GATE12_PYTHON}" -m synthran.controller_qualification preflight             --output artifacts/controller/controller-preflight.json             --target-sha "${TARGET_SHA}"             --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
+
+      - name: Reproduce canonical source CI on Duckburg
+        working-directory: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${GATE12_PYTHON}" -m nox -s quality tests contracts deployment package
+
+      - name: Record hosted and Duckburg source authority
+        working-directory: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/controller
+          printf '%s\n'             '{'             "  \"schema\": \"synthran/controller-source-ci/v1\","             "  \"workflow_control_sha\": \"${WORKFLOW_CONTROL_SHA}\","             "  \"target_source_sha\": \"${TARGET_SHA}\","             "  \"hosted_ci_run_id\": ${HOSTED_CI_RUN_ID},"             "  \"hosted_ci_run_url\": \"${HOSTED_CI_RUN_URL}\","             '  "duckburg_source_ci": "passed",'             '  "remote_mutation_performed": false'             '}'             >artifacts/controller/source-ci.json
+
+      - name: Check out pinned Free5GC source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sopnode/free5gc-helm
+          ref: 499ad3d6b0c0c8879f49edcc174f306ee72a4ff4
+          path: target/free5gc-source
+          persist-credentials: false
+
+      - name: Check out pinned Open5GS source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sopnode/open5gs-k8s
+          ref: e53601e5209425867413d45d3d01ed9a1b696de7
+          path: target/open5gs-source
+          persist-credentials: false
+
+      - name: Check out pinned srsRAN chart
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: turletti/srsran-helm
+          ref: 8dfb9890d127734cdcd6eee9df8c5d09b1a8076a
+          path: target/chart
+          persist-credentials: false
+
+      - name: Fetch pinned OAI helper
+        working-directory: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tests/deployment/fixtures/fetch_pinned_public_source.sh             https://github.com/sopnode/oai5g-rru.git             9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19             oai5g-rru-reference
+
+      - name: Reproduce pinned external-source contracts on Duckburg
+        working-directory: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${GATE12_PYTHON}" -m nox -s deployment_sources
+          cp artifacts/deployment-sources.xml             artifacts/controller/external-source-results.xml
+
+      - name: Controller-qualify all canonical rows
+        working-directory: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${GATE12_PYTHON}" -m synthran.controller_qualification qualify             --output-root artifacts/controller             --target-sha "${TARGET_SHA}"             --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
+
+      - name: Retain Gate 12 evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: controller-qualification-${{ inputs.target_sha }}
+          path: target/artifacts/controller
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Remove disposable Gate 12 private state
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "${GATE12_BOOTSTRAP_ROOT:-}" "${GITHUB_WORKSPACE}/target/.synthran"
