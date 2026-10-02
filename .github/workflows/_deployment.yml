@@ -68,6 +68,7 @@ jobs:
           repository: sopnode/5g_ansible
           ref: b73fccf87f55060484b3759e9cb347222253534b
           path: reference
+          persist-credentials: false
 
       - name: Check out pinned Free5GC source / UERANSIM chart
         if: ${{ matrix.needs_free5gc || matrix.needs_ueransim_chart }}
@@ -76,6 +77,7 @@ jobs:
           repository: sopnode/free5gc-helm
           ref: 499ad3d6b0c0c8879f49edcc174f306ee72a4ff4
           path: free5gc-source
+          persist-credentials: false
 
       - name: Check out pinned Open5GS source
         if: ${{ matrix.needs_open5gs }}
@@ -84,6 +86,7 @@ jobs:
           repository: sopnode/open5gs-k8s
           ref: e53601e5209425867413d45d3d01ed9a1b696de7
           path: open5gs-source
+          persist-credentials: false
 
       - name: Check out pinned srsRAN chart
         if: ${{ matrix.needs_srsran_chart }}
@@ -92,6 +95,7 @@ jobs:
           repository: turletti/srsran-helm
           ref: 8dfb9890d127734cdcd6eee9df8c5d09b1a8076a
           path: chart
+          persist-credentials: false
 
       - name: Check out pinned OAI helper
         if: ${{ matrix.needs_oai_helper }}
@@ -100,6 +104,7 @@ jobs:
           repository: sopnode/oai5g-rru
           ref: 9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19
           path: oai5g-rru-reference
+          persist-credentials: false
 
       - name: Check out pinned OAI orchestration charts
         if: ${{ matrix.needs_oai_charts }}
@@ -108,6 +113,7 @@ jobs:
           repository: openairinterface/orchestration
           ref: 7925f939ea36a3c4c1df5525f3718ce8470f6b3f
           path: oai-charts
+          persist-credentials: false
 
       - name: Set up Python 3.11
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
@@ -221,24 +227,28 @@ jobs:
           repository: sopnode/free5gc-helm
           ref: 499ad3d6b0c0c8879f49edcc174f306ee72a4ff4
           path: free5gc-source
+          persist-credentials: false
       - name: Check out pinned Open5GS source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sopnode/open5gs-k8s
           ref: e53601e5209425867413d45d3d01ed9a1b696de7
           path: open5gs-source
+          persist-credentials: false
       - name: Check out pinned srsRAN chart
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: turletti/srsran-helm
           ref: 8dfb9890d127734cdcd6eee9df8c5d09b1a8076a
           path: chart
+          persist-credentials: false
       - name: Check out pinned OAI helper
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: sopnode/oai5g-rru
           ref: 9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19
           path: oai5g-rru-reference
+          persist-credentials: false
       - name: Set up Python 3.11
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
