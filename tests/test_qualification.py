@@ -119,24 +119,27 @@ class QualificationMatrixTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 qualification.validate_matrix(data)
 
-    def test_valid_candidates_record_gate9_source_evidence(self):
-        source_sha = "e95673ddb42c0650081d64fa9f5770e36cfafcba"
-        run_url = "https://github.com/nayreed/SynthRAN/actions/runs/36941478056"
+    def test_valid_candidates_record_gate12_controller_evidence(self):
+        source_sha = "708b6a5c24ea40d5106ae1564910b4f66bbaa5f3"
+        hosted_run_url = "https://github.com/nayreed/SynthRAN/actions/runs/37002628867"
+        controller_run_url = "https://github.com/nayreed/SynthRAN/actions/runs/37003093094"
         valid = [row for row in self.matrix["rows"] if row["state"] != "unsupported"]
         self.assertEqual(len(valid), 21)
         for row in valid:
-            self.assertEqual(row["state"], "source-qualified")
-            source_evidence = [
-                item for item in row["evidence"] if item["level"] == "source-qualified"
-            ]
+            self.assertEqual(row["state"], "controller-qualified")
             self.assertEqual(
-                source_evidence,
+                row["evidence"],
                 [
                     {
                         "level": "source-qualified",
                         "source_sha": source_sha,
-                        "run_url": run_url,
-                    }
+                        "run_url": hosted_run_url,
+                    },
+                    {
+                        "level": "controller-qualified",
+                        "source_sha": source_sha,
+                        "run_url": controller_run_url,
+                    },
                 ],
             )
 

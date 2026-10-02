@@ -128,7 +128,7 @@ synthran/configs/reference.yml
 
 The existence of implementation code is not treated as proof that a combination has passed current physical acceptance. Physical capability claims remain tied to actual run evidence.
 
-The [canonical qualification matrix](synthran/configs/deployment-matrix.yml) records each core/RAN/platform/radio candidate, its UE contract, current state, and required evidence. The 21 valid integration rows are GitHub source-qualified; the six UERANSIM + R2Lab physical-radio rows are unsupported. Source qualification proves deterministic source/render contracts only—it does not claim controller, protected SOP/software, or physical R2Lab qualification. See [qualification policy](docs/ci/qualification.md) for the distinction between source checks and live support.
+The [canonical qualification matrix](synthran/configs/deployment-matrix.yml) records each core/RAN/platform/radio candidate, its UE contract, current state, and required evidence. The 21 valid integration rows are controller-qualified on the real Duckburg controller after same-SHA hosted source qualification; the six UERANSIM + R2Lab physical-radio rows remain unsupported. Controller qualification proves native controller resolution and source contracts without remote infrastructure mutation—it does not claim protected SOP/software-radio or physical R2Lab qualification. See [qualification policy](docs/ci/qualification.md) for the distinction between controller checks and live support.
 
 For SOP host-preparation choices and the current physical validation procedure, see [`docs/host-preparation.md`](docs/host-preparation.md) and [`docs/issue124-r2lab-validation.md`](docs/issue124-r2lab-validation.md).
 

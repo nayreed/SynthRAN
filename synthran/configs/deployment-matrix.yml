@@ -59,8 +59,8 @@ rows:
   radio_unit: rfsim
   ue_contract: oai-software
   intended_qualification: software-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: &id001
   - scenario
   - topology
@@ -80,8 +80,11 @@ rows:
   required_live_evidence: sop-rfsim
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: oai-oai-r2lab-n300
   core: oai
   ran: oai
@@ -89,14 +92,17 @@ rows:
   radio_unit: n300
   ue_contract: r2lab-modem
   intended_qualification: physical-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: r2lab-n300
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: oai-oai-r2lab-n320
   core: oai
   ran: oai
@@ -104,14 +110,17 @@ rows:
   radio_unit: n320
   ue_contract: r2lab-modem
   intended_qualification: physical-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: r2lab-n320
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: oai-srsran-rfsim
   core: oai
   ran: srsran
@@ -119,14 +128,17 @@ rows:
   radio_unit: rfsim
   ue_contract: srsran-software
   intended_qualification: software-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: sop-rfsim
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: oai-srsran-r2lab-n300
   core: oai
   ran: srsran
@@ -134,14 +146,17 @@ rows:
   radio_unit: n300
   ue_contract: r2lab-modem
   intended_qualification: physical-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: r2lab-n300
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: oai-srsran-r2lab-n320
   core: oai
   ran: srsran
@@ -149,14 +164,17 @@ rows:
   radio_unit: n320
   ue_contract: r2lab-modem
   intended_qualification: physical-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: r2lab-n320
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: oai-ueransim-rfsim
   core: oai
   ran: ueransim
@@ -164,14 +182,17 @@ rows:
   radio_unit: rfsim
   ue_contract: ueransim-software
   intended_qualification: software-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: sop-rfsim
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: oai-ueransim-r2lab-n300
   core: oai
   ran: ueransim
@@ -204,14 +225,17 @@ rows:
   radio_unit: rfsim
   ue_contract: oai-software
   intended_qualification: software-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: sop-rfsim
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: open5gs-oai-r2lab-n300
   core: open5gs
   ran: oai
@@ -219,14 +243,17 @@ rows:
   radio_unit: n300
   ue_contract: r2lab-modem
   intended_qualification: physical-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: r2lab-n300
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: open5gs-oai-r2lab-n320
   core: open5gs
   ran: oai
@@ -234,14 +261,17 @@ rows:
   radio_unit: n320
   ue_contract: r2lab-modem
   intended_qualification: physical-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: r2lab-n320
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: open5gs-srsran-rfsim
   core: open5gs
   ran: srsran
@@ -249,14 +279,17 @@ rows:
   radio_unit: rfsim
   ue_contract: srsran-software
   intended_qualification: software-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: sop-rfsim
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: open5gs-srsran-r2lab-n300
   core: open5gs
   ran: srsran
@@ -264,14 +297,17 @@ rows:
   radio_unit: n300
   ue_contract: r2lab-modem
   intended_qualification: physical-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: r2lab-n300
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: open5gs-srsran-r2lab-n320
   core: open5gs
   ran: srsran
@@ -279,14 +315,17 @@ rows:
   radio_unit: n320
   ue_contract: r2lab-modem
   intended_qualification: physical-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: r2lab-n320
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: open5gs-ueransim-rfsim
   core: open5gs
   ran: ueransim
@@ -294,14 +333,17 @@ rows:
   radio_unit: rfsim
   ue_contract: ueransim-software
   intended_qualification: software-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: sop-rfsim
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: open5gs-ueransim-r2lab-n300
   core: open5gs
   ran: ueransim
@@ -333,14 +375,17 @@ rows:
   radio_unit: rfsim
   ue_contract: oai-software
   intended_qualification: software-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: sop-rfsim
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: free5gc-oai-r2lab-n300
   core: free5gc
   ran: oai
@@ -348,14 +393,17 @@ rows:
   radio_unit: n300
   ue_contract: r2lab-modem
   intended_qualification: physical-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: r2lab-n300
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: free5gc-oai-r2lab-n320
   core: free5gc
   ran: oai
@@ -363,14 +411,17 @@ rows:
   radio_unit: n320
   ue_contract: r2lab-modem
   intended_qualification: physical-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: r2lab-n320
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: free5gc-srsran-rfsim
   core: free5gc
   ran: srsran
@@ -378,14 +429,17 @@ rows:
   radio_unit: rfsim
   ue_contract: srsran-software
   intended_qualification: software-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: sop-rfsim
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: free5gc-srsran-r2lab-n300
   core: free5gc
   ran: srsran
@@ -393,14 +447,17 @@ rows:
   radio_unit: n300
   ue_contract: r2lab-modem
   intended_qualification: physical-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: r2lab-n300
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: free5gc-srsran-r2lab-n320
   core: free5gc
   ran: srsran
@@ -408,14 +465,17 @@ rows:
   radio_unit: n320
   ue_contract: r2lab-modem
   intended_qualification: physical-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: r2lab-n320
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: free5gc-ueransim-rfsim
   core: free5gc
   ran: ueransim
@@ -423,14 +483,17 @@ rows:
   radio_unit: rfsim
   ue_contract: ueransim-software
   intended_qualification: software-qualified
-  state: source-qualified
-  reason: GitHub source/render qualification passed; controller and protected live qualification remain pending.
+  state: controller-qualified
+  reason: Hosted source qualification and Duckburg controller qualification passed; protected live qualification remains pending.
   required_contracts: *id001
   required_live_evidence: sop-rfsim
   evidence:
   - level: source-qualified
-    source_sha: e95673ddb42c0650081d64fa9f5770e36cfafcba
-    run_url: https://github.com/nayreed/SynthRAN/actions/runs/36941478056
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37002628867
+  - level: controller-qualified
+    source_sha: 708b6a5c24ea40d5106ae1564910b4f66bbaa5f3
+    run_url: https://github.com/nayreed/SynthRAN/actions/runs/37003093094
 - id: free5gc-ueransim-r2lab-n300
   core: free5gc
   ran: ueransim
