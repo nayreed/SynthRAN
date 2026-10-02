@@ -6,11 +6,11 @@ entry_state:
 baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
-  unit-behavior: 2
+  unit-behavior: 3
   platform-contract: 43
   deployment-source-render-contract: 20
   external-reference-contract: 8
-  retained-live-artifact-validator: 1
+  retained-live-artifact-validator: 2
   controller-only-preflight: 2
   sop-integration: 0
   r2lab-hil: 0
@@ -1166,3 +1166,16 @@ entries:
   destination: tests/test_live_policy.py
   disposition: retain
   execution_layer: github-hosted
+
+- path: tests/test_live_evidence.py
+  category: unit-behavior
+  owner: tests
+  destination: tests/test_live_evidence.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tools/validate_live_evidence.py
+  category: retained-live-artifact-validator
+  owner: tools
+  destination: tools/validate_live_evidence.py
+  disposition: retain
+  execution_layer: artifact-only

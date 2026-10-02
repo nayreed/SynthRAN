@@ -128,7 +128,8 @@ def variables(
             },
         ],
         "synthran_deployment_contract": {
-            "deployment": {"topology": {"namespace": namespace}}
+            "deployment_hash": "sha256:" + "a" * 64,
+            "deployment": {"topology": {"namespace": namespace}},
         },
     }
     path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
@@ -384,7 +385,13 @@ exit 255
         """#!/usr/bin/env bash
 set -euo pipefail
 printf '%s\\n' "$*" >>"$SYNTHRAN_KUBECTL_LOG"
-printf 'namespace/%s deleted\\n' "${3:-unknown}"
+if [[ "$1" == delete ]]; then
+  [[ "${SYNTHRAN_NAMESPACE_DELETE_FAILED:-0}" != 1 ]] || exit 1
+  printf 'namespace/%s deleted\\n' "${3:-unknown}"
+elif [[ "$1" == get ]]; then
+  [[ "${SYNTHRAN_NAMESPACE_QUERY_FAILED:-0}" != 1 ]] || exit 1
+  if [[ "${SYNTHRAN_NAMESPACE_PRESENT:-0}" == 1 ]]; then printf 'namespace/still-present\\n'; fi
+fi
 """,
     )
 
@@ -563,9 +570,38 @@ printf 'namespace/%s deleted\\n' "${3:-unknown}"
     require(namespace_true.returncode == 0, "explicit namespace deletion failed")
     calls = kubectl_log.read_text(encoding="utf-8").splitlines()
     require(
-        calls == ["delete namespace synthran-ci --ignore-not-found=true"],
+        calls
+        == [
+            "delete namespace synthran-ci --ignore-not-found=true --wait=true --timeout=180s",
+            "get namespace synthran-ci --ignore-not-found=true --output=name --request-timeout=30s",
+        ],
         "namespace teardown did not target exactly the accepted namespace",
     )
+
+    absence_file = run_dir / "namespace-absence.json"
+    absence = json.loads(absence_file.read_text())
+    require(absence["absent"] is True, "namespace absence was not retained")
+    require(absence["run_id"] == run_dir.name, "namespace evidence lost run identity")
+    for failure in (
+        "SYNTHRAN_NAMESPACE_PRESENT",
+        "SYNTHRAN_NAMESPACE_QUERY_FAILED",
+        "SYNTHRAN_NAMESPACE_DELETE_FAILED",
+    ):
+        absence_file.unlink(missing_ok=True)
+        failed = run(
+            ansible_command(
+                ansible,
+                inv,
+                vars_file,
+                "namespace",
+                "-e",
+                "synthran_delete_namespace=true",
+            ),
+            env={**env, failure: "1"},
+        )
+        require(failed.returncode != 0, f"namespace failure was masked: {failure}")
+        require(not absence_file.exists(), f"false namespace absence proof: {failure}")
+    calls = kubectl_log.read_text(encoding="utf-8").splitlines()
 
     system_vars = tmp / "vars-system-namespace.yml"
     variables(
