@@ -145,7 +145,10 @@ def _assert_idle(root: Path) -> None:
         if directory.is_symlink() or not directory.is_dir():
             raise PhysicalCampaignError("unrecognized retained physical campaign state")
         record = read_record(directory / "campaign.json")
-        if record.get("schema") != CAMPAIGN_SCHEMA or record.get("status") != "completed":
+        if (
+            record.get("schema") != CAMPAIGN_SCHEMA
+            or record.get("status") != "completed"
+        ):
             raise PhysicalCampaignError(
                 "unfinished physical campaign requires explicit recovery"
             )
@@ -234,9 +237,7 @@ def _same_discovery(initial: dict[str, Any], current: dict[str, Any]) -> bool:
     return all(current.get(key) == initial.get(key) for key in keys)
 
 
-def _write_scenario(
-    source: Path, row: dict[str, Any], minimum_minutes: int
-) -> Path:
+def _write_scenario(source: Path, row: dict[str, Any], minimum_minutes: int) -> Path:
     path = source / ".synthran/qualification/physical-scenarios" / f"{row['id']}.yml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
@@ -388,7 +389,11 @@ def run_campaign(
     rows = physical_rows(radio_unit, mode, row_id)
     source = source.resolve()
     live_root = live_root.expanduser().absolute()
-    if live_root == source or live_root in source.parents or source in live_root.parents:
+    if (
+        live_root == source
+        or live_root in source.parents
+        or source in live_root.parents
+    ):
         raise PhysicalCampaignError(
             "physical live workspace and source checkout cannot overlap"
         )
@@ -521,9 +526,7 @@ def run_campaign(
                 phase = "teardown"
                 teardown_rc = _invoke_teardown(campaign_source)
                 record["teardown_completed_at"] = _now()
-                record["status"] = (
-                    "torn-down" if teardown_rc == 0 else "cleanup-failed"
-                )
+                record["status"] = "torn-down" if teardown_rc == 0 else "cleanup-failed"
                 write_record(run / "qualification-row.json", record)
                 if teardown_rc != 0:
                     raise PhysicalCampaignError(

@@ -171,9 +171,7 @@ def test_pre_accept_failure_does_not_guess_teardown(tmp_path, monkeypatch):
         )
 
 
-def test_accepted_validation_failure_still_runs_bounded_teardown(
-    tmp_path, monkeypatch
-):
+def test_accepted_validation_failure_still_runs_bounded_teardown(tmp_path, monkeypatch):
     source = tmp_path / "source"
     source.mkdir()
     live = tmp_path / "live"
@@ -240,9 +238,7 @@ def test_debug_completes_one_row_and_cannot_promote(tmp_path, monkeypatch):
         "validate_row",
         lambda run, row_id, target_sha, require_teardown=True: {
             "status": (
-                "validated-and-torn-down"
-                if require_teardown
-                else "validated-accepted"
+                "validated-and-torn-down" if require_teardown else "validated-accepted"
             ),
             "row_id": row_id,
         },
@@ -295,9 +291,7 @@ def test_qualification_is_six_rows_sequential_and_radio_qualified(
         "validate_row",
         lambda run, row_id, target_sha, require_teardown=True: {
             "status": (
-                "validated-and-torn-down"
-                if require_teardown
-                else "validated-accepted"
+                "validated-and-torn-down" if require_teardown else "validated-accepted"
             ),
             "row_id": row_id,
         },
@@ -315,9 +309,7 @@ def test_qualification_is_six_rows_sequential_and_radio_qualified(
             "rows": campaign["rows"],
         }
 
-    monkeypatch.setattr(
-        physical_campaign, "validate_radio_campaign", validate_campaign
-    )
+    monkeypatch.setattr(physical_campaign, "validate_radio_campaign", validate_campaign)
     result = physical_campaign.run_campaign(
         source=source,
         live_root=live,
