@@ -60,6 +60,22 @@ def _write_yaml(path: Path, value: Any) -> None:
     path.write_text(yaml.safe_dump(value, sort_keys=False), encoding="utf-8")
 
 
+def _redact_controller_text(value: str) -> str:
+    """Remove controller-local credential values from shareable text artifacts."""
+    clean = value
+    for name in (
+        "R2LAB_IDENTITY_FILE",
+        "R2LAB_USERNAME",
+        "POS_PASSWORD",
+        "POS_TOKEN",
+        "GITHUB_TOKEN",
+    ):
+        secret = os.environ.get(name)
+        if secret:
+            clean = clean.replace(secret, "<redacted>")
+    return clean
+
+
 def _safe_message(error: BaseException | str) -> str:
     message = str(error)
     for name in (
@@ -531,7 +547,11 @@ def _render_supported_row(
             source = staging / name
             if not source.is_file():
                 raise RuntimeError(f"production inventory did not emit {name}")
-            shutil.copy2(source, row_dir / name)
+            target = row_dir / name
+            target.write_text(
+                _redact_controller_text(source.read_text(encoding="utf-8")),
+                encoding="utf-8",
+            )
 
     fingerprint = json.loads(
         (row_dir / "deployment-fingerprint.json").read_text(encoding="utf-8")
