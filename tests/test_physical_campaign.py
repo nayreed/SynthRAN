@@ -1,6 +1,7 @@
 """Protected physical campaign sequencing and failure boundaries."""
 
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -368,3 +369,128 @@ def test_unreconciled_failure_blocks_another_campaign(tmp_path):
     ):
         with physical_campaign._campaign_lock(root):
             pass
+
+
+
+def test_changed_authority_stops_before_deploy(tmp_path, monkeypatch):
+    source = tmp_path / "source"
+    source.mkdir()
+    live = tmp_path / "live"
+    _patch_source(monkeypatch)
+
+    monkeypatch.setattr(
+        physical_campaign,
+        "_prove_rejections",
+        lambda **kwargs: [
+            row["id"]
+            for row in physical_policy.unsupported_rows(kwargs["radio_unit"])
+        ],
+    )
+    monkeypatch.setattr(
+        physical_campaign, "discover_resources", lambda: _discovery()
+    )
+
+    calls = {"authority": 0}
+
+    def authority(*_args, **_kwargs):
+        calls["authority"] += 1
+        value = _authority()
+        if calls["authority"] == 2:
+            value["r2lab"] = dict(value["r2lab"], id=99)
+        return value
+
+    monkeypatch.setattr(physical_campaign, "authority_snapshot", authority)
+    monkeypatch.setattr(
+        physical_campaign,
+        "_invoke_deploy",
+        lambda *_args: pytest.fail("authority drift must stop before deploy"),
+    )
+
+    with pytest.raises(
+        physical_campaign.PhysicalCampaignError,
+        match="scarce-resource authority changed",
+    ):
+        physical_campaign.run_campaign(
+            source=source,
+            live_root=live,
+            target_sha=SHA,
+            radio_unit="n300",
+            mode="debug",
+            row_id="oai-oai-r2lab-n300",
+            minimum_remaining_minutes=30,
+            workflow_control_sha=CONTROL_SHA,
+            hosted_ci_run_url="https://example.invalid/ci/1",
+        )
+
+    assert calls["authority"] == 2
+    active = read_record(live / "active.json")
+    assert active["status"] == "failed"
+    assert active["failure"]["phase"] == "row-preflight"
+
+
+def test_source_identity_fails_before_live_workspace_creation(tmp_path, monkeypatch):
+    source = tmp_path / "source"
+    source.mkdir()
+    live = tmp_path / "live"
+
+    def reject_source(*_args):
+        raise ValueError("live qualification requires the exact clean target source")
+
+    monkeypatch.setattr(physical_campaign, "assert_source", reject_source)
+
+    with pytest.raises(ValueError, match="exact clean target source"):
+        physical_campaign.run_campaign(
+            source=source,
+            live_root=live,
+            target_sha=SHA,
+            radio_unit="n300",
+            mode="debug",
+            row_id="oai-oai-r2lab-n300",
+            minimum_remaining_minutes=30,
+            workflow_control_sha=CONTROL_SHA,
+            hosted_ci_run_url="https://example.invalid/ci/1",
+        )
+
+    assert not live.exists()
+
+
+def test_production_commands_preserve_authority_and_use_public_entrypoints(
+    tmp_path, monkeypatch
+):
+    source = tmp_path / "source"
+    (source / "results").mkdir(parents=True)
+    scenario = tmp_path / "scenario.yml"
+    scenario.write_text("deployment: {}\n", encoding="utf-8")
+    snapshots = iter([set(), {"run-1"}])
+    monkeypatch.setattr(
+        physical_campaign, "_result_directories", lambda _source: next(snapshots)
+    )
+
+    calls = []
+
+    def run(argv, **kwargs):
+        calls.append((list(argv), kwargs.get("cwd")))
+        return subprocess.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(physical_campaign.subprocess, "run", run)
+
+    rc, result = physical_campaign._invoke_deploy(source, scenario)
+    assert rc == 0
+    assert result == source / "results/run-1"
+    assert calls[0] == (
+        ["bash", "deploy.sh", "--config", str(scenario), "--no-input"],
+        source,
+    )
+    assert "--no-reservation" not in calls[0][0]
+
+    teardown_rc = physical_campaign._invoke_teardown(source)
+    assert teardown_rc == 0
+    assert calls[1] == (
+        [
+            "bash",
+            "teardown.sh",
+            "--delete-namespace",
+            "--keep-reservations",
+        ],
+        source,
+    )
