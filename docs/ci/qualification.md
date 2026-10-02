@@ -47,3 +47,130 @@ closed. In particular, UERANSIM cannot operate an N300/N320 radio. A
 boundary only. It must not be presented as controller-qualified,
 software-qualified, physically qualified, or live-supported until the
 corresponding protected evidence is recorded.
+
+
+## Controller qualification
+
+Controller qualification is a separate, manual trust boundary between hosted
+source qualification and live SOP/R2Lab qualification. It proves that the
+canonical deployment contracts can be resolved on the real Duckburg controller
+without acquiring, imaging, powering, deploying, attaching, tearing down, or
+otherwise mutating remote testbed resources.
+
+The durable implementation is split by ownership:
+
+- `synthran/configs/controller-qualification.yml` owns only deterministic
+  non-matrix fixture policy, native-controller capability requirements, and
+  read-only observations. It does not duplicate the deployment support matrix.
+- `synthran.controller_qualification` reuses the production
+  `deployment-matrix.yml -> scenario -> deployment_state -> inventory` path,
+  emits redacted evidence, and owns the exact read-only command allowlist.
+- `.github/workflows/controller-qualification.yml` owns orchestration only. It
+  has `workflow_dispatch` as its sole trigger and is intended to be reviewed on
+  `main` before any self-hosted run.
+
+### Trusted launch boundary
+
+The hosted `Authorize exact source` job runs before a Duckburg job can be
+scheduled. It requires all of the following:
+
+1. the dispatch is from `main`;
+2. the repository reports itself as private;
+3. `target_sha` is an exact lowercase 40-character commit SHA that resolves in
+   this repository;
+4. the normal hosted `CI` workflow has a successful run whose `head_sha`
+   equals that exact target SHA.
+
+The authorization job records the reviewed workflow-control SHA separately from
+the target-source SHA. The Duckburg job checks out only the target SHA with Git
+credentials disabled after checkout and verifies `git rev-parse HEAD` before
+executing source qualification.
+
+Only the controller job may target
+`[self-hosted, linux, x64, duckburg-controller]`. No push, pull-request,
+schedule, or workflow-run trigger is allowed to select that runner.
+
+### Native controller evidence
+
+The Duckburg job deliberately does not use `actions/setup-python`. A disposable
+virtual environment bootstrapped from the controller's native Python 3.11 is
+used only to run the versioned qualification tooling. The preflight records,
+without secret values:
+
+- controller hostname, OS/release, kernel and architecture;
+- native Python, Git, SSH, Ansible, ansible-playbook, Helm, kubectl and POS
+  availability;
+- required repository-local controller inputs;
+- DNS observations for the canonical controller endpoints;
+- TCP observations for SOP nodes and Faraday;
+- configured R2Lab username/identity-file presence and identity-file readability.
+
+SOP-node TCP availability is observational rather than a qualification failure:
+an inactive or unavailable allocation must not be confused with controller
+capability. Faraday reachability and configured R2Lab controller credentials are
+part of the controller-capability preflight.
+
+The external-command boundary is an exact allowlist of local/version/client-only
+commands. Resource acquisition, `deploy.sh`, deployment/site playbooks,
+testbed teardown, mutating POS/R2Lab operations, mutating Helm operations, and
+mutating kubectl operations are not allowlisted.
+
+### Canonical 27-row result
+
+The controller fixture policy uses canonical split placement
+`sopnode-f2 -> core`, `sopnode-f3 -> RAN`, the default network profile, and
+UEs selected from the existing UE catalog. Reservation fields are represented as
+`require-existing` intent so the resolved deployment describes the future live
+authority, but controller qualification never invokes the acquisition
+implementation.
+
+Every supported matrix row is routed through the production scenario and
+inventory authorities and receives a redacted controller result. The six
+UERANSIM + physical-radio rows must instead fail in the canonical scenario
+authority with:
+
+`UERANSIM cannot drive an R2Lab physical radio`
+
+The aggregate is accepted only at exactly **21 controller-qualified + 6 expected
+rejects = 27/27**, with `remote_mutation_performed: false`.
+
+The retained artifact tree is:
+
+```text
+artifacts/controller/
+├── controller-preflight.json
+├── source-ci.json
+├── external-source-results.xml
+├── matrix-results.json
+└── rows/<matrix-id>/
+    ├── resolved-scenario.yml
+    ├── resolved-deployment.json
+    ├── inventory.yml
+    ├── network-profile.yml
+    ├── deployment-vars.yml
+    ├── deployment-fingerprint.json
+    ├── execution-manifest.json
+    ├── execution-plan.json
+    └── result.json | rejection.json
+```
+
+The same Duckburg run also reproduces
+`python -m nox -s quality tests contracts deployment package` and the pinned
+external-source contract session. Source/render success alone still does not
+promote a row: `controller-qualified` may be recorded in the canonical matrix
+only after the hosted source evidence and retained Duckburg evidence identify
+the same target-source SHA.
+
+### Operator procedure
+
+Keep the repository-level Duckburg runner offline except for an intentional
+qualification window. On the runner host, provide the required native tools and
+configure `R2LAB_USERNAME` plus a readable `R2LAB_IDENTITY_FILE`. Bring the
+runner online, open the **Controller qualification** workflow on `main`, and
+dispatch it with the exact commit SHA whose hosted CI is already green.
+
+The workflow does not create a POS allocation or R2Lab lease. Existing
+reservation availability may be observed, but it is not controller
+qualification evidence. Live allocation, Kubernetes/5G deployment and RF/UE
+mutation belong to the subsequent protected software and physical qualification
+layers.
