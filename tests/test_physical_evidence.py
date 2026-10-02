@@ -358,8 +358,7 @@ def fixture(run: Path, row_id="open5gs-srsran-r2lab-n300", *, offset=0):
         },
     )
     (run / f"r2lab-rru-{row['radio_unit']}-teardown-stop.log").write_text(
-        "phase=teardown\n"
-        f"rru={row['radio_unit']}\nexpected_rc=1\nrc=1\n",
+        f"phase=teardown\nrru={row['radio_unit']}\nexpected_rc=1\nrc=1\n",
         encoding="utf-8",
     )
     for ue in deployment["ues"]:
@@ -394,9 +393,7 @@ def test_valid_physical_row_is_artifact_only(tmp_path, monkeypatch):
         "subprocess.run",
         lambda *a, **kw: pytest.fail("physical artifact validator invoked a process"),
     )
-    result = physical_evidence.validate_row(
-        tmp_path, "open5gs-srsran-r2lab-n300", SHA
-    )
+    result = physical_evidence.validate_row(tmp_path, "open5gs-srsran-r2lab-n300", SHA)
     assert result["status"] == "validated-and-torn-down"
     assert result["transport"][0]["interface"] == "wwan0"
 
@@ -448,9 +445,7 @@ def test_invalid_physical_evidence_is_rejected(tmp_path, name, action):
     fixture(tmp_path)
     mutate(tmp_path, name, action)
     with pytest.raises((ValueError, KeyError)):
-        physical_evidence.validate_row(
-            tmp_path, "open5gs-srsran-r2lab-n300", SHA
-        )
+        physical_evidence.validate_row(tmp_path, "open5gs-srsran-r2lab-n300", SHA)
 
 
 def test_oai_n300_requires_retained_rf_health(tmp_path):
@@ -490,9 +485,7 @@ def rejection(root: Path, row, radio):
 def radio_campaign(root: Path, radio: str, *, offset=0):
     rows = []
     authority = None
-    for index, row in enumerate(
-        physical_policy.physical_rows(radio, "qualification")
-    ):
+    for index, row in enumerate(physical_policy.physical_rows(radio, "qualification")):
         run_id = f"{radio}-run-{index}"
         info = fixture(
             root / "rows" / run_id,

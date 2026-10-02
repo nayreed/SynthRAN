@@ -86,7 +86,9 @@ def canonical_deployment(row: dict[str, Any], minimum_minutes: int) -> dict[str,
         return selected
 
 
-def _validate_bootstrap(run: Path, expected: dict[str, Any], authority: dict[str, Any]) -> None:
+def _validate_bootstrap(
+    run: Path, expected: dict[str, Any], authority: dict[str, Any]
+) -> None:
     host_preparation = authority.get("host_preparation")
     require(
         isinstance(host_preparation, dict)
@@ -105,9 +107,7 @@ def _validate_bootstrap(run: Path, expected: dict[str, Any], authority: dict[str
             preflight.get("host_preparation") == "bootstrap",
             f"{host} preflight is not bound to bootstrap mode",
         )
-        classification = read_record(
-            run / f"sop-bootstrap-classification-{host}.json"
-        )
+        classification = read_record(run / f"sop-bootstrap-classification-{host}.json")
         require(
             classification.get("classification")
             in {"healthy", "repairable-in-place", "reboot-required"},
@@ -216,7 +216,9 @@ def _validate_teardown(
         "physical teardown is incomplete",
     )
     for key in ("run_id", "configuration_hash", "deployment_hash"):
-        require(cleanup.get(key) == result[key], "teardown belongs to another deployment")
+        require(
+            cleanup.get(key) == result[key], "teardown belongs to another deployment"
+        )
     states = {key: value.get("status") for key, value in cleanup["phases"].items()}
     require(
         states
@@ -254,7 +256,9 @@ def _validate_teardown(
             f"selected UE teardown evidence is incomplete for {device}",
         )
         if mode == "mbim":
-            require("mbim_session=0" in stop, f"MBIM teardown lost session 0 for {device}")
+            require(
+                "mbim_session=0" in stop, f"MBIM teardown lost session 0 for {device}"
+            )
 
     absent = read_record(run / "namespace-absence.json")
     require(
@@ -263,7 +267,9 @@ def _validate_teardown(
         "namespace absence is unproven",
     )
     for key in ("run_id", "configuration_hash", "namespace"):
-        require(absent.get(key) == result[key], "namespace absence belongs to another row")
+        require(
+            absent.get(key) == result[key], "namespace absence belongs to another row"
+        )
     ended = timestamp(record["teardown_completed_at"])
     require(
         deployed
@@ -354,8 +360,7 @@ def validate_row(
         "physical deployment controller failed",
     )
     require(
-        (run / "source-revision.txt").read_text(encoding="utf-8").strip()
-        == target_sha,
+        (run / "source-revision.txt").read_text(encoding="utf-8").strip() == target_sha,
         "physical deployment source revision differs",
     )
     provenance = read_record(run / "provenance/controller.json")["source"]
@@ -518,7 +523,9 @@ def validate_row(
             by_phase[key][-1]["status"] == "success",
             f"required physical phase {key} did not succeed",
         )
-    bootstrap_done = timestamp(by_phase[("kubernetes_bootstrap", "")][-1]["completed_at"])
+    bootstrap_done = timestamp(
+        by_phase[("kubernetes_bootstrap", "")][-1]["completed_at"]
+    )
     first_physical = min(
         timestamp(by_phase[("r2lab_rru_setup", "")][0]["started_at"]),
         timestamp(by_phase[("ue_setup", "")][0]["started_at"]),
@@ -545,9 +552,7 @@ def validate_row(
         "transport": _transport_witnesses(row, run.name, target_sha, expected),
     }
     if require_teardown:
-        _validate_teardown(
-            run, row, expected, result, record, deployed, coverage_end
-        )
+        _validate_teardown(run, row, expected, result, record, deployed, coverage_end)
         result["status"] = "validated-and-torn-down"
     else:
         result["status"] = "validated-accepted"
@@ -558,7 +563,9 @@ def validate_rejection(
     path: Path, row: dict[str, Any], target_sha: str, radio_unit: str
 ) -> dict[str, Any]:
     record = read_record(path)
-    require(record.get("schema") == REJECTION_SCHEMA, "physical rejection schema mismatch")
+    require(
+        record.get("schema") == REJECTION_SCHEMA, "physical rejection schema mismatch"
+    )
     require(
         record.get("status") == "expected-reject"
         and record.get("row_id") == row["id"]
@@ -673,7 +680,10 @@ def validate_radio_campaign(root: Path) -> dict[str, Any]:
 
 
 def validate_gate(campaign_roots: list[Path]) -> dict[str, Any]:
-    require(len(campaign_roots) == 2, "final physical qualification requires two radio campaigns")
+    require(
+        len(campaign_roots) == 2,
+        "final physical qualification requires two radio campaigns",
+    )
     reports = [validate_radio_campaign(root) for root in campaign_roots]
     by_radio = {report["radio_unit"]: report for report in reports}
     require(
@@ -683,7 +693,9 @@ def validate_gate(campaign_roots: list[Path]) -> dict[str, Any]:
     shas = {report["target_source_sha"] for report in reports}
     require(len(shas) == 1, "final physical campaigns must use the same target SHA")
     rows = [row for report in reports for row in report["rows"]]
-    require(len(rows) == 12, "final physical qualification requires twelve supported rows")
+    require(
+        len(rows) == 12, "final physical qualification requires twelve supported rows"
+    )
     require(
         len({row["row_id"] for row in rows}) == 12,
         "final physical qualification contains duplicate supported rows",

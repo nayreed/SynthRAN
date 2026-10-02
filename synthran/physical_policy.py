@@ -353,7 +353,6 @@ def discover_resources(
     }
 
 
-
 def r2lab_identity(record: dict[str, Any]) -> dict[str, Any]:
     """Return the immutable provider lease identity used for drift detection."""
     lease = record.get("provider_lease")
@@ -373,9 +372,7 @@ def _r2lab_window(
     current = now or dt.datetime.now().astimezone()
     if current.tzinfo is None:
         raise ValueError("R2Lab coverage clock must be timezone-aware")
-    start = current.replace(
-        minute=(current.minute // 10) * 10, second=0, microsecond=0
-    )
+    start = current.replace(minute=(current.minute // 10) * 10, second=0, microsecond=0)
     end = current + dt.timedelta(minutes=minutes)
     return (
         start.strftime("%Y-%m-%dT%H:%M"),
@@ -448,13 +445,17 @@ def check_r2lab_coverage(
     try:
         record = json.loads(output.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        raise ValueError("R2Lab preflight did not retain readable lease evidence") from error
+        raise ValueError(
+            "R2Lab preflight did not retain readable lease evidence"
+        ) from error
     if (
         not isinstance(record, dict)
         or record.get("policy_mode") != "require-existing"
         or record.get("status") != "reused"
     ):
-        raise ValueError("R2Lab preflight did not prove reused require-existing authority")
+        raise ValueError(
+            "R2Lab preflight did not prove reused require-existing authority"
+        )
     identity = r2lab_identity(record)
     if previous is not None and identity != previous:
         raise ValueError("R2Lab lease identity changed during physical qualification")
@@ -508,9 +509,7 @@ def authority_snapshot(
     if current.tzinfo is None:
         raise ValueError("coverage clock must be timezone-aware")
     current = current.astimezone(dt.timezone.utc)
-    pos_remaining = int(
-        (_parse_timestamp(pos["end"]) - current).total_seconds() // 60
-    )
+    pos_remaining = int((_parse_timestamp(pos["end"]) - current).total_seconds() // 60)
     overlap = min(pos_remaining, int(r2["remaining_minutes"]))
     if overlap < minutes:
         raise ValueError(

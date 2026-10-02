@@ -130,11 +130,8 @@ def test_policy_cannot_duplicate_matrix_dimensions(tmp_path):
         physical_policy.load_policy(path)
 
 
-
 def _physical_document():
-    row = physical_policy.physical_rows(
-        "n300", "debug", "oai-oai-r2lab-n300"
-    )[0]
+    row = physical_policy.physical_rows("n300", "debug", "oai-oai-r2lab-n300")[0]
     document = physical_policy.physical_scenario(row, 30)
     document["deployment"]["r2lab_ssh"].update(
         {"username": "slice-ci", "identity_file": "/tmp/id-ci"}
@@ -261,9 +258,7 @@ def test_dual_authority_overlap_and_drift_are_fail_closed(tmp_path, monkeypatch)
             "remaining_minutes": 120,
         },
     )
-    snapshot = physical_policy.authority_snapshot(
-        document, 30, tmp_path, now=now
-    )
+    snapshot = physical_policy.authority_snapshot(document, 30, tmp_path, now=now)
     assert snapshot["status"] == "ready"
     assert snapshot["remaining_minutes"]["overlap"] == 60
     assert snapshot["remote_mutation_performed"] is False
