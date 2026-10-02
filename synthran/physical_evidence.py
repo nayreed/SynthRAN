@@ -684,6 +684,34 @@ def validate_gate(campaign_roots: list[Path]) -> dict[str, Any]:
         len(campaign_roots) == 2,
         "final physical qualification requires two radio campaigns",
     )
+
+    # Check the cross-campaign promotion invariants from the immutable campaign
+    # headers before validating any radio-specific child artifact. This makes a
+    # mixed-source final promotion fail for the fundamental same-SHA violation,
+    # rather than for a downstream row/rejection identity mismatch caused by
+    # comparing one campaign's children against the other source authority.
+    headers = [read_record(root / "campaign.json") for root in campaign_roots]
+    for campaign in headers:
+        require(
+            campaign.get("schema") == CAMPAIGN_SCHEMA
+            and campaign.get("status") == "completed"
+            and campaign.get("mode") == "qualification",
+            "final physical qualification requires completed qualification campaigns",
+        )
+    header_radios = [campaign.get("radio_unit") for campaign in headers]
+    require(
+        set(header_radios) == {"n300", "n320"} and len(set(header_radios)) == 2,
+        "final physical qualification requires one N300 and one N320 campaign",
+    )
+    header_shas = {
+        validate_target_sha(campaign.get("target_source_sha", ""))
+        for campaign in headers
+    }
+    require(
+        len(header_shas) == 1,
+        "final physical campaigns must use the same target SHA",
+    )
+
     reports = [validate_radio_campaign(root) for root in campaign_roots]
     by_radio = {report["radio_unit"]: report for report in reports}
     require(
@@ -691,7 +719,10 @@ def validate_gate(campaign_roots: list[Path]) -> dict[str, Any]:
         "final physical qualification requires one N300 and one N320 campaign",
     )
     shas = {report["target_source_sha"] for report in reports}
-    require(len(shas) == 1, "final physical campaigns must use the same target SHA")
+    require(
+        shas == header_shas,
+        "validated physical campaign source differs from its promotion header",
+    )
     rows = [row for report in reports for row in report["rows"]]
     require(
         len(rows) == 12, "final physical qualification requires twelve supported rows"
