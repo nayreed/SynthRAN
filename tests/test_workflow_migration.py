@@ -80,6 +80,7 @@ class WorkflowMigrationTests(unittest.TestCase):
             "_contracts.yml",
             "_deployment.yml",
             "_package.yml",
+            "controller-qualification.yml",
         }
         workflows = ROOT / ".github/workflows"
         if all(row["retired"] for row in migration["workflows"]):
@@ -88,10 +89,18 @@ class WorkflowMigrationTests(unittest.TestCase):
         for name in expected:
             workflow = yaml.safe_load((workflows / name).read_text())
             self.assertNotIn("ubuntu-latest", (workflows / name).read_text())
-            for job in workflow["jobs"].values():
+            for job_name, job in workflow["jobs"].items():
                 if "runs-on" in job:
+                    expected_runner = "ubuntu-24.04"
+                    if name == "controller-qualification.yml" and job_name == "controller":
+                        expected_runner = [
+                            "self-hosted",
+                            "linux",
+                            "x64",
+                            "duckburg-controller",
+                        ]
                     self.assertEqual(
-                        job["runs-on"], "ubuntu-24.04", (name, job.get("name"))
+                        job["runs-on"], expected_runner, (name, job.get("name"))
                     )
                 for label in [
                     job.get("name", ""),
