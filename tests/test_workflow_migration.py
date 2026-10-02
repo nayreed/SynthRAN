@@ -112,7 +112,7 @@ class WorkflowMigrationTests(unittest.TestCase):
             ("hosted_bootstrap", "hosted_bootstrap"),
         ):
             definition = workflow["jobs"][job]
-            self.assertEqual(definition["runs-on"], "ubuntu-latest")
+            self.assertEqual(definition["runs-on"], "ubuntu-24.04")
             self.assertTrue(
                 any(
                     step.get("run") == f"python -m nox -s {session}"
