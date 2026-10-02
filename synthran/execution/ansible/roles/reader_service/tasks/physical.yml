@@ -10,26 +10,26 @@
     dest: "{{ item.destination }}"
     mode: preserve
   loop:
-    - {source: "{{ run_dir }}/runtime/", destination: "{{ reader_directory }}/source/"}
-    - {source: "{{ run_dir }}/model/events.jsonl", destination: "{{ reader_directory }}/events.jsonl"}
+    - {source: "{{ run_dir }}/runtime/", destination: "{{ reader_service_directory }}/source/"}
+    - {source: "{{ run_dir }}/model/events.jsonl", destination: "{{ reader_service_directory }}/events.jsonl"}
 
 - name: Create an operation-owned Python environment
   ansible.builtin.command:
-    argv: [python3, -m, venv, "{{ reader_directory }}/venv"]
+    argv: [python3, -m, venv, "{{ reader_service_directory }}/venv"]
 
 - name: Install exact MQTT dependency
   ansible.builtin.command:
-    argv: ["{{ reader_directory }}/venv/bin/pip", install, --disable-pip-version-check, --no-input, 'paho-mqtt==2.1.0']
+    argv: ["{{ reader_service_directory }}/venv/bin/pip", install, --disable-pip-version-check, --no-input, 'paho-mqtt==2.1.0']
 
 - name: Stage private MQTT credential
   ansible.builtin.copy:
     content: "{{ mqtt_publisher_password }}\n"
-    dest: "{{ reader_directory }}/password"
+    dest: "{{ reader_service_directory }}/password"
     mode: '0600'
   no_log: true
 
 - name: Bind physical publisher execution
   ansible.builtin.set_fact:
-    reader_runtime_directory: "{{ reader_directory }}"
-    reader_exec_prefix: []
-    reader_python: "{{ reader_directory }}/venv/bin/python"
+    reader_service_runtime_directory: "{{ reader_service_directory }}"
+    reader_service_exec_prefix: []
+    reader_service_python: "{{ reader_service_directory }}/venv/bin/python"
