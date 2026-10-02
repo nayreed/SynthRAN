@@ -542,3 +542,32 @@ def test_final_gate_requires_same_sha_two_radios_and_mbim_qmi(tmp_path):
     )
     with pytest.raises(ValueError, match="same target SHA"):
         physical_evidence.validate_gate([n300, n320])
+
+
+
+def test_radio_campaign_rejects_partial_and_out_of_order_rows(tmp_path):
+    partial = tmp_path / "partial"
+    radio_campaign(partial, "n300")
+    campaign = read_record(partial / "campaign.json")
+    campaign["rows"] = campaign["rows"][:-1]
+    write_record(partial / "campaign.json", campaign)
+    with pytest.raises(ValueError, match="six supported rows in canonical order"):
+        physical_evidence.validate_radio_campaign(partial)
+
+    out_of_order = tmp_path / "out-of-order"
+    radio_campaign(out_of_order, "n320")
+    campaign = read_record(out_of_order / "campaign.json")
+    campaign["rows"][0], campaign["rows"][1] = (
+        campaign["rows"][1],
+        campaign["rows"][0],
+    )
+    write_record(out_of_order / "campaign.json", campaign)
+    with pytest.raises(ValueError, match="six supported rows in canonical order"):
+        physical_evidence.validate_radio_campaign(out_of_order)
+
+
+def test_final_gate_rejects_duplicate_radio_campaigns(tmp_path):
+    n300 = tmp_path / "n300"
+    radio_campaign(n300, "n300")
+    with pytest.raises(ValueError, match="one N300 and one N320"):
+        physical_evidence.validate_gate([n300, n300])
