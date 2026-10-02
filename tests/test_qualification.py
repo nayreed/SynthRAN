@@ -122,7 +122,9 @@ class QualificationMatrixTests(unittest.TestCase):
     def test_valid_candidates_record_gate12_controller_evidence(self):
         source_sha = "708b6a5c24ea40d5106ae1564910b4f66bbaa5f3"
         hosted_run_url = "https://github.com/nayreed/SynthRAN/actions/runs/37002628867"
-        controller_run_url = "https://github.com/nayreed/SynthRAN/actions/runs/37003093094"
+        controller_run_url = (
+            "https://github.com/nayreed/SynthRAN/actions/runs/37003093094"
+        )
         valid = [row for row in self.matrix["rows"] if row["state"] != "unsupported"]
         self.assertEqual(len(valid), 21)
         for row in valid:
