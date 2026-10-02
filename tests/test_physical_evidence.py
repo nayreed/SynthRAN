@@ -1,5 +1,6 @@
 """Physical qualification evidence must be offline, row-bound and cleanup-complete."""
 
+import copy
 import datetime as dt
 import ipaddress
 from pathlib import Path
@@ -570,3 +571,28 @@ def test_final_gate_rejects_duplicate_radio_campaigns(tmp_path):
     radio_campaign(n300, "n300")
     with pytest.raises(ValueError, match="one N300 and one N320"):
         physical_evidence.validate_gate([n300, n300])
+
+
+
+def test_final_gate_rejects_duplicate_transport_witnesses(tmp_path, monkeypatch):
+    n300 = tmp_path / "n300"
+    n320 = tmp_path / "n320"
+    radio_campaign(n300, "n300")
+    radio_campaign(n320, "n320", offset=500)
+
+    reports = {
+        "n300": physical_evidence.validate_radio_campaign(n300),
+        "n320": physical_evidence.validate_radio_campaign(n320),
+    }
+    reports["n300"] = copy.deepcopy(reports["n300"])
+    reports["n300"]["transport_coverage"].append(
+        copy.deepcopy(reports["n300"]["transport_coverage"][0])
+    )
+
+    monkeypatch.setattr(
+        physical_evidence,
+        "validate_radio_campaign",
+        lambda root: reports[root.name],
+    )
+    with pytest.raises(ValueError, match="duplicate witnesses"):
+        physical_evidence.validate_gate([n300, n320])
