@@ -50,9 +50,7 @@ def _result_directories(source: Path) -> set[str]:
     if not root.exists():
         return set()
     return {
-        path.name
-        for path in root.iterdir()
-        if path.is_dir() and not path.is_symlink()
+        path.name for path in root.iterdir() if path.is_dir() and not path.is_symlink()
     }
 
 
@@ -117,9 +115,7 @@ def _require_previous_torn_down(source: Path) -> None:
         )
 
 
-def _write_scenario(
-    source: Path, row: dict[str, Any], minimum_minutes: int
-) -> Path:
+def _write_scenario(source: Path, row: dict[str, Any], minimum_minutes: int) -> Path:
     path = source / ".synthran/qualification/scenarios" / f"{row['id']}.yml"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
@@ -265,9 +261,7 @@ def run_campaign(
         or live_root in source.parents
         or source in live_root.parents
     ):
-        raise SoftwareCampaignError(
-            "live workspace and source checkout cannot overlap"
-        )
+        raise SoftwareCampaignError("live workspace and source checkout cannot overlap")
     assert_source(source, target_sha)
 
     with campaign_lock(live_root):
@@ -317,9 +311,7 @@ def run_campaign(
                         "operator reservation identity changed during the campaign"
                     )
                 previous_reservation = reservation
-                scenario = _write_scenario(
-                    campaign_source, row, minimum_minutes
-                )
+                scenario = _write_scenario(campaign_source, row, minimum_minutes)
                 write_record(
                     live_root / "active.json",
                     _active_record(campaign, current_row),
@@ -338,11 +330,7 @@ def run_campaign(
                     reservation=reservation,
                     started_at=started_at,
                     deploy_completed_at=deploy_completed_at,
-                    status=(
-                        "accepted-testbed"
-                        if deploy_rc == 0
-                        else "deployment-failed"
-                    ),
+                    status=("accepted-testbed" if deploy_rc == 0 else "deployment-failed"),
                 )
                 write_record(run / "qualification-row.json", record)
                 if deploy_rc != 0:
@@ -367,25 +355,19 @@ def run_campaign(
                 phase = "teardown"
                 teardown_rc = _invoke_teardown(campaign_source)
                 record["teardown_completed_at"] = _now()
-                record["status"] = (
-                    "torn-down" if teardown_rc == 0 else "cleanup-failed"
-                )
+                record["status"] = "torn-down" if teardown_rc == 0 else "cleanup-failed"
                 write_record(run / "qualification-row.json", record)
                 if teardown_rc != 0:
                     raise SoftwareCampaignError(
-                        "selected production teardown failed "
-                        f"with status {teardown_rc}"
+                        f"selected production teardown failed with status {teardown_rc}"
                     )
                 if accepted_error is not None:
                     raise SoftwareCampaignError(
-                        "accepted-testbed evidence validation failed: "
-                        f"{accepted_error}"
+                        f"accepted-testbed evidence validation failed: {accepted_error}"
                     )
 
                 phase = "torn-down-evidence"
-                validate_row(
-                    run, current_row, target_sha, require_teardown=True
-                )
+                validate_row(run, current_row, target_sha, require_teardown=True)
                 retained = _copy_row_evidence(run, campaign_dir)
                 validate_row(
                     retained,
@@ -414,11 +396,7 @@ def run_campaign(
             if mode == "qualification":
                 validation = validate_campaign(campaign_dir)
             else:
-                retained = (
-                    campaign_dir
-                    / "rows"
-                    / campaign["rows"][0]["run_id"]
-                )
+                retained = campaign_dir / "rows" / campaign["rows"][0]["run_id"]
                 validation = {
                     "schema": DEBUG_VALIDATION_SCHEMA,
                     "status": "debug-validated",
@@ -430,9 +408,7 @@ def run_campaign(
                         require_teardown=True,
                     ),
                 }
-            write_record(
-                campaign_dir / "software-validation.json", validation
-            )
+            write_record(campaign_dir / "software-validation.json", validation)
             _export_campaign(campaign_dir, export_dir)
             (live_root / "active.json").unlink()
             return validation
@@ -470,9 +446,7 @@ def _parser() -> argparse.ArgumentParser:
         required=True,
     )
     parser.add_argument("--row-id", default="")
-    parser.add_argument(
-        "--minimum-remaining-minutes", type=int, required=True
-    )
+    parser.add_argument("--minimum-remaining-minutes", type=int, required=True)
     parser.add_argument("--export-dir", type=Path)
     return parser
 
