@@ -6,8 +6,6 @@ import subprocess
 import sys
 import re
 
-import yaml
-
 import pytest
 
 
@@ -79,6 +77,8 @@ def oai_chart_root(request):
 def ue_image(request):
     if not request.config.getoption("resolve_chart_images"):
         return input_value(request, "ue_image")
+    import yaml
+
     chart = input_path(request, "chart_root")
     resolved = []
     for relative in (
