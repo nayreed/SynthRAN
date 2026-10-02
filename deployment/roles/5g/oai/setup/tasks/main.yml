@@ -104,6 +104,16 @@
   register: oai_radio_env_patch
   changed_when: "'changed' in oai_radio_env_patch.stdout"
 
+- name: Add explicit OVS rendering to the pinned OAI core NAD templates
+  ansible.builtin.script:
+    cmd: >-
+      patch_oai_core_ovs_nad.py
+      {{ dir_oai }}/charts/oai-5g-core/oai-amf/templates/nad.yaml
+      {{ dir_oai }}/charts/oai-5g-core/oai-upf/templates/nad.yaml
+    executable: python3
+  register: oai_core_ovs_nad_patch
+  changed_when: "'changed' in oai_core_ovs_nad_patch.stdout"
+
 - name: Report the immutable OAI source revisions used by this run
   ansible.builtin.debug:
     msg: >-
