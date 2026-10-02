@@ -224,6 +224,8 @@ Those remain runtime evidence.
 
 SynthRAN is pre-1.0 research software under active development. The package is currently versioned as `0.1.0`.
 
+Forward architecture belongs to [#111](https://github.com/nayreed/SynthRAN/issues/111), [#112](https://github.com/nayreed/SynthRAN/issues/112), [#113](https://github.com/nayreed/SynthRAN/issues/113), and [#123](https://github.com/nayreed/SynthRAN/issues/123).
+
 <div align="center">
 <table>
   <thead>
