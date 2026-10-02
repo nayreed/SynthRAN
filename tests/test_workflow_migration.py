@@ -94,9 +94,9 @@ class WorkflowMigrationTests(unittest.TestCase):
                 if "runs-on" in job:
                     expected_runner = "ubuntu-24.04"
                     if (
-                        (name == "controller-qualification.yml" and job_name == "controller")
-                        or (name == "integration-rfsim.yml" and job_name == "live")
-                    ):
+                        name == "controller-qualification.yml"
+                        and job_name == "controller"
+                    ) or (name == "integration-rfsim.yml" and job_name == "live"):
                         expected_runner = [
                             "self-hosted",
                             "linux",
