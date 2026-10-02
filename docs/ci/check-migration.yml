@@ -11,13 +11,13 @@ category_counts:
   deployment-source-render-contract: 20
   external-reference-contract: 8
   retained-live-artifact-validator: 1
-  controller-only-preflight: 0
+  controller-only-preflight: 2
   sop-integration: 0
   r2lab-hil: 0
   duplicate-obsolete: 0
   security: 1
 absent_layers:
-  controller-only-preflight: No controller qualification workflow yet; gate 12.
+  controller-only-preflight: false
   sop-integration: No protected exact-SHA SOP workflow yet; gate 13.
   r2lab-hil: No protected exact-SHA HIL workflow yet; gate 14. Artifact validators and local physical-UE
     fixtures do not count.
@@ -664,6 +664,13 @@ entries:
   destination: .github/workflows/ci.yml
   disposition: retain
   execution_layer: github-hosted
+- path: .github/workflows/controller-qualification.yml
+  category: controller-only-preflight
+  purpose: Manual exact-SHA Duckburg controller qualification with a non-mutating remote boundary.
+  owner: github-actions
+  destination: .github/workflows/controller-qualification.yml
+  disposition: retain
+  execution_layer: duckburg-controller
 - path: .github/workflows/codeql.yml
   category: security
   purpose: CodeQL
@@ -824,6 +831,13 @@ entries:
   purpose: Canonical matrix schema, qualification and UE/backend semantics
   owner: tests
   destination: tests/test_qualification.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_controller_qualification.py
+  category: controller-only-preflight
+  purpose: Permanent Gate-12 fixture, mutation-boundary, and manual-workflow contracts.
+  owner: tests
+  destination: tests/test_controller_qualification.py
   disposition: retain
   execution_layer: local-and-github-hosted
 - path: tests/test_ci_inventory.py
