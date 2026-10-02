@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
+from unittest.mock import patch
 
 from synthran.inventory import render_inventory
 from synthran.r2lab import ssh_options
@@ -12,17 +14,8 @@ from synthran.r2lab import ssh_options
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def require(condition: bool, message: str) -> None:
-    if not condition:
-        raise SystemExit(f"r2lab-handoff-contract: {message}")
-
-
-def test_r2lab_handoff_contract() -> None:
-    controller_known_hosts = Path("/tmp/synthran-controller-known-hosts")
-    faraday_known_hosts = Path("/tmp/synthran-faraday-known-hosts")
-    identity = "/tmp/r2lab-identity"
-
-    deployment = {
+def _handoff_deployment(identity: str = "/tmp/r2lab-identity") -> dict:
+    return {
         "platform": "r2lab",
         "nodes": {
             "core": "sopnode-f2",
@@ -39,10 +32,27 @@ def test_r2lab_handoff_contract() -> None:
             "identity_file": identity,
         },
     }
-    ue_map = [
+
+
+def _handoff_ues() -> list[dict]:
+    return [
         {"device": "qhat01", "tunnel": {"mode": "mbim"}},
         {"device": "qhat03", "tunnel": {"mode": "mbim"}},
     ]
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise SystemExit(f"r2lab-handoff-contract: {message}")
+
+
+def test_r2lab_handoff_contract() -> None:
+    controller_known_hosts = Path("/tmp/synthran-controller-known-hosts")
+    faraday_known_hosts = Path("/tmp/synthran-faraday-known-hosts")
+    identity = "/tmp/r2lab-identity"
+
+    deployment = _handoff_deployment(identity)
+    ue_map = _handoff_ues()
 
     options = ssh_options("faraday.inria.fr", faraday_known_hosts, identity)
     option_text = " ".join(options)
@@ -57,12 +67,20 @@ def test_r2lab_handoff_contract() -> None:
     ):
         require(token in option_text, f"canonical Faraday SSH options lost {token!r}")
 
-    inventory = render_inventory(
-        deployment,
-        ue_map,
-        controller_known_hosts,
-        faraday_known_hosts,
-    )
+    # This is a deterministic synthetic handoff fixture. Explicit controller
+    # credentials intentionally override scenario-local R2Lab settings in
+    # production, so isolate the fixture from any ambient self-hosted-runner
+    # R2LAB_* environment before asserting its synthetic identity.
+    with patch.dict(
+        os.environ,
+        {"R2LAB_USERNAME": "", "R2LAB_IDENTITY_FILE": ""},
+    ):
+        inventory = render_inventory(
+            deployment,
+            ue_map,
+            controller_known_hosts,
+            faraday_known_hosts,
+        )
     children = inventory["all"]["children"]
     faraday = children["faraday"]["hosts"]["faraday.inria.fr"]
     direct = faraday["ansible_ssh_common_args"]
@@ -295,3 +313,58 @@ def test_r2lab_handoff_contract() -> None:
     )
 
     print("R2Lab Ansible handoff contract checks passed")
+
+
+
+def test_r2lab_handoff_explicit_controller_environment_overrides_fixture() -> None:
+    controller_known_hosts = Path("/tmp/synthran-controller-known-hosts")
+    faraday_known_hosts = Path("/tmp/synthran-faraday-known-hosts")
+    fixture_identity = "/tmp/r2lab-fixture-identity"
+    controller_identity = "/tmp/r2lab-controller-identity"
+    deployment = _handoff_deployment(fixture_identity)
+
+    with patch.dict(
+        os.environ,
+        {
+            "R2LAB_USERNAME": "controller-slice",
+            "R2LAB_IDENTITY_FILE": controller_identity,
+        },
+    ):
+        inventory = render_inventory(
+            deployment,
+            _handoff_ues(),
+            controller_known_hosts,
+            faraday_known_hosts,
+        )
+
+    children = inventory["all"]["children"]
+    faraday = children["faraday"]["hosts"]["faraday.inria.fr"]
+    require(
+        faraday.get("ansible_user") == "controller-slice",
+        "explicit controller R2Lab username no longer overrides scenario fixture",
+    )
+    require(
+        faraday.get("ansible_ssh_private_key_file") == controller_identity,
+        "explicit controller R2Lab identity no longer overrides scenario fixture",
+    )
+    direct = faraday["ansible_ssh_common_args"]
+    require(
+        f"-i {controller_identity}" in direct and "IdentitiesOnly=yes" in direct,
+        "explicit controller R2Lab identity is not pinned in the Faraday connection",
+    )
+
+    for ue in ("qhat01", "qhat03"):
+        host = children["qhats"]["hosts"][ue]
+        proxy = host["ansible_ssh_common_args"]
+        require(
+            "controller-slice@faraday.inria.fr" in proxy,
+            f"{ue} ProxyCommand ignored the explicit controller R2Lab username",
+        )
+        require(
+            f"-i {controller_identity}" in proxy,
+            f"{ue} ProxyCommand ignored the explicit controller R2Lab identity",
+        )
+        require(
+            host.get("ansible_ssh_private_key_file") == controller_identity,
+            f"{ue} inventory ignored the explicit controller R2Lab identity",
+        )
