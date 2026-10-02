@@ -124,6 +124,21 @@ class WorkflowMigrationTests(unittest.TestCase):
                         False,
                         (job_name, step.get("name")),
                     )
+        oai_fetch_steps = [
+            step
+            for job_name in ("source_row", "sources")
+            for step in workflow["jobs"][job_name]["steps"]
+            if step.get("name") == "Fetch pinned OAI helper"
+        ]
+        self.assertEqual(len(oai_fetch_steps), 2)
+        for step in oai_fetch_steps:
+            command = step.get("run", "")
+            self.assertIn("fetch_pinned_public_source.sh", command)
+            self.assertIn("sopnode/oai5g-rru.git", command)
+            self.assertIn(
+                "9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19",
+                command,
+            )
         caller = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
         self.assertIn("deployment", caller["jobs"]["required"]["needs"])
         nox = (ROOT / "noxfile.py").read_text()
