@@ -513,9 +513,11 @@ def _render_supported_row(
     fingerprint = json.loads(
         (row_dir / "deployment-fingerprint.json").read_text(encoding="utf-8")
     )
-    deployment = fingerprint["deployment"]
     _write_json(row_dir / "resolved-deployment.json", fingerprint)
-    _write_json(\n        row_dir / "execution-plan.json",\n        _execution_plan(resolved["deployment"], row),\n    )
+    _write_json(
+        row_dir / "execution-plan.json",
+        _execution_plan(resolved["deployment"], row),
+    )
 
     result = {
         "schema": "synthran/controller-row-result/v1",
