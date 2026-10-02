@@ -98,7 +98,7 @@ elif sys.argv[1] != 'exec':
         kubectl.chmod(0o700)
         variables = {
             "reader_path": path,
-            "reader_directory": str(staging),
+            "reader_service_directory": str(staging),
             "synthran_operation_id": "test",
             "run_dir": str(root),
             "kubectl_bin": str(kubectl),
