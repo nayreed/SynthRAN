@@ -1,0 +1,41 @@
+# Physical qualification policy; deployment compatibility remains in deployment-matrix.yml.
+# Current live placement is versioned here and must be proven by read-only POS discovery
+# before any Gate-14 campaign is allowed to mutate infrastructure.
+schema_version: 1
+
+network_profile: default
+
+placement:
+  core: sopnode-f2
+  ran: sopnode-f3
+  broker: sopnode-f2
+
+resource_discovery:
+  command: ["pos", "nodes", "list"]
+
+ue_selection:
+  default:
+    - qhat01
+  row_overrides:
+    # Preserve the historical two-MBIM OAI/N320 shape when this row is exercised.
+    oai-oai-r2lab-n320:
+      - qhat01
+      - qhat03
+    # Deliberately reserve one canonical row as the final QMI transport witness.
+    open5gs-srsran-r2lab-n300:
+      - qhat20
+  slice_cycle:
+    - slice1
+    - slice2
+
+authority:
+  provider:
+    mode: disabled
+  sop:
+    mode: require-existing
+    host_preparation: bootstrap
+  r2lab:
+    mode: require-existing
+
+r2lab:
+  gateway: faraday.inria.fr
