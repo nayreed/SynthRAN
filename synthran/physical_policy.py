@@ -45,9 +45,7 @@ def _catalog() -> dict[str, dict[str, Any]]:
     return {str(name): dict(settings) for name, settings in ues.items()}
 
 
-def physical_rows(
-    radio_unit: str, mode: str, row_id: str = ""
-) -> list[dict[str, Any]]:
+def physical_rows(radio_unit: str, mode: str, row_id: str = "") -> list[dict[str, Any]]:
     """Select only canonical supported physical rows for one radio campaign."""
     radio = str(radio_unit).lower()
     if radio not in RADIO_UNITS:
@@ -119,7 +117,9 @@ def load_policy(path: str | Path = POLICY_PATH) -> dict[str, Any]:
     )
 
     placement = policy.get("placement")
-    _require(isinstance(placement, dict), "physical qualification placement is required")
+    _require(
+        isinstance(placement, dict), "physical qualification placement is required"
+    )
     for role in ("core", "ran", "broker"):
         _require(
             isinstance(placement.get(role), str) and bool(placement[role].strip()),
@@ -137,13 +137,14 @@ def load_policy(path: str | Path = POLICY_PATH) -> dict[str, Any]:
     )
     command = discovery.get("command")
     _require(
-        isinstance(command, list)
-        and tuple(command) == READ_ONLY_DISCOVERY_COMMAND,
+        isinstance(command, list) and tuple(command) == READ_ONLY_DISCOVERY_COMMAND,
         "physical resource discovery command must be exactly 'pos nodes list'",
     )
 
     authority = policy.get("authority")
-    _require(isinstance(authority, dict), "physical qualification authority is required")
+    _require(
+        isinstance(authority, dict), "physical qualification authority is required"
+    )
     _require(
         authority.get("provider") == {"mode": "disabled"},
         "physical qualification provider acquisition must be disabled",
@@ -166,7 +167,9 @@ def load_policy(path: str | Path = POLICY_PATH) -> dict[str, Any]:
     )
 
     selection = policy.get("ue_selection")
-    _require(isinstance(selection, dict), "physical qualification ue_selection is required")
+    _require(
+        isinstance(selection, dict), "physical qualification ue_selection is required"
+    )
     default = selection.get("default")
     overrides = selection.get("row_overrides", {})
     cycle = selection.get("slice_cycle")
@@ -215,7 +218,9 @@ def load_policy(path: str | Path = POLICY_PATH) -> dict[str, Any]:
         contract = contracts[row["ue_contract"]]
         eligible = set(contract["catalog_profiles"])
         for name in names:
-            _require(name in eligible, f"{name} is outside the UE contract for {row_id}")
+            _require(
+                name in eligible, f"{name} is outside the UE contract for {row_id}"
+            )
             settings = catalog.get(name)
             _require(settings is not None, f"{name} is absent from the UE catalog")
             _require(
@@ -241,7 +246,9 @@ def load_policy(path: str | Path = POLICY_PATH) -> dict[str, Any]:
     return policy
 
 
-def selected_ues(row: dict[str, Any], policy: dict[str, Any] | None = None) -> list[str]:
+def selected_ues(
+    row: dict[str, Any], policy: dict[str, Any] | None = None
+) -> list[str]:
     policy = policy or load_policy()
     selection = policy["ue_selection"]
     return list(selection.get("row_overrides", {}).get(row["id"], selection["default"]))
@@ -293,7 +300,9 @@ def physical_scenario(
 def required_resources(policy: dict[str, Any] | None = None) -> list[str]:
     policy = policy or load_policy()
     placement = policy["placement"]
-    return list(dict.fromkeys(str(placement[role]) for role in ("core", "ran", "broker")))
+    return list(
+        dict.fromkeys(str(placement[role]) for role in ("core", "ran", "broker"))
+    )
 
 
 def discover_resources(

@@ -45,7 +45,9 @@ def test_physical_scenarios_resolve_through_production_authority(tmp_path):
             document = physical_policy.physical_scenario(row, 41, policy)
             path = tmp_path / f"{row['id']}.yml"
             path.write_text(yaml.safe_dump(document))
-            deployment = scenario.load_scenario(path, deployment_only=True)["deployment"]
+            deployment = scenario.load_scenario(path, deployment_only=True)[
+                "deployment"
+            ]
             assert deployment["nodes"] == policy["placement"]
             assert deployment["provider"]["mode"] == "disabled"
             assert deployment["reservation"]["mode"] == "require-existing"
@@ -65,16 +67,12 @@ def test_physical_scenarios_resolve_through_production_authority(tmp_path):
 
 def test_policy_schedules_explicit_mbim_and_qmi_witnesses():
     policy = physical_policy.load_policy()
-    n320 = physical_policy.physical_rows(
-        "n320", "debug", "oai-oai-r2lab-n320"
-    )[0]
+    n320 = physical_policy.physical_rows("n320", "debug", "oai-oai-r2lab-n320")[0]
     assert physical_policy.selected_ues(n320, policy) == ["qhat01", "qhat03"]
     assert set(physical_policy.selected_transport_modes(n320, policy).values()) == {
         "mbim"
     }
-    qmi = physical_policy.physical_rows(
-        "n300", "debug", "open5gs-srsran-r2lab-n300"
-    )[0]
+    qmi = physical_policy.physical_rows("n300", "debug", "open5gs-srsran-r2lab-n300")[0]
     assert physical_policy.selected_ues(qmi, policy) == ["qhat20"]
     assert physical_policy.selected_transport_modes(qmi, policy) == {"qhat20": "qmi"}
 
