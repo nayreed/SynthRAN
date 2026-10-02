@@ -185,6 +185,13 @@ def validate_n300_local_contract(pin: str) -> None:
         "when: rru in ['n300', 'n320']",
         "OAI N3xx RF-device readiness gate",
     )
+    require(
+        ran,
+        "provenance/oai-n3xx-rf-health.json",
+        "OAI N3xx retained RF readiness evidence",
+    )
+    require(ran, "'rf_ready': true", "OAI N3xx retained RF readiness evidence")
+    require(ran, "'radio': rru", "OAI N3xx retained selected-radio identity")
 
 
 def validate_local_contract(pin: str) -> None:
