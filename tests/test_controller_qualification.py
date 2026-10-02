@@ -235,17 +235,30 @@ def test_controller_workflow_is_manual_private_gated_and_exact_sha_bound():
         assert forbidden not in workflow_text
 
 
-def test_no_automatic_workflow_can_target_duckburg():
+def test_no_other_workflow_or_job_can_target_a_self_hosted_runner():
     workflows = sorted((ROOT / ".github/workflows").glob("*.yml"))
-    users = [
-        path
-        for path in workflows
-        if "duckburg-controller" in path.read_text(encoding="utf-8")
-    ]
-    assert users == [WORKFLOW]
+    self_hosted_jobs = []
 
-    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
-    assert set(workflow["on"]) == {"workflow_dispatch"}
+    for path in workflows:
+        workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+        for job_name, job in workflow.get("jobs", {}).items():
+            runs_on = job.get("runs-on")
+            labels = [runs_on] if isinstance(runs_on, str) else list(runs_on or [])
+            if "self-hosted" in labels:
+                self_hosted_jobs.append((path, job_name, labels, workflow["on"]))
+
+    assert self_hosted_jobs == [
+        (
+            WORKFLOW,
+            "controller",
+            ["self-hosted", "linux", "x64", "duckburg-controller"],
+            {"workflow_dispatch": {"inputs": {"target_sha": {
+                "description": "Exact 40-character SynthRAN commit SHA to controller-qualify",
+                "required": True,
+                "type": "string",
+            }}}},
+        )
+    ]
 
 
 def test_controller_engine_routes_supported_rows_through_production_owners():
