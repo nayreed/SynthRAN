@@ -544,7 +544,6 @@ def test_final_gate_requires_same_sha_two_radios_and_mbim_qmi(tmp_path):
         physical_evidence.validate_gate([n300, n320])
 
 
-
 def test_radio_campaign_rejects_partial_and_out_of_order_rows(tmp_path):
     partial = tmp_path / "partial"
     radio_campaign(partial, "n300")
