@@ -200,7 +200,53 @@ jobs:
           path.write_text(json.dumps(authority, indent=2, sort_keys=True) + "\n")
           PY
 
+          live_root="${HOME}/.synthran/live-rfsim-qualification"
+          recovery_required=false
+          recovery_campaign_id=""
+          if [[ -f "${live_root}/active.json" ]]; then
+            recovery_campaign_id="$(jq -r '.campaign_id // empty' "${live_root}/active.json")"
+            active_status="$(jq -r '.status // empty' "${live_root}/active.json")"
+            failure_phase="$(jq -r '.failure.phase // empty' "${live_root}/active.json")"
+            campaign_file="${live_root}/campaigns/${recovery_campaign_id}/campaign.json"
+            campaign_source="${live_root}/campaigns/${recovery_campaign_id}/source"
+
+            [[ "${active_status}" == "failed" ]] || {
+              echo "Existing Gate-13 active state is not failed; refusing automatic recovery." >&2
+              exit 1
+            }
+            [[ "${failure_phase}" == "deployment" ]] || {
+              echo "Existing Gate-13 failure is not a pre-acceptance deployment failure; refusing automatic recovery." >&2
+              exit 1
+            }
+            [[ -n "${recovery_campaign_id}" && -f "${campaign_file}" ]] || {
+              echo "Existing Gate-13 failure journal is incomplete; refusing automatic recovery." >&2
+              exit 1
+            }
+            [[ "$(jq -r '.status // empty' "${campaign_file}")" == "failed" ]] || {
+              echo "Campaign journal is not terminally failed; refusing automatic recovery." >&2
+              exit 1
+            }
+            [[ "$(jq '.rows | length' "${campaign_file}")" -eq 0 ]] || {
+              echo "Automatic recovery currently supports only failures before the first completed row." >&2
+              exit 1
+            }
+            [[ ! -e "${campaign_source}/.synthran/active-deployment.json" ]] || {
+              echo "Accepted deployment authority exists in the failed campaign; normal teardown/recovery is required." >&2
+              exit 1
+            }
+            flock -n "${live_root}/campaign.lock" -c true || {
+              echo "Existing Gate-13 campaign workspace is still locked." >&2
+              exit 1
+            }
+
+            recovery_required=true
+            echo "A retained pre-acceptance Gate-13 deployment failure requires fresh SOP recovery before the new counted campaign."
+          fi
+
           baseline_healthy=true
+          if "${recovery_required}"; then
+            baseline_healthy=false
+          fi
           for node in sopnode-f2 sopnode-f3; do
             allocation="${evidence_root}/pre-${node}-allocation.json"
             allocation_error="${evidence_root}/pre-${node}-allocation.stderr"
@@ -272,6 +318,39 @@ jobs:
               jq --exit-status --arg owner "${USER}" --arg node "${node}"                 '.owner == $owner and (.nodes | index($node) != null)'                 "${allocation}" >/dev/null
               ssh                 -o BatchMode=yes                 -o ConnectTimeout=5                 -o StrictHostKeyChecking=accept-new                 "root@${node}"                 'set -eu; . /etc/os-release; test "${VERSION_CODENAME:-}" = jammy'
             done
+          fi
+
+          if "${recovery_required}"; then
+            stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+            archive_root="${HOME}/.synthran/recovered-live-rfsim"
+            archive="${archive_root}/${stamp}-${recovery_campaign_id}"
+            mkdir -p "${archive_root}"
+
+            jq -n               --arg campaign_id "${recovery_campaign_id}"               --arg target_sha "${TARGET_SHA}"               --arg workflow_control_sha "${WORKFLOW_CONTROL_SHA}"               --arg workflow_run "${GITHUB_RUN_ID}"               --arg recovered_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)"               '{
+                schema: "synthran/operator-recovery/v1",
+                status: "reconciled",
+                recovered_at: $recovered_at,
+                campaign_id: $campaign_id,
+                replacement_target_source_sha: $target_sha,
+                recovery_workflow_control_sha: $workflow_control_sha,
+                recovery_workflow_run: $workflow_run,
+                completed_rows: 0,
+                accepted_testbed_reached: false,
+                deployment_endpoint_published: false,
+                reconciliation: "fresh-pos-reimage-reset-after-pre-acceptance-failure",
+                remote_baseline: {
+                  sopnode_f2: "fresh-allocation-image-reset-ssh-ready",
+                  sopnode_f3: "fresh-allocation-image-reset-ssh-ready"
+                }
+              }' >"${live_root}/operator-recovery.json"
+
+            cp "${live_root}/operator-recovery.json" "${evidence_root}/reconciled-failed-campaign.json"
+            if [[ -d "${evidence_root}/fresh-recovery" ]]; then
+              cp -a "${evidence_root}/fresh-recovery" "${live_root}/fresh-baseline-recovery-evidence"
+            fi
+            mv "${live_root}" "${archive}"
+            printf '%s\n' "${archive}" >"${evidence_root}/recovered-campaign-archive.txt"
+            echo "Archived the reconciled failed Gate-13 journal at ${archive}"
           fi
 
           export SOFTWARE_BASELINE_STATUS="${baseline_status}"
