@@ -81,9 +81,10 @@ class MigrationInventoryTests(unittest.TestCase):
         self.assertEqual(set(actual) - set(self.inventory["category_counts"]), set())
         self.assertEqual(actual["controller-only-preflight"], 2)
         self.assertFalse(self.inventory["absent_layers"]["controller-only-preflight"])
-        for category in ("sop-integration", "r2lab-hil"):
-            self.assertEqual(actual[category], 0)
-            self.assertTrue(self.inventory["absent_layers"][category])
+        self.assertEqual(actual["sop-integration"], 1)
+        self.assertFalse(self.inventory["absent_layers"]["sop-integration"])
+        self.assertEqual(actual["r2lab-hil"], 0)
+        self.assertTrue(self.inventory["absent_layers"]["r2lab-hil"])
 
     def test_inactive_entries_are_auditable_history(self):
         for entry in self.entries:
