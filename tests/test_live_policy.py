@@ -173,7 +173,6 @@ def test_exact_source_rejects_wrong_sha_and_dirty_tree(tmp_path):
         live_policy.assert_source(tmp_path, sha)
 
 
-
 def _software_reservation():
     now = dt.datetime.now(dt.timezone.utc)
     return {
@@ -230,9 +229,7 @@ def _patch_software_campaign_runtime(monkeypatch, *, deploy_status=0):
             "target_source_sha": target_sha,
             "deployment_hash": "sha256:" + run.name,
             "status": (
-                "validated-and-torn-down"
-                if require_teardown
-                else "validated-accepted"
+                "validated-and-torn-down" if require_teardown else "validated-accepted"
             ),
         }
 
@@ -272,9 +269,7 @@ def test_software_campaign_runs_nine_rows_in_order_and_clears_active_marker(
         hosted_ci_run_url="https://github.com/nayreed/SynthRAN/actions/runs/1",
     )
 
-    expected = [
-        row["id"] for row in live_policy.software_rows("qualification")
-    ]
+    expected = [row["id"] for row in live_policy.software_rows("qualification")]
     assert result["status"] == "software-qualified"
     assert len(calls["deploy"]) == len(calls["teardown"]) == 9
     assert len(calls["coverage"]) == 10
