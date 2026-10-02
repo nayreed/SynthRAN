@@ -3,12 +3,13 @@
 import copy
 import datetime as dt
 import json
+import subprocess
 from unittest.mock import patch
 
 import pytest
 import yaml
 
-from synthran import live_policy, scenario
+from synthran import live_policy, scenario, software_campaign
 
 
 def test_all_live_fixtures_resolve_through_production(tmp_path):
@@ -170,3 +171,219 @@ def test_exact_source_rejects_wrong_sha_and_dirty_tree(tmp_path):
     (tmp_path / "untracked").touch()
     with pytest.raises(ValueError):
         live_policy.assert_source(tmp_path, sha)
+
+
+
+def _software_reservation():
+    now = dt.datetime.now(dt.timezone.utc)
+    return {
+        "status": "required-existing",
+        "id": "operator-owned",
+        "owner": "operator",
+        "nodes": ["sopnode-f2", "sopnode-f3"],
+        "start": (now - dt.timedelta(minutes=10)).isoformat(),
+        "end": (now + dt.timedelta(hours=8)).isoformat(),
+    }
+
+
+def _patch_software_campaign_runtime(monkeypatch, *, deploy_status=0):
+    calls = {"coverage": [], "deploy": [], "teardown": [], "validate": []}
+    reservation = _software_reservation()
+
+    monkeypatch.setattr(software_campaign, "assert_source", lambda *args: None)
+
+    def clone_source(_source, _target_sha, destination):
+        destination.mkdir(parents=True)
+
+    monkeypatch.setattr(software_campaign, "_clone_source", clone_source)
+
+    def check_coverage(document, previous=None):
+        calls["coverage"].append(previous)
+        return copy.deepcopy(reservation)
+
+    monkeypatch.setattr(software_campaign, "check_coverage", check_coverage)
+
+    def deploy(source, scenario_path):
+        index = len(calls["deploy"])
+        run = source / "results" / f"run-{index}"
+        run.mkdir(parents=True)
+        calls["deploy"].append((scenario_path, run))
+        return deploy_status if index == 0 else 0, run
+
+    monkeypatch.setattr(software_campaign, "_invoke_deploy", deploy)
+
+    def teardown(source):
+        calls["teardown"].append(source)
+        live_policy.write_record(
+            source / ".synthran/active-deployment.json",
+            {"status": "torn-down"},
+        )
+        return 0
+
+    monkeypatch.setattr(software_campaign, "_invoke_teardown", teardown)
+
+    def validate_row(run, row_id, target_sha, *, require_teardown=True):
+        calls["validate"].append((run.name, row_id, target_sha, require_teardown))
+        return {
+            "row_id": row_id,
+            "run_id": run.name,
+            "target_source_sha": target_sha,
+            "deployment_hash": "sha256:" + run.name,
+            "status": (
+                "validated-and-torn-down"
+                if require_teardown
+                else "validated-accepted"
+            ),
+        }
+
+    monkeypatch.setattr(software_campaign, "validate_row", validate_row)
+    monkeypatch.setattr(
+        software_campaign,
+        "validate_campaign",
+        lambda root: {
+            "schema": "synthran/software-validation/v1",
+            "target_source_sha": "a" * 40,
+            "status": "software-qualified",
+            "rows": [
+                {"row_id": row["id"]}
+                for row in live_policy.software_rows("qualification")
+            ],
+        },
+    )
+    return calls
+
+
+def test_software_campaign_runs_nine_rows_in_order_and_clears_active_marker(
+    tmp_path, monkeypatch
+):
+    source = tmp_path / "checkout"
+    source.mkdir()
+    live_root = tmp_path / "live"
+    calls = _patch_software_campaign_runtime(monkeypatch)
+
+    result = software_campaign.run_campaign(
+        source=source,
+        live_root=live_root,
+        target_sha="a" * 40,
+        mode="qualification",
+        row_id="",
+        minimum_remaining_minutes=30,
+        workflow_control_sha="b" * 40,
+        hosted_ci_run_url="https://github.com/nayreed/SynthRAN/actions/runs/1",
+    )
+
+    expected = [
+        row["id"] for row in live_policy.software_rows("qualification")
+    ]
+    assert result["status"] == "software-qualified"
+    assert len(calls["deploy"]) == len(calls["teardown"]) == 9
+    assert len(calls["coverage"]) == 10
+    assert calls["coverage"][0] is None
+    assert all(value is not None for value in calls["coverage"][1:])
+    assert not (live_root / "active.json").exists()
+
+    campaigns = list((live_root / "campaigns").iterdir())
+    assert len(campaigns) == 1
+    campaign = live_policy.read_record(campaigns[0] / "campaign.json")
+    assert campaign["status"] == "completed"
+    assert [row["row_id"] for row in campaign["rows"]] == expected
+    assert campaign["target_source_sha"] == "a" * 40
+
+
+def test_software_campaign_failure_stops_without_starting_another_row(
+    tmp_path, monkeypatch
+):
+    source = tmp_path / "checkout"
+    source.mkdir()
+    live_root = tmp_path / "live"
+    calls = _patch_software_campaign_runtime(monkeypatch, deploy_status=17)
+
+    with pytest.raises(
+        software_campaign.SoftwareCampaignError,
+        match="deployment failed with status 17",
+    ):
+        software_campaign.run_campaign(
+            source=source,
+            live_root=live_root,
+            target_sha="a" * 40,
+            mode="qualification",
+            row_id="",
+            minimum_remaining_minutes=30,
+            workflow_control_sha="b" * 40,
+            hosted_ci_run_url="https://github.com/nayreed/SynthRAN/actions/runs/1",
+        )
+
+    assert len(calls["deploy"]) == 1
+    assert calls["teardown"] == []
+    active = live_policy.read_record(live_root / "active.json")
+    assert active["status"] == "failed"
+    campaign_dir = next((live_root / "campaigns").iterdir())
+    campaign = live_policy.read_record(campaign_dir / "campaign.json")
+    assert campaign["status"] == "failed"
+    assert campaign["failure"]["phase"] == "deployment"
+
+
+def test_debug_software_campaign_cannot_emit_qualification_result(
+    tmp_path, monkeypatch
+):
+    source = tmp_path / "checkout"
+    source.mkdir()
+    calls = _patch_software_campaign_runtime(monkeypatch)
+    monkeypatch.setattr(
+        software_campaign,
+        "validate_campaign",
+        lambda _root: pytest.fail("debug run attempted qualification validation"),
+    )
+
+    row_id = "open5gs-srsran-rfsim"
+    result = software_campaign.run_campaign(
+        source=source,
+        live_root=tmp_path / "live",
+        target_sha="a" * 40,
+        mode="debug",
+        row_id=row_id,
+        minimum_remaining_minutes=15,
+        workflow_control_sha="b" * 40,
+        hosted_ci_run_url="https://github.com/nayreed/SynthRAN/actions/runs/1",
+    )
+
+    assert result["status"] == "debug-validated"
+    assert result["row"]["row_id"] == row_id
+    assert len(calls["deploy"]) == len(calls["teardown"]) == 1
+
+
+def test_software_campaign_invokes_only_production_deploy_and_selected_teardown(
+    tmp_path, monkeypatch
+):
+    source = tmp_path / "source"
+    source.mkdir()
+    scenario_path = source / "scenario.yml"
+    scenario_path.write_text("deployment: {}\n")
+    observed = []
+
+    def run(argv, **kwargs):
+        observed.append((argv, kwargs))
+        if argv[:2] == ["bash", "deploy.sh"]:
+            (source / "results" / "run-one").mkdir(parents=True)
+        return subprocess.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(software_campaign.subprocess, "run", run)
+    status, run_dir = software_campaign._invoke_deploy(source, scenario_path)
+    assert status == 0
+    assert run_dir == source / "results" / "run-one"
+    assert observed[0][0] == [
+        "bash",
+        "deploy.sh",
+        "--config",
+        str(scenario_path),
+        "--no-input",
+    ]
+    assert "--no-reservation" not in observed[0][0]
+
+    assert software_campaign._invoke_teardown(source) == 0
+    assert observed[1][0] == [
+        "bash",
+        "teardown.sh",
+        "--delete-namespace",
+        "--keep-reservations",
+    ]
