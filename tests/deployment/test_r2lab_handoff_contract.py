@@ -315,7 +315,6 @@ def test_r2lab_handoff_contract() -> None:
     print("R2Lab Ansible handoff contract checks passed")
 
 
-
 def test_r2lab_handoff_explicit_controller_environment_overrides_fixture() -> None:
     controller_known_hosts = Path("/tmp/synthran-controller-known-hosts")
     faraday_known_hosts = Path("/tmp/synthran-faraday-known-hosts")
