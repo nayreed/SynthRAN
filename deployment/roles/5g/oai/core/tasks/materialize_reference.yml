@@ -15,7 +15,7 @@
       - synthran_oai_core_reference.repository == 'https://github.com/sopnode/5g_ansible'
       - synthran_oai_core_reference.commit is match('^[0-9a-f]{40}$')
     fail_msg: >-
-      Sub 08 requires the reviewed original sopnode/5g_ansible execution
+      Core delegation requires the reviewed original sopnode/5g_ansible execution
       reference rather than an implicit, floating, or fork-owned lifecycle source.
 
 - name: Materialize the authoritative pinned execution reference
@@ -53,7 +53,7 @@
       - synthran_oai_core_reference_root | length > 0
       - (synthran_oai_core_reference_head.stdout | trim) == synthran_oai_core_reference.commit
     fail_msg: >-
-      The authoritative 5g-Ansible cache does not match the reviewed Sub 08
+      The authoritative 5g-Ansible cache does not match the reviewed core
       execution reference.
 
 - name: Resolve the reference-owned OAI core lifecycle task file
@@ -76,4 +76,4 @@
       - synthran_oai_core_reference_task.stat.isreg
     fail_msg: >-
       The pinned 5g-Ansible checkout does not contain the reviewed OAI core
-      lifecycle task file required by Sub 08.
+      lifecycle task file required for core deployment.

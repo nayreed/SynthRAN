@@ -62,7 +62,7 @@ def _verify(path: Path, commit: str) -> None:
 
 
 def ensure_execution_reference() -> Path:
-    """Return an exact, immutable checkout of the #51 execution reference."""
+    """Return an exact, immutable checkout of the reviewed execution reference."""
 
     repository, commit = _contract()
     target = CACHE_ROOT / commit

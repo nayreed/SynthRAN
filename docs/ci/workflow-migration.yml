@@ -1,6 +1,134 @@
 schema_version: 1
 baseline_sha: 3ff5492a4befa0c588f27feb2cbaf8085414df34
-equivalence: null
+equivalence:
+  source_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+  runs:
+  - name: 5g-Ansible reference contract
+    id: 36968025474
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025474
+    conclusion: success
+  - name: CI
+    id: 36968025745
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025745
+    conclusion: success
+  - name: CodeQL
+    id: 36968025567
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025567
+    conclusion: success
+  - name: Host bootstrap contract
+    id: 36968025547
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025547
+    conclusion: success
+  - name: Legacy source CI
+    id: 36968025490
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025490
+    conclusion: success
+  - name: OAI N320 contract
+    id: 36968025502
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025502
+    conclusion: success
+  - name: OAI RFSIM UE contract
+    id: 36968025510
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025510
+    conclusion: success
+  - name: R2Lab UE lifecycle contract
+    id: 36968025518
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025518
+    conclusion: success
+  - name: Reopened predecessor contracts
+    id: 36968025477
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025477
+    conclusion: success
+  - name: Reservation authority contract
+    id: 36968025546
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025546
+    conclusion: success
+  - name: Selected testbed teardown contract
+    id: 36968025511
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025511
+    conclusion: success
+  - name: Software UE acceptance diagnostics
+    id: 36968025467
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025467
+    conclusion: success
+  - name: Transport contract
+    id: 36968025555
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025555
+    conclusion: success
+  - name: core lifecycle contract
+    id: 36968025553
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025553
+    conclusion: success
+  - name: srsRAN contract
+    id: 36968025550
+    head_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
+    url: https://github.com/nayreed/SynthRAN/actions/runs/36968025550
+    conclusion: success
+  successful_replacement_jobs:
+  - Quality / Quality
+  - Contracts / Contracts
+  - Deployment / Deployment contracts
+  - Python / Python 3.13
+  - Python / Python 3.12
+  - Python / Python 3.11
+  - Deployment / Disposable host bootstrap
+  - Deployment / Deployment matrix
+  - Package / Package
+  - Deployment / External source contracts
+  - Deployment / oai-ueransim-r2lab-n300
+  - Deployment / oai-ueransim-rfsim
+  - Deployment / oai-srsran-rfsim
+  - Deployment / open5gs-oai-rfsim
+  - Deployment / oai-oai-r2lab-n300
+  - Deployment / open5gs-srsran-r2lab-n320
+  - Deployment / oai-srsran-r2lab-n320
+  - Deployment / oai-oai-r2lab-n320
+  - Deployment / open5gs-ueransim-r2lab-n300
+  - Deployment / open5gs-srsran-rfsim
+  - Deployment / oai-ueransim-r2lab-n320
+  - Deployment / open5gs-ueransim-rfsim
+  - Deployment / open5gs-oai-r2lab-n320
+  - Deployment / open5gs-srsran-r2lab-n300
+  - Deployment / free5gc-oai-rfsim
+  - Deployment / free5gc-ueransim-rfsim
+  - Deployment / open5gs-oai-r2lab-n300
+  - Deployment / free5gc-ueransim-r2lab-n320
+  - Deployment / free5gc-srsran-rfsim
+  - Deployment / free5gc-oai-r2lab-n300
+  - Deployment / free5gc-ueransim-r2lab-n300
+  - Deployment / oai-oai-rfsim
+  - Deployment / free5gc-srsran-r2lab-n300
+  - Deployment / free5gc-srsran-r2lab-n320
+  - Deployment / oai-srsran-r2lab-n300
+  - Deployment / open5gs-ueransim-r2lab-n320
+  - Deployment / free5gc-oai-r2lab-n320
+  - Required
+  - Repository checks
+  replacement_test_results:
+  - name: Deployment / External source contracts
+    job_id: 110715993738
+    passed: 42
+    skipped: 0
+    artifact_id: 11209803373
+  - name: Deployment / Disposable host bootstrap
+    job_id: 110715993700
+    passed: 2
+    skipped: 0
+    artifact_id: 11210194646
 workflows:
 - path: .github/workflows/reference-contract.yml
   name: 5g-Ansible reference contract
@@ -14,7 +142,7 @@ workflows:
   - tests/deployment/test_5g_ansible_contract.py
   - tests/deployment/test_resource_authority_contract.py
   - tests/deployment/test_host_bootstrap_contract.py
-  retired: false
+  retired: true
   steps:
   - name: Install contract parser dependency
     command_sha256: c4c53bfc95962d3b2ab0861678f007103c87d2cfeb54d57fbc549d67753c83b9
@@ -45,7 +173,7 @@ workflows:
   - tests/platform/test_reservation_failure_evidence.py
   - tests/platform/test_reservation_output_contract.py
   - tests/platform/test_reservation_wizard_contract.py
-  retired: false
+  retired: true
   steps:
   - name: Install SynthRAN
     command_sha256: c2590504c0ff641dae54f4b692c9b633ad1e0b589648d4f2bb82c05f04657e47
@@ -93,7 +221,7 @@ workflows:
   - tests/deployment/test_host_bootstrap_contract.py
   - tests/deployment/test_ansible_execution.py
   - tests/deployment/test_hosted_bootstrap.py
-  retired: false
+  retired: true
   steps:
   - name: Install deployment runtime
     command_sha256: e50903530d06c7027036829ae592b2a5a1381395c0746dd545f7efdef9b7c84d
@@ -127,7 +255,7 @@ workflows:
   - deployment_sources
   owners:
   - tests/deployment/test_transport_contract.py
-  retired: false
+  retired: true
   steps:
   - name: Install parser dependency
     command_sha256: c4c53bfc95962d3b2ab0861678f007103c87d2cfeb54d57fbc549d67753c83b9
@@ -151,7 +279,7 @@ workflows:
   - tests/deployment/test_ueransim_helm_render.py
   - tests/deployment/test_ueransim_open5gs_render.py
   - tests/deployment/test_ansible_execution.py
-  retired: false
+  retired: true
   steps:
   - name: Install deployment validation runtime
     command_sha256: e50903530d06c7027036829ae592b2a5a1381395c0746dd545f7efdef9b7c84d
@@ -182,7 +310,7 @@ workflows:
   owners:
   - tests/deployment/test_oai_rfsim_ue_contract.py
   - tests/deployment/test_ansible_execution.py
-  retired: false
+  retired: true
   steps:
   - name: Install contract dependencies
     command_sha256: e50903530d06c7027036829ae592b2a5a1381395c0746dd545f7efdef9b7c84d
@@ -205,7 +333,7 @@ workflows:
   owners:
   - tests/deployment/test_oai_n320_contract.py
   - tests/deployment/test_oai_chart_render.py
-  retired: false
+  retired: true
   steps:
   - name: Install pinned test runner and source dependencies
     command_sha256: c2590504c0ff641dae54f4b692c9b633ad1e0b589648d4f2bb82c05f04657e47
@@ -225,7 +353,7 @@ workflows:
   - tests/deployment/test_ran_transition_contract.py
   - tests/deployment/test_srsran_runtime_contract.py
   - tests/deployment/test_ansible_execution.py
-  retired: false
+  retired: true
   steps:
   - name: Install deployment validation runtime
     command_sha256: e50903530d06c7027036829ae592b2a5a1381395c0746dd545f7efdef9b7c84d
@@ -257,7 +385,7 @@ workflows:
   - tests/deployment/test_r2lab_ue_lifecycle_contract.py
   - tests/deployment/test_ansible_execution.py
   - tests/test_reader_service.py
-  retired: false
+  retired: true
   steps:
   - name: Install deployment validation runtime
     command_sha256: e50903530d06c7027036829ae592b2a5a1381395c0746dd545f7efdef9b7c84d
@@ -285,7 +413,7 @@ workflows:
   owners:
   - tests/deployment/test_selected_cleanup_contract.py
   - tests/deployment/test_ansible_execution.py
-  retired: false
+  retired: true
   steps:
   - name: Install deployment validation runtime
     command_sha256: e50903530d06c7027036829ae592b2a5a1381395c0746dd545f7efdef9b7c84d
@@ -308,7 +436,7 @@ workflows:
   - deployment
   owners:
   - tests/deployment/test_software_ue_diagnostics.py
-  retired: false
+  retired: true
   steps:
   - name: Compile diagnostic sources
     command_sha256: c715aa8b79a82f1d1457e307a6b26a4db296ec317dd19d2155f62b7123e893a9
@@ -325,7 +453,7 @@ workflows:
   - deployment
   owners:
   - tests/deployment/test_network_bootstrap_regressions.py
-  retired: false
+  retired: true
   steps:
   - name: Install parser dependency
     command_sha256: c4c53bfc95962d3b2ab0861678f007103c87d2cfeb54d57fbc549d67753c83b9
@@ -351,7 +479,7 @@ workflows:
   - tests/test_repository_sanity.py
   - tests/test_retirement_surface.py
   - tests/test_source_configs.py
-  retired: false
+  retired: true
   steps:
   - name: Check shell entrypoint syntax
     command_sha256: da055b75df9d5a537be756c1c985809cf1dd83982b60ec53c09fa250ab332fa2

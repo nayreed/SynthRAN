@@ -7,8 +7,8 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 44
-  deployment-source-render-contract: 32
+  platform-contract: 43
+  deployment-source-render-contract: 20
   external-reference-contract: 8
   retained-live-artifact-validator: 1
   controller-only-preflight: 0
@@ -650,11 +650,13 @@ entries:
 - path: .github/workflows/legacy-ci.yml
   category: platform-contract
   purpose: Temporary exact legacy source-CI orchestration retained for same-SHA comparison.
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/ci.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Remove only after the reusable caller and later migrated checks prove equivalent coverage.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: .github/workflows/ci.yml
   category: platform-contract
   purpose: Top-level reusable source-CI caller and aggregate status.
@@ -674,111 +676,135 @@ entries:
 - path: .github/workflows/core-lifecycle-contract.yml
   category: deployment-source-render-contract
   purpose: core lifecycle contract
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/_deployment.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: .github/workflows/host-bootstrap-contract.yml
   category: deployment-source-render-contract
   purpose: Host bootstrap contract
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/_deployment.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: .github/workflows/oai-n320-contract.yml
   category: deployment-source-render-contract
   purpose: OAI N320 contract
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/_deployment.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: .github/workflows/oai-rfsim-ue-contract.yml
   category: deployment-source-render-contract
   purpose: OAI RFSIM UE contract
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/_deployment.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: .github/workflows/r2lab-ue-contract.yml
   category: deployment-source-render-contract
   purpose: R2Lab UE lifecycle contract
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/_deployment.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: .github/workflows/reference-contract.yml
   category: deployment-source-render-contract
   purpose: 5g-Ansible reference contract
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/_deployment.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: .github/workflows/reopened-predecessor-contracts.yml
   category: deployment-source-render-contract
   purpose: Reopened predecessor contracts
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/_deployment.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: .github/workflows/reservation-authority.yml
   category: deployment-source-render-contract
   purpose: Reservation authority contract
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/_deployment.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: .github/workflows/selected-cleanup-contract.yml
   category: deployment-source-render-contract
   purpose: Selected testbed teardown contract
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/_deployment.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: .github/workflows/software-ue-acceptance-diagnostics.yml
   category: deployment-source-render-contract
   purpose: Software UE acceptance diagnostics
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/_deployment.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: .github/workflows/srsran-contract.yml
   category: deployment-source-render-contract
   purpose: srsRAN contract
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/_deployment.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: .github/workflows/transport-contract.yml
   category: deployment-source-render-contract
   purpose: Transport contract
-  owner: github-actions
+  owner: migration-history
   destination: .github/workflows/_deployment.yml
-  disposition: retain-until-same-sha-equivalence
-  execution_layer: github-hosted
+  disposition: migrated
+  execution_layer: historical
   migration_note: Keep legacy orchestration until same-SHA replacement coverage is green; workflow commands
     are frozen in baseline-inventory.yml.
+  active: false
+  equivalence_sha: 0678acabdaefa8960d96b137499f6a2d1cdadc95
 - path: tests/test_source_configs.py
   category: platform-contract
   purpose: Validate committed schemas and canonical source configuration through production parsers.

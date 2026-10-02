@@ -36,7 +36,7 @@ available.
 
 ShellCheck is installed through the pinned `shellcheck-py` distribution, so the
 shared session does not depend on the host's ShellCheck version. Its scope covers
-all three tracked shell scripts. The cancellation callback has a narrow SC2329
+the three shell entrypoints and versioned deployment fixture scripts. The cancellation callback has a narrow SC2329
 exception because it is invoked through signal traps. See
 [quality-tool research](quality-tool-research.md) for the measured findings,
 behavior-preserving fixes, and subsequent tool boundaries.
@@ -44,8 +44,8 @@ behavior-preserving fixes, and subsequent tool boundaries.
 YAML policy is versioned in `.yamllint.yml`. The session checks tracked YAML/CFF
 files, including workflows, scenarios, Ansible and CI inventories. Document-start
 markers are optional, and line length is unrestricted to preserve embedded
-scripts. The one raw Helm template is excluded until rendering in the retained
-OAI N320 contract; the roadmap issue form retains its intentional Markdown blank
+scripts. The one raw Helm template is excluded until rendering in the
+OAI N320 deployment contract; the roadmap issue form retains its intentional Markdown blank
 lines. All other default rules remain active, with explicit boolean spelling,
 two-space indentation and consistent sequence indentation per file.
 
@@ -57,18 +57,35 @@ supported core/RAN topology pair, the reference Ambient-IoT configuration,
 `pyproject.toml`, and `CITATION.cff`. This is source validation only; it does
 not claim deployment rendering or live qualification.
 
-## Migration rule
+## GitHub workflow architecture
 
 The public `ci.yml` is orchestration only: it calls one reusable workflow per
-Nox session and aggregates their results. Quality is the prerequisite for the
+source block and aggregates their results. Quality is the prerequisite for the
 Python, Contracts, Deployment and Package blocks, so a cheap source-quality
 failure prevents those more expensive jobs from starting. The full local Nox
 surface uses `stop_on_first_error` for the same reason: once Quality fails, later
 sessions do not continue.
 
-`legacy-ci.yml` temporarily retains the pre-reusable monolithic orchestration on
-the same PR/main triggers. Legacy orchestration and checker scripts are retired
-only after equivalent or stronger coverage is proven on the same source SHA.
+Seven workflow files own the complete GitHub source surface:
+
+| Workflow | Responsibility |
+| --- | --- |
+| `ci.yml` | PR/main entrypoint, Quality prerequisite, `Required` aggregate and `Repository checks` compatibility status. |
+| `_quality.yml` | Shared fail-fast Quality session. |
+| `_python.yml` | Python 3.11 coverage and 3.12/3.13 compatibility. |
+| `_contracts.yml` | Deterministic platform contracts. |
+| `_deployment.yml` | Portable contracts, 27 canonical source rows, pinned external-source execution and disposable-host bootstrap. |
+| `_package.yml` | Independent built-package qualification and artifacts. |
+| `codeql.yml` | Separate security analysis entrypoint. |
+
+The 13 legacy workflows were retired after all 15 old/new entry workflows and
+all 39 reusable CI jobs passed on `0678acabdaefa8960d96b137499f6a2d1cdadc95`.
+The [migration inventory](workflow-migration.yml) retains every old workflow's
+content/command hashes, replacement owners, exact-SHA run URLs and replacement
+job evidence. [CI run 36968025745](https://github.com/nayreed/SynthRAN/actions/runs/36968025745)
+is the replacement proof. Tests enforce the seven-file architecture, immutable
+Action pins, ownership accounting and the absence of embedded Python/heredoc
+assertions or historical issue/sub labels in active workflow steps.
 
 Coverage policy is versioned in `docs/ci/coverage-baseline.json`. Python 3.11
 is the sole coverage authority and publishes XML/JSON evidence; the configured
@@ -124,6 +141,8 @@ SOP or RF operation. Fixture scripts, expected behavior and assertions are
 versioned under `tests/deployment/`; workflow YAML only selects and invokes them.
 
 Both jobs feed the existing Deployment/Required boundary and retain JUnit results
-for 14 days. `docs/ci/workflow-migration.yml` maps every legacy workflow's frozen
-content and command hashes to its replacement owners. Legacy orchestration stays
-active until successful old/new runs on one commit are recorded there.
+for 14 days. The equivalence run executed all 42 external-source tests and both
+host-bootstrap tests without skips. Source checks and fixture execution remain
+below controller, software and physical qualification; the canonical matrix
+continues to record 21 source-qualified rows and six unsupported physical
+UERANSIM rows.

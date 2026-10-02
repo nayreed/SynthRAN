@@ -58,7 +58,8 @@ measurements; they are not a waiver for unresolved findings.
   Explicitly install/configure its ShellCheck and Pyflakes integrations: automatic
   executable discovery otherwise changes coverage between environments. Pyflakes
   integration recognizes `shell: python`, not arbitrary Python heredocs inside
-  Bash; those remain migration work under gate 11. [9]
+  Bash. The workflow consolidation moved those fixtures/assertions into versioned
+  tests and scripts; `tests/test_workflow_migration.py` guards that boundary. [9]
 - **types/import/schema:** declare the typed modules and prove imports and canonical
   config validation separately. Do not count compilation as an import or schema
   check, or silence errors with project-wide ignores to claim gate completion.

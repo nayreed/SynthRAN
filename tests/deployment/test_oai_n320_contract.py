@@ -313,7 +313,9 @@ def validate_local_contract(pin: str) -> None:
 
 def validate_legacy_absence() -> None:
     if LEGACY_SWAP.exists():
-        fail("legacy generic n3xx_ip_swap role must not exist on the #55 branch")
+        fail(
+            "legacy generic n3xx_ip_swap role must not remain in the active deployment roles"
+        )
 
     role_root = ROOT / "deployment/roles/5g/oai"
     for path in role_root.rglob("*"):

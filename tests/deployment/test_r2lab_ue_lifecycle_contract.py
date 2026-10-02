@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the Sub 09 R2Lab UE lifecycle against the pinned original upstream."""
+"""Validate the R2Lab UE lifecycle against the pinned original upstream."""
 
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ def check_reference(reference: Path) -> None:
     contract = json.loads(EXECUTION_REFERENCE.read_text(encoding="utf-8"))
     require(
         contract.get("repository") == "https://github.com/sopnode/5g_ansible",
-        "Sub 09 lifecycle authority is not original sopnode/5g_ansible",
+        "R2Lab UE lifecycle authority is not original sopnode/5g_ansible",
     )
     expected = contract.get("commit")
     require(

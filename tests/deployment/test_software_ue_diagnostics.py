@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Behavioral regression checks for issue #115 software-UE diagnostics."""
+"""Behavioral regression checks for stage-specific software-UE diagnostics."""
 
 from __future__ import annotations
 
@@ -170,7 +170,9 @@ def stage_checks() -> None:
 
     for case in cases:
         probe._run = router(case)
-        with tempfile.TemporaryDirectory(prefix="synthran-issue115-") as value:
+        with tempfile.TemporaryDirectory(
+            prefix="synthran-software-ue-diagnostics-"
+        ) as value:
             evidence = Path(value) / "failure.json"
             try:
                 probe.probe_selected_bindings(

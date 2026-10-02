@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Executable contract for the shared #60 physical cross-RAN transition."""
+"""Executable contract for the shared physical cross-RAN transition."""
 
 from __future__ import annotations
 

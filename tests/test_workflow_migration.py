@@ -44,8 +44,15 @@ class WorkflowMigrationTests(unittest.TestCase):
                 evidence = migration["equivalence"]
                 self.assertRegex(evidence["source_sha"], r"^[0-9a-f]{40}$")
                 runs = {run["name"]: run for run in evidence["runs"]}
+                self.assertEqual(len(runs), len(evidence["runs"]))
+                self.assertEqual(
+                    set(runs),
+                    {item["name"] for item in migration["workflows"]}
+                    | {"CI", "CodeQL"},
+                )
                 for name in (row["name"], "CI", "CodeQL"):
                     self.assertEqual(runs[name]["conclusion"], "success")
+                    self.assertEqual(runs[name]["head_sha"], evidence["source_sha"])
                     self.assertRegex(
                         runs[name]["url"],
                         r"^https://github.com/nayreed/SynthRAN/actions/runs/[0-9]+$",
@@ -60,6 +67,35 @@ class WorkflowMigrationTests(unittest.TestCase):
                     hashlib.sha256(path.read_bytes()).hexdigest(),
                     row["baseline_file_sha256"],
                 )
+
+    def test_consolidated_workflows_keep_logic_in_versioned_owners(self):
+        migration = yaml.safe_load(
+            (ROOT / "docs/ci/workflow-migration.yml").read_text()
+        )
+        expected = {
+            "ci.yml",
+            "codeql.yml",
+            "_quality.yml",
+            "_python.yml",
+            "_contracts.yml",
+            "_deployment.yml",
+            "_package.yml",
+        }
+        workflows = ROOT / ".github/workflows"
+        if all(row["retired"] for row in migration["workflows"]):
+            self.assertEqual({path.name for path in workflows.glob("*.yml")}, expected)
+        for name in expected:
+            workflow = yaml.safe_load((workflows / name).read_text())
+            for job in workflow["jobs"].values():
+                for label in [
+                    job.get("name", ""),
+                    *[step.get("name", "") for step in job.get("steps", [])],
+                ]:
+                    self.assertNotRegex(label, r"(?i)\b(?:issue|sub|gate)\s*#?\s*\d+")
+                for step in job.get("steps", []):
+                    command = step.get("run", "")
+                    self.assertNotIn("<<", command, (name, step.get("name")))
+                    self.assertNotRegex(command, r"python(?:3)?\s+-c\b")
 
     def test_reusable_execution_preserves_hosted_and_external_boundaries(self):
         workflow = yaml.safe_load(

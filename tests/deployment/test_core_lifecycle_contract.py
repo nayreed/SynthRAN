@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Executable Sub 08 contract for core lifecycle/profile ownership."""
+"""Executable source contract for core lifecycle/profile ownership."""
 
 from __future__ import annotations
 

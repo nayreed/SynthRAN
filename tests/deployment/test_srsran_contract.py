@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the Sub 07 srsRAN ownership and rendered-source contract."""
+"""Validate the srsRAN ownership and rendered-source contract."""
 
 from __future__ import annotations
 
@@ -350,7 +350,7 @@ def check_local() -> None:
     config = text(CONFIG_MAIN)
     require(
         "synthran_topology.transport.workload_interfaces.ran.n3" in config,
-        "srsRAN config no longer consumes #54 transport authority",
+        "srsRAN config no longer consumes the selected transport authority",
     )
     require(
         "synthran_ue_map" in config and "zmqTxPort" in config and "zmqRxPort" in config,

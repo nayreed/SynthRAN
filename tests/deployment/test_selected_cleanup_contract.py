@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Issue #58 contract checks for selected-resource teardown and owned release."""
+"""Source contract checks for selected-resource teardown and owned release."""
 
 from __future__ import annotations
 
@@ -776,9 +776,9 @@ def test_selected_cleanup_yaml_is_parseable():
 
 def test_selected_cleanup_contract() -> None:
     check_static_boundaries()
-    with tempfile.TemporaryDirectory(prefix="synthran-sub11-") as directory:
+    with tempfile.TemporaryDirectory(prefix="synthran-selected-cleanup-") as directory:
         tmp = Path(directory)
         check_state_machine(tmp / "state")
         check_ansible_selected_cleanup(tmp / "ansible")
         check_reservation_release(tmp / "reservation")
-    print("Sub 11 selected-resource teardown contract: PASS")
+    print("selected-resource teardown contract: PASS")

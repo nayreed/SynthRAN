@@ -40,10 +40,10 @@ def build_mqtt_service_intent(
 ) -> dict[str, Any]:
     """Build immutable MQTT service intent before host-side resolution.
 
-    Composed/schema-v2 workloads require an explicit endpoint until #113 owns
-    a complete data-network service resolver. Legacy schema-v1 workloads keep
-    the historical default-interface fallback, but that fallback is labeled
-    explicitly and cannot be mistaken for authoritative N6 selection.
+    Composed/schema-v2 workloads require an explicit endpoint because automatic
+    data-network service resolution is not yet implemented. Legacy schema-v1
+    workloads keep the historical default-interface fallback, but that fallback
+    is labeled explicitly and cannot be mistaken for authoritative N6 selection.
     """
 
     mqtt = _mapping(mqtt, "mqtt service configuration")
@@ -70,8 +70,8 @@ def build_mqtt_service_intent(
         endpoint_authority = "explicit_configuration"
     elif workload_schema_version == 2:
         raise ValueError(
-            "composed workload requires an explicit mqtt.broker_address until "
-            "the #113 data-network service resolver owns endpoint selection"
+            "composed workload requires an explicit mqtt.broker_address; "
+            "automatic data-network endpoint selection is not supported"
         )
     else:
         endpoint_authority = "legacy_runtime_default_ipv4"

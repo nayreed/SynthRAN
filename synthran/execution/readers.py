@@ -186,7 +186,7 @@ def resolve_live_reader_executions(
     resolved_readers: dict[str, Any],
     live_evidence: dict[str, Any],
 ) -> dict[str, Any]:
-    """Resolve every Gate-3 reader onto a fresh live UE execution context.
+    """Bind every resolved reader to a fresh live UE execution context.
 
     This function is read-only. It proves identity and execution placement only;
     it does not create routes and does not claim the application path to N6.

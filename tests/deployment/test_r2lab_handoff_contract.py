@@ -124,9 +124,8 @@ def test_r2lab_handoff_contract() -> None:
         ROOT / "deployment/roles/synthran/r2lab_ue_verify/tasks/main.yml"
     ).read_text(encoding="utf-8")
 
-    # Sub 11 replaces the historical best-effort stop implementation. The
-    # reservation handoff contract now validates the selected deployment map,
-    # not the deleted ue_item/nested-ssh implementation details.
+    # Reservation handoff validates the selected deployment map, including
+    # exact UE ownership and failure propagation during cleanup.
     require("all-off" not in cleanup, "cleanup still contains global all-off mutation")
     require(
         "r2lab/ue/stop" in cleanup,
@@ -229,7 +228,7 @@ def test_r2lab_handoff_contract() -> None:
         "historical sticky include-loop UE state returned",
     )
 
-    # Sub 09 makes the selected deployment contract the sole attachment input.
+    # The selected deployment contract is the sole attachment input.
     # The handoff must fail closed at the mutating owner; the later verifier is
     # deliberately read-only and may not become a repair path.
     require(

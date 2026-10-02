@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression checks for the reopened #50 and #53 findings."""
+"""Deployment snapshot and retained storage binding regressions."""
 
 from __future__ import annotations
 
@@ -54,13 +54,13 @@ def check_issue_50() -> None:
     authoritative_resolve = '--source "$SOURCE_CONFIG" --output "$CONFIG"'
     if authoritative_resolve not in deploy:
         fail(
-            "#50: deploy.sh no longer resolves the original source into the private snapshot"
+            "snapshot: deploy.sh no longer resolves the original source into the private snapshot"
         )
     if deploy.index(authoritative_resolve) >= deploy.index(
         "deployment/scripts/reserve_sop.py"
     ):
         fail(
-            "#50: authoritative source resolution must complete before SOP reservation mutation"
+            "snapshot: authoritative source resolution must complete before SOP reservation mutation"
         )
 
     with tempfile.TemporaryDirectory() as temporary:
@@ -100,7 +100,9 @@ def check_issue_50() -> None:
 
         first = resolve_scenario(source, resolved)
         if set(first) != {"deployment"}:
-            fail("#50: resolved deployment snapshot leaked non-deployment sections")
+            fail(
+                "snapshot: resolved deployment snapshot leaked non-deployment sections"
+            )
         deployment = first["deployment"]
         for key, expected in (
             ("network_profile_file", profile),
@@ -108,12 +110,16 @@ def check_issue_50() -> None:
             ("topology_file", topology),
         ):
             if Path(deployment[key]) != expected.resolve():
-                fail(f"#50: {key} was not normalized relative to the original source")
+                fail(
+                    f"snapshot: {key} was not normalized relative to the original source"
+                )
 
         reloaded = load_scenario(resolved, deployment_only=True)
         reloaded.pop("_source_directory", None)
         if reloaded != first:
-            fail("#50: relocated resolved deployment cannot be loaded equivalently")
+            fail(
+                "snapshot: relocated resolved deployment cannot be loaded equivalently"
+            )
 
         absolute = copy.deepcopy(scenario)
         absolute["deployment"]["network_profile_file"] = str(profile.resolve())
@@ -178,13 +184,13 @@ def check_issue_53() -> None:
     provision_path = ROOT / "deployment/playbooks/provision_nodes.yml"
     provision_text = provision_path.read_text(encoding="utf-8")
     if "findmnt --nofsroot -n -o SOURCE /var/lib/containerd" not in provision_text:
-        fail("#53: safe discovery must normalize bind-mount SOURCE with --nofsroot")
+        fail("storage: safe discovery must normalize bind-mount SOURCE with --nofsroot")
 
     pre_path = ROOT / "deployment/roles/setup/pre_k8s/tasks/main.yml"
     pre_text = pre_path.read_text(encoding="utf-8")
     tasks = yaml.safe_load(pre_text)
     if not isinstance(tasks, list):
-        fail("#53: pre_k8s task file must be a list")
+        fail("storage: pre_k8s task file must be a list")
 
     detect_name = "Detect whether selected storage already backs containerd"
     detect = named_task(tasks, detect_name)
@@ -195,11 +201,11 @@ def check_issue_53() -> None:
         "echo selected",
     ):
         if marker not in detect_shell:
-            fail(f"#53: retained-binding detection is missing {marker!r}")
+            fail(f"storage: retained-binding detection is missing {marker!r}")
 
     names = [str(task.get("name", "")) for task in tasks]
     if names.index(detect_name) >= names.index("Clear stale containerd mounts"):
-        fail("#53: selected-device binding must be detected before any unmount")
+        fail("storage: selected-device binding must be detected before any unmount")
 
     retain_guard = "containerd_existing_binding.stdout | trim != 'selected'"
     guarded_tasks = (
@@ -214,7 +220,7 @@ def check_issue_53() -> None:
     for name in guarded_tasks:
         task = named_task(tasks, name)
         if retain_guard not in when_text(task):
-            fail(f"#53: {name!r} can still mutate an already-correct binding")
+            fail(f"storage: {name!r} can still mutate an already-correct binding")
 
     filesystem = named_task(tasks, "Require a supported selected storage filesystem")
     filesystem_assert = str(
@@ -225,21 +231,23 @@ def check_issue_53() -> None:
         "['ext4', 'xfs', 'btrfs']",
     ):
         if marker not in filesystem_assert:
-            fail(f"#53: retained mounted-filesystem validation is missing {marker!r}")
+            fail(
+                f"storage: retained mounted-filesystem validation is missing {marker!r}"
+            )
 
     keep = named_task(tasks, "Keep containerd running on the retained storage binding")
     if "containerd_existing_binding.stdout | trim == 'selected'" not in when_text(keep):
         fail(
-            "#53: retained binding path must leave containerd running without rebinding"
+            "storage: retained binding path must leave containerd running without rebinding"
         )
 
     verify = named_task(tasks, "Verify containerd storage is on a real filesystem")
     verify_shell = str(verify.get("ansible.builtin.shell", ""))
     if "ext4|xfs|btrfs" not in verify_shell:
-        fail("#53: retained mounted XFS/Btrfs storage must remain supported")
+        fail("storage: retained mounted XFS/Btrfs storage must remain supported")
 
 
 def test_network_bootstrap_regressions() -> None:
     check_issue_50()
     check_issue_53()
-    print("reopened #50/#53 regression contracts OK")
+    print("deployment snapshot/storage regression contracts OK")

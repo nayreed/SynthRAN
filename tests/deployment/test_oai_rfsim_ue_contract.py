@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract regression checks for issue #114 OAI RFSIM UE authority."""
+"""Contract regression checks for OAI RFSIM UE authority."""
 
 from __future__ import annotations
 
@@ -269,7 +269,8 @@ def check_ansible_contract() -> None:
 
     for marker in (
         "synthran_ue_map | length <= 3",
-        "roadmap #112",
+        "synthran_ue_map | length > 0",
+        "range(1, (synthran_ue_map | length) + 1)",
         "authority': 'synthran_ue_map'",
         "oai-rfsim-ue-contract.json",
         ".nfimage.repository = strenv(SYNTHRAN_RFSIM_GNB_REPOSITORY)",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render Sub 08 core adapters against selected profile fixtures."""
+"""Render core adapters against selected profile fixtures."""
 
 from __future__ import annotations
 

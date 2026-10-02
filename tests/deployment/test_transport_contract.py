@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static contract for issue #54 N2/N3/N4 transport ownership."""
+"""Static contract for N2/N3/N4 transport ownership."""
 
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def validate_topology() -> dict:
     topology_text = TOPOLOGY.read_text(encoding="utf-8")
     topology = yaml.safe_load(topology_text)
     if topology.get("schema_version") != 2:
-        fail("deployment/topology.yml: issue #54 requires schema_version 2")
+        fail("deployment/topology.yml: transport ownership requires schema_version 2")
 
     profiles = topology.get("transport_profiles")
     if not isinstance(profiles, dict) or set(profiles) != {"open5gs", "free5gc", "oai"}:

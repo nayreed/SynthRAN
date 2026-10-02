@@ -215,15 +215,7 @@ class LocalCIRunnerTests(unittest.TestCase):
             self.assertIsNotNone(match, job)
             self.assertIn("needs: quality", match.group("body"), job)
 
-        legacy = (ROOT / ".github/workflows/legacy-ci.yml").read_text(encoding="utf-8")
-        self.assertIn(FULL_SOURCE_CI, legacy)
-        nox_install = legacy.index("name: Install Nox")
-        shared_ci = legacy.index(FULL_SOURCE_CI)
-        runtime_install = legacy.index(
-            "name: Install package and runtime validation dependencies"
-        )
-        self.assertLess(nox_install, shared_ci)
-        self.assertLess(shared_ci, runtime_install)
+        self.assertFalse((ROOT / ".github/workflows/legacy-ci.yml").exists())
 
 
 if __name__ == "__main__":

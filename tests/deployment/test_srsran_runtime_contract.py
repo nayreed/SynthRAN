@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Sub 07 runtime-image, log, N2, and RFSIM ownership invariants."""
+"""Validate srsRAN runtime-image, log, N2, and RFSIM ownership invariants."""
 
 from __future__ import annotations
 
@@ -347,4 +347,4 @@ def test_srsran_runtime_contract() -> None:
         "srsRAN downstream chart pin is no longer immutable",
     )
 
-    print("srsRAN Sub 07 runtime contract OK")
+    print("srsRAN runtime contract OK")

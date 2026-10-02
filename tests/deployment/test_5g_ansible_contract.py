@@ -202,8 +202,7 @@ def test_5g_ansible_contract(reference_root):
             f"required original-upstream path missing: {relative}",
         )
 
-    # These were fork-only surfaces that caused the original Sub 02 contract to
-    # point at the wrong authority. Their absence is intentional in pure upstream.
+    # Fork-only surfaces must not substitute for the reviewed upstream authority.
     require(
         not (reference / "bin/fiveg").exists(),
         "pinned upstream unexpectedly contains fork-style bin/fiveg; re-audit",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static contract for issue #53 host/Kubernetes bootstrap ownership."""
+"""Static contract for host/Kubernetes bootstrap ownership."""
 
 from __future__ import annotations
 
@@ -474,4 +474,4 @@ def test_host_bootstrap_contract(reference_root):
     require(reference_checkout, "rev-parse", "reference_checkout.py")
     require(reference_checkout, "status", "reference_checkout.py")
 
-    print("issue #53 host/bootstrap ownership contract OK")
+    print("host/bootstrap ownership contract OK")
