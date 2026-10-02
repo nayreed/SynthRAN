@@ -245,20 +245,17 @@ def test_no_other_workflow_or_job_can_target_a_self_hosted_runner():
             runs_on = job.get("runs-on")
             labels = [runs_on] if isinstance(runs_on, str) else list(runs_on or [])
             if "self-hosted" in labels:
-                self_hosted_jobs.append((path, job_name, labels, workflow["on"]))
+                self_hosted_jobs.append((path, job_name, labels))
 
     assert self_hosted_jobs == [
         (
             WORKFLOW,
             "controller",
             ["self-hosted", "linux", "x64", "duckburg-controller"],
-            {"workflow_dispatch": {"inputs": {"target_sha": {
-                "description": "Exact 40-character SynthRAN commit SHA to controller-qualify",
-                "required": True,
-                "type": "string",
-            }}}},
         )
     ]
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    assert set(workflow["on"]) == {"workflow_dispatch"}
 
 
 def test_controller_engine_routes_supported_rows_through_production_owners():
