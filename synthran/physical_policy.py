@@ -4,14 +4,18 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 from typing import Any, Callable
 
 import yaml
 
+from . import r2lab
 from .controller_qualification import fixture_for_row
+from .live_policy import check_coverage, reservation_identity
 from .qualification import load_matrix
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +25,7 @@ CANONICAL_REJECTION = "UERANSIM cannot drive an R2Lab physical radio"
 RADIO_UNITS = ("n300", "n320")
 READ_ONLY_DISCOVERY_COMMAND = ("pos", "nodes", "list")
 RESOURCE_DISCOVERY_SCHEMA = "synthran/physical-resource-discovery/v1"
+AUTHORITY_SNAPSHOT_SCHEMA = "synthran/physical-authority-snapshot/v1"
 
 
 def _require(condition: bool, message: str) -> None:
@@ -344,5 +349,184 @@ def discover_resources(
         "output_sha256": "sha256:"
         + hashlib.sha256(completed.stdout.encode("utf-8")).hexdigest(),
         "observed_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "remote_mutation_performed": False,
+    }
+
+
+
+def r2lab_identity(record: dict[str, Any]) -> dict[str, Any]:
+    """Return the immutable provider lease identity used for drift detection."""
+    lease = record.get("provider_lease")
+    if not isinstance(lease, dict):
+        raise ValueError("R2Lab evidence has no provider lease")
+    keys = ("id", "slice_name", "t_from", "t_until", "start_epoch", "end_epoch")
+    identity = {key: lease.get(key) for key in keys}
+    if any(value in (None, "") for value in identity.values()):
+        raise ValueError("R2Lab provider lease identity is incomplete")
+    return identity
+
+
+def _r2lab_window(
+    minimum_remaining_minutes: int, now: dt.datetime | None = None
+) -> tuple[str, str, dt.datetime]:
+    minutes = _positive_minutes(minimum_remaining_minutes)
+    current = now or dt.datetime.now().astimezone()
+    if current.tzinfo is None:
+        raise ValueError("R2Lab coverage clock must be timezone-aware")
+    start = current.replace(
+        minute=(current.minute // 10) * 10, second=0, microsecond=0
+    )
+    end = current + dt.timedelta(minutes=minutes)
+    return (
+        start.strftime("%Y-%m-%dT%H:%M"),
+        end.strftime("%Y-%m-%dT%H:%M"),
+        current,
+    )
+
+
+def check_r2lab_coverage(
+    document: dict[str, Any],
+    minimum_remaining_minutes: int,
+    preflight_dir: str | Path,
+    *,
+    previous: dict[str, Any] | None = None,
+    runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
+    now: dt.datetime | None = None,
+) -> dict[str, Any]:
+    """Read-only proof of one owned covering R2Lab lease through the production helper."""
+    deployment = document.get("deployment")
+    if not isinstance(deployment, dict):
+        raise ValueError("physical scenario has no deployment mapping")
+    settings = r2lab.access(deployment)
+    username = str(settings.get("username", "")).strip()
+    if not username:
+        raise ValueError("R2Lab username is required for physical qualification")
+    identity_file = str(settings.get("identity_file", "")).strip()
+    if not identity_file:
+        raise ValueError("R2Lab identity file is required for physical qualification")
+
+    start, end, current = _r2lab_window(minimum_remaining_minutes, now)
+    directory = Path(preflight_dir).resolve()
+    directory.mkdir(parents=True, exist_ok=True)
+    output = directory / "r2lab-preflight.json"
+    log = directory / "r2lab-preflight.log"
+    known_hosts = directory / "faraday-known-hosts"
+    command = [
+        sys.executable,
+        str(ROOT / "deployment/scripts/reserve_r2lab.py"),
+        "--host",
+        settings["host"],
+        "--username",
+        username,
+        "--identity-file",
+        identity_file,
+        "--known-hosts",
+        str(known_hosts),
+        "--start",
+        start,
+        "--end",
+        end,
+        "--output",
+        str(output),
+        "--log",
+        str(log),
+        "--mode",
+        "require-existing",
+    ]
+    completed = runner(
+        command,
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=False,
+        stdin=subprocess.DEVNULL,
+        timeout=60,
+    )
+    if completed.returncode != 0:
+        detail = (completed.stderr or completed.stdout).strip()
+        raise ValueError(f"R2Lab require-existing preflight failed: {detail}")
+    try:
+        record = json.loads(output.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ValueError("R2Lab preflight did not retain readable lease evidence") from error
+    if (
+        not isinstance(record, dict)
+        or record.get("policy_mode") != "require-existing"
+        or record.get("status") != "reused"
+    ):
+        raise ValueError("R2Lab preflight did not prove reused require-existing authority")
+    identity = r2lab_identity(record)
+    if previous is not None and identity != previous:
+        raise ValueError("R2Lab lease identity changed during physical qualification")
+    remaining_seconds = float(identity["end_epoch"]) - current.timestamp()
+    remaining_minutes = int(remaining_seconds // 60)
+    if remaining_minutes < minimum_remaining_minutes:
+        raise ValueError(
+            "R2Lab lease does not cover the requested minimum remaining window"
+        )
+    return {
+        "identity": identity,
+        "remaining_minutes": remaining_minutes,
+        "requested_start": start,
+        "requested_end": end,
+        "verified_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+    }
+
+
+def _parse_timestamp(value: object) -> dt.datetime:
+    if not isinstance(value, str) or not value:
+        raise ValueError("reservation timestamp is missing")
+    parsed = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("reservation timestamp must be timezone-aware")
+    return parsed.astimezone(dt.timezone.utc)
+
+
+def authority_snapshot(
+    document: dict[str, Any],
+    minimum_remaining_minutes: int,
+    preflight_dir: str | Path,
+    *,
+    previous: dict[str, Any] | None = None,
+    r2lab_runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
+    now: dt.datetime | None = None,
+) -> dict[str, Any]:
+    """Prove both scarce-resource authorities and their overlap without acquisition."""
+    minutes = _positive_minutes(minimum_remaining_minutes)
+    previous = previous or {}
+    pos_record = check_coverage(document, previous=previous.get("pos"))
+    pos = reservation_identity(pos_record)
+    r2 = check_r2lab_coverage(
+        document,
+        minutes,
+        preflight_dir,
+        previous=previous.get("r2lab"),
+        runner=r2lab_runner,
+        now=now,
+    )
+    current = now or dt.datetime.now(dt.timezone.utc)
+    if current.tzinfo is None:
+        raise ValueError("coverage clock must be timezone-aware")
+    current = current.astimezone(dt.timezone.utc)
+    pos_remaining = int(
+        (_parse_timestamp(pos["end"]) - current).total_seconds() // 60
+    )
+    overlap = min(pos_remaining, int(r2["remaining_minutes"]))
+    if overlap < minutes:
+        raise ValueError(
+            "POS/R2Lab authority overlap does not cover the requested minimum"
+        )
+    return {
+        "schema": AUTHORITY_SNAPSHOT_SCHEMA,
+        "status": "ready",
+        "minimum_remaining_minutes": minutes,
+        "pos": pos,
+        "r2lab": r2["identity"],
+        "remaining_minutes": {
+            "pos": pos_remaining,
+            "r2lab": int(r2["remaining_minutes"]),
+            "overlap": overlap,
+        },
+        "verified_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "remote_mutation_performed": False,
     }

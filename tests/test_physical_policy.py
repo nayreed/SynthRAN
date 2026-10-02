@@ -1,6 +1,8 @@
 """Physical HIL policy must derive the matrix and fail closed before mutation."""
 
 import copy
+import datetime as dt
+import json
 import subprocess
 
 import pytest
@@ -126,3 +128,146 @@ def test_policy_cannot_duplicate_matrix_dimensions(tmp_path):
     path.write_text(yaml.safe_dump(policy))
     with pytest.raises(ValueError, match="must not duplicate matrix"):
         physical_policy.load_policy(path)
+
+
+
+def _physical_document():
+    row = physical_policy.physical_rows(
+        "n300", "debug", "oai-oai-r2lab-n300"
+    )[0]
+    document = physical_policy.physical_scenario(row, 30)
+    document["deployment"]["r2lab_ssh"].update(
+        {"username": "slice-ci", "identity_file": "/tmp/id-ci"}
+    )
+    return document
+
+
+def test_r2lab_preflight_reuses_existing_helper_without_booking(tmp_path):
+    document = _physical_document()
+    now = dt.datetime(2026, 10, 2, 14, 7, tzinfo=dt.timezone.utc)
+    observed = []
+
+    def run(argv, **kwargs):
+        observed.append((argv, kwargs))
+        output = tmp_path / "r2lab-preflight.json"
+        output.write_text(
+            json.dumps(
+                {
+                    "status": "reused",
+                    "policy_mode": "require-existing",
+                    "provider_lease": {
+                        "id": 91,
+                        "slice_name": "slice-ci",
+                        "t_from": "2026-10-02T13:00:00+00:00",
+                        "t_until": "2026-10-02T16:00:00+00:00",
+                        "start_epoch": int(
+                            dt.datetime(
+                                2026, 10, 2, 13, tzinfo=dt.timezone.utc
+                            ).timestamp()
+                        ),
+                        "end_epoch": int(
+                            dt.datetime(
+                                2026, 10, 2, 16, tzinfo=dt.timezone.utc
+                            ).timestamp()
+                        ),
+                    },
+                }
+            )
+        )
+        return subprocess.CompletedProcess(argv, 0, stdout="verified", stderr="")
+
+    result = physical_policy.check_r2lab_coverage(
+        document, 30, tmp_path, runner=run, now=now
+    )
+    argv, kwargs = observed[0]
+    assert "--mode" in argv
+    assert argv[argv.index("--mode") + 1] == "require-existing"
+    assert "--start" in argv and "--end" in argv
+    assert "book" not in argv and "extend" not in argv
+    assert kwargs["stdin"] == subprocess.DEVNULL
+    assert result["identity"]["id"] == 91
+    assert result["remaining_minutes"] >= 30
+
+
+def test_r2lab_identity_drift_is_rejected(tmp_path):
+    document = _physical_document()
+    now = dt.datetime(2026, 10, 2, 14, 0, tzinfo=dt.timezone.utc)
+
+    def run(argv, **_kwargs):
+        output = tmp_path / "r2lab-preflight.json"
+        output.write_text(
+            json.dumps(
+                {
+                    "status": "reused",
+                    "policy_mode": "require-existing",
+                    "provider_lease": {
+                        "id": 92,
+                        "slice_name": "slice-ci",
+                        "t_from": "2026-10-02T13:00:00+00:00",
+                        "t_until": "2026-10-02T16:00:00+00:00",
+                        "start_epoch": 1790946000,
+                        "end_epoch": 1790956800,
+                    },
+                }
+            )
+        )
+        return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+
+    with pytest.raises(ValueError, match="identity changed"):
+        physical_policy.check_r2lab_coverage(
+            document,
+            30,
+            tmp_path,
+            previous={
+                "id": 91,
+                "slice_name": "slice-ci",
+                "t_from": "2026-10-02T13:00:00+00:00",
+                "t_until": "2026-10-02T16:00:00+00:00",
+                "start_epoch": 1790946000,
+                "end_epoch": 1790956800,
+            },
+            runner=run,
+            now=now,
+        )
+
+
+def test_dual_authority_overlap_and_drift_are_fail_closed(tmp_path, monkeypatch):
+    document = _physical_document()
+    now = dt.datetime(2026, 10, 2, 14, 0, tzinfo=dt.timezone.utc)
+    pos_record = {
+        "id": "44",
+        "owner": "ci",
+        "nodes": ["sopnode-f2", "sopnode-f3"],
+        "start": "2026-10-02T13:00:00+00:00",
+        "end": "2026-10-02T15:00:00+00:00",
+    }
+    monkeypatch.setattr(
+        physical_policy,
+        "check_coverage",
+        lambda _document, previous=None: pos_record,
+    )
+    monkeypatch.setattr(
+        physical_policy,
+        "check_r2lab_coverage",
+        lambda *_args, **_kwargs: {
+            "identity": {
+                "id": 91,
+                "slice_name": "slice-ci",
+                "t_from": "2026-10-02T13:00:00+00:00",
+                "t_until": "2026-10-02T16:00:00+00:00",
+                "start_epoch": 1790946000,
+                "end_epoch": 1790956800,
+            },
+            "remaining_minutes": 120,
+        },
+    )
+    snapshot = physical_policy.authority_snapshot(
+        document, 30, tmp_path, now=now
+    )
+    assert snapshot["status"] == "ready"
+    assert snapshot["remaining_minutes"]["overlap"] == 60
+    assert snapshot["remote_mutation_performed"] is False
+
+    pos_record["end"] = "2026-10-02T14:10:00+00:00"
+    with pytest.raises(ValueError, match="overlap"):
+        physical_policy.authority_snapshot(document, 30, tmp_path, now=now)
