@@ -302,6 +302,7 @@ def test_physical_controller_row_executes_production_inventory_and_redacts_priva
         text = artifact.read_text(encoding="utf-8")
         assert "PRIVATE-KEY-SENTINEL" not in text
         assert str(identity) not in text
+        assert "controller-test-user" not in text
 
     plan = yaml.safe_load(
         (tmp_path / "row/execution-plan.json").read_text(encoding="utf-8")
