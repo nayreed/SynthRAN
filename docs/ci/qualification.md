@@ -248,3 +248,148 @@ source SHA, each row reached `accepted-testbed`, each row passed its evidence
 checks, every row was terminally torn down before the next began, and one
 unchanged operator reservation identity covered the campaign. Source tests,
 debug runs, or a partial live campaign are not promotion evidence.
+
+
+## Protected R2Lab N300/N320 physical qualification
+
+Physical qualification is a separate HIL boundary. The reviewed
+`.github/workflows/hil-r2lab.yml` launcher is `workflow_dispatch` only and
+lives on `main`; it never runs from push, pull-request, schedule, or
+workflow-run events. Its hosted authorization job requires a private repository,
+dispatch from `main`, an exact lowercase 40-character `target_sha`, and a
+successful normal hosted `CI` run for that exact source revision before the
+Duckburg live job can become eligible.
+
+The physical support cross-product is not duplicated in the workflow.
+`synthran.physical_policy` derives the six supported rows and three
+UERANSIM rejection cells for each selected radio directly from
+`deployment-matrix.yml`. Qualification mode accepts only
+`radio_unit=n300|n320` and runs all six same-radio supported rows in canonical
+order. Debug mode accepts exactly one canonical supported row for the selected
+radio and can emit only `debug-validated`, never `physical-qualified`.
+
+### Current placement and two-authority preflight
+
+The versioned physical policy currently selects split SOP placement
+`sopnode-f2 -> core/broker` and `sopnode-f3 -> RAN`. This is a versioned
+claim, not an assumption about permanent SLICES naming. Before any physical
+campaign mutation, the controller executes only the read-only
+`pos nodes list` discovery command and refuses the campaign if the configured
+resources are not present. A placement change therefore requires a reviewed
+source change and a new target SHA; live qualification must not silently
+substitute nodes.
+
+The operator owns both scarce-resource authorities before dispatch:
+
+1. one POS calendar event covering exactly the versioned selected SOP resource
+   set;
+2. one R2Lab lease owned by the configured slice and covering the requested live
+   window.
+
+The qualification policy forces provider acquisition disabled, POS
+`require-existing` with `bootstrap` host preparation, and R2Lab
+`require-existing`. The preflight reuses the production R2Lab reservation
+helper explicitly in `require-existing` mode, verifies Faraday authentication,
+requires exactly one owned covering lease, and records the immutable POS and
+R2Lab identities. Before every row the campaign rechecks the same two
+authorities and their remaining overlap. Any identity drift, ambiguity, expiry,
+missing placement, or insufficient overlap stops before deployment.
+
+Production `deploy.sh` performs the same policy again. Its R2Lab helper reads
+the run's resolved `reservation-authority.json`, so a Gate-14 scenario remains
+`require-existing`; the campaign cannot fall through to the helper's separate
+booking/extension policy. Selected teardown uses `--keep-reservations`, so the
+qualification workflow neither creates, extends, deletes, nor releases the
+operator-owned POS event or R2Lab lease.
+
+### Sequential physical execution
+
+The persistent live workspace is
+`~/.synthran/live-r2lab-qualification`. An active, failed, unfinished, or
+non-terminal prior physical campaign blocks a new one and requires explicit
+recovery rather than guessed cleanup. Rows execute serially under a host lock.
+
+For every supported row the controller:
+
+1. proves the three same-radio UERANSIM cells reject locally with
+   `UERANSIM cannot drive an R2Lab physical radio` before resource discovery
+   or mutation;
+2. revalidates the exact clean source SHA, current placement, unchanged POS
+   event, unchanged R2Lab lease, and remaining authority overlap;
+3. materializes the canonical production scenario using catalog-backed physical
+   UE selections;
+4. invokes the real `deploy.sh --config ... --no-input` path, never
+   `--no-reservation`;
+5. validates retained `accepted-testbed` evidence before cleanup;
+6. invokes the real
+   `teardown.sh --delete-namespace --keep-reservations`;
+7. requires selected UE stop evidence, selected N300/N320 power-off evidence,
+   exact namespace absence, preserved POS/R2Lab authorities, and terminal
+   `torn-down` before another row can start.
+
+A pre-acceptance deployment failure stops immediately and leaves durable recovery
+state. If deployment reached accepted-testbed but artifact validation fails, the
+controller still attempts the bounded selected-resource teardown before
+surfacing the failure. General recovery of interrupted pre-acceptance physical
+runs belongs to the later recovery gate; Gate 14 deliberately fails closed.
+
+### Physical evidence contract
+
+`synthran.physical_evidence` is artifact-only: it does not contact POS, SOP,
+Faraday, R2Lab, Kubernetes, or the radio. The operator-facing
+`tools/validate_physical_qualification.py` validates either one completed
+radio campaign or the final pair.
+
+Each accepted row must bind the canonical matrix identity and clean target SHA
+to current placement discovery, exact POS/R2Lab authority identities, bootstrap
+and timing evidence, accepted cluster/runtime identity, physical UE binding and
+source-bound user plane, radio-specific health evidence, selected-resource
+teardown, namespace absence, and terminal teardown.
+
+Physical UE acceptance inherits the production binding contract:
+`modem_verified=true`, exact device/IMSI/slice/DNN/interface/transport/session
+identity, and ICMP evidence sourced from `wwan0` to the sealed user-plane
+target. MBIM qualification retains session 0 and the selected DNN/slice
+contract. QMI attachment verifies that an existing or newly started
+`quectel-CM` belongs to the selected DNN; a stale manager for another DNN is
+not accepted.
+
+OAI N300/N320 rows retain machine-readable N3xx RF-ready evidence. OAI N320 adds
+the stronger dual-SFP readiness and runtime/source attestation. Physical srsRAN
+rows require the retained stable-pod/image identity, NG Setup, live N2 SCTP
+before and after the RF observation window, and absence of persistent RF/PHY
+failure families.
+
+### Final physical promotion
+
+A non-promoting debug HIL is recommended first to discover current
+infrastructure drift and measure timing. Final Gate-14 evidence is stricter:
+
+- one completed six-row N300 qualification campaign;
+- one completed six-row N320 qualification campaign;
+- both campaigns on the same exact target source SHA;
+- all six UERANSIM/physical coordinates retained as same-SHA pre-mutation
+  rejections;
+- all twelve supported rows accepted, artifact-validated, and torn down;
+- no row/run/configuration/evidence identity reused across cells;
+- at least one real accepted MBIM witness and one real accepted QMI witness.
+
+Validate the two retained campaign bundles together with:
+
+```bash
+python tools/validate_physical_qualification.py \
+  /path/to/n300-campaign \
+  /path/to/n320-campaign
+```
+
+Only that aggregate validator may emit `physical-qualified`. Hosted tests,
+source/render success, the existence of the manual workflow, debug HIL, or one
+radio campaign alone are not physical qualification evidence.
+
+The dispatch input `minimum_remaining_minutes` is an explicit minimum overlap,
+not a fixed campaign-duration estimate. The controller checks it before the
+campaign and before every row. Practical operator reservation guidance must be
+derived from retained real HIL `phase-timings.json` plus selected-resource
+teardown measurements and a documented safety margin; until those measurements
+exist, the repository intentionally does not encode a universal “two hours per
+row” rule.
