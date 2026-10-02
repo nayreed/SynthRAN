@@ -2,6 +2,11 @@
 
 from pathlib import Path
 import shutil
+import subprocess
+import sys
+import re
+
+import yaml
 
 import pytest
 
@@ -20,6 +25,8 @@ def pytest_addoption(parser):
         group.addoption("--" + option, default=None)
     group.addoption("--require-deployment-inputs", action="store_true", default=False)
     group.addoption("--source-row", default=None)
+    group.addoption("--run-hosted-bootstrap", action="store_true", default=False)
+    group.addoption("--resolve-chart-images", action="store_true", default=False)
 
 
 def input_value(request, option):
@@ -70,7 +77,34 @@ def oai_chart_root(request):
 
 @pytest.fixture
 def ue_image(request):
-    return input_value(request, "ue_image")
+    if not request.config.getoption("resolve_chart_images"):
+        return input_value(request, "ue_image")
+    chart = input_path(request, "chart_root")
+    resolved = []
+    for relative in (
+        "charts/srsue/values.yaml",
+        "charts/srsran-gnb/values-n320-n78-20MHz.yaml",
+    ):
+        values = yaml.safe_load((chart / relative).read_text())["image"]
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "synthran.image_digest",
+                "--repository",
+                values["repository"],
+                "--tag",
+                str(values["tag"]),
+            ],
+            text=True,
+            capture_output=True,
+        )
+        assert result.returncode == 0, result.stderr
+        image = result.stdout.strip()
+        assert re.fullmatch(r"[A-Za-z0-9._/-]+@sha256:[0-9a-f]{64}", image), image
+        resolved.append(image)
+        request.node.user_properties.append(("resolved_image", image))
+    return resolved[0]
 
 
 @pytest.fixture

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import os
 import shutil
 import tempfile
 
@@ -59,6 +60,7 @@ def quality(session: nox.Session) -> None:
         "synthran",
         "tests",
         "tools",
+        "deployment",
         "noxfile.py",
     )
     session.run(
@@ -109,7 +111,11 @@ def quality(session: nox.Session) -> None:
 
     session.install(*SOURCE_QUALITY_DEPS)
     session.run(
-        "shellcheck", "deploy.sh", "teardown.sh", "deployment/scripts/run_deployment.sh"
+        "shellcheck",
+        "deploy.sh",
+        "teardown.sh",
+        "deployment/scripts/run_deployment.sh",
+        *map(str, sorted((ROOT / "tests/deployment/fixtures").glob("*.sh"))),
     )
     yaml_files = session.run(
         "git",
@@ -137,6 +143,7 @@ def quality(session: nox.Session) -> None:
     for pattern in (
         "test_source_configs.py",
         "test_ci_inventory.py",
+        "test_workflow_migration.py",
         "test_coverage_policy.py",
     ):
         session.run(
@@ -326,3 +333,85 @@ def package(session: nox.Session) -> None:
             )
             session.run(python, "-I", "-m", "pip", "check", external=True)
             session.run(python, "-I", smoke, "extras", str(output), external=True)
+
+
+EXTERNAL_CONTRACTS = (
+    "test_5g_ansible_contract.py",
+    "test_resource_authority_contract.py",
+    "test_host_bootstrap_contract.py",
+    "test_transport_contract.py",
+    "test_core_lifecycle_contract.py",
+    "test_core_profile_render.py",
+    "test_srsran_contract.py",
+    "test_srsran_rfsim_render.py",
+    "test_oai_n320_contract.py",
+    "test_r2lab_ue_lifecycle_contract.py",
+    "test_ansible_execution.py",
+)
+
+
+def _deployment_execution_runtime(session: nox.Session) -> str:
+    session.install("-e", ".[deployment]", "pytest==9.1.1")
+    session.run(
+        "ansible-galaxy",
+        "collection",
+        "install",
+        "-r",
+        "deployment/collections/requirements.yml",
+    )
+    return session.run(
+        "python", "-m", "synthran.reference_checkout", silent=True
+    ).strip()
+
+
+@nox.session(python=PYTHON)
+def deployment_sources(session: nox.Session) -> None:
+    """Required pinned-source/render/registry checks with explicit external inputs."""
+    reference = _deployment_execution_runtime(session)
+    session.run("helm", "version", "--short", external=True)
+    session.run(
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--require-deployment-inputs",
+        *[f"tests/deployment/{name}" for name in EXTERNAL_CONTRACTS],
+        "--reference-root",
+        reference,
+        "--open5gs-root",
+        "open5gs-source",
+        "--free5gc-root",
+        "free5gc-source",
+        "--chart-root",
+        "chart",
+        "--helper-root",
+        "oai5g-rru-reference",
+        "--resolve-chart-images",
+        "--junitxml",
+        "artifacts/deployment-sources.xml",
+        *session.posargs,
+    )
+
+
+@nox.session(python=PYTHON)
+def hosted_bootstrap(session: nox.Session) -> None:
+    """Explicit disposable-host session; excluded from ordinary local source CI."""
+    if (
+        os.environ.get("GITHUB_ACTIONS") != "true"
+        or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"
+    ):
+        session.error("hosted_bootstrap requires a disposable GitHub-hosted runner")
+    reference = _deployment_execution_runtime(session)
+    session.run(
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "--require-deployment-inputs",
+        "tests/deployment/test_hosted_bootstrap.py",
+        "--run-hosted-bootstrap",
+        "--reference-root",
+        reference,
+        "--junitxml",
+        "artifacts/hosted-bootstrap.xml",
+    )

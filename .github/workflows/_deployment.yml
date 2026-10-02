@@ -208,3 +208,75 @@ jobs:
         run: >-
           python -m pytest -q
           tests/deployment/test_selected_cleanup_contract.py::test_selected_cleanup_yaml_is_parseable
+
+  sources:
+    name: External source contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out pinned Free5GC source / UERANSIM chart
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sopnode/free5gc-helm
+          ref: 499ad3d6b0c0c8879f49edcc174f306ee72a4ff4
+          path: free5gc-source
+      - name: Check out pinned Open5GS source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sopnode/open5gs-k8s
+          ref: e53601e5209425867413d45d3d01ed9a1b696de7
+          path: open5gs-source
+      - name: Check out pinned srsRAN chart
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: turletti/srsran-helm
+          ref: 8dfb9890d127734cdcd6eee9df8c5d09b1a8076a
+          path: chart
+      - name: Check out pinned OAI helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sopnode/oai5g-rru
+          ref: 9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19
+          path: oai5g-rru-reference
+      - name: Set up Python 3.11
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install Nox
+        run: python -m pip install --disable-pip-version-check nox==2026.8.17
+      - name: Run external source contracts
+        run: python -m nox -s deployment_sources
+      - name: Retain qualification results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: deployment-sources-results
+          path: artifacts/deployment-sources.xml
+          if-no-files-found: error
+          retention-days: 14
+
+  hosted_bootstrap:
+    name: Disposable host bootstrap
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python 3.11
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install Nox
+        run: python -m pip install --disable-pip-version-check nox==2026.8.17
+      - name: Run disposable host bootstrap
+        run: python -m nox -s hosted_bootstrap
+      - name: Retain qualification results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: hosted-bootstrap-results
+          path: artifacts/hosted-bootstrap.xml
+          if-no-files-found: error
+          retention-days: 14

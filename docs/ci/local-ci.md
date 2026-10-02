@@ -102,3 +102,28 @@ the installed-runtime checks. This does not make `deploy.sh` wheel-distributed.
 JUnit results and base/extras smoke reports. GitHub retains that directory for
 14 days as `package-<workflow SHA>`, including available diagnostics on failure.
 These are source/package qualification artifacts, not published releases.
+
+## External source and disposable-host execution
+
+Reusable Deployment also runs `python -m nox -s deployment_sources`. It installs
+pinned Ansible collections, materializes the production pinned 5g-Ansible cache,
+and requires the reviewed checkouts at `open5gs-source`, `free5gc-source`, `chart`
+(srsRAN) and `oai5g-rru-reference`. Their exact revisions remain in
+`_deployment.yml` and the corresponding source contracts. Local paths can be
+provided after `--`, for example `--chart-root /path/to/reviewed/srsran-helm`.
+Helm must be on PATH. This session fails for missing prerequisites and resolves
+both chart-selected srsUE and N320 gNB images through the real registry client;
+the resolved UE image is used by the RFSIM render and retained in JUnit properties.
+
+`python -m nox -s hosted_bootstrap` is an explicit, separate disposable
+GitHub-hosted runner session. It executes mounted/unmounted loop-storage and
+fresh/preserve bootstrap fixtures. It requires GitHub-hosted runner identity and
+passwordless sudo, and is excluded from ordinary local CI/test discovery.
+Never invoke it on a controller or testbed. These local fixtures do not prove
+SOP or RF operation. Fixture scripts, expected behavior and assertions are
+versioned under `tests/deployment/`; workflow YAML only selects and invokes them.
+
+Both jobs feed the existing Deployment/Required boundary and retain JUnit results
+for 14 days. `docs/ci/workflow-migration.yml` maps every legacy workflow's frozen
+content and command hashes to its replacement owners. Legacy orchestration stays
+active until successful old/new runs on one commit are recorded there.

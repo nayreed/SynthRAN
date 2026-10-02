@@ -48,8 +48,9 @@ class MigrationInventoryTests(unittest.TestCase):
                 self.assertTrue(entry["destination"].startswith("tests/"), entry)
 
     def test_external_github_actions_are_pinned_to_full_commits(self):
-        action_line = re.compile(r"^\\s*uses:\\s*(\\S+)(?:\\s+#\\s*(.+))?$")
-        immutable = re.compile(r"^[^@\\s]+@[0-9a-f]{40}$")
+        action_line = re.compile(r"^\s*(?:-\s*)?uses:\s*(\S+)(?:\s+#\s*(.+))?$")
+        immutable = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
+        checked = 0
         for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
             for line_number, line in enumerate(
                 path.read_text(encoding="utf-8").splitlines(), start=1
@@ -57,6 +58,7 @@ class MigrationInventoryTests(unittest.TestCase):
                 match = action_line.match(line)
                 if match is None:
                     continue
+                checked += 1
                 target, version_comment = match.groups()
                 if target.startswith("./"):
                     continue
@@ -69,6 +71,8 @@ class MigrationInventoryTests(unittest.TestCase):
                     version_comment,
                     f"{path.relative_to(ROOT)}:{line_number}: pinned action needs a version comment",
                 )
+
+        self.assertGreater(checked, 0, "action pin scan must inspect uses entries")
 
     def test_category_totals_and_absent_live_layers_are_explicit(self):
         actual = Counter(entry["category"] for entry in self.active_entries)

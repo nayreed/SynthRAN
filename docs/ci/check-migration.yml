@@ -7,8 +7,8 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 43
-  deployment-source-render-contract: 30
+  platform-contract: 44
+  deployment-source-render-contract: 32
   external-reference-contract: 8
   retained-live-artifact-validator: 1
   controller-only-preflight: 0
@@ -1096,5 +1096,26 @@ entries:
   purpose: Built archive contents and clean installed runtime qualification.
   owner: tests
   destination: tests/test_package.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/deployment/test_ansible_execution.py
+  category: deployment-source-render-contract
+  purpose: Executed production profile assertions, fixture-backed playbook syntax and bootstrap task plan.
+  owner: tests
+  destination: tests/deployment/test_ansible_execution.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/deployment/test_hosted_bootstrap.py
+  category: deployment-source-render-contract
+  purpose: Explicit disposable-host storage and fresh/preserve bootstrap execution.
+  owner: tests
+  destination: tests/deployment/test_hosted_bootstrap.py
+  disposition: retain
+  execution_layer: github-hosted-disposable
+- path: tests/test_workflow_migration.py
+  category: platform-contract
+  purpose: Legacy workflow ownership and same-commit equivalence accounting.
+  owner: tests
+  destination: tests/test_workflow_migration.py
   disposition: retain
   execution_layer: local-and-github-hosted
