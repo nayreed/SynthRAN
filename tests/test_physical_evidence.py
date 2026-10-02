@@ -573,7 +573,6 @@ def test_final_gate_rejects_duplicate_radio_campaigns(tmp_path):
         physical_evidence.validate_gate([n300, n300])
 
 
-
 def test_final_gate_rejects_duplicate_transport_witnesses(tmp_path, monkeypatch):
     n300 = tmp_path / "n300"
     n320 = tmp_path / "n320"
