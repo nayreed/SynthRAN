@@ -330,7 +330,9 @@ def run_campaign(
                     reservation=reservation,
                     started_at=started_at,
                     deploy_completed_at=deploy_completed_at,
-                    status=("accepted-testbed" if deploy_rc == 0 else "deployment-failed"),
+                    status=(
+                        "accepted-testbed" if deploy_rc == 0 else "deployment-failed"
+                    ),
                 )
                 write_record(run / "qualification-row.json", record)
                 if deploy_rc != 0:
