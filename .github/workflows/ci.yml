@@ -50,7 +50,7 @@ jobs:
     name: Required
     if: ${{ always() }}
     needs: [quality, python, contracts, deployment, package]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions: {}
     steps:
       - name: Require all source CI blocks
@@ -80,7 +80,7 @@ jobs:
     name: Repository checks
     if: ${{ always() }}
     needs: [required]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions: {}
     steps:
       - name: Mirror required source CI status

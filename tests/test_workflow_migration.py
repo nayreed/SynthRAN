@@ -84,9 +84,13 @@ class WorkflowMigrationTests(unittest.TestCase):
         workflows = ROOT / ".github/workflows"
         if all(row["retired"] for row in migration["workflows"]):
             self.assertEqual({path.name for path in workflows.glob("*.yml")}, expected)
+        self.assertFalse((ROOT / ".ansible-lint-ignore").exists())
         for name in expected:
             workflow = yaml.safe_load((workflows / name).read_text())
+            self.assertNotIn("ubuntu-latest", (workflows / name).read_text())
             for job in workflow["jobs"].values():
+                if "runs-on" in job:
+                    self.assertEqual(job["runs-on"], "ubuntu-24.04", (name, job.get("name")))
                 for label in [
                     job.get("name", ""),
                     *[step.get("name", "") for step in job.get("steps", [])],
