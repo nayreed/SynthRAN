@@ -292,6 +292,7 @@ def _assert_core_ovs_attachment(
     assert f'"interface": "{interface_name}"' in annotation
 
     _, config = _nad(documents, nad_name)
+    assert config["name"] == nad_name
     assert config["type"] == "ovs"
     assert config["bridge"] == "n3br"
     assert config["ipam"]["type"] == "static"
