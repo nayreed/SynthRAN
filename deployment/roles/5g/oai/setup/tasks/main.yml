@@ -112,7 +112,7 @@
       {{ dir_oai }}/charts/oai-5g-core/oai-upf/templates/nad.yaml
     executable: python3
   register: oai_core_ovs_nad_patch
-  changed_when: "'changed' in oai_core_ovs_nad_patch.stdout"
+  changed_when: "oai_core_ovs_nad_patch.stdout | trim == 'changed'"
 
 - name: Report the immutable OAI source revisions used by this run
   ansible.builtin.debug:
