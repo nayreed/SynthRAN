@@ -14,6 +14,7 @@ from synthran import controller_qualification, qualification, scenario
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/controller-qualification.yml"
+SOFTWARE_WORKFLOW = ROOT / ".github/workflows/integration-rfsim.yml"
 CANONICAL_REJECTION = "UERANSIM cannot drive an R2Lab physical radio"
 
 
@@ -235,7 +236,7 @@ def test_controller_workflow_is_manual_private_gated_and_exact_sha_bound():
         assert forbidden not in workflow_text
 
 
-def test_no_other_workflow_or_job_can_target_a_self_hosted_runner():
+def test_only_reviewed_manual_workflows_can_target_self_hosted_runner():
     workflows = sorted((ROOT / ".github/workflows").glob("*.yml"))
     self_hosted_jobs = []
 
@@ -252,10 +253,16 @@ def test_no_other_workflow_or_job_can_target_a_self_hosted_runner():
             WORKFLOW,
             "controller",
             ["self-hosted", "linux", "x64", "duckburg-controller"],
-        )
+        ),
+        (
+            SOFTWARE_WORKFLOW,
+            "live",
+            ["self-hosted", "linux", "x64", "duckburg-controller"],
+        ),
     ]
-    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
-    assert set(workflow["on"]) == {"workflow_dispatch"}
+    for path in (WORKFLOW, SOFTWARE_WORKFLOW):
+        workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+        assert set(workflow["on"]) == {"workflow_dispatch"}
 
 
 def test_controller_engine_routes_supported_rows_through_production_owners():
