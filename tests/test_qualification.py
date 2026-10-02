@@ -255,8 +255,11 @@ class QualificationMatrixTests(unittest.TestCase):
     def test_readme_links_to_qualification_authority(self):
         readme = (ROOT / "README.md").read_text()
         self.assertIn("synthran/configs/deployment-matrix.yml", readme)
-        self.assertIn("source-qualified", readme)
-        self.assertIn("does not claim controller", readme)
+        self.assertIn("controller-qualified", readme)
+        self.assertIn(
+            "does not claim protected SOP/software-radio or physical R2Lab qualification",
+            readme,
+        )
 
 
 if __name__ == "__main__":
