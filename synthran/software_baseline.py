@@ -15,7 +15,14 @@ from typing import Any, Sequence
 
 import yaml
 
-from .live_policy import assert_source, check_coverage, live_scenario, read_record, software_rows, write_record
+from .live_policy import (
+    assert_source,
+    check_coverage,
+    live_scenario,
+    read_record,
+    software_rows,
+    write_record,
+)
 from .pos_images import resolve_scenario_pos_image
 
 BASELINE_SCHEMA = "synthran/software-baseline/v1"
@@ -32,7 +39,9 @@ def _selected_nodes(document: dict[str, Any]) -> list[str]:
         raise SoftwareBaselineError("software baseline requires deployment mapping")
     nodes = deployment.get("nodes")
     if not isinstance(nodes, dict):
-        raise SoftwareBaselineError("software baseline requires deployment.nodes mapping")
+        raise SoftwareBaselineError(
+            "software baseline requires deployment.nodes mapping"
+        )
     selected = list(dict.fromkeys(str(node) for node in nodes.values()))
     if not selected:
         raise SoftwareBaselineError("software baseline selected no SOP nodes")
@@ -140,7 +149,9 @@ def _recovery_campaign(live_root: Path) -> str | None:
             "accepted deployment authority exists; normal teardown/recovery is required"
         )
     if not _lock_is_free(live_root / "campaign.lock"):
-        raise SoftwareBaselineError("existing Gate-13 campaign workspace is still locked")
+        raise SoftwareBaselineError(
+            "existing Gate-13 campaign workspace is still locked"
+        )
     return campaign_id
 
 
@@ -232,7 +243,9 @@ def _archive_failed_campaign(
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     archive = archive_root / f"{stamp}-{campaign_id}"
     if archive.exists() or archive.is_symlink():
-        raise SoftwareBaselineError("failed-campaign archive destination already exists")
+        raise SoftwareBaselineError(
+            "failed-campaign archive destination already exists"
+        )
     live_root.replace(archive)
     (evidence_dir / "recovered-campaign-archive.txt").write_text(
         str(archive) + "\n", encoding="utf-8"
