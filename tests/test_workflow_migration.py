@@ -116,7 +116,9 @@ class WorkflowMigrationTests(unittest.TestCase):
         for job_name in ("source_row", "sources"):
             for step in workflow["jobs"][job_name]["steps"]:
                 inputs = step.get("with", {})
-                if step.get("uses", "").startswith("actions/checkout@") and inputs.get("repository"):
+                if step.get("uses", "").startswith("actions/checkout@") and inputs.get(
+                    "repository"
+                ):
                     self.assertIs(
                         inputs.get("persist-credentials"),
                         False,
