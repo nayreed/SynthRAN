@@ -835,7 +835,7 @@ entries:
   execution_layer: local-and-github-hosted
 - path: tests/test_controller_qualification.py
   category: controller-only-preflight
-  purpose: Permanent Gate-12 fixture, mutation-boundary, and manual-workflow contracts.
+  purpose: Permanent controller fixture, mutation-boundary, and manual-workflow contracts.
   owner: tests
   destination: tests/test_controller_qualification.py
   disposition: retain
