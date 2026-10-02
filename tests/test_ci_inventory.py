@@ -79,7 +79,9 @@ class MigrationInventoryTests(unittest.TestCase):
         for category, count in self.inventory["category_counts"].items():
             self.assertEqual(actual[category], count)
         self.assertEqual(set(actual) - set(self.inventory["category_counts"]), set())
-        for category in ("controller-only-preflight", "sop-integration", "r2lab-hil"):
+        self.assertEqual(actual["controller-only-preflight"], 2)
+        self.assertFalse(self.inventory["absent_layers"]["controller-only-preflight"])
+        for category in ("sop-integration", "r2lab-hil"):
             self.assertEqual(actual[category], 0)
             self.assertTrue(self.inventory["absent_layers"][category])
 
