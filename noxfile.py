@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from pathlib import Path
+import shutil
+import tempfile
 
 import nox
 
 PYTHON = "3.11"
 PYTEST_DEPS = ("pytest==9.1.1", "pytest-cov==7.1.0")
-BUILD_DEPS = ("build==1.6.1",)
+BUILD_DEPS = ("build==1.6.1", "twine==7.0.0", "pytest==9.1.1")
 RUFF_DEPS = ("ruff==0.16.9",)
 SOURCE_QUALITY_DEPS = (
     "shellcheck-py==0.11.0.1",
@@ -261,14 +263,66 @@ def deployment(session: nox.Session) -> None:
 
 @nox.session(python=PYTHON)
 def package(session: nox.Session) -> None:
-    """Build the distributable package from a clean isolated session."""
+    """Qualify built archives and their installed runtime outside the checkout."""
     session.install(*BUILD_DEPS)
-    dist_dir = Path(session.create_tmp()) / "dist"
+    output = ROOT / "artifacts/package"
+    shutil.rmtree(output, ignore_errors=True)
+    output.mkdir(parents=True)
+    staging = Path(session.create_tmp()).resolve() / "source"
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir()
+    tracked = session.run("git", "ls-files", "-z", external=True, silent=True).split(
+        "\0"
+    )
+    for name in filter(None, tracked):
+        target = staging / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / name, target)
+    session.run("python", "-m", "build", "--outdir", str(output), str(staging))
+    archives = sorted(output.glob("*.whl")) + sorted(output.glob("*.tar.gz"))
+    session.run("python", "-m", "twine", "check", "--strict", *map(str, archives))
     session.run(
         "python",
         "-m",
-        "build",
-        "--outdir",
-        str(dist_dir),
-        str(ROOT),
+        "pytest",
+        "tests/test_package.py",
+        "-q",
+        "--junitxml",
+        str(output / "package-tests.xml"),
+        env={"SYNTHRAN_PACKAGE_DIST": str(output)},
     )
+    (wheel,) = output.glob("*.whl")
+    with tempfile.TemporaryDirectory(prefix="synthran-installed-") as runtime_directory:
+        runtime = Path(runtime_directory)
+        session.run("python", "-m", "venv", str(runtime))
+        python = str(runtime / "bin/python")
+        smoke = str(ROOT / "tests/fixtures/installed_package_smoke.py")
+        with session.chdir(runtime):
+            session.run(python, "-I", "-m", "pip", "install", str(wheel), external=True)
+            session.run(python, "-I", "-m", "pip", "check", external=True)
+            session.run(python, "-I", smoke, "base", str(output), external=True)
+            for command in (
+                [],
+                ["reader", "run"],
+                ["model", "run"],
+                ["workload", "validate"],
+                ["results", "reconcile"],
+            ):
+                session.run(
+                    str(runtime / "bin/synthran"),
+                    *command,
+                    "--help",
+                    env={"PYTHONPATH": "", "PYTHONNOUSERSITE": "1"},
+                    external=True,
+                )
+            session.run(
+                python,
+                "-I",
+                "-m",
+                "pip",
+                "install",
+                f"{wheel}[model,deployment]",
+                external=True,
+            )
+            session.run(python, "-I", "-m", "pip", "check", external=True)
+            session.run(python, "-I", smoke, "extras", str(output), external=True)

@@ -15,9 +15,9 @@ The sessions are deliberately small and composable:
 | --- | --- |
 | `quality` | Fail-fast source boundary: dependency-free compilation/public import/Bash/retirement/presentation sanity first; Ruff next; ShellCheck/yamllint/actionlint/mypy/schema+CI inventory after that; ansible-lint last. |
 | `tests` | Authoritative Python 3.11 full source suite and coverage producer. GitHub also runs the same source suite through `tests312` and `tests313` compatibility sessions without duplicating coverage artifacts. |
-| `contracts` | Deterministic file-backed platform contracts retained during migration. Their `tools/check_*.py` implementations are temporary ownership debt and will become structured tests before legacy orchestration is retired. |
+| `contracts` | Permanent deterministic platform tests under `tests/platform/`. |
 | `deployment` | Portable qualification/inventory tests plus Ansible syntax checks for retained service playbooks. It does not claim SOP or RF qualification. |
-| `package` | Isolated sdist/wheel build. Installed-artifact and package-data qualification is a separate later boundary. |
+| `package` | Fresh tracked-source staging, isolated sdist/wheel build, strict Twine, archive payload checks, clean installed wheel/CLI/resource/import smoke and retained artifacts. |
 
 Tool versions are pinned in `pyproject.toml` under the `ci` extra. The Nox
 sessions use the same pinned pytest/coverage/build versions so GitHub does not
@@ -80,3 +80,25 @@ The `deployment` session remains a separate Python 3.11 source-only block and
 is deliberately not multiplied across the compatibility matrix. Passing it
 cannot promote a matrix row to controller-qualified, software-qualified or
 physical-qualified.
+
+## Built package qualification
+
+`python -m nox -s package` builds from a fresh copy of tracked working-tree files
+(stage newly added files first). PyPA build creates the sdist and then builds the
+wheel from it with the pinned isolated backend. Twine checks both archives.
+`tests/test_package.py` compares all tracked `synthran/` bytes with both payloads
+and rejects any unexpected wheel or sdist content. Legal notices remain included.
+Repository deployment code, tests, tools and results are not distributed; the
+package-owned reader/MQTT Ansible resources are required runtime data.
+
+A new venv installs the wheel with base dependencies only. From outside the
+checkout, isolated Python verifies installed module origin, CLI parsing, matrix
+loading and resources; the installed console script exercises command help.
+The same wheel's model/deployment extras are then installed and every package
+module imported. No editable installation or test/build dependencies can satisfy
+the installed-runtime checks. This does not make `deploy.sh` wheel-distributed.
+
+`artifacts/package/` contains the sdist, wheel, SHA-256 payload/archive manifest,
+JUnit results and base/extras smoke reports. GitHub retains that directory for
+14 days as `package-<workflow SHA>`, including available diagnostics on failure.
+These are source/package qualification artifacts, not published releases.

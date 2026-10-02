@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 1
-  platform-contract: 42
+  platform-contract: 43
   deployment-source-render-contract: 30
   external-reference-contract: 8
   retained-live-artifact-validator: 1
@@ -1091,3 +1091,10 @@ entries:
   destination: tools/validate_physical_evidence.py
   disposition: retain
   execution_layer: artifact-only
+- path: tests/test_package.py
+  category: platform-contract
+  purpose: Built archive contents and clean installed runtime qualification.
+  owner: tests
+  destination: tests/test_package.py
+  disposition: retain
+  execution_layer: local-and-github-hosted

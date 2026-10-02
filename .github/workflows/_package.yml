@@ -25,3 +25,12 @@ jobs:
 
       - name: Run package session
         run: python -m nox -s package
+
+      - name: Retain package qualification artifacts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: package-${{ github.sha }}
+          path: artifacts/package/
+          if-no-files-found: error
+          retention-days: 14

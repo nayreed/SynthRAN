@@ -13,6 +13,7 @@ EXPECTED_CI_DEPENDENCIES = {
     "pytest-cov": "7.1.0",
     "nox": "2026.8.17",
     "build": "1.6.1",
+    "twine": "7.0.0",
     "ruff": "0.16.9",
     "shellcheck-py": "0.11.0.1",
     "yamllint": "1.38.0",
