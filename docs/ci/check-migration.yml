@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 3
-  platform-contract: 44
+  platform-contract: 45
   deployment-source-render-contract: 20
   external-reference-contract: 8
   retained-live-artifact-validator: 2
@@ -1193,5 +1193,13 @@ entries:
   purpose: Canonical physical HIL row, UE-selection and read-only live-resource discovery policy.
   owner: tests
   destination: tests/test_physical_policy.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+
+- path: tests/test_physical_evidence.py
+  category: platform-contract
+  purpose: Artifact-only physical row, radio-campaign and final MBIM/QMI qualification evidence.
+  owner: tests
+  destination: tests/test_physical_evidence.py
   disposition: retain
   execution_layer: local-and-github-hosted
