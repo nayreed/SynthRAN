@@ -8,6 +8,7 @@ import re
 from urllib.error import HTTPError
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
+from synthran.core.errors import run_command
 
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 _REPOSITORY_RE = re.compile(
@@ -143,13 +144,18 @@ def resolve_public_image(
     return f"{display_repository}@{digest}"
 
 
-def main(argv: list[str] | None = None) -> None:
+def _main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", required=True)
     parser.add_argument("--tag", required=True)
     parser.add_argument("--timeout", type=float, default=20.0)
     args = parser.parse_args(argv)
     print(resolve_public_image(args.repository, args.tag, args.timeout))
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed image-digest")
 
 
 if __name__ == "__main__":

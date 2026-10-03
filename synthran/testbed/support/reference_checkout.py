@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -9,6 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
+from synthran.core.errors import run_command
 from synthran.core.paths import SOURCE_ROOT
 
 ROOT = SOURCE_ROOT
@@ -94,5 +96,20 @@ def ensure_execution_reference() -> Path:
     return target
 
 
-if __name__ == "__main__":
+def _main(argv: list[str] | None = None) -> None:
+    argparse.ArgumentParser(
+        description=(
+            "Print the verified pinned execution reference checkout, "
+            "materializing it first if needed."
+        )
+    ).parse_args(argv)
     print(ensure_execution_reference())
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed reference")
+
+
+if __name__ == "__main__":
+    main()

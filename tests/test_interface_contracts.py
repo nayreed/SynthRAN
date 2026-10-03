@@ -50,6 +50,7 @@ CLI_ENTRYPOINTS = {
     "synthran.testbed.support.image_digest": "main",
     "synthran.testbed.inventory": "main",
     "synthran.testbed.support.phase_timing": "main",
+    "synthran.testbed.support.reference_checkout": "main",
     "synthran.qualification.campaign.physical": "main",
     "synthran.testbed.support.provenance": "main",
     "synthran.qualification": "main",
@@ -62,7 +63,7 @@ CLI_ENTRYPOINTS = {
     "synthran.agents.publisher_cleanup": "main",
 }
 # Executed as `python -m`, but without command-line arguments.
-ARGUMENTLESS_ENTRYPOINTS = {"synthran.testbed.support.reference_checkout"}
+ARGUMENTLESS_ENTRYPOINTS: set[str] = set()
 
 # Characterized command outcomes: argv relative to an empty working directory.
 COMMAND_CASES = {

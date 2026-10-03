@@ -11,6 +11,7 @@ import sys
 
 from synthran.testbed.support.reference_checkout import ensure_execution_reference
 from synthran.core.paths import SOURCE_ROOT
+from synthran.core.errors import run_command
 
 ROOT = SOURCE_ROOT
 VENV = ROOT / ".venv"
@@ -62,11 +63,11 @@ def ensure(extra: str, log: Path) -> None:
     stamp.touch()
 
 
-def main() -> None:
+def _main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("action")
     parser.add_argument("--log", type=Path)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.action == "python":
         print(shared_python())
         return
@@ -75,6 +76,11 @@ def main() -> None:
     ensure(args.action, args.log)
     if args.action == "deployment":
         ensure_execution_reference()
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed runtime")
 
 
 if __name__ == "__main__":

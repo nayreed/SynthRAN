@@ -27,6 +27,7 @@ from synthran.qualification.policy.software import (
     write_record,
 )
 from synthran.core.errors import SynthranError
+from synthran.core.errors import run_command
 
 ROW_SCHEMA = "synthran/software-row/v1"
 DEBUG_VALIDATION_SCHEMA = "synthran/software-debug-validation/v1"
@@ -275,7 +276,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         result = run_campaign(
@@ -299,6 +300,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran qualify software")
 
 
 if __name__ == "__main__":

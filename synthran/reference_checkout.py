@@ -9,6 +9,6 @@ import sys
 from synthran.testbed.support import reference_checkout as _target
 
 if __name__ == "__main__":
-    print(_target.ensure_execution_reference())
+    _target.main()
 else:
     sys.modules[__name__] = _target

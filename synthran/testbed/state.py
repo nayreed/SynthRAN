@@ -14,6 +14,7 @@ from synthran.core.hashing import canonical_json, content_hash
 from synthran.core.jsonio import write_text_atomic
 from synthran.core.timeutil import utc_now_iso
 from synthran.testbed.scenario import load_scenario
+from synthran.core.errors import run_command
 
 
 SCHEMA_VERSION = 2
@@ -413,7 +414,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> None:
+def _main(argv: list[str] | None = None) -> None:
     args = _parser().parse_args(argv)
     try:
         if args.command == "resolve":
@@ -422,6 +423,11 @@ def main(argv: list[str] | None = None) -> None:
             invalidate(args.active, args.endpoint)
     except ValueError as error:
         raise SystemExit(str(error)) from error
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed state")
 
 
 if __name__ == "__main__":

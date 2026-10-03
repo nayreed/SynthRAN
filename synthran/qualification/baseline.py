@@ -28,6 +28,7 @@ from synthran.testbed.reservation.images import resolve_scenario_pos_image
 from synthran.core.process import run_text
 from synthran.core.ssh import node_probe_options
 from synthran.core.errors import SynthranError
+from synthran.core.errors import run_command
 
 BASELINE_SCHEMA = "synthran/software-baseline/v1"
 RECOVERY_SCHEMA = "synthran/operator-recovery/v1"
@@ -385,7 +386,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def _main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         execute(
@@ -399,6 +400,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (SoftwareBaselineError, OSError, ValueError, yaml.YAMLError) as exc:
         raise SystemExit(str(exc)) from exc
     return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran qualify baseline")
 
 
 if __name__ == "__main__":

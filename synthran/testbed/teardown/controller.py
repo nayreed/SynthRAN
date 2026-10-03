@@ -27,6 +27,7 @@ from synthran.testbed.teardown.state import (
 )
 from synthran.core.paths import SOURCE_ROOT
 from synthran.core.errors import SynthranError
+from synthran.core.errors import run_command
 
 ROOT = SOURCE_ROOT
 ACTIVE_ENDPOINT = ROOT / ".synthran/active-deployment.json"
@@ -438,7 +439,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     return execute(
         endpoint=args.endpoint.resolve(),
@@ -446,6 +447,11 @@ def main(argv: list[str] | None = None) -> int:
         keep_reservations=args.keep_reservations,
         verbose=args.verbose,
     )
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed teardown")
 
 
 if __name__ == "__main__":

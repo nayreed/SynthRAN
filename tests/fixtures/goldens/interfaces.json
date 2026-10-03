@@ -2354,6 +2354,12 @@
       "prog": "synthran.testbed.support.provenance",
       "subcommands": {}
     },
+    "synthran.testbed.support.reference_checkout": {
+      "arguments": [],
+      "mutually_exclusive": [],
+      "prog": "synthran.testbed.support.reference_checkout",
+      "subcommands": {}
+    },
     "synthran.testbed.support.result_safety": {
       "arguments": [
         {
@@ -2665,10 +2671,10 @@
           "out"
         ],
         "returncode": 1,
-        "stderr_last": "ValueError: live reader executions is unreadable: absent: [Errno 2] No such file or directory: 'absent'",
+        "stderr_last": "synthran reader path: error: live reader executions is unreadable: absent: [Errno 2] No such file or directory: 'absent'",
         "stdout_json": null,
         "stdout_last": null,
-        "traceback": true,
+        "traceback": false,
         "writes": []
       },
       {
@@ -2736,10 +2742,10 @@
           "absent-row"
         ],
         "returncode": 1,
-        "stderr_last": "ValueError: unknown deployment matrix row: absent-row",
+        "stderr_last": "synthran qualify matrix: error: unknown deployment matrix row: absent-row",
         "stdout_json": null,
         "stdout_last": null,
-        "traceback": true,
+        "traceback": false,
         "writes": []
       },
       {
@@ -2981,10 +2987,10 @@
           "run"
         ],
         "returncode": 1,
-        "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: 'absent.yml'",
+        "stderr_last": "synthran testbed inventory: error: [Errno 2] No such file or directory: 'absent.yml'",
         "stdout_json": null,
         "stdout_last": null,
-        "traceback": true,
+        "traceback": false,
         "writes": []
       }
     ],
@@ -3027,10 +3033,10 @@
           "out.yml"
         ],
         "returncode": 1,
-        "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: '<cwd>/absent.yml'",
+        "stderr_last": "synthran testbed state: error: [Errno 2] No such file or directory: '<cwd>/absent.yml'",
         "stdout_json": null,
         "stdout_last": null,
-        "traceback": true,
+        "traceback": false,
         "writes": []
       }
     ],
@@ -3051,10 +3057,10 @@
           "v1"
         ],
         "returncode": 1,
-        "stderr_last": "ValueError: unsupported public image repository: 'Not A Repository'",
+        "stderr_last": "synthran testbed image-digest: error: unsupported public image repository: 'Not A Repository'",
         "stdout_json": null,
         "stdout_last": null,
-        "traceback": true,
+        "traceback": false,
         "writes": []
       }
     ],
@@ -3087,7 +3093,16 @@
         "writes": []
       }
     ],
-    "synthran.testbed.support.reference_checkout": [],
+    "synthran.testbed.support.reference_checkout": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      }
+    ],
     "synthran.testbed.support.result_safety": [
       {
         "argv": [
@@ -3865,6 +3880,11 @@
           "kind": "function",
           "signature": "(*, executions_path: 'str | Path', service_intent_path: 'str | Path', service_observation_path: 'str | Path', service_output_path: 'str | Path', plan_output_path: 'str | Path') -> 'dict[str, Any]'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "seal_mqtt_service_endpoint": {
           "defined_in": "synthran.services.mqtt",
           "kind": "function",
@@ -4101,6 +4121,11 @@
           "kind": "function",
           "signature": "(resolved_readers: 'dict[str, Any]', live_evidence: 'dict[str, Any]') -> 'dict[str, Any]'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "stage_runtime": {
           "defined_in": "synthran.execution.runner",
           "kind": "function",
@@ -4239,7 +4264,7 @@
         "main": {
           "defined_in": "synthran.qualification.matrix",
           "kind": "function",
-          "signature": "() -> 'None'"
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
         },
         "require_candidate": {
           "defined_in": "synthran.testbed.candidates",
@@ -4259,7 +4284,7 @@
         "main": {
           "defined_in": "synthran.qualification.matrix",
           "kind": "function",
-          "signature": "() -> 'None'"
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
         }
       }
     },
@@ -4364,6 +4389,11 @@
           "defined_in": "synthran.testbed.reservation.images",
           "kind": "function",
           "signature": "(path: 'str | Path') -> 'tuple[str, str]'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
         "run_text": {
           "defined_in": "synthran.core.process",
@@ -4647,6 +4677,11 @@
           "kind": "function",
           "signature": "(*, source: 'Path', live_root: 'Path', target_sha: 'str', radio_unit: 'str', mode: 'str', row_id: 'str', minimum_remaining_minutes: 'int', workflow_control_sha: 'str', hosted_ci_run_url: 'str', export_dir: 'Path | None' = None) -> 'dict[str, Any]'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "unsupported_rows": {
           "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
@@ -4765,6 +4800,11 @@
           "defined_in": "synthran.qualification.campaign.software",
           "kind": "function",
           "signature": "(*, source: 'Path', live_root: 'Path', target_sha: 'str', mode: 'str', row_id: 'str', minimum_remaining_minutes: 'int', workflow_control_sha: 'str', hosted_ci_run_url: 'str', export_dir: 'Path | None' = None) -> 'dict[str, Any]'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
         "software_rows": {
           "defined_in": "synthran.qualification.policy.software",
@@ -4975,6 +5015,11 @@
           "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(source: 'str | Path', output: 'str | Path') -> 'dict'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
         "run_preflight": {
           "defined_in": "synthran.qualification.controller",
@@ -5334,7 +5379,12 @@
         "main": {
           "defined_in": "synthran.qualification.matrix",
           "kind": "function",
-          "signature": "() -> 'None'"
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         }
       }
     },
@@ -5728,7 +5778,12 @@
         "main": {
           "defined_in": "synthran.results.archive_cli",
           "kind": "function",
-          "signature": "() -> 'None'"
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         }
       }
     },
@@ -5945,6 +6000,11 @@
           "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(path: 'str | Path') -> 'dict'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
         "seal_provisioning": {
           "defined_in": "synthran.testbed.acceptance",
@@ -6287,6 +6347,11 @@
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "ssh_options": {
           "defined_in": "synthran.testbed.reservation.r2lab",
           "kind": "function",
@@ -6614,6 +6679,11 @@
           "kind": "function",
           "signature": "(reservation: 'Mapping[str, Any]', *, selected: 'Sequence[str]', owner: 'str', now: 'dt.datetime') -> 'dict[str, Any]'"
         },
+        "annotate": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'ErrorT', *, stage: 'str', code: 'str | None' = None, evidence: 'str | None' = None) -> 'ErrorT'"
+        },
         "dumps_document": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
@@ -6623,6 +6693,11 @@
           "defined_in": "synthran.testbed.reservation.pos",
           "kind": "function",
           "signature": "(config_path: 'Path', run_dir: 'Path') -> 'dict[str, Any]'"
+        },
+        "failure_detail": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'dict[str, Any]'"
         },
         "main": {
           "defined_in": "synthran.testbed.reservation.pos",
@@ -6653,6 +6728,11 @@
           "defined_in": "synthran.testbed.reservation.pos",
           "kind": "function",
           "signature": "(argv: 'Sequence[str]', *, check: 'bool' = True, stdin: 'str | None' = None, echo: 'bool' = False) -> 'subprocess.CompletedProcess[str]'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
         "run_text": {
           "defined_in": "synthran.core.process",
@@ -6995,6 +7075,11 @@
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "utc_now_iso": {
           "defined_in": "synthran.core.timeutil",
           "kind": "function",
@@ -7023,6 +7108,11 @@
           "defined_in": "synthran.testbed.support.image_digest",
           "kind": "function",
           "signature": "(reference_repository: 'str', tag: 'str', timeout: 'float' = 20.0) -> 'str'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         }
       }
     },
@@ -7094,6 +7184,11 @@
           "kind": "function",
           "signature": "(stream: 'IO[str]') -> 'None'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "start": {
           "defined_in": "synthran.testbed.support.phase_timing",
           "kind": "function",
@@ -7152,6 +7247,11 @@
           "kind": "function",
           "signature": "(argv=None) -> 'None'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "run_text": {
           "defined_in": "synthran.core.process",
           "kind": "function",
@@ -7190,6 +7290,16 @@
           "defined_in": "synthran.testbed.support.reference_checkout",
           "kind": "function",
           "signature": "() -> 'Path'"
+        },
+        "main": {
+          "defined_in": "synthran.testbed.support.reference_checkout",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         }
       }
     },
@@ -7251,6 +7361,11 @@
           "kind": "function",
           "signature": "(argv: 'list[str] | None' = None) -> 'None'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "sanitize_results": {
           "defined_in": "synthran.testbed.support.result_safety",
           "kind": "function",
@@ -7298,7 +7413,12 @@
         "main": {
           "defined_in": "synthran.testbed.support.runtime",
           "kind": "function",
-          "signature": "() -> 'None'"
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
         "shared_python": {
           "defined_in": "synthran.testbed.support.runtime",
@@ -7416,6 +7536,11 @@
           "defined_in": "synthran.testbed.reservation.release",
           "kind": "function",
           "signature": "(run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         }
       }
     },
@@ -7913,6 +8038,7 @@
           "status"
         ],
         [
+          "detail",
           "message",
           "type"
         ]
@@ -7933,6 +8059,11 @@
           "coverage_end",
           "coverage_start",
           "event_id"
+        ],
+        [
+          "detail",
+          "message",
+          "type"
         ],
         [
           "host_preparation",
@@ -7964,10 +8095,6 @@
           "selected_resources",
           "started_at",
           "status"
-        ],
-        [
-          "message",
-          "type"
         ],
         [
           "mode"

@@ -9,6 +9,7 @@ import shutil
 from pathlib import Path
 
 import yaml
+from synthran.core.errors import run_command
 
 SENSITIVE_KEY = re.compile(
     r"password|secret|token|credential|private_key|full_key|(?:^|_)opc(?:$|_)",
@@ -150,7 +151,7 @@ def sanitize_results(run_dir: Path, private_dir: Path) -> dict:
     }
 
 
-def main(argv: list[str] | None = None) -> None:
+def _main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m synthran.result_safety")
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--private-dir", type=Path, required=True)
@@ -160,6 +161,11 @@ def main(argv: list[str] | None = None) -> None:
     except ValueError as error:
         raise SystemExit(str(error)) from error
     print(json.dumps(result, sort_keys=True))
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed result-safety")
 
 
 if __name__ == "__main__":

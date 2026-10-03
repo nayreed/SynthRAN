@@ -38,6 +38,7 @@ from synthran.core.locks import acquire_exclusive
 from synthran.core.paths import PACKAGE_ROOT, SOURCE_ROOT
 from synthran.core.errors import annotate, failure_detail
 from synthran.core.process import record_failure
+from synthran.core.errors import run_command
 
 ROOT = SOURCE_ROOT
 ANSIBLE = Path(__file__).parent / "ansible"
@@ -600,12 +601,17 @@ def recover(output):
         return _recover(output)
 
 
-def main(argv=None):
+def _main(argv=None):
     parser = argparse.ArgumentParser(prog="python -m synthran.execution.runner")
     parser.add_argument("--config", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args(argv)
     print(execute(args.config, args.output))
+
+
+def main(argv=None):
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran reader run")
 
 
 if __name__ == "__main__":

@@ -41,6 +41,7 @@ from synthran.qualification.policy.physical import (
 )
 from synthran.testbed.scenario import load_scenario
 from synthran.core.errors import SynthranError
+from synthran.core.errors import run_command
 
 DEBUG_VALIDATION_SCHEMA = "synthran/physical-debug-validation/v1"
 
@@ -411,7 +412,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         result = run_campaign(
@@ -436,6 +437,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran qualify physical")
 
 
 if __name__ == "__main__":

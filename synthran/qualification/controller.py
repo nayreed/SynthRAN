@@ -25,6 +25,7 @@ from synthran.core.jsonio import write_json_atomic
 from synthran.core.paths import PACKAGE_ROOT, SOURCE_ROOT
 from synthran.core.process import environment_values, redact, run_text
 from synthran.core.redaction import redacted
+from synthran.core.errors import run_command
 
 ROOT = SOURCE_ROOT
 POLICY_PATH = PACKAGE_ROOT / "configs" / "controller-qualification.yml"
@@ -708,7 +709,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> None:
+def _main(argv: list[str] | None = None) -> None:
     args = _parser().parse_args(argv)
     if args.command == "preflight":
         run_preflight(
@@ -722,6 +723,11 @@ def main(argv: list[str] | None = None) -> None:
         target_sha=args.target_sha,
         workflow_control_sha=args.workflow_control_sha,
     )
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran qualify controller")
 
 
 if __name__ == "__main__":

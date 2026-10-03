@@ -17,6 +17,7 @@ from synthran.core.jsonio import dumps_document, write_text_atomic
 from synthran.core.locks import acquire_exclusive, release
 from synthran.core.timeutil import utc_now_iso
 from synthran.core.errors import SynthranError
+from synthran.core.errors import run_command
 
 SCHEMA = "synthran/phase-timings/v1"
 ARTIFACT = "phase-timings.json"
@@ -249,7 +250,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> None:
+def _main(argv: list[str] | None = None) -> None:
     args = _parser().parse_args(argv)
     try:
         if args.command == "start":
@@ -265,6 +266,11 @@ def main(argv: list[str] | None = None) -> None:
             close_open(args.run_dir, status=args.status, reason=args.reason)
     except PhaseTimingError as exc:
         raise SystemExit(str(exc)) from exc
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed timing")
 
 
 if __name__ == "__main__":

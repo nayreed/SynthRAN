@@ -10,6 +10,7 @@ import subprocess
 from pathlib import Path
 
 from synthran.results.archive import archive_directory
+from synthran.core.errors import run_command
 
 
 def _git_revision() -> str:
@@ -22,7 +23,7 @@ def _git_revision() -> str:
     return p.stdout.strip() if p.returncode == 0 else "unknown"
 
 
-def main() -> None:
+def _main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path, help="result directory to archive")
     parser.add_argument("--alias", default=os.getenv("SYNTHRAN_ARCHIVE_ALIAS"))
@@ -31,7 +32,7 @@ def main() -> None:
     parser.add_argument("--collection-id", required=True)
     parser.add_argument("--source-revision")
     parser.add_argument("--remote-suffix", default="result")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     root = args.path.expanduser().resolve()
     if not root.is_dir():
@@ -62,6 +63,11 @@ def main() -> None:
         remote_suffix=args.remote_suffix,
     )
     print(json.dumps(result, indent=2, sort_keys=True))
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran results archive")
 
 
 if __name__ == "__main__":

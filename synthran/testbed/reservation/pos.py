@@ -24,7 +24,8 @@ from synthran.testbed.reservation.host_preparation import (
     validate_preparation_mode,
 )
 from synthran.testbed.scenario import PROVIDER_MODES, RESERVATION_MODES
-from synthran.core.errors import SynthranError
+from synthran.core.errors import SynthranError, annotate, failure_detail
+from synthran.core.errors import run_command
 
 
 STATE_PATH = Path(".synthran/pos-reservation.json")
@@ -811,6 +812,7 @@ def _prepare_fresh_node(
         record["failure"] = {
             "type": type(exc).__name__,
             "message": str(exc),
+            "detail": failure_detail(annotate(exc, stage=phase)),
         }
         raise FreshNodePreparationError(node, phase, record, exc) from exc
 
@@ -1201,13 +1203,14 @@ def execute(config_path: Path, run_dir: Path) -> dict[str, Any]:
         evidence["failure"] = {
             "type": type(exc).__name__,
             "message": str(exc),
+            "detail": failure_detail(annotate(exc, stage="reserve")),
         }
         evidence["failed_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
         _write_json(evidence_path, evidence)
         raise
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def _main(argv: Sequence[str] | None = None) -> int:
     import argparse
 
     parser = argparse.ArgumentParser(
@@ -1221,6 +1224,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (ReservationError, OSError, ValueError, yaml.YAMLError) as exc:
         raise SystemExit(str(exc)) from exc
     return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed reserve")
 
 
 if __name__ == "__main__":

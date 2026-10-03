@@ -14,6 +14,7 @@ from synthran.core.hashing import content_hash
 from synthran.core.jsonio import dumps_document, write_text_atomic
 from synthran.agents.route import validate_path
 from synthran.services.mqtt import seal_mqtt_service_endpoint
+from synthran.core.errors import run_command
 
 PATH_PLAN_SCHEMA_VERSION = 1
 
@@ -194,7 +195,7 @@ def prepare_path_plan_files(
     return plan
 
 
-def main(argv: list[str] | None = None) -> None:
+def _main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m synthran.execution.path")
     commands = parser.add_subparsers(dest="command", required=True)
     prepare = commands.add_parser("prepare")
@@ -217,6 +218,11 @@ def main(argv: list[str] | None = None) -> None:
                 {"path_plan_hash": plan["path_plan_hash"], "paths": len(plan["paths"])}
             )
         )
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran reader path")
 
 
 if __name__ == "__main__":

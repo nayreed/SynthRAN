@@ -28,6 +28,7 @@ from synthran.testbed.profile_validation import (
 )
 from synthran.testbed.reservation.r2lab import access, ssh_options
 from synthran.core.redaction import redacted
+from synthran.core.errors import run_command
 
 
 def resolve_network_profile(d: dict) -> tuple[dict, str]:
@@ -191,7 +192,7 @@ def render_inventory(
     return {"all": {"children": children}}
 
 
-def main(argv=None):
+def _main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config", type=Path)
     parser.add_argument("run_dir", type=Path)
@@ -320,6 +321,11 @@ def main(argv=None):
         yaml.safe_dump(redacted(variables), sort_keys=False),
         encoding="utf-8",
     )
+
+
+def main(argv=None):
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed inventory")
 
 
 if __name__ == "__main__":
