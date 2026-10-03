@@ -19,8 +19,9 @@ Related goldens live in `tests/fixtures/goldens/`:
   unserializable input.
 - `interfaces.json` (`tests/test_interface_contracts.py`): exports and
   signatures, argparse trees, characterized command outcomes (exit code, last
-  output line, working-directory writes), SSH option profiles and the 27
-  canonical matrix decisions.
+  output lines, JSON shape of successful output, working-directory writes),
+  the field names written by every failure and recovery record producer, SSH
+  option profiles and the 27 canonical matrix decisions.
 
 ## Updating a record
 

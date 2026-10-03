@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import contextlib
 import importlib
 import io
@@ -17,9 +18,12 @@ import tempfile
 import unittest
 from unittest import mock
 
+from tests.fixtures.reader_path import executions, service
 from tests.fixtures.source_analysis import (
     ROOT,
+    module_files,
     non_frozen_modules,
+    parse,
     referenced_private_names,
 )
 
@@ -114,11 +118,65 @@ COMMAND_CASES = {
     "synthran.qualification": [
         ["--row-id", "absent-row"],
         ["--github-matrix", "--row-id", "x"],
+        ["--github-matrix"],
+        ["--row-id", "oai-oai-rfsim"],
     ],
     "synthran.result_safety": [["--run-dir", "absent", "--private-dir", "absent"]],
     "synthran.runtime": [[], ["deployment"]],
     "synthran.workload.cleanup": [["--marker", "relative/publisher.jsonl"]],
 }
+
+
+def _path_plan_inputs(directory: Path) -> None:
+    intent, sealed = service()
+    (directory / "executions.json").write_text(json.dumps(executions()), "utf-8")
+    (directory / "intent.json").write_text(json.dumps(intent), "utf-8")
+    observation = {
+        "service_id": intent["service_id"],
+        "placement_host": intent["placement"]["host"],
+        "port": intent["port"],
+        "protocol": intent["protocol"],
+        "topic_prefix": intent["topic_prefix"],
+        "resolved_address": sealed["endpoint"]["address"],
+        "local_addresses": ["172.28.2.77"],
+        "observed_at": "2026-09-28T23:51:00Z",
+    }
+    (directory / "observation.json").write_text(json.dumps(observation), "utf-8")
+
+
+def _workload_bundle(directory: Path) -> None:
+    from tests.test_hash_contracts import _workload_bundle as build
+
+    build(directory, 2)
+
+
+# Successful commands that need input files in their working directory.
+PREPARED_CASES = {
+    "synthran.execution.path": [
+        (
+            _path_plan_inputs,
+            [
+                "prepare",
+                "--executions",
+                "executions.json",
+                "--service-intent",
+                "intent.json",
+                "--service-observation",
+                "observation.json",
+                "--service-output",
+                "service.json",
+                "--plan-output",
+                "plan.json",
+            ],
+        )
+    ],
+    "synthran.cli": [
+        (_workload_bundle, ["workload", "validate", "--source", "bundle-v2"]),
+    ],
+}
+# Field names of failure and recovery records come from these markers.
+_FAILURE_MARKER = re.compile(r"(?:^|[-_])(?:failure|failed_at|recovery|recovered_at)\b")
+_FAILURE_NAME = re.compile(r"fail|recover")
 
 
 class _Captured(Exception):
@@ -299,7 +357,12 @@ def _run_command(module: str, argv: list[str], directory: Path) -> dict:
     )
     stderr = [line for line in completed.stderr.splitlines() if line.strip()]
     stdout = [line for line in completed.stdout.splitlines() if line.strip()]
+    try:
+        shape = _shape(json.loads(completed.stdout))
+    except ValueError:
+        shape = None
     return {
+        "stdout_json": shape,
         "returncode": completed.returncode,
         "stdout_last": _normalize(stdout[-1]) if stdout else None,
         "stderr_last": _normalize(stderr[-1].replace(str(directory), "<cwd>"))
@@ -309,17 +372,39 @@ def _run_command(module: str, argv: list[str], directory: Path) -> dict:
     }
 
 
+def _shape(value):
+    if isinstance(value, dict):
+        return {
+            "keys": sorted(value),
+            **{
+                key: _shape(item)
+                for key, item in value.items()
+                if isinstance(item, (dict, list))
+            },
+        }
+    if isinstance(value, list):
+        return {"items": len(value), "first": _shape(value[0]) if value else None}
+    return type(value).__name__
+
+
 def _commands() -> dict:
     result = {}
     for module in sorted({*CLI_ENTRYPOINTS, *ARGUMENTLESS_ENTRYPOINTS}):
         cases = []
         argvs = [["--help"]] if module in CLI_ENTRYPOINTS else []
-        for argv in [*argvs, *COMMAND_CASES.get(module, [])]:
+        planned = [(None, argv) for argv in [*argvs, *COMMAND_CASES.get(module, [])]]
+        planned += PREPARED_CASES.get(module, [])
+        for setup, argv in planned:
             with tempfile.TemporaryDirectory() as directory:
                 cwd = Path(directory).resolve()
+                if setup is not None:
+                    setup(cwd)
+                before = {path for path in cwd.rglob("*")}
                 outcome = {"argv": argv, **_run_command(module, argv, cwd)}
                 outcome["writes"] = sorted(
-                    path.relative_to(cwd).as_posix() for path in cwd.rglob("*")
+                    path.relative_to(cwd).as_posix()
+                    for path in cwd.rglob("*")
+                    if path not in before
                 )
             if argv == ["--help"]:
                 outcome = {
@@ -328,6 +413,60 @@ def _commands() -> dict:
                 }
             cases.append(outcome)
         result[module] = cases
+    return result
+
+
+def _literal_keys(node: ast.Dict) -> list[str] | None:
+    keys = [
+        key.value
+        for key in node.keys
+        if isinstance(key, ast.Constant) and isinstance(key.value, str)
+    ]
+    return sorted(keys) if keys and len(keys) == len(node.keys) else None
+
+
+def _failure_records() -> dict:
+    """Field names written by every function that produces a failure record."""
+
+    result = {}
+    for name in non_frozen_modules():
+        tree = parse(module_files()[name])
+        functions = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        ]
+        for function in functions:
+            strings = {
+                node.value
+                for node in ast.walk(function)
+                if isinstance(node, ast.Constant) and isinstance(node.value, str)
+            }
+            if not _FAILURE_NAME.search(function.name) and not any(
+                _FAILURE_MARKER.search(text) for text in strings
+            ):
+                continue
+            literals = {
+                tuple(keys)
+                for node in ast.walk(function)
+                if isinstance(node, ast.Dict) and (keys := _literal_keys(node))
+            }
+            assigned = {
+                target.slice.value
+                for node in ast.walk(function)
+                if isinstance(node, ast.Assign)
+                for target in node.targets
+                if isinstance(target, ast.Subscript)
+                and isinstance(target.slice, ast.Constant)
+                and isinstance(target.slice.value, str)
+            }
+            key = f"{name}:{function.name}"
+            while key in result:
+                key += "+"
+            result[key] = {
+                "record_keys": [list(keys) for keys in sorted(literals)],
+                "assigned_keys": sorted(assigned),
+            }
     return result
 
 
@@ -421,6 +560,7 @@ def observe(*, commands: bool = True) -> dict:
         "cli": _cli_trees(),
         "matrix": _matrix(),
         "ssh": _ssh(),
+        "failure_records": _failure_records(),
     }
     if commands:
         observed["commands"] = _commands()
@@ -457,6 +597,9 @@ class InterfaceContractTests(unittest.TestCase):
             (observed["rows"], len(observed["qualify"]), len(observed["reject"])),
             (27, 21, 6),
         )
+
+    def test_failure_and_recovery_record_fields(self) -> None:
+        self._compare("failure_records", json.loads(json.dumps(_failure_records())))
 
     def test_ssh_option_profiles(self) -> None:
         self._compare("ssh", json.loads(json.dumps(_ssh())))

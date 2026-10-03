@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+from pathlib import Path
 import re
 import tomllib
 import unittest
@@ -41,6 +42,20 @@ _HOST_EXECUTION = re.compile(
 )
 # Records of what happened; module names there are history, not callers.
 _HISTORICAL = ("docs/roadmap/", "docs/architecture/")
+_TEXT_SUFFIXES = {
+    ".cfg",
+    ".cff",
+    ".csv",
+    ".in",
+    ".j2",
+    ".json",
+    ".md",
+    ".py",
+    ".sh",
+    ".toml",
+    ".yaml",
+    ".yml",
+}
 
 
 def _caller_files() -> list[str]:
@@ -49,6 +64,8 @@ def _caller_files() -> list[str]:
         if relative.startswith(("tests/", *_HISTORICAL, *FROZEN_PREFIXES)):
             continue
         if relative.startswith("synthran/") and relative.endswith(".py"):
+            continue
+        if Path(relative).suffix not in _TEXT_SUFFIXES:
             continue
         files.append(relative)
     return files

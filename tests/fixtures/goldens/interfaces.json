@@ -2451,6 +2451,7 @@
         ],
         "returncode": 2,
         "stderr_last": "python -m synthran.acceptance provisioning-complete: error: the following arguments are required: --candidate, --evidence, --run-dir, --private-dir",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
         "writes": []
@@ -2469,6 +2470,7 @@
         ],
         "returncode": 0,
         "stderr_last": null,
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
         "writes": []
@@ -2487,6 +2489,7 @@
         ],
         "returncode": 1,
         "stderr_last": "deployment identity is missing: absent.json",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
         "writes": []
@@ -2515,6 +2518,7 @@
         "argv": [],
         "returncode": 2,
         "stderr_last": "synthran: error: the following arguments are required: area",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
         "writes": []
@@ -2528,6 +2532,7 @@
         ],
         "returncode": 1,
         "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: '<cwd>/absent/source-manifest.json'",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": true,
         "writes": []
@@ -2538,7 +2543,57 @@
         ],
         "returncode": 2,
         "stderr_last": "synthran results: error: the following arguments are required: command",
+        "stdout_json": null,
         "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "workload",
+          "validate",
+          "--source",
+          "bundle-v2"
+        ],
+        "returncode": 0,
+        "stderr_last": null,
+        "stdout_json": {
+          "devices": {
+            "first": "str",
+            "items": 2
+          },
+          "files": {
+            "keys": [
+              "events.jsonl",
+              "resolved-scenario.yml"
+            ]
+          },
+          "keys": [
+            "bundle_sha256",
+            "composition_mode",
+            "devices",
+            "duration_seconds",
+            "event_count",
+            "files",
+            "mqtt",
+            "reader_ues",
+            "schema_version",
+            "seed"
+          ],
+          "mqtt": {
+            "keys": [
+              "payload_bytes",
+              "qos",
+              "topic_prefix"
+            ]
+          },
+          "reader_ues": {
+            "keys": [
+              "reader-0"
+            ]
+          }
+        },
+        "stdout_last": "}",
         "traceback": false,
         "writes": []
       }
@@ -2556,6 +2611,7 @@
         "argv": [],
         "returncode": 2,
         "stderr_last": "controller_qualification.py: error: the following arguments are required: command",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
         "writes": []
@@ -2579,6 +2635,7 @@
         ],
         "returncode": 1,
         "stderr_last": "deployment identity is missing: absent.json",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
         "writes": []
@@ -2599,6 +2656,7 @@
         ],
         "returncode": 2,
         "stderr_last": "python -m synthran.deployment_state resolve: error: the following arguments are required: --source, --output",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
         "writes": []
@@ -2613,6 +2671,7 @@
         ],
         "returncode": 1,
         "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: '<cwd>/absent.yml'",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": true,
         "writes": []
@@ -2643,9 +2702,39 @@
         ],
         "returncode": 1,
         "stderr_last": "ValueError: live reader executions is unreadable: absent: [Errno 2] No such file or directory: 'absent'",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": true,
         "writes": []
+      },
+      {
+        "argv": [
+          "prepare",
+          "--executions",
+          "executions.json",
+          "--service-intent",
+          "intent.json",
+          "--service-observation",
+          "observation.json",
+          "--service-output",
+          "service.json",
+          "--plan-output",
+          "plan.json"
+        ],
+        "returncode": 0,
+        "stderr_last": "<frozen runpy>:128: RuntimeWarning: 'synthran.execution.path' found in sys.modules after import of package 'synthran.execution', but prior to execution of 'synthran.execution.path'; this may result in unpredictable behaviour",
+        "stdout_json": {
+          "keys": [
+            "path_plan_hash",
+            "paths"
+          ]
+        },
+        "stdout_last": "{\"path_plan_hash\": \"sha256:55423db3a1cb95f0a6761450ad23a70ec17fba48220c430512a5b8ced1ce0223\", \"paths\": 2}",
+        "traceback": false,
+        "writes": [
+          "plan.json",
+          "service.json"
+        ]
       }
     ],
     "synthran.execution.route": [
@@ -2706,6 +2795,7 @@
         ],
         "returncode": 1,
         "stderr_last": "ValueError: unsupported public image repository: 'Not A Repository'",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": true,
         "writes": []
@@ -2727,6 +2817,7 @@
         ],
         "returncode": 1,
         "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: 'absent.yml'",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": true,
         "writes": []
@@ -2745,6 +2836,7 @@
         "argv": [],
         "returncode": 2,
         "stderr_last": "python -m synthran.phase_timing: error: the following arguments are required: command",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
         "writes": []
@@ -2786,6 +2878,7 @@
         ],
         "returncode": 1,
         "stderr_last": "ValueError: unknown deployment matrix row: absent-row",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": true,
         "writes": []
@@ -2798,7 +2891,85 @@
         ],
         "returncode": 2,
         "stderr_last": "qualification.py: error: argument --row-id: not allowed with argument --github-matrix",
+        "stdout_json": null,
         "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "--github-matrix"
+        ],
+        "returncode": 0,
+        "stderr_last": null,
+        "stdout_json": {
+          "include": {
+            "first": {
+              "keys": [
+                "core",
+                "expected",
+                "id",
+                "needs_free5gc",
+                "needs_oai_charts",
+                "needs_oai_helper",
+                "needs_open5gs",
+                "needs_reference",
+                "needs_srsran_chart",
+                "needs_ueransim_chart",
+                "platform",
+                "radio_unit",
+                "ran",
+                "ue_contract"
+              ]
+            },
+            "items": 27
+          },
+          "keys": [
+            "include"
+          ]
+        },
+        "stdout_last": "{\"include\": [{\"id\": \"oai-oai-rfsim\", \"core\": \"oai\", \"ran\": \"oai\", \"platform\": \"rfsim\", \"radio_unit\": \"rfsim\", \"ue_contract\": \"oai-software\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"oai-oai-r2lab-n300\", \"core\": \"oai\", \"ran\": \"oai\", \"platform\": \"r2lab\", \"radio_unit\": \"n300\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"oai-oai-r2lab-n320\", \"core\": \"oai\", \"ran\": \"oai\", \"platform\": \"r2lab\", \"radio_unit\": \"n320\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"oai-srsran-rfsim\", \"core\": \"oai\", \"ran\": \"srsran\", \"platform\": \"rfsim\", \"radio_unit\": \"rfsim\", \"ue_contract\": \"srsran-software\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": true, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"oai-srsran-r2lab-n300\", \"core\": \"oai\", \"ran\": \"srsran\", \"platform\": \"r2lab\", \"radio_unit\": \"n300\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": true, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"oai-srsran-r2lab-n320\", \"core\": \"oai\", \"ran\": \"srsran\", \"platform\": \"r2lab\", \"radio_unit\": \"n320\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": true, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"oai-ueransim-rfsim\", \"core\": \"oai\", \"ran\": \"ueransim\", \"platform\": \"rfsim\", \"radio_unit\": \"rfsim\", \"ue_contract\": \"ueransim-software\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": true, \"needs_srsran_chart\": false, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"oai-ueransim-r2lab-n300\", \"core\": \"oai\", \"ran\": \"ueransim\", \"platform\": \"r2lab\", \"radio_unit\": \"n300\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"reject\", \"needs_reference\": false, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"oai-ueransim-r2lab-n320\", \"core\": \"oai\", \"ran\": \"ueransim\", \"platform\": \"r2lab\", \"radio_unit\": \"n320\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"reject\", \"needs_reference\": false, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"open5gs-oai-rfsim\", \"core\": \"open5gs\", \"ran\": \"oai\", \"platform\": \"rfsim\", \"radio_unit\": \"rfsim\", \"ue_contract\": \"oai-software\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": true, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"open5gs-oai-r2lab-n300\", \"core\": \"open5gs\", \"ran\": \"oai\", \"platform\": \"r2lab\", \"radio_unit\": \"n300\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": true, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"open5gs-oai-r2lab-n320\", \"core\": \"open5gs\", \"ran\": \"oai\", \"platform\": \"r2lab\", \"radio_unit\": \"n320\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": true, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"open5gs-srsran-rfsim\", \"core\": \"open5gs\", \"ran\": \"srsran\", \"platform\": \"rfsim\", \"radio_unit\": \"rfsim\", \"ue_contract\": \"srsran-software\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": true, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": true, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"open5gs-srsran-r2lab-n300\", \"core\": \"open5gs\", \"ran\": \"srsran\", \"platform\": \"r2lab\", \"radio_unit\": \"n300\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": true, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": true, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"open5gs-srsran-r2lab-n320\", \"core\": \"open5gs\", \"ran\": \"srsran\", \"platform\": \"r2lab\", \"radio_unit\": \"n320\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": true, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": true, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"open5gs-ueransim-rfsim\", \"core\": \"open5gs\", \"ran\": \"ueransim\", \"platform\": \"rfsim\", \"radio_unit\": \"rfsim\", \"ue_contract\": \"ueransim-software\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": true, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"open5gs-ueransim-r2lab-n300\", \"core\": \"open5gs\", \"ran\": \"ueransim\", \"platform\": \"r2lab\", \"radio_unit\": \"n300\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"reject\", \"needs_reference\": false, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"open5gs-ueransim-r2lab-n320\", \"core\": \"open5gs\", \"ran\": \"ueransim\", \"platform\": \"r2lab\", \"radio_unit\": \"n320\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"reject\", \"needs_reference\": false, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"free5gc-oai-rfsim\", \"core\": \"free5gc\", \"ran\": \"oai\", \"platform\": \"rfsim\", \"radio_unit\": \"rfsim\", \"ue_contract\": \"oai-software\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": true, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"free5gc-oai-r2lab-n300\", \"core\": \"free5gc\", \"ran\": \"oai\", \"platform\": \"r2lab\", \"radio_unit\": \"n300\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": true, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"free5gc-oai-r2lab-n320\", \"core\": \"free5gc\", \"ran\": \"oai\", \"platform\": \"r2lab\", \"radio_unit\": \"n320\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": true, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": true, \"needs_oai_charts\": true}, {\"id\": \"free5gc-srsran-rfsim\", \"core\": \"free5gc\", \"ran\": \"srsran\", \"platform\": \"rfsim\", \"radio_unit\": \"rfsim\", \"ue_contract\": \"srsran-software\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": true, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": true, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"free5gc-srsran-r2lab-n300\", \"core\": \"free5gc\", \"ran\": \"srsran\", \"platform\": \"r2lab\", \"radio_unit\": \"n300\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": true, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": true, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"free5gc-srsran-r2lab-n320\", \"core\": \"free5gc\", \"ran\": \"srsran\", \"platform\": \"r2lab\", \"radio_unit\": \"n320\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": true, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": true, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"free5gc-ueransim-rfsim\", \"core\": \"free5gc\", \"ran\": \"ueransim\", \"platform\": \"rfsim\", \"radio_unit\": \"rfsim\", \"ue_contract\": \"ueransim-software\", \"expected\": \"qualify\", \"needs_reference\": true, \"needs_open5gs\": false, \"needs_free5gc\": true, \"needs_ueransim_chart\": true, \"needs_srsran_chart\": false, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"free5gc-ueransim-r2lab-n300\", \"core\": \"free5gc\", \"ran\": \"ueransim\", \"platform\": \"r2lab\", \"radio_unit\": \"n300\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"reject\", \"needs_reference\": false, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": false, \"needs_oai_charts\": false}, {\"id\": \"free5gc-ueransim-r2lab-n320\", \"core\": \"free5gc\", \"ran\": \"ueransim\", \"platform\": \"r2lab\", \"radio_unit\": \"n320\", \"ue_contract\": \"r2lab-modem\", \"expected\": \"reject\", \"needs_reference\": false, \"needs_open5gs\": false, \"needs_free5gc\": false, \"needs_ueransim_chart\": false, \"needs_srsran_chart\": false, \"needs_oai_helper\": false, \"needs_oai_charts\": false}]}",
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "--row-id",
+          "oai-oai-rfsim"
+        ],
+        "returncode": 0,
+        "stderr_last": null,
+        "stdout_json": {
+          "evidence": {
+            "first": {
+              "keys": [
+                "level",
+                "run_url",
+                "source_sha"
+              ]
+            },
+            "items": 2
+          },
+          "keys": [
+            "core",
+            "evidence",
+            "id",
+            "intended_qualification",
+            "platform",
+            "radio_unit",
+            "ran",
+            "reason",
+            "required_contracts",
+            "required_live_evidence",
+            "state",
+            "ue_contract"
+          ],
+          "required_contracts": {
+            "first": "str",
+            "items": 15
+          }
+        },
+        "stdout_last": "}",
         "traceback": false,
         "writes": []
       }
@@ -2832,6 +3003,20 @@
         ],
         "returncode": 0,
         "stderr_last": null,
+        "stdout_json": {
+          "keys": [
+            "removed_files",
+            "sanitized_files"
+          ],
+          "removed_files": {
+            "first": null,
+            "items": 0
+          },
+          "sanitized_files": {
+            "first": null,
+            "items": 0
+          }
+        },
         "stdout_last": "{\"removed_files\": [], \"sanitized_files\": []}",
         "traceback": false,
         "writes": [
@@ -2852,6 +3037,7 @@
         "argv": [],
         "returncode": 2,
         "stderr_last": "runtime.py: error: the following arguments are required: action",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
         "writes": []
@@ -2862,6 +3048,7 @@
         ],
         "returncode": 2,
         "stderr_last": "runtime.py: error: --log is required when preparing a runtime extra",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
         "writes": []
@@ -2913,6 +3100,7 @@
         ],
         "returncode": 1,
         "stderr_last": "ValueError: publisher cleanup requires an exact absolute output path",
+        "stdout_json": null,
         "stdout_last": null,
         "traceback": true,
         "writes": []
@@ -6899,6 +7087,413 @@
           "signature": "(directory, metadata)"
         }
       }
+    }
+  },
+  "failure_records": {
+    "synthran.acceptance:fail": {
+      "assigned_keys": [
+        "failed_at",
+        "failure",
+        "status"
+      ],
+      "record_keys": [
+        [
+          "exit_code",
+          "phase",
+          "reason"
+        ]
+      ]
+    },
+    "synthran.core.process:record_failure": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.execution.evidence:attest_delivery": {
+      "assigned_keys": [],
+      "record_keys": [
+        [
+          "claim_boundary",
+          "composition_hash",
+          "deployment_hash",
+          "execution_hash",
+          "idle_paths",
+          "lineage",
+          "path_plan_hash",
+          "schema_version",
+          "service_hash",
+          "status",
+          "verified_paths"
+        ],
+        [
+          "client_id",
+          "device_id",
+          "event_id",
+          "path_id",
+          "payload_sha256",
+          "publisher_source",
+          "reader_id",
+          "receipt_count",
+          "remote_source",
+          "session_ref",
+          "translation_hash",
+          "translation_kind",
+          "ue_device"
+        ]
+      ]
+    },
+    "synthran.execution.runner:_execute": {
+      "assigned_keys": [
+        "synthran_mqtt_service_intent_file",
+        "synthran_replay_horizon_seconds"
+      ],
+      "record_keys": [
+        [
+          "error",
+          "status"
+        ],
+        [
+          "mqtt_drain_seconds",
+          "mqtt_qos",
+          "run_dir",
+          "synthran_mqtt_service_id",
+          "synthran_operation_id",
+          "synthran_source_root",
+          "synthran_translation_core"
+        ],
+        [
+          "operation_id",
+          "output"
+        ],
+        [
+          "operation_id",
+          "status"
+        ]
+      ]
+    },
+    "synthran.execution.runner:_recover": {
+      "assigned_keys": [],
+      "record_keys": [
+        [
+          "deployment_hash"
+        ],
+        [
+          "operation_id",
+          "status"
+        ]
+      ]
+    },
+    "synthran.execution.runner:recover": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.physical_campaign:_export_campaign": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.physical_campaign:_fail_campaign": {
+      "assigned_keys": [
+        "failed_at",
+        "failure",
+        "row_id",
+        "status"
+      ],
+      "record_keys": [
+        [
+          "campaign_id",
+          "failure",
+          "radio_unit",
+          "schema",
+          "status",
+          "target_source_sha"
+        ],
+        [
+          "phase",
+          "reason"
+        ]
+      ]
+    },
+    "synthran.reservation:_prepare_fresh_node": {
+      "assigned_keys": [
+        "cancelled_before_phase",
+        "failed_phase",
+        "failure",
+        "reset",
+        "ssh_ready_attempt",
+        "status"
+      ],
+      "record_keys": [
+        [
+          "allocation",
+          "allocation_id",
+          "boot_profile",
+          "completed_phases",
+          "image",
+          "status"
+        ],
+        [
+          "message",
+          "type"
+        ]
+      ]
+    },
+    "synthran.reservation:execute": {
+      "assigned_keys": [
+        "completed_at",
+        "failed_at",
+        "failure",
+        "host_preparation",
+        "pos_calendar",
+        "provider",
+        "status"
+      ],
+      "record_keys": [
+        [
+          "coverage_end",
+          "coverage_start",
+          "event_id"
+        ],
+        [
+          "host_preparation",
+          "managed_by",
+          "nodes",
+          "provider",
+          "r2lab_mode",
+          "reservation_mode",
+          "selected_resources"
+        ],
+        [
+          "host_preparation",
+          "pos_calendar",
+          "provider",
+          "r2lab"
+        ],
+        [
+          "managed_by",
+          "mode",
+          "nodes",
+          "parallel_preparation",
+          "status"
+        ],
+        [
+          "managed_by",
+          "policies",
+          "schema",
+          "selected_nodes",
+          "selected_resources",
+          "started_at",
+          "status"
+        ],
+        [
+          "message",
+          "type"
+        ],
+        [
+          "mode"
+        ]
+      ]
+    },
+    "synthran.reservation:prepare_hosts": {
+      "assigned_keys": [],
+      "record_keys": [
+        [
+          "allocation",
+          "allocation_id",
+          "boot_profile",
+          "completed_phases",
+          "image",
+          "status"
+        ],
+        [
+          "allocation",
+          "boot_profile",
+          "image",
+          "reconcile"
+        ],
+        [
+          "managed_by",
+          "mode",
+          "mutations",
+          "nodes"
+        ],
+        [
+          "managed_by",
+          "mode",
+          "nodes",
+          "parallel_preparation"
+        ]
+      ]
+    },
+    "synthran.reservation:stop_if_peer_failed": {
+      "assigned_keys": [
+        "cancelled_before_phase",
+        "status"
+      ],
+      "record_keys": []
+    },
+    "synthran.software_baseline:_archive_failed_campaign": {
+      "assigned_keys": [],
+      "record_keys": [
+        [
+          "accepted_testbed_reached",
+          "campaign_id",
+          "completed_rows",
+          "deployment_endpoint_published",
+          "reconciliation",
+          "recovered_at",
+          "recovery_workflow_control_sha",
+          "remote_baseline",
+          "replacement_target_source_sha",
+          "schema",
+          "status"
+        ],
+        [
+          "sopnode-f2",
+          "sopnode-f3"
+        ]
+      ]
+    },
+    "synthran.software_baseline:_recovery_campaign": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.software_baseline:_run_fresh": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.software_campaign:_export_campaign": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.software_campaign:_fail_campaign": {
+      "assigned_keys": [
+        "failed_at",
+        "failure",
+        "row_id",
+        "status"
+      ],
+      "record_keys": [
+        [
+          "campaign_id",
+          "failure",
+          "schema",
+          "status",
+          "target_source_sha"
+        ],
+        [
+          "phase",
+          "reason"
+        ]
+      ]
+    },
+    "synthran.teardown:_retry_result": {
+      "assigned_keys": [
+        "attempts",
+        "retry_started_at",
+        "status"
+      ],
+      "record_keys": []
+    },
+    "synthran.teardown:complete_teardown": {
+      "assigned_keys": [
+        "completed_at",
+        "status",
+        "teardown_result_file",
+        "torn_down_at"
+      ],
+      "record_keys": []
+    },
+    "synthran.teardown:fail_teardown": {
+      "assigned_keys": [
+        "failed_at",
+        "failure",
+        "status",
+        "teardown_failed_at",
+        "teardown_failure",
+        "teardown_result_file"
+      ],
+      "record_keys": [
+        [
+          "exit_code",
+          "phase",
+          "reason"
+        ]
+      ]
+    },
+    "synthran.teardown_controller:_record_failure": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.workload.replay:replay": {
+      "assigned_keys": [
+        "ack_utc",
+        "acknowledged"
+      ],
+      "record_keys": [
+        [
+          "accepted",
+          "acknowledged",
+          "device",
+          "event_id",
+          "gateway",
+          "mid",
+          "path_id",
+          "payload_sha256",
+          "planned_monotonic_ns",
+          "planned_utc",
+          "publish_monotonic_ns",
+          "publish_rc",
+          "reader_id",
+          "record_type",
+          "release_error_s",
+          "run_id",
+          "sent_utc"
+        ],
+        [
+          "ack_monotonic_ns",
+          "ack_utc",
+          "acknowledged",
+          "completion_kind",
+          "device",
+          "event_id",
+          "gateway",
+          "mid",
+          "reason",
+          "record_type",
+          "run_id"
+        ],
+        [
+          "anchor_epoch_ns",
+          "anchor_monotonic_ns",
+          "bind_address",
+          "client_id",
+          "drain_seconds",
+          "expected_events",
+          "horizon_seconds",
+          "interface",
+          "max_inflight",
+          "max_queued",
+          "path_id",
+          "qos",
+          "reader_ids",
+          "record_type",
+          "run_id",
+          "socket_peer",
+          "socket_source",
+          "start_epoch_ns"
+        ],
+        [
+          "ended_utc",
+          "outstanding_event_ids",
+          "record_type",
+          "run_id"
+        ],
+        [
+          "error",
+          "record_type",
+          "run_id",
+          "time_utc"
+        ]
+      ]
     }
   },
   "matrix": {
