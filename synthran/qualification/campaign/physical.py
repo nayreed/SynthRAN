@@ -383,6 +383,7 @@ def run_campaign(
                 row_id=progress.row_id,
                 export_dir=export_dir,
                 kind=PHYSICAL,
+                error=error,
             )
             if isinstance(error, PhysicalCampaignError):
                 raise

@@ -4396,6 +4396,11 @@
           "kind": "function",
           "signature": "(campaign: 'dict[str, Any]', kind: 'CampaignKind', row_id: 'str | None' = None) -> 'dict[str, Any]'"
         },
+        "annotate": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'ErrorT', *, stage: 'str', code: 'str | None' = None, evidence: 'str | None' = None) -> 'ErrorT'"
+        },
         "campaign_id": {
           "defined_in": "synthran.qualification.campaign.base",
           "kind": "function",
@@ -4419,7 +4424,12 @@
         "fail_campaign": {
           "defined_in": "synthran.qualification.campaign.base",
           "kind": "function",
-          "signature": "(*, root: 'Path', campaign_dir: 'Path', campaign: 'dict[str, Any]', phase: 'str', reason: 'str', row_id: 'str | None', export_dir: 'Path | None', kind: 'CampaignKind') -> 'None'"
+          "signature": "(*, root: 'Path', campaign_dir: 'Path', campaign: 'dict[str, Any]', phase: 'str', reason: 'str', row_id: 'str | None', export_dir: 'Path | None', kind: 'CampaignKind', error: 'BaseException | None' = None) -> 'None'"
+        },
+        "failure_detail": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'dict[str, Any]'"
         },
         "invoke_deploy": {
           "defined_in": "synthran.qualification.campaign.base",
@@ -7832,6 +7842,7 @@
     },
     "synthran.qualification.campaign.base:fail_campaign": {
       "assigned_keys": [
+        "detail",
         "failed_at",
         "failure",
         "row_id",
