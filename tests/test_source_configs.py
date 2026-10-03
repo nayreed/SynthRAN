@@ -9,8 +9,12 @@ import unittest
 from jsonschema import Draft202012Validator
 import yaml
 
-from synthran import qualification, scenario
-from synthran.profile_validation import validate_network_profile, validate_ue_catalog
+from synthran import qualification
+from synthran.testbed import scenario
+from synthran.testbed.profile_validation import (
+    validate_network_profile,
+    validate_ue_catalog,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 

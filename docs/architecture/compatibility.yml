@@ -1,0 +1,119 @@
+schema_version: 1
+description: >-
+  Module paths that stay importable and executable after their code moved to
+  its owner package. An alias imports its target and replaces itself in
+  sys.modules, so the former and the current path name one module object with
+  the same globals, exception classes and patch targets. Run with python -m, an
+  alias calls the target's entrypoint with the former guard expression. Package
+  code never imports an alias; frozen modules keep their recorded imports.
+  Callers lists the files that must keep using the former path, with the
+  reason. tests/test_compatibility_paths.py checks every entry.
+aliases:
+  synthran.acceptance:
+    target: synthran.testbed.acceptance
+  synthran.archive:
+    target: synthran.results.archive
+  synthran.archive_cli:
+    target: synthran.results.archive_cli
+  synthran.cluster_identity:
+    target: synthran.testbed.cluster_identity
+  synthran.controller_qualification:
+    target: synthran.qualification.controller
+    callers:
+    - .github/workflows/_qualification.yml
+    - docs/ci/qualification.md
+    reason: The protected qualification workflow runs this command from the control revision against an installed target checkout, which may predate the move.
+  synthran.deployment_identity:
+    target: synthran.testbed.identity
+  synthran.deployment_state:
+    target: synthran.testbed.state
+  synthran.execution.route:
+    target: synthran.agents.route
+  synthran.execution.wrong_route:
+    target: synthran.agents.wrong_route
+  synthran.host_preparation:
+    target: synthran.testbed.reservation.host_preparation
+  synthran.image_digest:
+    target: synthran.testbed.support.image_digest
+  synthran.inventory:
+    target: synthran.testbed.inventory
+  synthran.live_evidence:
+    target: synthran.qualification.evidence.software
+  synthran.live_policy:
+    target: synthran.qualification.policy.software
+  synthran.mqtt_auth:
+    target: synthran.services.mqtt_auth
+  synthran.phase_timing:
+    target: synthran.testbed.support.phase_timing
+  synthran.physical_campaign:
+    target: synthran.qualification.campaign.physical
+    callers:
+    - .github/workflows/_qualification.yml
+    - docs/ci/qualification.md
+    reason: The protected qualification workflow runs this command from the control revision against an installed target checkout, which may predate the move.
+  synthran.physical_evidence:
+    target: synthran.qualification.evidence.physical
+  synthran.physical_policy:
+    target: synthran.qualification.policy.physical
+  synthran.pos_images:
+    target: synthran.testbed.reservation.images
+  synthran.profile_validation:
+    target: synthran.testbed.profile_validation
+  synthran.provenance:
+    target: synthran.testbed.support.provenance
+  synthran.r2lab:
+    target: synthran.testbed.reservation.r2lab
+  synthran.reference_checkout:
+    target: synthran.testbed.support.reference_checkout
+  synthran.reservation:
+    target: synthran.testbed.reservation.pos
+  synthran.reservation_release:
+    target: synthran.testbed.reservation.release
+  synthran.result_safety:
+    target: synthran.testbed.support.result_safety
+  synthran.runtime:
+    target: synthran.testbed.support.runtime
+  synthran.scenario:
+    target: synthran.testbed.scenario
+    permanent: true
+    reason: Frozen synthran.ambient_iot.scenario imports load_scenario from this path.
+  synthran.software_baseline:
+    target: synthran.qualification.baseline
+    callers:
+    - .github/workflows/_qualification.yml
+    - docs/ci/qualification.md
+    reason: The protected qualification workflow runs this command from the control revision against an installed target checkout, which may predate the move.
+  synthran.software_campaign:
+    target: synthran.qualification.campaign.software
+    callers:
+    - .github/workflows/_qualification.yml
+    - docs/ci/qualification.md
+    reason: The protected qualification workflow runs this command from the control revision against an installed target checkout, which may predate the move.
+  synthran.teardown:
+    target: synthran.testbed.teardown.state
+  synthran.teardown_controller:
+    target: synthran.testbed.teardown.controller
+  synthran.testbed_attachment:
+    target: synthran.testbed.attachment
+  synthran.workload.cleanup:
+    target: synthran.agents.publisher_cleanup
+entrypoints:
+  synthran.deployment_evidence:
+    target: synthran.testbed.acceptance
+    command: validate-evidence
+    reason: Former live-evidence validation command with its own options; it delegates to the target command.
+packages:
+  synthran.qualification:
+    reason: >-
+      The former module became a package. Its names stay importable from the
+      package and are the objects of their current owners.
+    exports:
+      CONFIGS: synthran.testbed.candidates
+      LEVELS: synthran.testbed.candidates
+      deployment_row: synthran.testbed.candidates
+      deployment_row_by_id: synthran.testbed.candidates
+      github_matrix: synthran.qualification.matrix
+      load_matrix: synthran.testbed.candidates
+      main: synthran.qualification.matrix
+      require_candidate: synthran.testbed.candidates
+      validate_matrix: synthran.testbed.candidates

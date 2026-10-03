@@ -9,7 +9,9 @@ from unittest.mock import patch
 import pytest
 import yaml
 
-from synthran import live_policy, scenario, software_campaign
+from synthran.qualification.policy import software as live_policy
+from synthran.testbed import scenario
+from synthran.qualification.campaign import software as software_campaign
 
 
 def test_all_live_fixtures_resolve_through_production(tmp_path):
@@ -81,7 +83,7 @@ def test_coverage_reuses_production_read_only_calendar_owner(monkeypatch):
     document = live_policy.live_scenario(
         live_policy.software_rows("qualification")[0], 10
     )
-    with patch("synthran.reservation.run", side_effect=run):
+    with patch("synthran.testbed.reservation.pos.run", side_effect=run):
         authority = live_policy.check_coverage(document)
         assert authority["status"] == "required-existing"
         live_policy.check_coverage(document, authority)

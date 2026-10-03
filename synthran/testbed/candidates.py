@@ -1,17 +1,17 @@
-"""Canonical deployment candidates and honest qualification claims."""
+"""Canonical deployment candidates: the matrix contract every scenario load checks."""
 
 from __future__ import annotations
 
-import argparse
 import itertools
 import json
-from pathlib import Path
 from typing import Any
 
 import yaml
 from jsonschema import Draft202012Validator
 
-CONFIGS = Path(__file__).parent / "configs"
+from synthran.core.paths import PACKAGE_ROOT
+
+CONFIGS = PACKAGE_ROOT / "configs"
 LEVELS = (
     "source-qualified",
     "controller-qualified",
@@ -120,40 +120,6 @@ def deployment_row_by_id(row_id: str) -> dict:
     raise ValueError(f"unknown deployment matrix row: {selected}")
 
 
-def github_matrix() -> dict:
-    """Return the canonical Actions matrix with fixture requirements per row."""
-    include = []
-    for row in load_matrix()["rows"]:
-        unsupported = row["state"] == "unsupported"
-        include.append(
-            {
-                "id": row["id"],
-                "core": row["core"],
-                "ran": row["ran"],
-                "platform": row["platform"],
-                "radio_unit": row["radio_unit"],
-                "ue_contract": row["ue_contract"],
-                "expected": "reject" if unsupported else "qualify",
-                "needs_reference": not unsupported,
-                "needs_open5gs": not unsupported and row["core"] == "open5gs",
-                "needs_free5gc": not unsupported and row["core"] == "free5gc",
-                "needs_ueransim_chart": (
-                    not unsupported
-                    and row["ran"] == "ueransim"
-                    and row["core"] in {"oai", "free5gc"}
-                ),
-                "needs_srsran_chart": not unsupported and row["ran"] == "srsran",
-                "needs_oai_helper": (
-                    not unsupported and (row["core"] == "oai" or row["ran"] == "oai")
-                ),
-                "needs_oai_charts": (
-                    not unsupported and (row["core"] == "oai" or row["ran"] == "oai")
-                ),
-            }
-        )
-    return {"include": include}
-
-
 def deployment_row(
     core: str, ran: str, platform: str, radio: str | None = None
 ) -> dict:
@@ -177,21 +143,3 @@ def require_candidate(
     if row["state"] in {"unsupported", "deferred"}:
         raise ValueError(row["reason"])
     return row
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--github-matrix", action="store_true")
-    selection.add_argument("--row-id")
-    args = parser.parse_args()
-    if args.github_matrix:
-        print(json.dumps(github_matrix()))
-    elif args.row_id:
-        print(json.dumps(deployment_row_by_id(args.row_id), indent=2))
-    else:
-        print(json.dumps(load_matrix(), indent=2))
-
-
-if __name__ == "__main__":
-    main()

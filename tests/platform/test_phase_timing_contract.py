@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-from synthran import phase_timing
+from synthran.testbed.support import phase_timing
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -120,7 +120,7 @@ def behavioral_contract() -> None:
 
 
 def instrumentation_contract() -> None:
-    reservation = ROOT / "synthran/reservation.py"
+    reservation = ROOT / "synthran/testbed/reservation/pos.py"
     for marker in (
         '"reservation"',
         '"pos_image_staging"',
@@ -157,11 +157,11 @@ def instrumentation_contract() -> None:
 
     controller = ROOT / "deployment/scripts/run_deployment.sh"
     require_text(controller, "--phase verification")
-    require_text(controller, "synthran.phase_timing close-open")
+    require_text(controller, "synthran.testbed.support.phase_timing close-open")
     require_text(controller, "timing_closure_status=failed")
     require_text(controller, "timing_closure_status=incomplete")
 
-    inventory = ROOT / "synthran/inventory.py"
+    inventory = ROOT / "synthran/testbed/inventory.py"
     require_text(inventory, '"synthran_controller_python": sys.executable')
 
 

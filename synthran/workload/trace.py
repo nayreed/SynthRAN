@@ -8,7 +8,7 @@ from synthran.ambient_iot import AmbientIoTRunner
 from synthran.ambient_iot.evidence import write as write_ambient_iot_evidence
 from synthran.ambient_iot.scenario import load_scenario
 from synthran.composition.readers import CELLULAR_READER_MODE
-from synthran.scenario import redacted
+from synthran.core.redaction import redacted
 from .bundle import digest, write_manifest
 
 

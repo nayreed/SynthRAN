@@ -8,7 +8,8 @@ import unittest
 import pytest
 from unittest import mock
 
-from synthran import live_policy, software_baseline
+from synthran.qualification.policy import software as live_policy
+from synthran.qualification import baseline as software_baseline
 
 
 def _document() -> dict:
@@ -97,11 +98,13 @@ class SoftwareBaselineTests(unittest.TestCase):
             ):
                 software_baseline._recovery_campaign(root)
 
-    @mock.patch("synthran.software_baseline._ssh_jammy_ready", return_value=True)
-    @mock.patch("synthran.software_baseline._allocation_ready", return_value=True)
-    @mock.patch("synthran.software_baseline.check_coverage")
-    @mock.patch("synthran.software_baseline.live_scenario", return_value=_document())
-    @mock.patch("synthran.software_baseline.assert_source")
+    @mock.patch("synthran.qualification.baseline._ssh_jammy_ready", return_value=True)
+    @mock.patch("synthran.qualification.baseline._allocation_ready", return_value=True)
+    @mock.patch("synthran.qualification.baseline.check_coverage")
+    @mock.patch(
+        "synthran.qualification.baseline.live_scenario", return_value=_document()
+    )
+    @mock.patch("synthran.qualification.baseline.assert_source")
     def test_healthy_baseline_is_reused_without_fresh_mutation(
         self,
         _assert_source: mock.Mock,
@@ -125,7 +128,7 @@ class SoftwareBaselineTests(unittest.TestCase):
             evidence = root / "evidence"
             live_root = root / "live"
 
-            with mock.patch("synthran.software_baseline._run_fresh") as run_fresh:
+            with mock.patch("synthran.qualification.baseline._run_fresh") as run_fresh:
                 result = software_baseline.execute(
                     source=source,
                     live_root=live_root,
@@ -141,11 +144,13 @@ class SoftwareBaselineTests(unittest.TestCase):
             self.assertEqual(ssh_ready.call_count, 2)
             self.assertEqual(list(live_root.iterdir()), [live_root / "campaign.lock"])
 
-    @mock.patch("synthran.software_baseline._ssh_jammy_ready", return_value=True)
-    @mock.patch("synthran.software_baseline._allocation_ready", return_value=True)
-    @mock.patch("synthran.software_baseline.check_coverage")
-    @mock.patch("synthran.software_baseline.live_scenario", return_value=_document())
-    @mock.patch("synthran.software_baseline.assert_source")
+    @mock.patch("synthran.qualification.baseline._ssh_jammy_ready", return_value=True)
+    @mock.patch("synthran.qualification.baseline._allocation_ready", return_value=True)
+    @mock.patch("synthran.qualification.baseline.check_coverage")
+    @mock.patch(
+        "synthran.qualification.baseline.live_scenario", return_value=_document()
+    )
+    @mock.patch("synthran.qualification.baseline.assert_source")
     def test_failed_campaign_forces_fresh_then_archives_journal(
         self,
         _assert_source: mock.Mock,
@@ -191,7 +196,7 @@ class SoftwareBaselineTests(unittest.TestCase):
                 },
             )
 
-            with mock.patch("synthran.software_baseline._run_fresh") as run_fresh:
+            with mock.patch("synthran.qualification.baseline._run_fresh") as run_fresh:
                 result = software_baseline.execute(
                     source=source,
                     live_root=live_root,

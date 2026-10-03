@@ -12,7 +12,8 @@ import tempfile
 import textwrap
 import unittest
 
-from synthran import reservation, scenario
+from synthran.testbed.reservation import pos as reservation
+from synthran.testbed import scenario
 from tests.fixtures.source_analysis import (
     ROOT,
     module_files,

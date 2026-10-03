@@ -10,15 +10,16 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from synthran import acceptance, deployment_evidence
-from synthran.acceptance import bind_prerequisite_evidence
-from synthran.cluster_identity import selected_cluster_runtime
-from synthran.deployment_identity import (
+from synthran.testbed import acceptance
+from synthran import deployment_evidence
+from synthran.testbed.acceptance import bind_prerequisite_evidence
+from synthran.testbed.cluster_identity import selected_cluster_runtime
+from synthran.testbed.identity import (
     build_implementation_identity,
     write_execution_manifest,
 )
-from synthran.deployment_state import content_hash
-from synthran.testbed_attachment import (
+from synthran.testbed.state import content_hash
+from synthran.testbed.attachment import (
     AttachmentError,
     attach_active_deployment,
     prove_service_ready,

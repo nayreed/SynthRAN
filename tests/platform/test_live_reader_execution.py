@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
-from synthran.deployment_state import content_hash
+from synthran.testbed.state import content_hash
 
 from synthran.execution.readers import (
     build_path_expectation,

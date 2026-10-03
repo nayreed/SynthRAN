@@ -16,19 +16,19 @@
 
 - name: Stage routing helper
   ansible.builtin.copy:
-    src: "{{ synthran_source_root }}/synthran/execution/route.py"
+    src: "{{ synthran_source_root }}/synthran/agents/route.py"
     dest: "{{ reader_service_directory }}/route.py"
     mode: '0600'
 
 - name: Stage standalone process cleanup
   ansible.builtin.copy:
-    src: "{{ synthran_source_root }}/synthran/workload/cleanup.py"
+    src: "{{ synthran_source_root }}/synthran/agents/publisher_cleanup.py"
     dest: "{{ reader_service_directory }}/cleanup.py"
     mode: '0600'
 
 - name: Stage controlled wrong-route qualification helper
   ansible.builtin.copy:
-    src: "{{ synthran_source_root }}/synthran/execution/wrong_route.py"
+    src: "{{ synthran_source_root }}/synthran/agents/wrong_route.py"
     dest: "{{ reader_service_directory }}/wrong_route.py"
     mode: '0600'
 

@@ -12,14 +12,11 @@ import tempfile
 import unittest
 from unittest import mock
 
-from synthran import (
-    acceptance,
-    archive,
-    deployment_identity,
-    deployment_state,
-    physical_evidence,
-    provenance,
-)
+from synthran.testbed import acceptance
+from synthran.results import archive
+from synthran.testbed import identity as deployment_identity, state as deployment_state
+from synthran.qualification.evidence import physical as physical_evidence
+from synthran.testbed.support import provenance
 from synthran.composition.readers import resolve_cellular_readers
 from synthran.execution.authority import check_hash
 from synthran.execution.path import build_reader_path_plan

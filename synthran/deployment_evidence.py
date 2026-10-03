@@ -1,14 +1,14 @@
 """Command-line live deployment evidence validator.
 
-Compatibility entrypoint for ``python -m synthran.acceptance validate-evidence``.
+Compatibility entrypoint for ``python -m synthran.testbed.acceptance validate-evidence``.
 """
 
 from __future__ import annotations
 
 import argparse
 
-from . import acceptance
-from .acceptance import validate_live_evidence
+from synthran.testbed import acceptance
+from synthran.testbed.acceptance import validate_live_evidence
 
 __all__ = ["main", "validate_live_evidence"]
 

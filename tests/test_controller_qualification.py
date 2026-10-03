@@ -10,7 +10,9 @@ from unittest.mock import patch
 import pytest
 import yaml
 
-from synthran import controller_qualification, qualification, scenario
+from synthran.qualification import controller as controller_qualification
+from synthran import qualification
+from synthran.testbed import scenario
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/controller-qualification.yml"
@@ -132,7 +134,7 @@ def test_physical_ueransim_rejects_before_reservation_normalization():
                     controller_qualification.fixture_for_row(row, policy),
                 )
                 with patch(
-                    "synthran.scenario._normalize_reservation_policy",
+                    "synthran.testbed.scenario._normalize_reservation_policy",
                     side_effect=AssertionError(
                         "reservation normalization must not be reached"
                     ),
@@ -343,7 +345,7 @@ def test_only_reviewed_manual_workflows_can_target_self_hosted_runner():
 
 
 def test_controller_engine_routes_supported_rows_through_production_owners():
-    source = (ROOT / "synthran/controller_qualification.py").read_text(encoding="utf-8")
+    source = (ROOT / "synthran/qualification/controller.py").read_text(encoding="utf-8")
     assert "resolve_scenario(raw_scenario, resolved_private)" in source
     assert (
         "render_production_inventory([str(resolved_private), str(staging)])" in source
@@ -367,7 +369,7 @@ def test_physical_controller_row_executes_production_inventory_and_redacts_priva
         "sopnode-f3": "192.0.2.11",
     }
     with patch(
-        "synthran.inventory.socket.gethostbyname",
+        "synthran.testbed.inventory.socket.gethostbyname",
         side_effect=lambda host: addresses[host],
     ):
         result = controller_qualification._render_supported_row(

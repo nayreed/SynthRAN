@@ -4,8 +4,13 @@ description: >-
   module-inventory.yml; synthran/model and synthran/ambient_iot are the frozen
   layers. Absolute, relative and function-local imports all count. Every
   current crossing outside these rules is listed under exceptions with the
-  owner that resolves it; tests/test_import_layers.py fails on a new crossing
-  and on an exception that no longer exists.
+  owner that resolves it. Compatibility paths (compatibility.yml) may import
+  their target; no layer imports them, apart from the frozen edges recorded
+  here. allowed_modules names the single modules a layer may import outside
+  its rules: the read-only testbed attachment (execution) and validation
+  (results) facades, and the frozen loader that alone composes the
+  Ambient-IoT reader scenario (execution). tests/test_import_layers.py fails
+  on a new crossing and on an exception that no longer exists.
 allowed:
   package: [core, testbed, composition, workload, services, execution, agents, results, qualification]
   core: []
@@ -17,45 +22,17 @@ allowed:
   agents: []
   results: [core, workload]
   qualification: [core, testbed]
+  compatibility: [core, testbed, composition, workload, services, execution, agents, results, qualification]
   frozen-model: []
   frozen-ambient-iot: [frozen-model]
 allowed_modules:
-  execution: [synthran.testbed_attachment]
+  execution: [synthran.testbed.attachment, synthran.ambient_iot.scenario]
+  results: [synthran.testbed.validation]
   frozen-ambient-iot: [synthran.composition.readers, synthran.scenario]
 frozen_edges:
 - {source: synthran.ambient_iot.bridge, target: synthran.composition.readers}
 - {source: synthran.ambient_iot.evidence, target: synthran.composition.readers}
 - {source: synthran.ambient_iot.scenario, target: synthran.composition.readers}
 - {source: synthran.ambient_iot.scenario, target: synthran.scenario}
-exceptions:
-- source: synthran.execution.runner
-  target: synthran.ambient_iot.scenario
-  owner: execution
-  reason: The reader runner loads the composed Ambient-IoT scenario directly.
-  resolution: Decide during the execution move whether scenario loading belongs to workload.
-- source: synthran.results.reconcile
-  target: synthran.acceptance
-  owner: results
-  reason: Deployment-identity reconciliation validates accepted live evidence.
-  resolution: Read through a documented read-only testbed validation facade.
-- source: synthran.results.reconcile
-  target: synthran.deployment_identity
-  owner: results
-  reason: Deployment-identity reconciliation validates the current cluster runtime.
-  resolution: Read through a documented read-only testbed validation facade.
-- source: synthran.results.reconcile
-  target: synthran.deployment_state
-  owner: results
-  reason: Deployment-identity reconciliation checks bindings against the deployment.
-  resolution: Read through a documented read-only testbed validation facade.
-- source: synthran.scenario
-  target: synthran.qualification
-  owner: testbed
-  reason: load_scenario rejects coordinates the canonical matrix does not support.
-  resolution: Move the pure candidate-matrix contract to a testbed-owned module with a qualification facade.
-- source: synthran.workload.trace
-  target: synthran.scenario
-  owner: workload
-  reason: Model runs redact the resolved scenario with the testbed redaction helper.
-  resolution: Decide during the testbed move whether redaction is a shared core primitive.
+exceptions: []
 dynamic_imports: []

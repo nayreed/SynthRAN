@@ -110,10 +110,10 @@ deployment_section() {
 }
 
 command -v python3 >/dev/null || { echo "python3 is required" >&2; exit 1; }
-SYNTHRAN_PYTHON="$(python3 -m synthran.runtime python)"
+SYNTHRAN_PYTHON="$(python3 -m synthran.testbed.support.runtime python)"
 
 deployment_section "Preparing the local SynthRAN runtime"
-"$SYNTHRAN_PYTHON" -m synthran.runtime deployment --log "$RUN_DIR/bootstrap.log"
+"$SYNTHRAN_PYTHON" -m synthran.testbed.support.runtime deployment --log "$RUN_DIR/bootstrap.log"
 
 choose_sop_node() {
   local label="$1" default_node="$2" node_choice
@@ -349,7 +349,7 @@ if ! $NO_INPUT && { ! $CONFIG_EXPLICIT || $INTERACTIVE; }; then
   [[ -t 0 ]] || { echo "Interactive input requires a terminal; use --config or --no-input" >&2; exit 2; }
   BASE_CONFIG="$CONFIG"
   if [[ -n "$BASE_CONFIG" ]]; then
-    "$SYNTHRAN_PYTHON" -m synthran.deployment_state resolve \
+    "$SYNTHRAN_PYTHON" -m synthran.testbed.state resolve \
       --source "$BASE_CONFIG" --output "$PRIVATE_RUN_DIR/interactive-base.yml"
     BASE_CONFIG="$PRIVATE_RUN_DIR/interactive-base.yml"
   fi
@@ -741,14 +741,14 @@ SOURCE_CONFIG="$CONFIG"
 
 PUBLIC_CONFIG="$RUN_DIR/resolved-scenario.yml"
 CONFIG="$PRIVATE_RUN_DIR/resolved-scenario.yml"
-"$SYNTHRAN_PYTHON" -m synthran.deployment_state resolve \
+"$SYNTHRAN_PYTHON" -m synthran.testbed.state resolve \
   --source "$SOURCE_CONFIG" --output "$CONFIG"
 
 write_public_scenario() {
   "$SYNTHRAN_PYTHON" - "$CONFIG" "$PUBLIC_CONFIG" <<'PY'
 import sys, yaml
 from pathlib import Path
-from synthran.scenario import redacted
+from synthran.core.redaction import redacted
 source, output = map(Path, sys.argv[1:3])
 data = yaml.safe_load(source.read_text()) or {}
 output.write_text(yaml.safe_dump(redacted(data), sort_keys=False))
@@ -757,7 +757,7 @@ PY
 write_public_scenario
 
 if ! $DRY_RUN; then
-  "$SYNTHRAN_PYTHON" -m synthran.deployment_state invalidate \
+  "$SYNTHRAN_PYTHON" -m synthran.testbed.state invalidate \
     --active "$ACTIVE_DEPLOYMENT_STATE" \
     --endpoint "$ACTIVE_DEPLOYMENT_ENDPOINT"
 fi
@@ -769,7 +769,7 @@ if ! $NO_RESERVATION && ! $DRY_RUN; then
   write_public_scenario
 fi
 
-"$SYNTHRAN_PYTHON" -m synthran.inventory "$CONFIG" "$RUN_DIR"
+"$SYNTHRAN_PYTHON" -m synthran.testbed.inventory "$CONFIG" "$RUN_DIR"
 
 if $DRY_RUN; then
   echo "Prepared testbed deployment in $RUN_DIR; provisioning skipped"
@@ -778,7 +778,7 @@ fi
 
 mapfile -t R2LAB_SETTINGS < <("$SYNTHRAN_PYTHON" - "$CONFIG" <<'PY'
 import sys, yaml
-from synthran.r2lab import access
+from synthran.testbed.reservation.r2lab import access
 d = yaml.safe_load(open(sys.argv[1]))['deployment']
 r = d.get('r2lab_reservation', {})
 a = access(d)
@@ -825,7 +825,7 @@ PY
 
   R2LAB_END=$(TZ=Europe/Paris date -d "@$R2LAB_END_EPOCH" +'%Y-%m-%dT%H:%M')
   echo "Resolving provider-backed R2Lab coverage for $R2LAB_START to $R2LAB_END"
-  "$SYNTHRAN_PYTHON" -m synthran.phase_timing start \
+  "$SYNTHRAN_PYTHON" -m synthran.testbed.support.phase_timing start \
     --run-dir "$RUN_DIR" --phase reservation --scope r2lab
   if ! printf '%s\n' "${R2LAB_PASSWORD:-}" | \
     "$SYNTHRAN_PYTHON" deployment/scripts/reserve_r2lab.py \
@@ -838,12 +838,12 @@ PY
       --end "$R2LAB_END" \
       --output "$RUN_DIR/r2lab-lease.json" \
       --log "$RUN_DIR/r2lab-reservation.log"; then
-    "$SYNTHRAN_PYTHON" -m synthran.phase_timing finish \
+    "$SYNTHRAN_PYTHON" -m synthran.testbed.support.phase_timing finish \
       --run-dir "$RUN_DIR" --phase reservation --scope r2lab --status failed || true
     echo "R2Lab reservation/coverage verification failed; the separate SOP allocation was left intact" >&2
     exit 1
   fi
-  "$SYNTHRAN_PYTHON" -m synthran.phase_timing finish \
+  "$SYNTHRAN_PYTHON" -m synthran.testbed.support.phase_timing finish \
     --run-dir "$RUN_DIR" --phase reservation --scope r2lab
 fi
 

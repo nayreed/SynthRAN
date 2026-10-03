@@ -106,7 +106,7 @@ def test_bootstrap_syntax_and_task_plan(reference_root, tmp_path):
 
 def test_teardown_secret_boundary():
     shell = (ROOT / "teardown.sh").read_text()
-    release = (ROOT / "synthran/reservation_release.py").read_text()
+    release = (ROOT / "synthran/testbed/reservation/release.py").read_text()
     assert "SYNTHRAN_R2LAB_PASSWORD_FD" in shell
     assert "set -a" not in shell
     assert 'os.environ.pop("SYNTHRAN_R2LAB_PASSWORD_FD"' in release

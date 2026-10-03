@@ -1,42 +1,10 @@
-"""Connection settings shared by inventory rendering and reservation commands."""
+"""Compatibility import path for :mod:`synthran.testbed.reservation.r2lab`.
 
-from __future__ import annotations
+Importing this path returns that module object itself.
+"""
 
-import os
-from pathlib import Path
+import sys
 
-from .core.ssh import gateway_options
+from synthran.testbed.reservation import r2lab as _target
 
-
-def access(deployment: dict) -> dict[str, str]:
-    settings = deployment.get("r2lab_ssh", {})
-    identity = os.environ.get("R2LAB_IDENTITY_FILE") or settings.get(
-        "identity_file", ""
-    )
-    return {
-        "host": settings.get("host", "faraday.inria.fr"),
-        "username": os.environ.get("R2LAB_USERNAME")
-        or settings.get("username")
-        or deployment.get("r2lab_username", ""),
-        "identity_file": str(Path(identity).expanduser()) if identity else "",
-    }
-
-
-def ssh_options(
-    host: str,
-    known_hosts: str | Path,
-    identity_file: str = "",
-    *,
-    connect_timeout: int = 15,
-) -> list[str]:
-    """Return the canonical non-interactive SSH options for the R2Lab gateway.
-
-    Faraday must not inherit a controller-local ~/.ssh/config. The reservation
-    command already required this to avoid accidental ProxyJump/config rules;
-    inventory rendering uses the same policy so Ansible and nested UE proxy
-    connections cannot drift from the provider-verification path.
-    """
-
-    return gateway_options(
-        host, known_hosts, identity_file, connect_timeout=connect_timeout
-    )
+sys.modules[__name__] = _target

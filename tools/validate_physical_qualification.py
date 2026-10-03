@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from synthran.physical_evidence import (  # noqa: E402
+from synthran.qualification.evidence.physical import (  # noqa: E402
     validate_gate,
     validate_radio_campaign,
 )

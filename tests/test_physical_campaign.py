@@ -5,8 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from synthran import physical_campaign, physical_policy
-from synthran.live_policy import read_record, write_record
+from synthran.qualification.campaign import physical as physical_campaign
+from synthran.qualification.policy import physical as physical_policy
+from synthran.qualification.policy.software import read_record, write_record
 
 SHA = "a" * 40
 CONTROL_SHA = "b" * 40

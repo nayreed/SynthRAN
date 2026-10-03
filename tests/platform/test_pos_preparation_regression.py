@@ -8,7 +8,7 @@ import subprocess
 import threading
 import time
 
-from synthran import reservation
+from synthran.testbed.reservation import pos as reservation
 
 
 class CheckError(RuntimeError):

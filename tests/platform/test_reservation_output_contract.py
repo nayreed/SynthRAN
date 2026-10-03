@@ -8,7 +8,7 @@ import io
 import subprocess
 from unittest.mock import patch
 
-from synthran import reservation
+from synthran.testbed.reservation import pos as reservation
 
 
 def require(condition: bool, message: str) -> None:
@@ -26,7 +26,9 @@ def test_reservation_output_contract() -> None:
     )
 
     quiet = io.StringIO()
-    with patch("synthran.reservation.subprocess.run", return_value=completed):
+    with patch(
+        "synthran.testbed.reservation.pos.subprocess.run", return_value=completed
+    ):
         with contextlib.redirect_stdout(quiet):
             result = reservation.run(["pos", "calendar", "list", "--json"])
     require(
@@ -35,7 +37,9 @@ def test_reservation_output_contract() -> None:
     require(quiet.getvalue() == "", "machine-readable JSON leaked into terminal output")
 
     visible = io.StringIO()
-    with patch("synthran.reservation.subprocess.run", return_value=completed):
+    with patch(
+        "synthran.testbed.reservation.pos.subprocess.run", return_value=completed
+    ):
         with contextlib.redirect_stdout(visible):
             reservation.run(["pos", "calendar", "list", "--json"], echo=True)
     require(machine_json.strip() in visible.getvalue(), "explicit echo no longer works")

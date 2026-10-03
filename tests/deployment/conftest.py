@@ -90,7 +90,7 @@ def ue_image(request):
             [
                 sys.executable,
                 "-m",
-                "synthran.image_digest",
+                "synthran.testbed.support.image_digest",
                 "--repository",
                 values["repository"],
                 "--tag",

@@ -19,7 +19,7 @@ TOPOLOGY = ROOT / "deployment/topology.yml"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from synthran.scenario import load_scenario  # noqa: E402
+from synthran.testbed.scenario import load_scenario  # noqa: E402
 
 
 def fail(message: str) -> None:
@@ -375,11 +375,11 @@ def validate_reference(reference: Path) -> None:
 
 
 def validate_consumers() -> None:
-    inventory = read("synthran/inventory.py")
+    inventory = read("synthran/testbed/inventory.py")
     require(inventory, '"synthran_topology": topology', "inventory.py")
     require(inventory, 'topology["contract_version"]', "inventory.py")
 
-    scenario = read("synthran/scenario.py")
+    scenario = read("synthran/testbed/scenario.py")
     require(scenario, "_validate_selected_transport", "scenario.py")
     require(scenario, "ipaddress.ip_interface", "scenario.py")
     require(scenario, 'split_transport = nodes["core"] != nodes["ran"]', "scenario.py")

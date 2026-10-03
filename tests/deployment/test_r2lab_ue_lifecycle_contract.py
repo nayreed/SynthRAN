@@ -11,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-from synthran.deployment_state import (
+from synthran.testbed.state import (
     binding_identity,
     bindings_match_deployment,
     build_ue_map,
@@ -27,8 +27,8 @@ CONNECT_MAIN = ROOT / "deployment/roles/r2lab/ue/connect/tasks/main.yml"
 CONNECT_QMI = ROOT / "deployment/roles/r2lab/ue/connect/tasks/qmi.yml"
 VERIFY_MAIN = ROOT / "deployment/roles/synthran/r2lab_ue_verify/tasks/main.yml"
 PROBE = ROOT / "deployment/scripts/probe_r2lab_ue.py"
-PROFILE_VALIDATION = ROOT / "synthran/profile_validation.py"
-DEPLOYMENT_STATE = ROOT / "synthran/deployment_state.py"
+PROFILE_VALIDATION = ROOT / "synthran/testbed/profile_validation.py"
+DEPLOYMENT_STATE = ROOT / "synthran/testbed/state.py"
 
 
 def fail(message: str) -> None:

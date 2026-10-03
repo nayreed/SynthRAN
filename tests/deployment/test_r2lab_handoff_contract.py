@@ -7,8 +7,8 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 
-from synthran.inventory import render_inventory
-from synthran.r2lab import ssh_options
+from synthran.testbed.inventory import render_inventory
+from synthran.testbed.reservation.r2lab import ssh_options
 
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -80,7 +80,7 @@ def check_reference(repo: Path, reference: Path) -> None:
             f"OAI copied lifecycle marker retained: {copied_marker}",
         )
     require(
-        "synthran.reference_checkout" in materializer,
+        "synthran.testbed.support.reference_checkout" in materializer,
         "OAI bypasses shared reference checkout",
     )
     require("rev-parse" in materializer, "OAI reference SHA is not read back")

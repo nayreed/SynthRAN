@@ -18,6 +18,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import yaml
+
 from tests.fixtures.reader_path import executions, service
 from tests.fixtures.source_analysis import (
     ROOT,
@@ -28,42 +30,43 @@ from tests.fixtures.source_analysis import (
 )
 
 GOLDEN = ROOT / "tests/fixtures/goldens/interfaces.json"
+COMPATIBILITY = ROOT / "docs/architecture/compatibility.yml"
 HOME = str(Path.home())
 SIMPLE_TYPES = (str, int, float, bool, type(None))
 
 # Every module with a command-line entrypoint and the callable that parses argv.
 CLI_ENTRYPOINTS = {
-    "synthran.acceptance": "main",
-    "synthran.archive_cli": "main",
+    "synthran.testbed.acceptance": "main",
+    "synthran.results.archive_cli": "main",
     "synthran.cli": "main",
-    "synthran.controller_qualification": "main",
+    "synthran.qualification.controller": "main",
     "synthran.deployment_evidence": "main",
-    "synthran.deployment_state": "main",
+    "synthran.testbed.state": "main",
     "synthran.execution.path": "main",
-    "synthran.execution.route": "main",
+    "synthran.agents.route": "main",
     "synthran.execution.runner": "main",
     "synthran.execution.translation": "main",
-    "synthran.execution.wrong_route": "main",
-    "synthran.image_digest": "main",
-    "synthran.inventory": "main",
-    "synthran.phase_timing": "main",
-    "synthran.physical_campaign": "main",
-    "synthran.provenance": "main",
+    "synthran.agents.wrong_route": "main",
+    "synthran.testbed.support.image_digest": "main",
+    "synthran.testbed.inventory": "main",
+    "synthran.testbed.support.phase_timing": "main",
+    "synthran.qualification.campaign.physical": "main",
+    "synthran.testbed.support.provenance": "main",
     "synthran.qualification": "main",
-    "synthran.reservation": "main",
-    "synthran.result_safety": "main",
-    "synthran.runtime": "main",
-    "synthran.software_baseline": "main",
-    "synthran.software_campaign": "main",
-    "synthran.teardown_controller": "main",
-    "synthran.workload.cleanup": "main",
+    "synthran.testbed.reservation.pos": "main",
+    "synthran.testbed.support.result_safety": "main",
+    "synthran.testbed.support.runtime": "main",
+    "synthran.qualification.baseline": "main",
+    "synthran.qualification.campaign.software": "main",
+    "synthran.testbed.teardown.controller": "main",
+    "synthran.agents.publisher_cleanup": "main",
 }
 # Executed as `python -m`, but without command-line arguments.
-ARGUMENTLESS_ENTRYPOINTS = {"synthran.reference_checkout"}
+ARGUMENTLESS_ENTRYPOINTS = {"synthran.testbed.support.reference_checkout"}
 
 # Characterized command outcomes: argv relative to an empty working directory.
 COMMAND_CASES = {
-    "synthran.acceptance": [
+    "synthran.testbed.acceptance": [
         [
             "validate-evidence",
             "--candidate",
@@ -96,11 +99,11 @@ COMMAND_CASES = {
         ],
     ],
     "synthran.cli": [[], ["workload", "validate", "--source", "absent"], ["results"]],
-    "synthran.controller_qualification": [[]],
+    "synthran.qualification.controller": [[]],
     "synthran.deployment_evidence": [
         ["--candidate", "absent.json", "--evidence", "absent.json"]
     ],
-    "synthran.deployment_state": [
+    "synthran.testbed.state": [
         ["resolve"],
         ["resolve", "--source", "absent.yml", "--output", "out.yml"],
     ],
@@ -119,18 +122,22 @@ COMMAND_CASES = {
             "out",
         ]
     ],
-    "synthran.image_digest": [["--repository", "Not A Repository", "--tag", "v1"]],
-    "synthran.inventory": [["absent.yml", "run"]],
-    "synthran.phase_timing": [[]],
+    "synthran.testbed.support.image_digest": [
+        ["--repository", "Not A Repository", "--tag", "v1"]
+    ],
+    "synthran.testbed.inventory": [["absent.yml", "run"]],
+    "synthran.testbed.support.phase_timing": [[]],
     "synthran.qualification": [
         ["--row-id", "absent-row"],
         ["--github-matrix", "--row-id", "x"],
         ["--github-matrix"],
         ["--row-id", "oai-oai-rfsim"],
     ],
-    "synthran.result_safety": [["--run-dir", "absent", "--private-dir", "absent"]],
-    "synthran.runtime": [[], ["deployment"]],
-    "synthran.workload.cleanup": [["--marker", "relative/publisher.jsonl"]],
+    "synthran.testbed.support.result_safety": [
+        ["--run-dir", "absent", "--private-dir", "absent"]
+    ],
+    "synthran.testbed.support.runtime": [[], ["deployment"]],
+    "synthran.agents.publisher_cleanup": [["--marker", "relative/publisher.jsonl"]],
 }
 
 
@@ -260,10 +267,20 @@ def _describe(name: str, value) -> dict | None:
     return None
 
 
+def _aliases() -> set[str]:
+    """Former paths that are the same module object as their target."""
+
+    record = yaml.safe_load(COMPATIBILITY.read_text(encoding="utf-8"))
+    return set(record["aliases"])
+
+
 def _exports() -> dict:
     private = referenced_private_names()
     result = {}
+    aliases = _aliases()
     for module_name in non_frozen_modules():
+        if module_name in aliases:
+            continue
         module = importlib.import_module(module_name)
         names = {name for name in vars(module) if not name.startswith("_")} | set(
             private.get(module_name, [])
@@ -493,8 +510,13 @@ def _matrix() -> dict:
 
 
 def _ssh() -> dict:
-    from synthran import inventory, r2lab, reservation, reservation_release
-    from synthran import software_baseline
+    from synthran.testbed import inventory
+    from synthran.testbed.reservation import (
+        r2lab,
+        pos as reservation,
+        release as reservation_release,
+    )
+    from synthran.qualification import baseline as software_baseline
 
     known = Path("/fixture/known_hosts")
     result = {

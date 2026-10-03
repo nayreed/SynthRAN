@@ -142,7 +142,7 @@ def verify_local_delegation(
         + "; ".join(sorted(offenders)),
     )
 
-    checkout = text(ROOT / "synthran/reference_checkout.py")
+    checkout = text(ROOT / "synthran/testbed/support/reference_checkout.py")
     require(
         "EXECUTION_REFERENCE.json" in checkout,
         "shared checkout bypasses execution reference",

@@ -17,18 +17,22 @@ import tempfile
 import unittest
 from unittest import mock
 
-from synthran import live_policy, physical_campaign
+from synthran.qualification.policy import software as live_policy
+from synthran.qualification.campaign import physical as physical_campaign
 from synthran.core import (
     hashing,
     jsonio,
     locks,
     paths,
     process,
+    redaction,
     ssh,
     timeutil,
     validate,
 )
-from synthran.execution import route, runner, wrong_route
+from synthran.agents import route
+from synthran.execution import runner
+from synthran.agents import wrong_route
 
 
 class PathTests(unittest.TestCase):
@@ -314,6 +318,45 @@ class ProcessTests(unittest.TestCase):
         self.assertEqual(
             error.__notes__, ["failure evidence could not be written: disk full"]
         )
+
+
+class StructuredRedactionTests(unittest.TestCase):
+    def test_secret_keys_are_masked_at_every_depth_without_mutation(self) -> None:
+        source = {
+            "_source_directory": "/home/operator/scenarios",
+            "mqtt": {"password": "p", "Token_File": "t", "port": 1883},
+            "ues": [{"name": "ue1", "opc": "x", "full_key": "k", "imsi": "001"}],
+            "nested": {"private_key": {"value": "k"}, "credentials": ["a"]},
+            "opcode": "kept",
+        }
+        original = json.loads(json.dumps(source))
+        self.assertEqual(
+            redaction.redacted(source),
+            {
+                "mqtt": {
+                    "password": "<redacted>",
+                    "Token_File": "<redacted>",
+                    "port": 1883,
+                },
+                "ues": [
+                    {
+                        "name": "ue1",
+                        "opc": "<redacted>",
+                        "full_key": "<redacted>",
+                        "imsi": "001",
+                    }
+                ],
+                "nested": {"private_key": "<redacted>", "credentials": "<redacted>"},
+                "opcode": "kept",
+            },
+        )
+        self.assertEqual(source, original)
+
+    def test_returned_values_do_not_share_state_with_the_input(self) -> None:
+        source = {"values": ({"inner": [1]},)}
+        clean = redaction.redacted(source)
+        self.assertEqual(clean, source)
+        self.assertIsNot(clean["values"], source["values"])
 
 
 class SshProfileTests(unittest.TestCase):

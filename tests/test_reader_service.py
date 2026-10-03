@@ -10,11 +10,11 @@ import sys
 import shutil
 from datetime import datetime, timedelta, timezone
 
-from synthran.deployment_state import content_hash
+from synthran.testbed.state import content_hash
 from synthran.execution.authority import require_fresh
 from synthran.execution.evidence import attest_delivery
 from synthran.execution.path import build_reader_path_plan
-from synthran.execution.route import RouteBinding
+from synthran.agents.route import RouteBinding
 from synthran.execution.translation import (
     _upf_pods,
     parse_conntrack_line,
@@ -419,7 +419,6 @@ class RuntimeClosureTests(unittest.TestCase):
                 "workload/__init__.py",
                 "workload/replay.py",
                 "workload/bundle.py",
-                "workload/cleanup.py",
             ):
                 target = Path(tmp) / "synthran" / relative
                 target.parent.mkdir(parents=True, exist_ok=True)

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import yaml
 
-from synthran.deployment_state import (
+from synthran.testbed.state import (
     build_manifest,
     build_ue_map,
     resolve_user_plane_targets,
@@ -237,9 +237,9 @@ def check_ansible_contract() -> None:
     start = text("deployment/roles/5g/oai/ran/tasks/rfsim_ue_start.yml")
     final = text("deployment/playbooks/verify_live_testbed.yml")
     env = text("deployment/roles/5g/oai/config/templates/5g-env.sh.j2")
-    inventory = text("synthran/inventory.py")
+    inventory = text("synthran/testbed/inventory.py")
     topology = text("deployment/topology.yml")
-    state = text("synthran/deployment_state.py")
+    state = text("synthran/testbed/state.py")
     probe = text("deployment/scripts/probe_software_ues.py")
     r2lab = text("deployment/roles/synthran/r2lab_ue_verify/tasks/main.yml")
 

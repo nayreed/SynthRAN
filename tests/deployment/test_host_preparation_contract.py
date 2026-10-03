@@ -3,9 +3,9 @@
 
 from __future__ import annotations
 
-from synthran import host_preparation, reservation
-from synthran.deployment_state import build_manifest
-from synthran.scenario import _normalize_reservation_policy
+from synthran.testbed.reservation import host_preparation, pos as reservation
+from synthran.testbed.state import build_manifest
+from synthran.testbed.scenario import _normalize_reservation_policy
 
 
 class CheckError(RuntimeError):

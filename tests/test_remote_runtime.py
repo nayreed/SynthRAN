@@ -16,6 +16,8 @@ import tomllib
 import unittest
 import uuid
 
+import yaml
+
 from synthran.execution import runner
 from tests.fixtures.source_analysis import (
     ROOT,
@@ -50,11 +52,15 @@ UNSTAGED_IMPORTS = {
         "import_bundle runs on the controller"
     ),
 }
-HOST_SCRIPTS = (
-    "synthran/execution/route.py",
-    "synthran/execution/wrong_route.py",
-    "synthran/execution/translation.py",
-    "synthran/workload/cleanup.py",
+# Standalone host scripts and the file name each one has on the host.
+HOST_SCRIPTS = {
+    "synthran/agents/route.py": "route.py",
+    "synthran/agents/wrong_route.py": "wrong_route.py",
+    "synthran/execution/translation.py": "translation.py",
+    "synthran/agents/publisher_cleanup.py": "cleanup.py",
+}
+PREPARE_TASKS = (
+    ROOT / "synthran/execution/ansible/roles/reader_service/tasks/prepare.yml"
 )
 HEAVY_MODULES = {"numpy", "pandas", "simpy", "yaml", "jsonschema", "matplotlib"}
 # Bootstrap for an interpreter started with -S -E -s from an empty directory.
@@ -360,6 +366,23 @@ class IsolatedRuntimeTests(unittest.TestCase):
         self.assertEqual(records[1]["event_id"], "e0")
         self.assertFalse(ready.exists(), "ready marker must not outlive the collector")
 
+    def test_agents_keep_their_names_on_the_host(self) -> None:
+        tasks = yaml.safe_load(PREPARE_TASKS.read_text(encoding="utf-8"))
+        staged = {}
+        for task in tasks:
+            copy = task.get("ansible.builtin.copy", {})
+            source = str(copy.get("src", ""))
+            if source.startswith("{{ synthran_source_root }}/"):
+                staged[source.split("}}/", 1)[1]] = Path(copy["dest"]).name
+        self.assertEqual(
+            staged,
+            {
+                relative: name
+                for relative, name in HOST_SCRIPTS.items()
+                if relative.startswith("synthran/agents/")
+            },
+        )
+
     def test_host_scripts_run_standalone_with_the_standard_library(self) -> None:
         checks = {
             "route.py": (
@@ -385,8 +408,8 @@ class IsolatedRuntimeTests(unittest.TestCase):
                 "dport=40000 [ASSURED] mark=0 use=1",
             ),
         }
-        for relative in HOST_SCRIPTS:
-            script = self.work / Path(relative).name
+        for relative, name in HOST_SCRIPTS.items():
+            script = self.work / name
             shutil.copyfile(ROOT / relative, script)
             with self.subTest(script=relative):
                 completed, modules = _isolated(

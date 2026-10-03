@@ -127,7 +127,7 @@ For the issue #124 physical acceptance procedure, see [`issue124-r2lab-validatio
 | POS reset used by clean-image path | no | no | yes |
 | Silent escalation to fresh | no | no | no |
 
-The implementation source of truth for this vocabulary and matrix is `synthran/host_preparation.py`.
+The implementation source of truth for this vocabulary and matrix is `synthran/testbed/reservation/host_preparation.py`.
 
 ## Rollout boundary
 

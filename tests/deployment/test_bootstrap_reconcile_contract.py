@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from synthran import host_preparation, reservation
+from synthran.testbed.reservation import host_preparation, pos as reservation
 
 ROOT = Path(__file__).resolve().parents[2]
 
