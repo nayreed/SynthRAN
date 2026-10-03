@@ -11,6 +11,7 @@ from typing import Any, Mapping
 
 import yaml
 
+from .core.jsonio import read_json_object
 from .r2lab import access, ssh_options
 from .reservation import (
     ReservationError,
@@ -101,15 +102,7 @@ print(json.dumps({
 
 
 def _read_object(path: Path, label: str) -> dict[str, Any]:
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError as exc:
-        raise ReservationReleaseError(f"{label} is missing: {path}") from exc
-    except (OSError, json.JSONDecodeError) as exc:
-        raise ReservationReleaseError(f"{label} is unreadable: {path}: {exc}") from exc
-    if not isinstance(value, dict):
-        raise ReservationReleaseError(f"{label} must be a JSON object: {path}")
-    return value
+    return read_json_object(path, label, error=ReservationReleaseError)
 
 
 def _read_r2lab_password() -> str:

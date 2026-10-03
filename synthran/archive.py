@@ -16,6 +16,7 @@ import subprocess
 from typing import Any, Iterable
 
 from .core.hashing import canonical_json, file_sha256
+from .core.jsonio import write_bytes_atomic
 
 
 ARCHIVE_FILES = {"archive-manifest.json", "archive-status.json", "_ARCHIVED.json"}
@@ -33,10 +34,7 @@ _sha256 = file_sha256
 
 
 def _write_json(path: Path, value: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_bytes(_canonical(value))
-    temporary.replace(path)
+    write_bytes_atomic(path, _canonical(value))
 
 
 def _mc_binary() -> str:

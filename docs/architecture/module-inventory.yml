@@ -138,6 +138,15 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.core.jsonio:
+    layer: core
+    destination: synthran/core/jsonio.py
+    path: synthran/core/jsonio.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.core.paths:
     layer: core
     destination: synthran/core/paths.py

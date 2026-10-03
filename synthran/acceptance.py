@@ -2,12 +2,11 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import json
-import os
 from pathlib import Path
 from typing import Any
 
 from .core.hashing import file_sha256
+from .core.jsonio import dumps_document, write_text_atomic
 from .deployment_identity import (
     build_implementation_identity,
     validate_current_cluster_runtime,
@@ -23,13 +22,7 @@ _PREREQUISITE_EVIDENCE = ("bootstrap-evidence.json", "transport-evidence.json")
 
 
 def _atomic_json(path: str | Path, value: dict[str, Any]) -> None:
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(
-        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    os.replace(temporary, path)
+    write_text_atomic(Path(path), dumps_document(value))
 
 
 def _file_sha256(path: Path) -> str:

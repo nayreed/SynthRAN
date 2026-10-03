@@ -11,10 +11,11 @@ import argparse
 import datetime as dt
 import fcntl
 import json
-import os
 import time
 from pathlib import Path
 from typing import Any, Callable
+
+from .core.jsonio import dumps_document, write_text_atomic
 
 SCHEMA = "synthran/phase-timings/v1"
 ARTIFACT = "phase-timings.json"
@@ -57,12 +58,7 @@ def _read(path: Path) -> dict[str, Any]:
 
 
 def _write(path: Path, value: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(
-        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    os.replace(temporary, path)
+    write_text_atomic(path, dumps_document(value))
 
 
 def _mutate(run_dir: str | Path, action: Callable[[dict[str, Any]], Any]) -> Any:

@@ -4,7 +4,6 @@ import argparse
 import copy
 import ipaddress
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any
@@ -12,6 +11,7 @@ from typing import Any
 import yaml
 
 from .core.hashing import canonical_json, content_hash
+from .core.jsonio import write_text_atomic
 from .scenario import load_scenario
 
 
@@ -23,10 +23,7 @@ def _canonical(value: Any) -> bytes:
 
 
 def _atomic_text(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(text, encoding="utf-8")
-    os.replace(temporary, path)
+    write_text_atomic(path, text)
 
 
 def read_json(path: str | Path) -> dict:

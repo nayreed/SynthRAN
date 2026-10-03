@@ -2970,6 +2970,11 @@
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
+        "dumps_document": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
         "fail": {
           "defined_in": "synthran.acceptance",
           "kind": "function",
@@ -3014,6 +3019,11 @@
           "defined_in": "synthran.deployment_identity",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'None'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str') -> 'None'"
         }
       }
     },
@@ -3072,6 +3082,11 @@
           "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(path: 'Path') -> 'str'"
+        },
+        "write_bytes_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', data: 'bytes') -> 'None'"
         }
       }
     },
@@ -3429,6 +3444,36 @@
         }
       }
     },
+    "synthran.core.jsonio": {
+      "all": null,
+      "names": {
+        "dumps_document": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "read_json_object": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
+        },
+        "write_bytes_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', data: 'bytes') -> 'None'"
+        },
+        "write_json_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', value: 'Any', *, durable: 'bool' = False) -> 'None'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str') -> 'None'"
+        }
+      }
+    },
     "synthran.core.paths": {
       "all": null,
       "names": {
@@ -3509,6 +3554,11 @@
           "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(path: 'Path') -> 'str'"
+        },
+        "read_json_object": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
         },
         "selected_cluster_runtime": {
           "defined_in": "synthran.cluster_identity",
@@ -3623,6 +3673,11 @@
           "defined_in": "synthran.deployment_state",
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str') -> 'None'"
         }
       }
     },
@@ -3743,6 +3798,11 @@
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
+        "dumps_document": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
         "main": {
           "defined_in": "synthran.execution.path",
           "kind": "function",
@@ -3762,6 +3822,11 @@
           "defined_in": "synthran.execution.route",
           "kind": "function",
           "signature": "(path)"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str') -> 'None'"
         }
       }
     },
@@ -4502,6 +4567,11 @@
           "kind": "function",
           "signature": "(root: 'Path') -> 'Iterator[None]'"
         },
+        "write_json_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', value: 'Any', *, durable: 'bool' = False) -> 'None'"
+        },
         "write_record": {
           "defined_in": "synthran.live_policy",
           "kind": "function",
@@ -4560,6 +4630,11 @@
           "kind": "function",
           "signature": "(run_dir: 'str | Path', *, status: 'str', reason: 'str' = '') -> 'list[dict[str, Any]]'"
         },
+        "dumps_document": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
         "finish": {
           "defined_in": "synthran.phase_timing",
           "kind": "function",
@@ -4579,6 +4654,11 @@
           "defined_in": "synthran.phase_timing",
           "kind": "function",
           "signature": "(run_dir: 'str | Path', phase: 'str', *, scope: 'str' = '', details: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str') -> 'None'"
         }
       }
     },
@@ -5372,6 +5452,11 @@
           "kind": "function",
           "signature": "(reservation: 'Mapping[str, Any]', *, selected: 'Sequence[str]', owner: 'str', now: 'dt.datetime') -> 'dict[str, Any]'"
         },
+        "dumps_document": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
         "execute": {
           "defined_in": "synthran.reservation",
           "kind": "function",
@@ -5411,6 +5496,11 @@
           "defined_in": "synthran.host_preparation",
           "kind": "function",
           "signature": "(value: 'object') -> 'str'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str') -> 'None'"
         }
       }
     },
@@ -5452,6 +5542,11 @@
           "defined_in": "synthran.r2lab",
           "kind": "function",
           "signature": "(deployment: 'dict') -> 'dict[str, str]'"
+        },
+        "read_json_object": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
         },
         "release_pos_calendar": {
           "defined_in": "synthran.reservation_release",
@@ -6074,6 +6169,11 @@
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
+        "dumps_document": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
         "fail_teardown": {
           "defined_in": "synthran.teardown",
           "kind": "function",
@@ -6083,6 +6183,11 @@
           "defined_in": "synthran.teardown",
           "kind": "function",
           "signature": "(result_path: 'str | Path', phase: 'str') -> 'bool'"
+        },
+        "read_json_object": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
         },
         "record_phase": {
           "defined_in": "synthran.teardown",
@@ -6103,6 +6208,11 @@
           "defined_in": "synthran.deployment_identity",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'None'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str') -> 'None'"
         }
       }
     },
@@ -6244,6 +6354,11 @@
           "defined_in": "synthran.testbed_attachment",
           "kind": "function",
           "signature": "(readiness_evidence_path: 'str | Path', requirements: 'dict[str, Any] | None' = None, *, endpoint_path: 'str | Path' = PosixPath('<root>/.synthran/active-deployment.json'), max_age_seconds: 'int' = 120, attachment: 'dict[str, Any] | None' = None, cluster_snapshot_path: 'str | Path | None' = None) -> 'dict[str, Any]'"
+        },
+        "read_json_object": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
         },
         "requirements_from_deployment": {
           "defined_in": "synthran.testbed_attachment",

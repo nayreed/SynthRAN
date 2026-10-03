@@ -9,7 +9,6 @@ requires a fresh read-only observation of the same accepted deployment.
 from __future__ import annotations
 
 import copy
-import json
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +22,7 @@ from synthran.deployment_identity import (
     validate_retained_execution_context,
 )
 from synthran.deployment_state import SCHEMA_VERSION
+from synthran.core.jsonio import read_json_object
 from synthran.core.paths import SOURCE_ROOT
 
 ROOT = SOURCE_ROOT
@@ -34,15 +34,7 @@ class AttachmentError(ValueError):
 
 
 def _read_object(path: Path, label: str) -> dict[str, Any]:
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError as exc:
-        raise AttachmentError(f"{label} is missing: {path}") from exc
-    except (OSError, json.JSONDecodeError) as exc:
-        raise AttachmentError(f"{label} is unreadable: {path}: {exc}") from exc
-    if not isinstance(value, dict):
-        raise AttachmentError(f"{label} must be a JSON object: {path}")
-    return value
+    return read_json_object(path, label, error=AttachmentError)
 
 
 def _expected(actual: Any, requirement: Any, label: str) -> None:

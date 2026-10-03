@@ -15,6 +15,7 @@ from typing import Any, Mapping, Sequence
 import yaml
 
 from . import phase_timing
+from .core.jsonio import dumps_document, write_text_atomic
 from .host_preparation import BOOTSTRAP, validate_preparation_mode
 
 
@@ -156,12 +157,7 @@ def stamp(value: str) -> dt.datetime:
 
 
 def _write_json(path: Path, value: Mapping[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(
-        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    os.replace(temporary, path)
+    write_text_atomic(path, dumps_document(value))
 
 
 def _safe_mapping(value: Any, label: str) -> dict[str, Any]:

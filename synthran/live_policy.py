@@ -12,6 +12,7 @@ import subprocess
 from typing import Iterator
 
 from .controller_qualification import fixture_for_row, validate_target_sha
+from .core.jsonio import write_json_atomic
 from .qualification import load_matrix
 from . import reservation
 
@@ -93,14 +94,7 @@ def check_coverage(document: dict, previous: dict | None = None) -> dict:
 
 
 def write_record(path: Path, value: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    with temporary.open("w", encoding="utf-8") as stream:
-        json.dump(value, stream, indent=2, sort_keys=True)
-        stream.write("\n")
-        stream.flush()
-        os.fsync(stream.fileno())
-    os.replace(temporary, path)
+    write_json_atomic(path, value, durable=True)
 
 
 def read_record(path: Path) -> dict:
