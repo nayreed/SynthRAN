@@ -13,6 +13,7 @@ from typing import Any, Mapping
 import yaml
 
 from .core.jsonio import read_json_object
+from .core.process import run_text
 from .r2lab import access, ssh_options
 from .reservation import (
     ReservationError,
@@ -300,13 +301,7 @@ def _remote(
         target,
         shlex.join(argv),
     ]
-    return subprocess.run(
-        command,
-        text=True,
-        input=stdin,
-        capture_output=True,
-        check=False,
-    )
+    return run_text(command, input=stdin)
 
 
 def release_r2lab_lease(

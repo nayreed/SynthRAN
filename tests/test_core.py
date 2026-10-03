@@ -10,11 +10,13 @@ import math
 import os
 from pathlib import Path
 import stat
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
 
-from synthran.core import hashing, jsonio, paths, timeutil, validate
+from synthran.core import hashing, jsonio, paths, process, timeutil, validate
 from synthran.execution import route, wrong_route
 
 
@@ -215,6 +217,69 @@ class TimeAndValidationTests(unittest.TestCase):
         self.assertIs(validate.require_mapping(value, "thing"), value)
         with self.assertRaisesRegex(ValueError, "^thing must be a mapping$"):
             validate.require_mapping([], "thing")
+
+
+class ProcessTests(unittest.TestCase):
+    def test_run_text_captures_text_and_reports_the_exit_status(self) -> None:
+        completed = process.run_text(
+            [
+                sys.executable,
+                "-c",
+                "import sys; print(sys.stdin.read().upper()); "
+                "print('é', file=sys.stderr); sys.exit(3)",
+            ],
+            input="probe",
+        )
+        self.assertEqual(
+            (completed.returncode, completed.stdout, completed.stderr),
+            (3, "PROBE\n", "é\n"),
+        )
+
+    def test_run_text_stdin_and_working_directory_are_explicit(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            completed = process.run_text(
+                [
+                    sys.executable,
+                    "-c",
+                    "import os, sys; print(os.getcwd()); print(repr(sys.stdin.read()))",
+                ],
+                cwd=directory,
+                stdin=subprocess.DEVNULL,
+            )
+        self.assertEqual(
+            completed.stdout.splitlines(),
+            [str(Path(directory).resolve()), "''"],
+        )
+        with self.assertRaises(subprocess.TimeoutExpired):
+            process.run_text(
+                [sys.executable, "-c", "import time; time.sleep(5)"], timeout=0.2
+            )
+
+    def test_redaction_replaces_secrets_in_order(self) -> None:
+        self.assertEqual(
+            process.redact("token=abc123; user=abc", ["abc123", "", "abc"]),
+            "token=<redacted>; user=<redacted>",
+        )
+        with mock.patch.dict(os.environ, {"FIRST": "one", "EMPTY": ""}, clear=False):
+            self.assertEqual(
+                process.environment_values(["FIRST", "EMPTY", "ABSENT_FOR_TEST"]),
+                ["one"],
+            )
+
+    def test_failure_evidence_errors_become_notes(self) -> None:
+        error = RuntimeError("original")
+        written = []
+        process.record_failure(error, written.append, "evidence")
+        self.assertEqual(written, ["evidence"])
+        self.assertFalse(hasattr(error, "__notes__"))
+
+        def broken(*_args: object) -> None:
+            raise OSError("disk full")
+
+        process.record_failure(error, broken)
+        self.assertEqual(
+            error.__notes__, ["failure evidence could not be written: disk full"]
+        )
 
 
 class HostJournalTests(unittest.TestCase):

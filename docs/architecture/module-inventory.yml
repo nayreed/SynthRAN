@@ -156,6 +156,15 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.core.process:
+    layer: core
+    destination: synthran/core/process.py
+    path: synthran/core/process.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.core.timeutil:
     layer: core
     destination: synthran/core/timeutil.py

@@ -16,6 +16,7 @@ import yaml
 
 from . import phase_timing
 from .core.jsonio import dumps_document, write_text_atomic
+from .core.process import run_text
 from .core.timeutil import parse_iso_datetime
 from .host_preparation import BOOTSTRAP, validate_preparation_mode
 
@@ -106,16 +107,11 @@ def run(
 ) -> subprocess.CompletedProcess[str]:
     """Run a reservation command while keeping machine responses quiet by default."""
 
-    options: dict[str, Any] = {
-        "text": True,
-        "capture_output": True,
-        "check": False,
-    }
-    if stdin is None:
-        options["stdin"] = subprocess.DEVNULL
-    else:
-        options["input"] = stdin
-    result = subprocess.run(list(argv), **options)
+    result = run_text(
+        argv,
+        stdin=subprocess.DEVNULL if stdin is None else None,
+        input=stdin,
+    )
     if echo and result.stdout:
         print(
             result.stdout, end="" if result.stdout.endswith("\n") else "\n", flush=True

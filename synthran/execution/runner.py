@@ -36,6 +36,7 @@ from synthran.testbed_attachment import (
 from synthran.workload.bundle import validate_bundle, read_events
 from synthran.core.jsonio import write_json_atomic
 from synthran.core.paths import SOURCE_ROOT
+from synthran.core.process import record_failure
 
 ROOT = SOURCE_ROOT
 ANSIBLE = Path(__file__).parent / "ansible"
@@ -334,6 +335,7 @@ def _execute(config, output, *, qualification=None):
         service_started = False
         plan = None
         cleanup_ok = False
+        failed = False
         try:
             write_credentials(private / "reader-services" / operation)
             write_json(
@@ -413,7 +415,13 @@ def _execute(config, output, *, qualification=None):
                 write_json(run / "delivery-evidence.json", report)
             cleanup_ok = True
         except BaseException as exc:
-            write_json(run / "failure.json", {"status": "failed", "error": str(exc)})
+            failed = True
+            record_failure(
+                exc,
+                write_json,
+                run / "failure.json",
+                {"status": "failed", "error": str(exc)},
+            )
             raise
         finally:
             # Recover partially prepared runtimes as well as started publishers.
@@ -428,7 +436,9 @@ def _execute(config, output, *, qualification=None):
                     )
                 except BaseException as exc:
                     cleanup_ok = False
-                    write_json(
+                    record_failure(
+                        exc,
+                        write_json,
                         run / "reader-cleanup-failure.json",
                         {"status": "recovery-required", "error": str(exc)},
                     )
@@ -437,7 +447,9 @@ def _execute(config, output, *, qualification=None):
                     playbook("cleanup.yml", run, private, variables)
                 except BaseException as exc:
                     cleanup_ok = False
-                    write_json(
+                    record_failure(
+                        exc,
+                        write_json,
                         run / "cleanup-failure.json",
                         {"status": "recovery-required", "error": str(exc)},
                     )
@@ -452,9 +464,7 @@ def _execute(config, output, *, qualification=None):
                 run / "operation.json",
                 {
                     "operation_id": operation,
-                    "status": (
-                        "failed" if (run / "failure.json").exists() else "complete"
-                    )
+                    "status": ("failed" if failed else "complete")
                     if cleanup_ok
                     else "recovery-required",
                 },

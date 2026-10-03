@@ -3369,6 +3369,11 @@
           "kind": "function",
           "signature": "() -> 'str'"
         },
+        "environment_values": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(names: 'Iterable[str]') -> 'list[str]'"
+        },
         "fixture_for_row": {
           "defined_in": "synthran.controller_qualification",
           "kind": "function",
@@ -3394,6 +3399,11 @@
           "kind": "function",
           "signature": "(*, output_root: 'str | Path', target_sha: 'str', workflow_control_sha: 'str', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
         },
+        "redact": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(text: 'str', secrets: 'Iterable[str]') -> 'str'"
+        },
         "render_production_inventory": {
           "defined_in": "synthran.inventory",
           "kind": "function",
@@ -3408,6 +3418,11 @@
           "defined_in": "synthran.controller_qualification",
           "kind": "function",
           "signature": "(*, output: 'str | Path', target_sha: 'str', workflow_control_sha: 'str', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
+        },
+        "run_text": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
         },
         "validate_target_sha": {
           "defined_in": "synthran.controller_qualification",
@@ -3503,6 +3518,35 @@
           "value": {
             "path": "<root>"
           }
+        }
+      }
+    },
+    "synthran.core.process": {
+      "all": null,
+      "names": {
+        "REDACTED": {
+          "kind": "value",
+          "value": "<redacted>"
+        },
+        "environment_values": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(names: 'Iterable[str]') -> 'list[str]'"
+        },
+        "record_failure": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(error: 'BaseException', write: 'Callable[..., object]', *args: 'object') -> 'None'"
+        },
+        "redact": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(text: 'str', secrets: 'Iterable[str]') -> 'str'"
+        },
+        "run_text": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
         }
       }
     },
@@ -4091,6 +4135,11 @@
           "defined_in": "synthran.execution.runner",
           "kind": "function",
           "signature": "(path)"
+        },
+        "record_failure": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(error: 'BaseException', write: 'Callable[..., object]', *args: 'object') -> 'None'"
         },
         "recover": {
           "defined_in": "synthran.execution.runner",
@@ -5302,6 +5351,11 @@
           "defined_in": "synthran.provenance",
           "kind": "function",
           "signature": "(argv=None) -> 'None'"
+        },
+        "run_text": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
         }
       }
     },
@@ -5587,6 +5641,11 @@
           "kind": "function",
           "signature": "(argv: 'Sequence[str]', *, check: 'bool' = True, stdin: 'str | None' = None, echo: 'bool' = False) -> 'subprocess.CompletedProcess[str]'"
         },
+        "run_text": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
+        },
         "run_visible": {
           "defined_in": "synthran.reservation",
           "kind": "function",
@@ -5662,6 +5721,11 @@
           "defined_in": "synthran.reservation_release",
           "kind": "function",
           "signature": "(run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "run_text": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
         },
         "run_visible": {
           "defined_in": "synthran.reservation",
@@ -6096,6 +6160,11 @@
           "defined_in": "synthran.pos_images",
           "kind": "function",
           "signature": "(path: 'str | Path') -> 'tuple[str, str]'"
+        },
+        "run_text": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
         },
         "software_rows": {
           "defined_in": "synthran.live_policy",
