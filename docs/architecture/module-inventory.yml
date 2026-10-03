@@ -35,6 +35,53 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.agents:
+    layer: agents
+    destination: synthran/agents/__init__.py
+    path: synthran/agents/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.agents.publisher_cleanup:
+    layer: agents
+    destination: synthran/agents/publisher_cleanup.py
+    path: synthran/agents/publisher_cleanup.py
+    entrypoint: true
+    host_executed: true
+    callers:
+    - synthran/execution/ansible/roles/reader_service/tasks/prepare.yml
+    state_paths: []
+    test_private_names: []
+    notes: Copied standalone by prepare.yml to the host as cleanup.py.
+  synthran.agents.route:
+    layer: agents
+    destination: synthran/agents/route.py
+    path: synthran/agents/route.py
+    entrypoint: true
+    host_executed: true
+    callers:
+    - synthran/execution/ansible/roles/reader_service/tasks/prepare.yml
+    state_paths:
+    - /run/lock
+    - /run/lock/synthran-reader-routing.lock
+    test_private_names: []
+    stdout_consumers:
+    - synthran/execution/ansible/roles/reader_service/tasks/prepare.yml
+    notes: Standalone host script copied as route.py; execution.path imports validate_path on the controller.
+  synthran.agents.wrong_route:
+    layer: agents
+    destination: synthran/agents/wrong_route.py
+    path: synthran/agents/wrong_route.py
+    entrypoint: true
+    host_executed: true
+    callers:
+    - synthran/execution/ansible/roles/reader_service/tasks/prepare.yml
+    state_paths:
+    - /run/lock/synthran-reader-wrong-route.lock
+    test_private_names: []
+    notes: Standalone host script copied as wrong_route.py for wrong-route qualification.
   synthran.archive:
     layer: compatibility
     destination: synthran/results/archive.py
@@ -292,20 +339,14 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.execution.route:
-    layer: agents
+    layer: compatibility
     destination: synthran/agents/route.py
     path: synthran/execution/route.py
     entrypoint: true
-    host_executed: true
-    callers:
-    - synthran/execution/ansible/roles/reader_service/tasks/prepare.yml
-    state_paths:
-    - /run/lock
-    - /run/lock/synthran-reader-routing.lock
+    host_executed: false
+    callers: []
+    state_paths: []
     test_private_names: []
-    stdout_consumers:
-    - synthran/execution/ansible/roles/reader_service/tasks/prepare.yml
-    notes: Standalone host script; execution.path imports validate_path on the controller.
   synthran.execution.runner:
     layer: execution
     destination: synthran/execution/runner.py
@@ -334,17 +375,14 @@ modules:
     notes: Standalone script run on the core node by ansible.builtin.script; execution.evidence imports
       validate_translation.
   synthran.execution.wrong_route:
-    layer: agents
+    layer: compatibility
     destination: synthran/agents/wrong_route.py
     path: synthran/execution/wrong_route.py
     entrypoint: true
-    host_executed: true
-    callers:
-    - synthran/execution/ansible/roles/reader_service/tasks/prepare.yml
-    state_paths:
-    - /run/lock/synthran-reader-wrong-route.lock
+    host_executed: false
+    callers: []
+    state_paths: []
     test_private_names: []
-    notes: Standalone host script for wrong-route qualification.
   synthran.host_preparation:
     layer: compatibility
     destination: synthran/testbed/reservation/host_preparation.py
@@ -1163,16 +1201,14 @@ modules:
     test_private_names: []
     notes: Staged to reader hosts; validate_bundle and import_bundle run on the controller only.
   synthran.workload.cleanup:
-    layer: agents
+    layer: compatibility
     destination: synthran/agents/publisher_cleanup.py
     path: synthran/workload/cleanup.py
     entrypoint: true
-    host_executed: true
-    callers:
-    - synthran/execution/ansible/roles/reader_service/tasks/prepare.yml
+    host_executed: false
+    callers: []
     state_paths: []
     test_private_names: []
-    notes: Copied standalone by prepare.yml and also present in the staged runtime package.
   synthran.workload.replay:
     layer: workload
     destination: synthran/workload/replay.py

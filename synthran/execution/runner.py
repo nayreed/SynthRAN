@@ -48,7 +48,6 @@ STAGED_RUNTIME = (
     "workload/__init__.py",
     "workload/replay.py",
     "workload/bundle.py",
-    "workload/cleanup.py",
 )
 
 

@@ -30,7 +30,9 @@ from synthran.core import (
     timeutil,
     validate,
 )
-from synthran.execution import route, runner, wrong_route
+from synthran.agents import route
+from synthran.execution import runner
+from synthran.agents import wrong_route
 
 
 class PathTests(unittest.TestCase):

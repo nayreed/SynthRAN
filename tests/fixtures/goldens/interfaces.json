@@ -1,5 +1,159 @@
 {
   "cli": {
+    "synthran.agents.publisher_cleanup": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "marker",
+          "nargs": null,
+          "options": [
+            "--marker"
+          ],
+          "required": true,
+          "type": null
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "synthran.agents.publisher_cleanup",
+      "subcommands": {}
+    },
+    "synthran.agents.route": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": [
+            "activate",
+            "inspect",
+            "cleanup"
+          ],
+          "const": null,
+          "default": null,
+          "dest": "action",
+          "nargs": null,
+          "options": [],
+          "required": true,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "path",
+          "nargs": null,
+          "options": [
+            "--path"
+          ],
+          "required": true,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "journal",
+          "nargs": null,
+          "options": [
+            "--journal"
+          ],
+          "required": true,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": "/usr/bin/kubectl",
+          "dest": "kubectl",
+          "nargs": null,
+          "options": [
+            "--kubectl"
+          ],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "binding_observed_at",
+          "nargs": null,
+          "options": [
+            "--binding-observed-at"
+          ],
+          "required": false,
+          "type": null
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "synthran.agents.route",
+      "subcommands": {}
+    },
+    "synthran.agents.wrong_route": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": [
+            "apply",
+            "cleanup"
+          ],
+          "const": null,
+          "default": null,
+          "dest": "action",
+          "nargs": null,
+          "options": [],
+          "required": true,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "path",
+          "nargs": null,
+          "options": [
+            "--path"
+          ],
+          "required": true,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "journal",
+          "nargs": null,
+          "options": [
+            "--journal"
+          ],
+          "required": true,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": "/usr/bin/kubectl",
+          "dest": "kubectl",
+          "nargs": null,
+          "options": [
+            "--kubectl"
+          ],
+          "required": false,
+          "type": null
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "synthran.agents.wrong_route",
+      "subcommands": {}
+    },
     "synthran.cli": {
       "arguments": [],
       "mutually_exclusive": [],
@@ -802,80 +956,6 @@
         "required": true
       }
     },
-    "synthran.execution.route": {
-      "arguments": [
-        {
-          "action": "_StoreAction",
-          "choices": [
-            "activate",
-            "inspect",
-            "cleanup"
-          ],
-          "const": null,
-          "default": null,
-          "dest": "action",
-          "nargs": null,
-          "options": [],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "path",
-          "nargs": null,
-          "options": [
-            "--path"
-          ],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "journal",
-          "nargs": null,
-          "options": [
-            "--journal"
-          ],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": "/usr/bin/kubectl",
-          "dest": "kubectl",
-          "nargs": null,
-          "options": [
-            "--kubectl"
-          ],
-          "required": false,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "binding_observed_at",
-          "nargs": null,
-          "options": [
-            "--binding-observed-at"
-          ],
-          "required": false,
-          "type": null
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "synthran.execution.route",
-      "subcommands": {}
-    },
     "synthran.execution.runner": {
       "arguments": [
         {
@@ -1050,66 +1130,6 @@
         "dest": "action",
         "required": true
       }
-    },
-    "synthran.execution.wrong_route": {
-      "arguments": [
-        {
-          "action": "_StoreAction",
-          "choices": [
-            "apply",
-            "cleanup"
-          ],
-          "const": null,
-          "default": null,
-          "dest": "action",
-          "nargs": null,
-          "options": [],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "path",
-          "nargs": null,
-          "options": [
-            "--path"
-          ],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "journal",
-          "nargs": null,
-          "options": [
-            "--journal"
-          ],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": "/usr/bin/kubectl",
-          "dest": "kubectl",
-          "nargs": null,
-          "options": [
-            "--kubectl"
-          ],
-          "required": false,
-          "type": null
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "synthran.execution.wrong_route",
-      "subcommands": {}
     },
     "synthran.qualification": {
       "arguments": [
@@ -2459,29 +2479,51 @@
       "mutually_exclusive": [],
       "prog": "./teardown.sh",
       "subcommands": {}
-    },
-    "synthran.workload.cleanup": {
-      "arguments": [
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "marker",
-          "nargs": null,
-          "options": [
-            "--marker"
-          ],
-          "required": true,
-          "type": null
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "synthran.workload.cleanup",
-      "subcommands": {}
     }
   },
   "commands": {
+    "synthran.agents.publisher_cleanup": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "--marker",
+          "relative/publisher.jsonl"
+        ],
+        "returncode": 1,
+        "stderr_last": "ValueError: publisher cleanup requires an exact absolute output path",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": true,
+        "writes": []
+      }
+    ],
+    "synthran.agents.route": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.agents.wrong_route": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      }
+    ],
     "synthran.cli": [
       {
         "argv": [
@@ -2659,16 +2701,6 @@
         ]
       }
     ],
-    "synthran.execution.route": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      }
-    ],
     "synthran.execution.runner": [
       {
         "argv": [
@@ -2680,16 +2712,6 @@
       }
     ],
     "synthran.execution.translation": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      }
-    ],
-    "synthran.execution.wrong_route": [
       {
         "argv": [
           "--help"
@@ -3144,34 +3166,104 @@
         "traceback": false,
         "writes": []
       }
-    ],
-    "synthran.workload.cleanup": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [
-          "--marker",
-          "relative/publisher.jsonl"
-        ],
-        "returncode": 1,
-        "stderr_last": "ValueError: publisher cleanup requires an exact absolute output path",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": true,
-        "writes": []
-      }
     ]
   },
   "exports": {
     "synthran": {
       "all": null,
       "names": {}
+    },
+    "synthran.agents": {
+      "all": null,
+      "names": {}
+    },
+    "synthran.agents.publisher_cleanup": {
+      "all": null,
+      "names": {
+        "main": {
+          "defined_in": "synthran.agents.publisher_cleanup",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "stop_publishers": {
+          "defined_in": "synthran.agents.publisher_cleanup",
+          "kind": "function",
+          "signature": "(marker: 'str') -> 'int'"
+        }
+      }
+    },
+    "synthran.agents.route": {
+      "all": null,
+      "names": {
+        "RouteBinding": {
+          "bases": [
+            "builtins.object"
+          ],
+          "defined_in": "synthran.agents.route",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, path, journal, *, run=None, kubectl='/usr/bin/kubectl')",
+            "activate": "(self)",
+            "cleanup": "(self)",
+            "correct_route": "(self, snapshot)",
+            "ip": "(self, *args)",
+            "rows": "(self, *args)",
+            "snapshot": "(self)"
+          }
+        },
+        "main": {
+          "defined_in": "synthran.agents.route",
+          "kind": "function",
+          "signature": "()"
+        },
+        "require_fresh_binding": {
+          "defined_in": "synthran.agents.route",
+          "kind": "function",
+          "signature": "(timestamp)"
+        },
+        "validate_path": {
+          "defined_in": "synthran.agents.route",
+          "kind": "function",
+          "signature": "(path)"
+        },
+        "write_json": {
+          "defined_in": "synthran.agents.route",
+          "kind": "function",
+          "signature": "(path, value)"
+        }
+      }
+    },
+    "synthran.agents.wrong_route": {
+      "all": null,
+      "names": {
+        "WrongRouteOverride": {
+          "bases": [
+            "builtins.object"
+          ],
+          "defined_in": "synthran.agents.wrong_route",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, path, journal, *, run=None, kubectl='/usr/bin/kubectl')",
+            "alternate_interface": "(self, snapshot)",
+            "apply": "(self)",
+            "cleanup": "(self)",
+            "ip": "(self, *args)",
+            "rows": "(self, *args)",
+            "selected_route_is_correct": "(self, snapshot)",
+            "snapshot": "(self)"
+          }
+        },
+        "main": {
+          "defined_in": "synthran.agents.wrong_route",
+          "kind": "function",
+          "signature": "(argv=None)"
+        },
+        "write_json": {
+          "defined_in": "synthran.agents.wrong_route",
+          "kind": "function",
+          "signature": "(path: 'Path', value) -> 'None'"
+        }
+      }
     },
     "synthran.cli": {
       "all": null,
@@ -3668,7 +3760,7 @@
           "signature": "(intent: 'dict[str, Any]', *, resolved_address: 'str', local_addresses: 'list[str]') -> 'dict[str, Any]'"
         },
         "validate_path": {
-          "defined_in": "synthran.execution.route",
+          "defined_in": "synthran.agents.route",
           "kind": "function",
           "signature": "(path)"
         },
@@ -3713,47 +3805,6 @@
         }
       }
     },
-    "synthran.execution.route": {
-      "all": null,
-      "names": {
-        "RouteBinding": {
-          "bases": [
-            "builtins.object"
-          ],
-          "defined_in": "synthran.execution.route",
-          "kind": "class",
-          "methods": {
-            "__init__": "(self, path, journal, *, run=None, kubectl='/usr/bin/kubectl')",
-            "activate": "(self)",
-            "cleanup": "(self)",
-            "correct_route": "(self, snapshot)",
-            "ip": "(self, *args)",
-            "rows": "(self, *args)",
-            "snapshot": "(self)"
-          }
-        },
-        "main": {
-          "defined_in": "synthran.execution.route",
-          "kind": "function",
-          "signature": "()"
-        },
-        "require_fresh_binding": {
-          "defined_in": "synthran.execution.route",
-          "kind": "function",
-          "signature": "(timestamp)"
-        },
-        "validate_path": {
-          "defined_in": "synthran.execution.route",
-          "kind": "function",
-          "signature": "(path)"
-        },
-        "write_json": {
-          "defined_in": "synthran.execution.route",
-          "kind": "function",
-          "signature": "(path, value)"
-        }
-      }
-    },
     "synthran.execution.runner": {
       "all": null,
       "names": {
@@ -3788,8 +3839,7 @@
             "cli.py",
             "workload/__init__.py",
             "workload/replay.py",
-            "workload/bundle.py",
-            "workload/cleanup.py"
+            "workload/bundle.py"
           ]
         },
         "acquire_exclusive": {
@@ -4021,38 +4071,6 @@
           "defined_in": "synthran.execution.translation",
           "kind": "function",
           "signature": "(record, authority, context, path, session, ended_at)"
-        }
-      }
-    },
-    "synthran.execution.wrong_route": {
-      "all": null,
-      "names": {
-        "WrongRouteOverride": {
-          "bases": [
-            "builtins.object"
-          ],
-          "defined_in": "synthran.execution.wrong_route",
-          "kind": "class",
-          "methods": {
-            "__init__": "(self, path, journal, *, run=None, kubectl='/usr/bin/kubectl')",
-            "alternate_interface": "(self, snapshot)",
-            "apply": "(self)",
-            "cleanup": "(self)",
-            "ip": "(self, *args)",
-            "rows": "(self, *args)",
-            "selected_route_is_correct": "(self, snapshot)",
-            "snapshot": "(self)"
-          }
-        },
-        "main": {
-          "defined_in": "synthran.execution.wrong_route",
-          "kind": "function",
-          "signature": "(argv=None)"
-        },
-        "write_json": {
-          "defined_in": "synthran.execution.wrong_route",
-          "kind": "function",
-          "signature": "(path: 'Path', value) -> 'None'"
         }
       }
     },
@@ -7224,21 +7242,6 @@
           "defined_in": "synthran.workload.bundle",
           "kind": "function",
           "signature": "(directory, metadata)"
-        }
-      }
-    },
-    "synthran.workload.cleanup": {
-      "all": null,
-      "names": {
-        "main": {
-          "defined_in": "synthran.workload.cleanup",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
-        },
-        "stop_publishers": {
-          "defined_in": "synthran.workload.cleanup",
-          "kind": "function",
-          "signature": "(marker: 'str') -> 'int'"
         }
       }
     },

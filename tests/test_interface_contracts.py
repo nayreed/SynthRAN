@@ -43,10 +43,10 @@ CLI_ENTRYPOINTS = {
     "synthran.deployment_evidence": "main",
     "synthran.testbed.state": "main",
     "synthran.execution.path": "main",
-    "synthran.execution.route": "main",
+    "synthran.agents.route": "main",
     "synthran.execution.runner": "main",
     "synthran.execution.translation": "main",
-    "synthran.execution.wrong_route": "main",
+    "synthran.agents.wrong_route": "main",
     "synthran.testbed.support.image_digest": "main",
     "synthran.testbed.inventory": "main",
     "synthran.testbed.support.phase_timing": "main",
@@ -59,7 +59,7 @@ CLI_ENTRYPOINTS = {
     "synthran.qualification.baseline": "main",
     "synthran.qualification.campaign.software": "main",
     "synthran.testbed.teardown.controller": "main",
-    "synthran.workload.cleanup": "main",
+    "synthran.agents.publisher_cleanup": "main",
 }
 # Executed as `python -m`, but without command-line arguments.
 ARGUMENTLESS_ENTRYPOINTS = {"synthran.testbed.support.reference_checkout"}
@@ -137,7 +137,7 @@ COMMAND_CASES = {
         ["--run-dir", "absent", "--private-dir", "absent"]
     ],
     "synthran.testbed.support.runtime": [[], ["deployment"]],
-    "synthran.workload.cleanup": [["--marker", "relative/publisher.jsonl"]],
+    "synthran.agents.publisher_cleanup": [["--marker", "relative/publisher.jsonl"]],
 }
 
 

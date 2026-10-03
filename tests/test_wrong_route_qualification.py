@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from synthran.execution.wrong_route import WrongRouteOverride
+from synthran.agents.wrong_route import WrongRouteOverride
 
 
 def software_path():

@@ -12,7 +12,7 @@ from typing import Any
 
 from synthran.core.hashing import content_hash
 from synthran.core.jsonio import dumps_document, write_text_atomic
-from synthran.execution.route import validate_path
+from synthran.agents.route import validate_path
 from synthran.services.mqtt import seal_mqtt_service_endpoint
 
 PATH_PLAN_SCHEMA_VERSION = 1

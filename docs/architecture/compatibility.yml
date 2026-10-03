@@ -27,6 +27,10 @@ aliases:
     target: synthran.testbed.identity
   synthran.deployment_state:
     target: synthran.testbed.state
+  synthran.execution.route:
+    target: synthran.agents.route
+  synthran.execution.wrong_route:
+    target: synthran.agents.wrong_route
   synthran.host_preparation:
     target: synthran.testbed.reservation.host_preparation
   synthran.image_digest:
@@ -91,6 +95,8 @@ aliases:
     target: synthran.testbed.teardown.controller
   synthran.testbed_attachment:
     target: synthran.testbed.attachment
+  synthran.workload.cleanup:
+    target: synthran.agents.publisher_cleanup
 entrypoints:
   synthran.deployment_evidence:
     target: synthran.testbed.acceptance
