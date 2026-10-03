@@ -3763,6 +3763,17 @@
             "path": "<root>"
           }
         },
+        "STAGED_RUNTIME": {
+          "kind": "value",
+          "value": [
+            "__init__.py",
+            "cli.py",
+            "workload/__init__.py",
+            "workload/replay.py",
+            "workload/bundle.py",
+            "workload/cleanup.py"
+          ]
+        },
         "attach_active_deployment": {
           "defined_in": "synthran.testbed_attachment",
           "kind": "function",
@@ -3887,6 +3898,11 @@
           "defined_in": "synthran.execution.readers",
           "kind": "function",
           "signature": "(resolved_readers: 'dict[str, Any]', live_evidence: 'dict[str, Any]') -> 'dict[str, Any]'"
+        },
+        "stage_runtime": {
+          "defined_in": "synthran.execution.runner",
+          "kind": "function",
+          "signature": "(destination)"
         },
         "translation_context": {
           "defined_in": "synthran.execution.runner",

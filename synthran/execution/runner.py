@@ -37,6 +37,16 @@ from synthran.workload.bundle import validate_bundle, read_events
 
 ROOT = Path(__file__).resolve().parents[2]
 ANSIBLE = Path(__file__).parent / "ansible"
+# Package files copied to reader and MQTT hosts for `synthran.cli workload
+# replay|collect`. They carry only generic publisher/collector dependencies.
+STAGED_RUNTIME = (
+    "__init__.py",
+    "cli.py",
+    "workload/__init__.py",
+    "workload/replay.py",
+    "workload/bundle.py",
+    "workload/cleanup.py",
+)
 
 
 def read_json(path):
@@ -51,6 +61,17 @@ def read_jsonl(path):
 
 def write_json(path, value):
     Path(path).write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
+
+
+def stage_runtime(destination):
+    """Copy the staged publisher/collector package below ``destination``."""
+    copied = []
+    for relative in STAGED_RUNTIME:
+        target = Path(destination) / "synthran" / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / "synthran" / relative, target)
+        copied.append(target)
+    return copied
 
 
 def playbook(name, run, private, variables, *, inventory=None):
@@ -337,18 +358,7 @@ def _execute(config, output, *, qualification=None):
             variables["synthran_mqtt_service_intent_file"] = str(
                 run / "mqtt-service-intent.json"
             )
-            # Staging contains only generic publisher/collector dependencies.
-            for relative in (
-                "__init__.py",
-                "cli.py",
-                "workload/__init__.py",
-                "workload/replay.py",
-                "workload/bundle.py",
-                "workload/cleanup.py",
-            ):
-                destination = run / "runtime/synthran" / relative
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(ROOT / "synthran" / relative, destination)
+            stage_runtime(run / "runtime")
             service_started = True
             playbook("service.yml", run, private, variables)
             # Service installation may take minutes. Re-prove UE placement afterwards.
