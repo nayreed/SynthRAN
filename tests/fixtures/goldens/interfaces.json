@@ -208,6 +208,52 @@
             "mutually_exclusive": [],
             "prog": "python -m synthran.acceptance provisioning-complete",
             "subcommands": {}
+          },
+          "validate-evidence": {
+            "arguments": [
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "candidate",
+                "nargs": null,
+                "options": [
+                  "--candidate"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "evidence",
+                "nargs": null,
+                "options": [
+                  "--evidence"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": 300,
+                "dest": "max_age_seconds",
+                "nargs": null,
+                "options": [
+                  "--max-age-seconds"
+                ],
+                "required": false,
+                "type": "int"
+              }
+            ],
+            "mutually_exclusive": [],
+            "prog": "python -m synthran.acceptance validate-evidence",
+            "subcommands": {}
           }
         },
         "dest": "command",
@@ -2447,6 +2493,21 @@
       },
       {
         "argv": [
+          "validate-evidence",
+          "--candidate",
+          "absent.json",
+          "--evidence",
+          "absent.json"
+        ],
+        "returncode": 1,
+        "stderr_last": "deployment identity is missing: absent.json",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
           "provisioning-complete"
         ],
         "returncode": 2,
@@ -3822,7 +3883,10 @@
       "names": {}
     },
     "synthran.deployment_evidence": {
-      "all": null,
+      "all": [
+        "main",
+        "validate_live_evidence"
+      ],
       "names": {
         "main": {
           "defined_in": "synthran.deployment_evidence",

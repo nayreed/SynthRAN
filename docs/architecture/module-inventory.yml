@@ -219,7 +219,7 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
-    notes: Executable module API with no in-tree caller; keep a compatible entrypoint.
+    notes: Compatibility entrypoint for python -m synthran.acceptance validate-evidence; no in-tree caller.
   synthran.deployment_identity:
     layer: testbed
     destination: synthran/testbed/identity.py
