@@ -12,20 +12,20 @@ from typing import Any
 
 import yaml
 
-from .acceptance import (
+from synthran.testbed.acceptance import (
     accepted_deployment_hash,
     validate_live_evidence,
     validate_prerequisite_evidence,
 )
 from .controller_qualification import validate_target_sha
-from .deployment_identity import validate_current_cluster_runtime
-from .deployment_state import (
+from synthran.testbed.identity import validate_current_cluster_runtime
+from synthran.testbed.state import (
     build_manifest,
     build_ue_map,
     content_hash,
     resolve_user_plane_targets,
 )
-from .inventory import resolve_network_profile, resolve_topology
+from synthran.testbed.inventory import resolve_network_profile, resolve_topology
 from .live_policy import read_record, reservation_identity
 from .physical_policy import (
     AUTHORITY_SNAPSHOT_SCHEMA,
@@ -36,7 +36,7 @@ from .physical_policy import (
     r2lab_identity,
     unsupported_rows,
 )
-from .scenario import load_scenario
+from synthran.testbed.scenario import load_scenario
 from .core.hashing import file_sha256
 from .core.timeutil import parse_iso_datetime
 from .core.validate import require

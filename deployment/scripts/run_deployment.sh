@@ -123,7 +123,7 @@ run_step() {
 
 mark_failed() {
   local phase=$1 status=$2 reason=$3
-  "$SYNTHRAN_PYTHON" -m synthran.acceptance fail \
+  "$SYNTHRAN_PYTHON" -m synthran.testbed.acceptance fail \
     --candidate "$RUN_DIR/deployment-fingerprint.json" \
     --phase "$phase" \
     --exit-code "$status" \
@@ -210,7 +210,7 @@ fi
 
 echo "Provisioning owners completed; sealing executable deployment identity."
 PROVISIONED_RC=0
-run_step "$SYNTHRAN_PYTHON" -m synthran.acceptance provisioning-complete \
+run_step "$SYNTHRAN_PYTHON" -m synthran.testbed.acceptance provisioning-complete \
   --candidate "$RUN_DIR/deployment-fingerprint.json" \
   --evidence "$RUN_DIR/live-deployment-evidence.json" \
   --run-dir "$RUN_DIR" \
@@ -281,7 +281,7 @@ fi
 
 ACTIVE_DEPLOYMENT_ENDPOINT="$PWD/.synthran/active-deployment.json"
 ACCEPT_RC=0
-run_step "$SYNTHRAN_PYTHON" -m synthran.acceptance accept \
+run_step "$SYNTHRAN_PYTHON" -m synthran.testbed.acceptance accept \
   --candidate "$RUN_DIR/deployment-fingerprint.json" \
   --active "$ACTIVE_DEPLOYMENT_STATE" \
   --evidence "$RUN_DIR/live-deployment-evidence.json" \

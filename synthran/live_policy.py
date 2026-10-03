@@ -12,7 +12,7 @@ from typing import Iterator
 from .controller_qualification import fixture_for_row, validate_target_sha
 from .core.jsonio import write_json_atomic
 from .core.locks import acquire_exclusive, open_private_lock
-from .qualification import load_matrix
+from synthran.testbed.candidates import load_matrix
 from . import reservation
 
 CAMPAIGN_SCHEMA = "synthran/software-campaign/v1"

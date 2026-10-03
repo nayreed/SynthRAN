@@ -9,9 +9,9 @@ from pathlib import Path
 
 import yaml
 
-from ..acceptance import validate_live_evidence
-from ..deployment_identity import validate_current_cluster_runtime
-from ..deployment_state import bindings_match_deployment
+from synthran.testbed.acceptance import validate_live_evidence
+from synthran.testbed.identity import validate_current_cluster_runtime
+from synthran.testbed.state import bindings_match_deployment
 from .metrics import measurements
 
 

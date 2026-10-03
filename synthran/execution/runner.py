@@ -27,7 +27,7 @@ from synthran.execution.path import build_reader_path_plan, prepare_path_plan_fi
 from synthran.execution.readers import resolve_live_reader_executions
 from synthran.mqtt_auth import write_credentials
 from synthran.services.mqtt import build_mqtt_service_intent
-from synthran.testbed_attachment import (
+from synthran.testbed.attachment import (
     attach_active_deployment,
     prove_service_ready,
     requirements_from_deployment,

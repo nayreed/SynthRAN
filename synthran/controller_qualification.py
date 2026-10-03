@@ -17,10 +17,10 @@ from typing import Any
 
 import yaml
 
-from . import scenario
-from .deployment_state import resolve_scenario
-from .inventory import main as render_production_inventory
-from .qualification import load_matrix
+from synthran.testbed import scenario
+from synthran.testbed.state import resolve_scenario
+from synthran.testbed.inventory import main as render_production_inventory
+from synthran.testbed.candidates import load_matrix
 from .core.jsonio import write_json_atomic
 from .core.paths import PACKAGE_ROOT, SOURCE_ROOT
 from .core.process import environment_values, redact, run_text
@@ -455,13 +455,13 @@ def _execution_plan(deployment: dict[str, Any], row: dict[str, Any]) -> dict[str
         "stages": [
             {
                 "name": "scenario-resolution",
-                "owner": "synthran.deployment_state.resolve_scenario",
+                "owner": "synthran.testbed.state.resolve_scenario",
                 "executed": True,
                 "mutation": "local-only",
             },
             {
                 "name": "inventory-and-vars",
-                "owner": "synthran.inventory",
+                "owner": "synthran.testbed.inventory",
                 "executed": True,
                 "mutation": "local-only",
             },
@@ -486,7 +486,7 @@ def _execution_plan(deployment: dict[str, Any], row: dict[str, Any]) -> dict[str
             },
             {
                 "name": "accepted-testbed-verification",
-                "owner": "synthran.acceptance",
+                "owner": "synthran.testbed.acceptance",
                 "executed": False,
                 "mutation": "forbidden-in-controller-qualification",
             },

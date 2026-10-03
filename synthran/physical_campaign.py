@@ -35,7 +35,7 @@ from .physical_policy import (
     physical_scenario,
     unsupported_rows,
 )
-from .scenario import load_scenario
+from synthran.testbed.scenario import load_scenario
 
 DEBUG_VALIDATION_SCHEMA = "synthran/physical-debug-validation/v1"
 

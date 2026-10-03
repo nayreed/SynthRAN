@@ -18,7 +18,7 @@ from typing import Any, Callable
 import yaml
 
 from synthran import reservation
-from synthran.scenario import _normalize_reservation_policy
+from synthran.testbed.scenario import _normalize_reservation_policy
 
 ROOT = Path(__file__).resolve().parents[2]
 

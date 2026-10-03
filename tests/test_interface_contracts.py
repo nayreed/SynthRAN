@@ -18,6 +18,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import yaml
+
 from tests.fixtures.reader_path import executions, service
 from tests.fixtures.source_analysis import (
     ROOT,
@@ -28,24 +30,25 @@ from tests.fixtures.source_analysis import (
 )
 
 GOLDEN = ROOT / "tests/fixtures/goldens/interfaces.json"
+COMPATIBILITY = ROOT / "docs/architecture/compatibility.yml"
 HOME = str(Path.home())
 SIMPLE_TYPES = (str, int, float, bool, type(None))
 
 # Every module with a command-line entrypoint and the callable that parses argv.
 CLI_ENTRYPOINTS = {
-    "synthran.acceptance": "main",
+    "synthran.testbed.acceptance": "main",
     "synthran.archive_cli": "main",
     "synthran.cli": "main",
     "synthran.controller_qualification": "main",
     "synthran.deployment_evidence": "main",
-    "synthran.deployment_state": "main",
+    "synthran.testbed.state": "main",
     "synthran.execution.path": "main",
     "synthran.execution.route": "main",
     "synthran.execution.runner": "main",
     "synthran.execution.translation": "main",
     "synthran.execution.wrong_route": "main",
     "synthran.image_digest": "main",
-    "synthran.inventory": "main",
+    "synthran.testbed.inventory": "main",
     "synthran.phase_timing": "main",
     "synthran.physical_campaign": "main",
     "synthran.provenance": "main",
@@ -63,7 +66,7 @@ ARGUMENTLESS_ENTRYPOINTS = {"synthran.reference_checkout"}
 
 # Characterized command outcomes: argv relative to an empty working directory.
 COMMAND_CASES = {
-    "synthran.acceptance": [
+    "synthran.testbed.acceptance": [
         [
             "validate-evidence",
             "--candidate",
@@ -100,7 +103,7 @@ COMMAND_CASES = {
     "synthran.deployment_evidence": [
         ["--candidate", "absent.json", "--evidence", "absent.json"]
     ],
-    "synthran.deployment_state": [
+    "synthran.testbed.state": [
         ["resolve"],
         ["resolve", "--source", "absent.yml", "--output", "out.yml"],
     ],
@@ -120,7 +123,7 @@ COMMAND_CASES = {
         ]
     ],
     "synthran.image_digest": [["--repository", "Not A Repository", "--tag", "v1"]],
-    "synthran.inventory": [["absent.yml", "run"]],
+    "synthran.testbed.inventory": [["absent.yml", "run"]],
     "synthran.phase_timing": [[]],
     "synthran.qualification": [
         ["--row-id", "absent-row"],
@@ -260,10 +263,20 @@ def _describe(name: str, value) -> dict | None:
     return None
 
 
+def _aliases() -> set[str]:
+    """Former paths that are the same module object as their target."""
+
+    record = yaml.safe_load(COMPATIBILITY.read_text(encoding="utf-8"))
+    return set(record["aliases"])
+
+
 def _exports() -> dict:
     private = referenced_private_names()
     result = {}
+    aliases = _aliases()
     for module_name in non_frozen_modules():
+        if module_name in aliases:
+            continue
         module = importlib.import_module(module_name)
         names = {name for name in vars(module) if not name.startswith("_")} | set(
             private.get(module_name, [])
@@ -493,7 +506,8 @@ def _matrix() -> dict:
 
 
 def _ssh() -> dict:
-    from synthran import inventory, r2lab, reservation, reservation_release
+    from synthran.testbed import inventory
+    from synthran import r2lab, reservation, reservation_release
     from synthran import software_baseline
 
     known = Path("/fixture/known_hosts")

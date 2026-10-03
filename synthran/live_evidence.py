@@ -10,17 +10,20 @@ import tempfile
 
 import yaml
 
-from .acceptance import validate_live_evidence, validate_prerequisite_evidence
+from synthran.testbed.acceptance import (
+    validate_live_evidence,
+    validate_prerequisite_evidence,
+)
 from .core.timeutil import parse_iso_datetime
 from .core.validate import require
-from .deployment_identity import validate_current_cluster_runtime
-from .deployment_state import (
+from synthran.testbed.identity import validate_current_cluster_runtime
+from synthran.testbed.state import (
     build_manifest,
     build_ue_map,
     content_hash,
     resolve_user_plane_targets,
 )
-from .inventory import resolve_network_profile, resolve_topology
+from synthran.testbed.inventory import resolve_network_profile, resolve_topology
 from .live_policy import (
     CAMPAIGN_SCHEMA,
     live_scenario,
@@ -29,7 +32,7 @@ from .live_policy import (
     software_rows,
 )
 from .controller_qualification import validate_target_sha
-from .scenario import load_scenario
+from synthran.testbed.scenario import load_scenario
 from .core.paths import SOURCE_ROOT
 
 ROOT = SOURCE_ROOT

@@ -20,7 +20,7 @@ from .core.process import run_text
 from .core.ssh import node_probe_options
 from .core.timeutil import parse_iso_datetime
 from .host_preparation import BOOTSTRAP, validate_preparation_mode
-from .scenario import PROVIDER_MODES, RESERVATION_MODES
+from synthran.testbed.scenario import PROVIDER_MODES, RESERVATION_MODES
 
 
 STATE_PATH = Path(".synthran/pos-reservation.json")

@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from synthran.deployment_state import resolve_scenario  # noqa: E402
-from synthran.scenario import load_scenario  # noqa: E402
+from synthran.testbed.state import resolve_scenario  # noqa: E402
+from synthran.testbed.scenario import load_scenario  # noqa: E402
 
 
 def fail(message: str) -> None:

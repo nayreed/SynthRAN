@@ -8,7 +8,8 @@ import subprocess
 import pytest
 import yaml
 
-from synthran import physical_policy, scenario
+from synthran import physical_policy
+from synthran.testbed import scenario
 
 
 def test_each_radio_selects_six_supported_rows_and_three_rejections():

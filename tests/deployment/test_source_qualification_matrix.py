@@ -13,13 +13,14 @@ from jinja2 import Environment, StrictUndefined
 import pytest
 import yaml
 
-from synthran import qualification, scenario
-from synthran.deployment_state import (
+from synthran import qualification
+from synthran.testbed import scenario
+from synthran.testbed.state import (
     build_manifest,
     build_ue_map,
     resolve_user_plane_targets,
 )
-from synthran.inventory import (
+from synthran.testbed.inventory import (
     render_inventory,
     resolve_network_profile,
     resolve_topology,
@@ -453,7 +454,7 @@ def _assert_unsupported_row(row: dict, matrix: dict, temporary: Path) -> None:
     assert row["required_contracts"] == ["pre-mutation-rejection"]
     with (
         patch(
-            "synthran.scenario._normalize_reservation_policy",
+            "synthran.testbed.scenario._normalize_reservation_policy",
             side_effect=AssertionError("reservation normalization must not be reached"),
         ),
         patch(

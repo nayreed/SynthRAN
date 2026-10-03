@@ -45,7 +45,7 @@ ANSIBLE_PLAYBOOKS = (
 TYPECHECK_TARGETS = (
     "synthran/core",
     "synthran/reference_checkout.py",
-    "synthran/cluster_identity.py",
+    "synthran/testbed/cluster_identity.py",
     "synthran/image_digest.py",
 )
 

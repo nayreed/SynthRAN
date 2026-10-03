@@ -13,15 +13,15 @@ from typing import Any
 
 from .core.jsonio import dumps_document, read_json_object, write_text_atomic
 from .core.timeutil import utc_now_iso
-from .acceptance import (
+from synthran.testbed.acceptance import (
     ACCEPTANCE_SCHEMA_VERSION,
     ACCEPTED_ENDPOINT_SCHEMA_VERSION,
     accepted_deployment_hash,
     validate_prerequisite_evidence,
 )
-from .deployment_identity import validate_retained_execution_context
-from .deployment_state import SCHEMA_VERSION, content_hash
-from .testbed_attachment import AttachmentError, attach_active_deployment
+from synthran.testbed.identity import validate_retained_execution_context
+from synthran.testbed.state import SCHEMA_VERSION, content_hash
+from synthran.testbed.attachment import AttachmentError, attach_active_deployment
 
 TEARDOWN_SCHEMA = "synthran/testbed-teardown/v1"
 _ACCEPTED_STATUS = "accepted-testbed"

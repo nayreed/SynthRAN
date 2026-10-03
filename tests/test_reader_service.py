@@ -10,7 +10,7 @@ import sys
 import shutil
 from datetime import datetime, timedelta, timezone
 
-from synthran.deployment_state import content_hash
+from synthran.testbed.state import content_hash
 from synthran.execution.authority import require_fresh
 from synthran.execution.evidence import attest_delivery
 from synthran.execution.path import build_reader_path_plan

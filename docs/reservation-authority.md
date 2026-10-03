@@ -2,7 +2,7 @@
 
 SynthRAN is the single authority for external testbed acquisition and POS host preparation. This boundary is deliberately retained even as downstream host, Kubernetes, transport, core and RAN provisioning selectively delegates reviewed task files from the pinned original `sopnode/5g_ansible` execution reference.
 
-The resolved deployment snapshot must contain explicit, independent policy for provider context, POS calendar acquisition, host preparation and R2Lab acquisition **before any remote mutation occurs**. `synthran.scenario` canonicalizes older `enabled` booleans into these fields when loading a source scenario; the private resolved scenario written by `deploy.sh` is therefore explicit before `synthran.reservation` runs. Interactive deployment exposes the same explicit choices in the wizard rather than deciding policy later inside the reservation engine.
+The resolved deployment snapshot must contain explicit, independent policy for provider context, POS calendar acquisition, host preparation and R2Lab acquisition **before any remote mutation occurs**. `synthran.testbed.scenario` canonicalizes older `enabled` booleans into these fields when loading a source scenario; the private resolved scenario written by `deploy.sh` is therefore explicit before `synthran.reservation` runs. Interactive deployment exposes the same explicit choices in the wizard rather than deciding policy later inside the reservation engine.
 
 ## Policy schema
 

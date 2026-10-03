@@ -161,7 +161,7 @@ def instrumentation_contract() -> None:
     require_text(controller, "timing_closure_status=failed")
     require_text(controller, "timing_closure_status=incomplete")
 
-    inventory = ROOT / "synthran/inventory.py"
+    inventory = ROOT / "synthran/testbed/inventory.py"
     require_text(inventory, '"synthran_controller_python": sys.executable')
 
 

@@ -16,7 +16,7 @@ import yaml
 from . import r2lab
 from .controller_qualification import fixture_for_row
 from .live_policy import check_coverage, reservation_identity
-from .qualification import load_matrix
+from synthran.testbed.candidates import load_matrix
 from .core.paths import PACKAGE_ROOT, SOURCE_ROOT
 from .core.timeutil import parse_iso_datetime
 from .core.validate import require

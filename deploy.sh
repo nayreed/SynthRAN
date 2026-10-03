@@ -349,7 +349,7 @@ if ! $NO_INPUT && { ! $CONFIG_EXPLICIT || $INTERACTIVE; }; then
   [[ -t 0 ]] || { echo "Interactive input requires a terminal; use --config or --no-input" >&2; exit 2; }
   BASE_CONFIG="$CONFIG"
   if [[ -n "$BASE_CONFIG" ]]; then
-    "$SYNTHRAN_PYTHON" -m synthran.deployment_state resolve \
+    "$SYNTHRAN_PYTHON" -m synthran.testbed.state resolve \
       --source "$BASE_CONFIG" --output "$PRIVATE_RUN_DIR/interactive-base.yml"
     BASE_CONFIG="$PRIVATE_RUN_DIR/interactive-base.yml"
   fi
@@ -741,14 +741,14 @@ SOURCE_CONFIG="$CONFIG"
 
 PUBLIC_CONFIG="$RUN_DIR/resolved-scenario.yml"
 CONFIG="$PRIVATE_RUN_DIR/resolved-scenario.yml"
-"$SYNTHRAN_PYTHON" -m synthran.deployment_state resolve \
+"$SYNTHRAN_PYTHON" -m synthran.testbed.state resolve \
   --source "$SOURCE_CONFIG" --output "$CONFIG"
 
 write_public_scenario() {
   "$SYNTHRAN_PYTHON" - "$CONFIG" "$PUBLIC_CONFIG" <<'PY'
 import sys, yaml
 from pathlib import Path
-from synthran.scenario import redacted
+from synthran.core.redaction import redacted
 source, output = map(Path, sys.argv[1:3])
 data = yaml.safe_load(source.read_text()) or {}
 output.write_text(yaml.safe_dump(redacted(data), sort_keys=False))
@@ -757,7 +757,7 @@ PY
 write_public_scenario
 
 if ! $DRY_RUN; then
-  "$SYNTHRAN_PYTHON" -m synthran.deployment_state invalidate \
+  "$SYNTHRAN_PYTHON" -m synthran.testbed.state invalidate \
     --active "$ACTIVE_DEPLOYMENT_STATE" \
     --endpoint "$ACTIVE_DEPLOYMENT_ENDPOINT"
 fi
@@ -769,7 +769,7 @@ if ! $NO_RESERVATION && ! $DRY_RUN; then
   write_public_scenario
 fi
 
-"$SYNTHRAN_PYTHON" -m synthran.inventory "$CONFIG" "$RUN_DIR"
+"$SYNTHRAN_PYTHON" -m synthran.testbed.inventory "$CONFIG" "$RUN_DIR"
 
 if $DRY_RUN; then
   echo "Prepared testbed deployment in $RUN_DIR; provisioning skipped"

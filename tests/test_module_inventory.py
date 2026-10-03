@@ -34,6 +34,7 @@ LAYERS = {
     "agents",
     "results",
     "qualification",
+    "compatibility",
 }
 _PATH_REFERENCE = re.compile(r"\bsynthran/[A-Za-z0-9_/]+\.py\b")
 _STATE_PATH = re.compile(r"(^|/)\.synthran(/|$)|^/run/lock|\.lock$")
@@ -41,7 +42,7 @@ _HOST_EXECUTION = re.compile(
     r"synthran_source_root[^\n]*?/(synthran/[A-Za-z0-9_/]+\.py)"
 )
 # Records of what happened; module names there are history, not callers.
-_HISTORICAL = ("docs/roadmap/", "docs/architecture/")
+_HISTORICAL = ("docs/roadmap/", "docs/architecture/", "docs/ci/baseline-inventory.yml")
 _TEXT_SUFFIXES = {
     ".cfg",
     ".cff",

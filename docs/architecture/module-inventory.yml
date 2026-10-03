@@ -27,16 +27,14 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.acceptance:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/acceptance.py
     path: synthran/acceptance.py
     entrypoint: true
     host_executed: false
-    callers:
-    - deployment/scripts/run_deployment.sh
+    callers: []
     state_paths: []
-    test_private_names:
-    - _file_sha256
+    test_private_names: []
   synthran.archive:
     layer: results
     destination: synthran/results/archive.py
@@ -76,16 +74,14 @@ modules:
     test_private_names: []
     notes: Staged to reader and MQTT hosts as part of the publisher/collector runtime.
   synthran.cluster_identity:
-    layer: testbed
-    destination: synthran/testbed/identity.py
+    layer: compatibility
+    destination: synthran/testbed/cluster_identity.py
     path: synthran/cluster_identity.py
     entrypoint: false
     host_executed: false
-    callers:
-    - noxfile.py
+    callers: []
     state_paths: []
     test_private_names: []
-    notes: Shares the testbed identity responsibility with deployment_identity; strict mypy target.
   synthran.composition:
     layer: composition
     destination: synthran/composition/__init__.py
@@ -180,7 +176,8 @@ modules:
     path: synthran/core/redaction.py
     entrypoint: false
     host_executed: false
-    callers: []
+    callers:
+    - deploy.sh
     state_paths: []
     test_private_names: []
   synthran.core.ssh:
@@ -220,38 +217,34 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.deployment_evidence:
-    layer: testbed
-    destination: synthran/testbed/acceptance.py
+    layer: compatibility
+    destination: synthran/deployment_evidence.py
     path: synthran/deployment_evidence.py
     entrypoint: true
     host_executed: false
     callers: []
     state_paths: []
     test_private_names: []
-    notes: Compatibility entrypoint for python -m synthran.acceptance validate-evidence; no in-tree caller.
+    notes: Compatibility entrypoint for python -m synthran.testbed.acceptance validate-evidence; no in-tree
+      caller.
   synthran.deployment_identity:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/identity.py
     path: synthran/deployment_identity.py
     entrypoint: false
     host_executed: false
     callers: []
     state_paths: []
-    test_private_names:
-    - _sha256_file
-    notes: Shares the testbed identity responsibility with cluster_identity.
+    test_private_names: []
   synthran.deployment_state:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/state.py
     path: synthran/deployment_state.py
     entrypoint: true
     host_executed: false
-    callers:
-    - deploy.sh
-    - docs/ci/baseline-inventory.yml
+    callers: []
     state_paths: []
-    test_private_names:
-    - _canonical
+    test_private_names: []
   synthran.execution:
     layer: execution
     destination: synthran/execution/__init__.py
@@ -380,7 +373,6 @@ modules:
     callers:
     - deployment/roles/5g/srsRAN/config/tasks/harden_runtime.yml
     - deployment/roles/5g/srsRAN/config/tasks/main.yml
-    - docs/ci/baseline-inventory.yml
     - noxfile.py
     state_paths: []
     test_private_names: []
@@ -388,19 +380,14 @@ modules:
     - deployment/roles/5g/srsRAN/config/tasks/main.yml
     - deployment/roles/5g/srsRAN/config/tasks/harden_runtime.yml
   synthran.inventory:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/inventory.py
     path: synthran/inventory.py
     entrypoint: true
     host_executed: false
-    callers:
-    - deploy.sh
-    - docs/ci/baseline-inventory.yml
-    state_paths:
-    - .synthran/execution
-    - .synthran/r2lab/faraday_known_hosts
-    test_private_names:
-    - _ssh_common_args
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.live_evidence:
     layer: qualification
     destination: synthran/qualification/evidence/software.py
@@ -447,7 +434,6 @@ modules:
     - deployment/playbooks/network.yml
     - deployment/playbooks/provision_r2lab.yml
     - deployment/scripts/run_deployment.sh
-    - docs/ci/baseline-inventory.yml
     state_paths:
     - .phase-timings.lock
     test_private_names: []
@@ -504,17 +490,15 @@ modules:
     host_executed: false
     callers:
     - deployment/scripts/reserve_sop.py
-    - docs/ci/baseline-inventory.yml
     state_paths: []
     test_private_names: []
   synthran.profile_validation:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/profile_validation.py
     path: synthran/profile_validation.py
     entrypoint: false
     host_executed: false
-    callers:
-    - docs/ci/baseline-inventory.yml
+    callers: []
     state_paths: []
     test_private_names: []
   synthran.provenance:
@@ -550,7 +534,6 @@ modules:
     host_executed: false
     callers:
     - deploy.sh
-    - docs/ci/baseline-inventory.yml
     state_paths: []
     test_private_names: []
   synthran.reference_checkout:
@@ -563,7 +546,6 @@ modules:
     - deployment/roles/5g/oai/core/tasks/materialize_reference.yml
     - deployment/roles/5g/srsRAN/deploy/tasks/materialize_reference.yml
     - docs/5g-ansible-execution-contract.md
-    - docs/ci/baseline-inventory.yml
     - noxfile.py
     state_paths:
     - .synthran/reference/sopnode-5g-ansible
@@ -581,7 +563,6 @@ modules:
     callers:
     - deployment/group_vars/all/all.yml
     - deployment/scripts/reserve_sop.py
-    - docs/ci/baseline-inventory.yml
     - docs/reservation-authority.md
     state_paths:
     - .synthran/pos-reservation.json
@@ -597,8 +578,7 @@ modules:
     path: synthran/reservation_release.py
     entrypoint: false
     host_executed: false
-    callers:
-    - docs/ci/baseline-inventory.yml
+    callers: []
     state_paths:
     - .synthran/r2lab/faraday_known_hosts
     test_private_names:
@@ -656,23 +636,15 @@ modules:
     - deploy.sh
     - teardown.sh
   synthran.scenario:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/scenario.py
     path: synthran/scenario.py
     entrypoint: false
     host_executed: false
-    callers:
-    - deploy.sh
-    - docs/ci/baseline-inventory.yml
-    - docs/reservation-authority.md
+    callers: []
     state_paths: []
-    test_private_names:
-    - _PROVIDER_MODES
-    - _RESERVATION_MODES
-    - _normalize_reservation_policy
-    - _validate_selected_topology
-    notes: Imported by frozen synthran.ambient_iot.scenario; synthran/scenario.py stays as a permanent
-      facade after the move.
+    test_private_names: []
+    notes: 'Permanent alias: frozen synthran.ambient_iot.scenario imports this path.'
   synthran.services:
     layer: services
     destination: synthran/services/__init__.py
@@ -733,8 +705,7 @@ modules:
     path: synthran/teardown.py
     entrypoint: false
     host_executed: false
-    callers:
-    - docs/ci/baseline-inventory.yml
+    callers: []
     state_paths: []
     test_private_names: []
   synthran.teardown_controller:
@@ -744,7 +715,6 @@ modules:
     entrypoint: true
     host_executed: false
     callers:
-    - docs/ci/baseline-inventory.yml
     - teardown.sh
     state_paths:
     - .synthran/active-deployment.json
@@ -752,15 +722,124 @@ modules:
     - .synthran/reader-service-claim.json
     - .synthran/reader-service.lock
     test_private_names: []
-  synthran.testbed_attachment:
+  synthran.testbed:
+    layer: testbed
+    destination: synthran/testbed/__init__.py
+    path: synthran/testbed/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.testbed.acceptance:
+    layer: testbed
+    destination: synthran/testbed/acceptance.py
+    path: synthran/testbed/acceptance.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/scripts/run_deployment.sh
+    state_paths: []
+    test_private_names:
+    - _file_sha256
+  synthran.testbed.attachment:
     layer: testbed
     destination: synthran/testbed/attachment.py
-    path: synthran/testbed_attachment.py
+    path: synthran/testbed/attachment.py
     entrypoint: false
     host_executed: false
     callers: []
     state_paths:
     - .synthran/active-deployment.json
+    test_private_names: []
+  synthran.testbed.candidates:
+    layer: testbed
+    destination: synthran/testbed/candidates.py
+    path: synthran/testbed/candidates.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+    notes: Pure candidate-matrix contract; synthran.qualification re-exports it.
+  synthran.testbed.cluster_identity:
+    layer: testbed
+    destination: synthran/testbed/cluster_identity.py
+    path: synthran/testbed/cluster_identity.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - noxfile.py
+    state_paths: []
+    test_private_names: []
+    notes: Cluster runtime identity used by testbed.identity; strict mypy target.
+  synthran.testbed.identity:
+    layer: testbed
+    destination: synthran/testbed/identity.py
+    path: synthran/testbed/identity.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names:
+    - _sha256_file
+    notes: Deployment identity; cluster runtime identity stays in testbed.cluster_identity.
+  synthran.testbed.inventory:
+    layer: testbed
+    destination: synthran/testbed/inventory.py
+    path: synthran/testbed/inventory.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deploy.sh
+    state_paths:
+    - .synthran/execution
+    - .synthran/r2lab/faraday_known_hosts
+    test_private_names:
+    - _ssh_common_args
+  synthran.testbed.profile_validation:
+    layer: testbed
+    destination: synthran/testbed/profile_validation.py
+    path: synthran/testbed/profile_validation.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.testbed.scenario:
+    layer: testbed
+    destination: synthran/testbed/scenario.py
+    path: synthran/testbed/scenario.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - docs/reservation-authority.md
+    state_paths: []
+    test_private_names:
+    - _PROVIDER_MODES
+    - _RESERVATION_MODES
+    - _normalize_reservation_policy
+    - _validate_selected_topology
+    notes: Frozen synthran.ambient_iot.scenario imports it through the permanent synthran.scenario path.
+  synthran.testbed.state:
+    layer: testbed
+    destination: synthran/testbed/state.py
+    path: synthran/testbed/state.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deploy.sh
+    state_paths: []
+    test_private_names:
+    - _canonical
+  synthran.testbed_attachment:
+    layer: compatibility
+    destination: synthran/testbed/attachment.py
+    path: synthran/testbed_attachment.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
     test_private_names: []
   synthran.workload:
     layer: workload

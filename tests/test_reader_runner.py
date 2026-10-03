@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from synthran.execution import runner
-from synthran.deployment_state import content_hash
+from synthran.testbed.state import content_hash
 from tests.fixtures.reader_path import executions, service
 from tests.fixtures.reader_service import fixture
 

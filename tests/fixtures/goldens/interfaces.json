@@ -1,265 +1,5 @@
 {
   "cli": {
-    "synthran.acceptance": {
-      "arguments": [],
-      "mutually_exclusive": [],
-      "prog": "python -m synthran.acceptance",
-      "subcommands": {
-        "commands": {
-          "accept": {
-            "arguments": [
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "candidate",
-                "nargs": null,
-                "options": [
-                  "--candidate"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "active",
-                "nargs": null,
-                "options": [
-                  "--active"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "evidence",
-                "nargs": null,
-                "options": [
-                  "--evidence"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "cluster_snapshot",
-                "nargs": null,
-                "options": [
-                  "--cluster-snapshot"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "endpoint",
-                "nargs": null,
-                "options": [
-                  "--endpoint"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "private_dir",
-                "nargs": null,
-                "options": [
-                  "--private-dir"
-                ],
-                "required": true,
-                "type": null
-              }
-            ],
-            "mutually_exclusive": [],
-            "prog": "python -m synthran.acceptance accept",
-            "subcommands": {}
-          },
-          "fail": {
-            "arguments": [
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "candidate",
-                "nargs": null,
-                "options": [
-                  "--candidate"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "phase",
-                "nargs": null,
-                "options": [
-                  "--phase"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "exit_code",
-                "nargs": null,
-                "options": [
-                  "--exit-code"
-                ],
-                "required": true,
-                "type": "int"
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "reason",
-                "nargs": null,
-                "options": [
-                  "--reason"
-                ],
-                "required": true,
-                "type": null
-              }
-            ],
-            "mutually_exclusive": [],
-            "prog": "python -m synthran.acceptance fail",
-            "subcommands": {}
-          },
-          "provisioning-complete": {
-            "arguments": [
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "candidate",
-                "nargs": null,
-                "options": [
-                  "--candidate"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "evidence",
-                "nargs": null,
-                "options": [
-                  "--evidence"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "run_dir",
-                "nargs": null,
-                "options": [
-                  "--run-dir"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "private_dir",
-                "nargs": null,
-                "options": [
-                  "--private-dir"
-                ],
-                "required": true,
-                "type": null
-              }
-            ],
-            "mutually_exclusive": [],
-            "prog": "python -m synthran.acceptance provisioning-complete",
-            "subcommands": {}
-          },
-          "validate-evidence": {
-            "arguments": [
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "candidate",
-                "nargs": null,
-                "options": [
-                  "--candidate"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "evidence",
-                "nargs": null,
-                "options": [
-                  "--evidence"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": 300,
-                "dest": "max_age_seconds",
-                "nargs": null,
-                "options": [
-                  "--max-age-seconds"
-                ],
-                "required": false,
-                "type": "int"
-              }
-            ],
-            "mutually_exclusive": [],
-            "prog": "python -m synthran.acceptance validate-evidence",
-            "subcommands": {}
-          }
-        },
-        "dest": "command",
-        "required": true
-      }
-    },
     "synthran.archive_cli": {
       "arguments": [
         {
@@ -1178,83 +918,6 @@
       "prog": "python -m synthran.deployment_evidence",
       "subcommands": {}
     },
-    "synthran.deployment_state": {
-      "arguments": [],
-      "mutually_exclusive": [],
-      "prog": "python -m synthran.deployment_state",
-      "subcommands": {
-        "commands": {
-          "invalidate": {
-            "arguments": [
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "active",
-                "nargs": null,
-                "options": [
-                  "--active"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "endpoint",
-                "nargs": null,
-                "options": [
-                  "--endpoint"
-                ],
-                "required": false,
-                "type": null
-              }
-            ],
-            "mutually_exclusive": [],
-            "prog": "python -m synthran.deployment_state invalidate",
-            "subcommands": {}
-          },
-          "resolve": {
-            "arguments": [
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "source",
-                "nargs": null,
-                "options": [
-                  "--source"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "output",
-                "nargs": null,
-                "options": [
-                  "--output"
-                ],
-                "required": true,
-                "type": null
-              }
-            ],
-            "mutually_exclusive": [],
-            "prog": "python -m synthran.deployment_state resolve",
-            "subcommands": {}
-          }
-        },
-        "dest": "command",
-        "required": true
-      }
-    },
     "synthran.execution.path": {
       "arguments": [],
       "mutually_exclusive": [],
@@ -1691,35 +1354,6 @@
       ],
       "mutually_exclusive": [],
       "prog": "synthran.image_digest",
-      "subcommands": {}
-    },
-    "synthran.inventory": {
-      "arguments": [
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "config",
-          "nargs": null,
-          "options": [],
-          "required": true,
-          "type": "Path"
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "run_dir",
-          "nargs": null,
-          "options": [],
-          "required": true,
-          "type": "Path"
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "synthran.inventory",
       "subcommands": {}
     },
     "synthran.phase_timing": {
@@ -2460,6 +2094,372 @@
       "prog": "./teardown.sh",
       "subcommands": {}
     },
+    "synthran.testbed.acceptance": {
+      "arguments": [],
+      "mutually_exclusive": [],
+      "prog": "python -m synthran.acceptance",
+      "subcommands": {
+        "commands": {
+          "accept": {
+            "arguments": [
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "candidate",
+                "nargs": null,
+                "options": [
+                  "--candidate"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "active",
+                "nargs": null,
+                "options": [
+                  "--active"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "evidence",
+                "nargs": null,
+                "options": [
+                  "--evidence"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "cluster_snapshot",
+                "nargs": null,
+                "options": [
+                  "--cluster-snapshot"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "endpoint",
+                "nargs": null,
+                "options": [
+                  "--endpoint"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "private_dir",
+                "nargs": null,
+                "options": [
+                  "--private-dir"
+                ],
+                "required": true,
+                "type": null
+              }
+            ],
+            "mutually_exclusive": [],
+            "prog": "python -m synthran.acceptance accept",
+            "subcommands": {}
+          },
+          "fail": {
+            "arguments": [
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "candidate",
+                "nargs": null,
+                "options": [
+                  "--candidate"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "phase",
+                "nargs": null,
+                "options": [
+                  "--phase"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "exit_code",
+                "nargs": null,
+                "options": [
+                  "--exit-code"
+                ],
+                "required": true,
+                "type": "int"
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "reason",
+                "nargs": null,
+                "options": [
+                  "--reason"
+                ],
+                "required": true,
+                "type": null
+              }
+            ],
+            "mutually_exclusive": [],
+            "prog": "python -m synthran.acceptance fail",
+            "subcommands": {}
+          },
+          "provisioning-complete": {
+            "arguments": [
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "candidate",
+                "nargs": null,
+                "options": [
+                  "--candidate"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "evidence",
+                "nargs": null,
+                "options": [
+                  "--evidence"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "run_dir",
+                "nargs": null,
+                "options": [
+                  "--run-dir"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "private_dir",
+                "nargs": null,
+                "options": [
+                  "--private-dir"
+                ],
+                "required": true,
+                "type": null
+              }
+            ],
+            "mutually_exclusive": [],
+            "prog": "python -m synthran.acceptance provisioning-complete",
+            "subcommands": {}
+          },
+          "validate-evidence": {
+            "arguments": [
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "candidate",
+                "nargs": null,
+                "options": [
+                  "--candidate"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "evidence",
+                "nargs": null,
+                "options": [
+                  "--evidence"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": 300,
+                "dest": "max_age_seconds",
+                "nargs": null,
+                "options": [
+                  "--max-age-seconds"
+                ],
+                "required": false,
+                "type": "int"
+              }
+            ],
+            "mutually_exclusive": [],
+            "prog": "python -m synthran.acceptance validate-evidence",
+            "subcommands": {}
+          }
+        },
+        "dest": "command",
+        "required": true
+      }
+    },
+    "synthran.testbed.inventory": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "config",
+          "nargs": null,
+          "options": [],
+          "required": true,
+          "type": "Path"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "run_dir",
+          "nargs": null,
+          "options": [],
+          "required": true,
+          "type": "Path"
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "synthran.testbed.inventory",
+      "subcommands": {}
+    },
+    "synthran.testbed.state": {
+      "arguments": [],
+      "mutually_exclusive": [],
+      "prog": "python -m synthran.deployment_state",
+      "subcommands": {
+        "commands": {
+          "invalidate": {
+            "arguments": [
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "active",
+                "nargs": null,
+                "options": [
+                  "--active"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "endpoint",
+                "nargs": null,
+                "options": [
+                  "--endpoint"
+                ],
+                "required": false,
+                "type": null
+              }
+            ],
+            "mutually_exclusive": [],
+            "prog": "python -m synthran.deployment_state invalidate",
+            "subcommands": {}
+          },
+          "resolve": {
+            "arguments": [
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "source",
+                "nargs": null,
+                "options": [
+                  "--source"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "output",
+                "nargs": null,
+                "options": [
+                  "--output"
+                ],
+                "required": true,
+                "type": null
+              }
+            ],
+            "mutually_exclusive": [],
+            "prog": "python -m synthran.deployment_state resolve",
+            "subcommands": {}
+          }
+        },
+        "dest": "command",
+        "required": true
+      }
+    },
     "synthran.workload.cleanup": {
       "arguments": [
         {
@@ -2482,80 +2482,6 @@
     }
   },
   "commands": {
-    "synthran.acceptance": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [
-          "validate-evidence",
-          "--candidate",
-          "absent.json",
-          "--evidence",
-          "absent.json"
-        ],
-        "returncode": 1,
-        "stderr_last": "deployment identity is missing: absent.json",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [
-          "provisioning-complete"
-        ],
-        "returncode": 2,
-        "stderr_last": "python -m synthran.acceptance provisioning-complete: error: the following arguments are required: --candidate, --evidence, --run-dir, --private-dir",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [
-          "fail",
-          "--candidate",
-          "absent.json",
-          "--phase",
-          "deploy",
-          "--exit-code",
-          "3",
-          "--reason",
-          "fixture"
-        ],
-        "returncode": 0,
-        "stderr_last": null,
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [
-          "provisioning-complete",
-          "--candidate",
-          "absent.json",
-          "--evidence",
-          "absent.json",
-          "--run-dir",
-          ".",
-          "--private-dir",
-          "."
-        ],
-        "returncode": 1,
-        "stderr_last": "deployment identity is missing: absent.json",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": false,
-        "writes": []
-      }
-    ],
     "synthran.archive_cli": [
       {
         "argv": [
@@ -2702,42 +2628,6 @@
         "writes": []
       }
     ],
-    "synthran.deployment_state": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [
-          "resolve"
-        ],
-        "returncode": 2,
-        "stderr_last": "python -m synthran.deployment_state resolve: error: the following arguments are required: --source, --output",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [
-          "resolve",
-          "--source",
-          "absent.yml",
-          "--output",
-          "out.yml"
-        ],
-        "returncode": 1,
-        "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: '<cwd>/absent.yml'",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": true,
-        "writes": []
-      }
-    ],
     "synthran.execution.path": [
       {
         "argv": [
@@ -2856,28 +2746,6 @@
         ],
         "returncode": 1,
         "stderr_last": "ValueError: unsupported public image repository: 'Not A Repository'",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": true,
-        "writes": []
-      }
-    ],
-    "synthran.inventory": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [
-          "absent.yml",
-          "run"
-        ],
-        "returncode": 1,
-        "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: 'absent.yml'",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": true,
@@ -3145,6 +3013,138 @@
         "writes": []
       }
     ],
+    "synthran.testbed.acceptance": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "validate-evidence",
+          "--candidate",
+          "absent.json",
+          "--evidence",
+          "absent.json"
+        ],
+        "returncode": 1,
+        "stderr_last": "deployment identity is missing: absent.json",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "provisioning-complete"
+        ],
+        "returncode": 2,
+        "stderr_last": "python -m synthran.acceptance provisioning-complete: error: the following arguments are required: --candidate, --evidence, --run-dir, --private-dir",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "fail",
+          "--candidate",
+          "absent.json",
+          "--phase",
+          "deploy",
+          "--exit-code",
+          "3",
+          "--reason",
+          "fixture"
+        ],
+        "returncode": 0,
+        "stderr_last": null,
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "provisioning-complete",
+          "--candidate",
+          "absent.json",
+          "--evidence",
+          "absent.json",
+          "--run-dir",
+          ".",
+          "--private-dir",
+          "."
+        ],
+        "returncode": 1,
+        "stderr_last": "deployment identity is missing: absent.json",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.testbed.inventory": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "absent.yml",
+          "run"
+        ],
+        "returncode": 1,
+        "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: 'absent.yml'",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": true,
+        "writes": []
+      }
+    ],
+    "synthran.testbed.state": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "resolve"
+        ],
+        "returncode": 2,
+        "stderr_last": "python -m synthran.deployment_state resolve: error: the following arguments are required: --source, --output",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "resolve",
+          "--source",
+          "absent.yml",
+          "--output",
+          "out.yml"
+        ],
+        "returncode": 1,
+        "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: '<cwd>/absent.yml'",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": true,
+        "writes": []
+      }
+    ],
     "synthran.workload.cleanup": [
       {
         "argv": [
@@ -3172,114 +3172,6 @@
     "synthran": {
       "all": null,
       "names": {}
-    },
-    "synthran.acceptance": {
-      "all": null,
-      "names": {
-        "ACCEPTANCE_SCHEMA_VERSION": {
-          "kind": "value",
-          "value": 1
-        },
-        "ACCEPTED_ENDPOINT_SCHEMA_VERSION": {
-          "kind": "value",
-          "value": 2
-        },
-        "_file_sha256": {
-          "defined_in": "synthran.acceptance",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'str'"
-        },
-        "accept": {
-          "defined_in": "synthran.acceptance",
-          "kind": "function",
-          "signature": "(candidate_path: 'str | Path', active_path: 'str | Path', evidence_path: 'str | Path', cluster_snapshot_path: 'str | Path', endpoint_path: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "accepted_deployment_hash": {
-          "defined_in": "synthran.acceptance",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]') -> 'str'"
-        },
-        "bind_prerequisite_evidence": {
-          "defined_in": "synthran.acceptance",
-          "kind": "function",
-          "signature": "(run_dir: 'str | Path', configuration_hash: 'str') -> 'dict[str, Any]'"
-        },
-        "bindings_match_deployment": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(deployment: 'dict', bindings: 'list[dict]') -> 'bool'"
-        },
-        "build_implementation_identity": {
-          "defined_in": "synthran.deployment_identity",
-          "kind": "function",
-          "signature": "(candidate: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "content_hash": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(value: 'Any') -> 'str'"
-        },
-        "dumps_document": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(value: 'Any') -> 'str'"
-        },
-        "fail": {
-          "defined_in": "synthran.acceptance",
-          "kind": "function",
-          "signature": "(candidate_path: 'str | Path', *, phase: 'str', exit_code: 'int', reason: 'str') -> 'None'"
-        },
-        "file_sha256": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'str'"
-        },
-        "main": {
-          "defined_in": "synthran.acceptance",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
-        },
-        "parse_iso_datetime": {
-          "defined_in": "synthran.core.timeutil",
-          "kind": "function",
-          "signature": "(value: 'str') -> 'dt.datetime'"
-        },
-        "read_json": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(path: 'str | Path') -> 'dict'"
-        },
-        "seal_provisioning": {
-          "defined_in": "synthran.acceptance",
-          "kind": "function",
-          "signature": "(candidate_path: 'str | Path', evidence_path: 'str | Path', run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "validate_current_cluster_runtime": {
-          "defined_in": "synthran.deployment_identity",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]', provenance_path: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "validate_live_evidence": {
-          "defined_in": "synthran.acceptance",
-          "kind": "function",
-          "signature": "(identity_path: 'str | Path', evidence_path: 'str | Path', *, max_age_seconds: 'int | None' = 300) -> 'dict[str, Any]'"
-        },
-        "validate_prerequisite_evidence": {
-          "defined_in": "synthran.acceptance",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path') -> 'None'"
-        },
-        "validate_retained_execution_context": {
-          "defined_in": "synthran.deployment_identity",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'None'"
-        },
-        "write_text_atomic": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
-        }
-      }
     },
     "synthran.archive": {
       "all": null,
@@ -3371,21 +3263,6 @@
           "defined_in": "synthran.cli",
           "kind": "function",
           "signature": "()"
-        }
-      }
-    },
-    "synthran.cluster_identity": {
-      "all": null,
-      "names": {
-        "selected_cluster_runtime": {
-          "defined_in": "synthran.cluster_identity",
-          "kind": "function",
-          "signature": "(deployment: 'dict[str, Any]', snapshot: 'dict[str, Any]') -> 'dict[str, Any]'"
-        },
-        "validate_current_cluster": {
-          "defined_in": "synthran.cluster_identity",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]', snapshot: 'dict[str, Any]') -> 'dict[str, Any]'"
         }
       }
     },
@@ -3635,7 +3512,7 @@
           "signature": "(row: 'dict[str, Any]', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
         },
         "load_matrix": {
-          "defined_in": "synthran.qualification",
+          "defined_in": "synthran.testbed.candidates",
           "kind": "function",
           "signature": "() -> 'dict'"
         },
@@ -3665,12 +3542,12 @@
           "signature": "(data: 'dict[Any, Any]') -> 'dict[Any, Any]'"
         },
         "render_production_inventory": {
-          "defined_in": "synthran.inventory",
+          "defined_in": "synthran.testbed.inventory",
           "kind": "function",
           "signature": "(argv=None)"
         },
         "resolve_scenario": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(source: 'str | Path', output: 'str | Path') -> 'dict'"
         },
@@ -3915,185 +3792,9 @@
           "signature": "(argv: 'list[str] | None' = None) -> 'None'"
         },
         "validate_live_evidence": {
-          "defined_in": "synthran.acceptance",
+          "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
           "signature": "(identity_path: 'str | Path', evidence_path: 'str | Path', *, max_age_seconds: 'int | None' = 300) -> 'dict[str, Any]'"
-        }
-      }
-    },
-    "synthran.deployment_identity": {
-      "all": null,
-      "names": {
-        "ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "SOURCE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "_sha256_file": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'str'"
-        },
-        "build_execution_manifest": {
-          "defined_in": "synthran.deployment_identity",
-          "kind": "function",
-          "signature": "(deployment: 'dict[str, Any]', staged_root: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "build_implementation_identity": {
-          "defined_in": "synthran.deployment_identity",
-          "kind": "function",
-          "signature": "(candidate: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "content_hash": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(value: 'Any') -> 'str'"
-        },
-        "execution_reference": {
-          "defined_in": "synthran.deployment_identity",
-          "kind": "function",
-          "signature": "() -> 'dict[str, str]'"
-        },
-        "file_sha256": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'str'"
-        },
-        "read_json_object": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
-        },
-        "selected_cluster_runtime": {
-          "defined_in": "synthran.cluster_identity",
-          "kind": "function",
-          "signature": "(deployment: 'dict[str, Any]', snapshot: 'dict[str, Any]') -> 'dict[str, Any]'"
-        },
-        "selected_cluster_runtime_identity": {
-          "defined_in": "synthran.deployment_identity",
-          "kind": "function",
-          "signature": "(deployment: 'dict[str, Any]', run_dir: 'Path') -> 'dict[str, Any]'"
-        },
-        "selected_source_pins": {
-          "defined_in": "synthran.deployment_identity",
-          "kind": "function",
-          "signature": "(deployment: 'dict[str, Any]', run_dir: 'Path') -> 'dict[str, Any]'"
-        },
-        "validate_current_cluster": {
-          "defined_in": "synthran.cluster_identity",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]', snapshot: 'dict[str, Any]') -> 'dict[str, Any]'"
-        },
-        "validate_current_cluster_runtime": {
-          "defined_in": "synthran.deployment_identity",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]', provenance_path: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "validate_retained_execution_context": {
-          "defined_in": "synthran.deployment_identity",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'None'"
-        },
-        "write_execution_manifest": {
-          "defined_in": "synthran.deployment_identity",
-          "kind": "function",
-          "signature": "(deployment: 'dict[str, Any]', staged_root: 'str | Path', output: 'str | Path') -> 'dict[str, Any]'"
-        }
-      }
-    },
-    "synthran.deployment_state": {
-      "all": null,
-      "names": {
-        "SCHEMA_VERSION": {
-          "kind": "value",
-          "value": 2
-        },
-        "_canonical": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(value: 'Any') -> 'bytes'"
-        },
-        "binding_identity": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(item: 'dict') -> 'tuple'"
-        },
-        "bindings_match_deployment": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(deployment: 'dict', bindings: 'list[dict]') -> 'bool'"
-        },
-        "build_manifest": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict | None' = None) -> 'dict'"
-        },
-        "build_ue_map": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
-        },
-        "canonical_json": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(value: 'Any', *, allow_nan: 'bool') -> 'bytes'"
-        },
-        "content_hash": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(value: 'Any') -> 'str'"
-        },
-        "expected_user_plane_target": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(contract: 'dict') -> 'str | None'"
-        },
-        "invalidate": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(active_path: 'str | Path', endpoint_path: 'str | Path | None' = None) -> 'None'"
-        },
-        "load_scenario": {
-          "defined_in": "synthran.scenario",
-          "kind": "function",
-          "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
-        },
-        "main": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
-        },
-        "read_json": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(path: 'str | Path') -> 'dict'"
-        },
-        "resolve_scenario": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(source: 'str | Path', output: 'str | Path') -> 'dict'"
-        },
-        "resolve_user_plane_targets": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
-        },
-        "utc_now_iso": {
-          "defined_in": "synthran.core.timeutil",
-          "kind": "function",
-          "signature": "() -> 'str'"
-        },
-        "write_text_atomic": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -4375,7 +4076,7 @@
           "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
         },
         "attach_active_deployment": {
-          "defined_in": "synthran.testbed_attachment",
+          "defined_in": "synthran.testbed.attachment",
           "kind": "function",
           "signature": "(requirements: 'dict[str, Any] | None' = None, *, endpoint_path: 'str | Path' = PosixPath('<root>/.synthran/active-deployment.json'), evidence_max_age_seconds: 'int | None' = None) -> 'dict[str, Any]'"
         },
@@ -4435,7 +4136,7 @@
           "signature": "(*, executions_path: 'str | Path', service_intent_path: 'str | Path', service_observation_path: 'str | Path', service_output_path: 'str | Path', plan_output_path: 'str | Path') -> 'dict[str, Any]'"
         },
         "prove_service_ready": {
-          "defined_in": "synthran.testbed_attachment",
+          "defined_in": "synthran.testbed.attachment",
           "kind": "function",
           "signature": "(readiness_evidence_path: 'str | Path', requirements: 'dict[str, Any] | None' = None, *, endpoint_path: 'str | Path' = PosixPath('<root>/.synthran/active-deployment.json'), max_age_seconds: 'int' = 120, attachment: 'dict[str, Any] | None' = None, cluster_snapshot_path: 'str | Path | None' = None) -> 'dict[str, Any]'"
         },
@@ -4495,7 +4196,7 @@
           "signature": "(timestamp, *, now=None, max_age_seconds=120)"
         },
         "requirements_from_deployment": {
-          "defined_in": "synthran.testbed_attachment",
+          "defined_in": "synthran.testbed.attachment",
           "kind": "function",
           "signature": "(deployment: 'dict[str, Any]') -> 'dict[str, Any]'"
         },
@@ -4741,91 +4442,6 @@
         }
       }
     },
-    "synthran.inventory": {
-      "all": null,
-      "names": {
-        "_ssh_common_args": {
-          "defined_in": "synthran.core.ssh",
-          "kind": "function",
-          "signature": "(known_hosts: 'Path', extra: 'str' = '') -> 'str'"
-        },
-        "access": {
-          "defined_in": "synthran.r2lab",
-          "kind": "function",
-          "signature": "(deployment: 'dict') -> 'dict[str, str]'"
-        },
-        "ansible_common_args": {
-          "defined_in": "synthran.core.ssh",
-          "kind": "function",
-          "signature": "(known_hosts: 'Path', extra: 'str' = '') -> 'str'"
-        },
-        "build_manifest": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict | None' = None) -> 'dict'"
-        },
-        "build_ue_map": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
-        },
-        "content_hash": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(value: 'Any') -> 'str'"
-        },
-        "main": {
-          "defined_in": "synthran.inventory",
-          "kind": "function",
-          "signature": "(argv=None)"
-        },
-        "redacted": {
-          "defined_in": "synthran.core.redaction",
-          "kind": "function",
-          "signature": "(data: 'dict[Any, Any]') -> 'dict[Any, Any]'"
-        },
-        "render_inventory": {
-          "defined_in": "synthran.inventory",
-          "kind": "function",
-          "signature": "(d: 'dict', ue_map: 'list[dict]', controller_known_hosts: 'Path', faraday_known_hosts: 'Path') -> 'dict'"
-        },
-        "resolve_network_profile": {
-          "defined_in": "synthran.inventory",
-          "kind": "function",
-          "signature": "(d: 'dict') -> 'tuple[dict, str]'"
-        },
-        "resolve_topology": {
-          "defined_in": "synthran.inventory",
-          "kind": "function",
-          "signature": "(d: 'dict') -> 'dict'"
-        },
-        "resolve_user_plane_targets": {
-          "defined_in": "synthran.deployment_state",
-          "kind": "function",
-          "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
-        },
-        "ssh_options": {
-          "defined_in": "synthran.r2lab",
-          "kind": "function",
-          "signature": "(host: 'str', known_hosts: 'str | Path', identity_file: 'str' = '', *, connect_timeout: 'int' = 15) -> 'list[str]'"
-        },
-        "validate_network_profile": {
-          "defined_in": "synthran.profile_validation",
-          "kind": "function",
-          "signature": "(profile: 'Any') -> 'None'"
-        },
-        "validate_ue_catalog": {
-          "defined_in": "synthran.profile_validation",
-          "kind": "function",
-          "signature": "(catalog: 'Any') -> 'None'"
-        },
-        "write_execution_manifest": {
-          "defined_in": "synthran.deployment_identity",
-          "kind": "function",
-          "signature": "(deployment: 'dict[str, Any]', staged_root: 'str | Path', output: 'str | Path') -> 'dict[str, Any]'"
-        }
-      }
-    },
     "synthran.live_evidence": {
       "all": null,
       "names": {
@@ -4846,12 +4462,12 @@
           }
         },
         "build_manifest": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict | None' = None) -> 'dict'"
         },
         "build_ue_map": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
         },
@@ -4871,7 +4487,7 @@
           "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
         },
         "load_scenario": {
-          "defined_in": "synthran.scenario",
+          "defined_in": "synthran.testbed.scenario",
           "kind": "function",
           "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
         },
@@ -4896,17 +4512,17 @@
           "signature": "(calendar: 'dict') -> 'dict'"
         },
         "resolve_network_profile": {
-          "defined_in": "synthran.inventory",
+          "defined_in": "synthran.testbed.inventory",
           "kind": "function",
           "signature": "(d: 'dict') -> 'tuple[dict, str]'"
         },
         "resolve_topology": {
-          "defined_in": "synthran.inventory",
+          "defined_in": "synthran.testbed.inventory",
           "kind": "function",
           "signature": "(d: 'dict') -> 'dict'"
         },
         "resolve_user_plane_targets": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
         },
@@ -4926,17 +4542,17 @@
           "signature": "(root: 'Path') -> 'dict'"
         },
         "validate_current_cluster_runtime": {
-          "defined_in": "synthran.deployment_identity",
+          "defined_in": "synthran.testbed.identity",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]', provenance_path: 'str | Path') -> 'dict[str, Any]'"
         },
         "validate_live_evidence": {
-          "defined_in": "synthran.acceptance",
+          "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
           "signature": "(identity_path: 'str | Path', evidence_path: 'str | Path', *, max_age_seconds: 'int | None' = 300) -> 'dict[str, Any]'"
         },
         "validate_prerequisite_evidence": {
-          "defined_in": "synthran.acceptance",
+          "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path') -> 'None'"
         },
@@ -5000,7 +4616,7 @@
           "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
         },
         "load_matrix": {
-          "defined_in": "synthran.qualification",
+          "defined_in": "synthran.testbed.candidates",
           "kind": "function",
           "signature": "() -> 'dict'"
         },
@@ -5237,7 +4853,7 @@
           "signature": "(row: 'dict[str, Any]', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
         },
         "load_scenario": {
-          "defined_in": "synthran.scenario",
+          "defined_in": "synthran.testbed.scenario",
           "kind": "function",
           "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
         },
@@ -5356,17 +4972,17 @@
           "signature": "(path: 'Path') -> 'str'"
         },
         "accepted_deployment_hash": {
-          "defined_in": "synthran.acceptance",
+          "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]') -> 'str'"
         },
         "build_manifest": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict | None' = None) -> 'dict'"
         },
         "build_ue_map": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
         },
@@ -5386,7 +5002,7 @@
           "signature": "(path: 'Path') -> 'str'"
         },
         "load_scenario": {
-          "defined_in": "synthran.scenario",
+          "defined_in": "synthran.testbed.scenario",
           "kind": "function",
           "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
         },
@@ -5426,17 +5042,17 @@
           "signature": "(calendar: 'dict') -> 'dict'"
         },
         "resolve_network_profile": {
-          "defined_in": "synthran.inventory",
+          "defined_in": "synthran.testbed.inventory",
           "kind": "function",
           "signature": "(d: 'dict') -> 'tuple[dict, str]'"
         },
         "resolve_topology": {
-          "defined_in": "synthran.inventory",
+          "defined_in": "synthran.testbed.inventory",
           "kind": "function",
           "signature": "(d: 'dict') -> 'dict'"
         },
         "resolve_user_plane_targets": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
         },
@@ -5451,7 +5067,7 @@
           "signature": "(radio_unit: 'str') -> 'list[dict[str, Any]]'"
         },
         "validate_current_cluster_runtime": {
-          "defined_in": "synthran.deployment_identity",
+          "defined_in": "synthran.testbed.identity",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]', provenance_path: 'str | Path') -> 'dict[str, Any]'"
         },
@@ -5461,12 +5077,12 @@
           "signature": "(campaign_roots: 'list[Path]') -> 'dict[str, Any]'"
         },
         "validate_live_evidence": {
-          "defined_in": "synthran.acceptance",
+          "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
           "signature": "(identity_path: 'str | Path', evidence_path: 'str | Path', *, max_age_seconds: 'int | None' = 300) -> 'dict[str, Any]'"
         },
         "validate_prerequisite_evidence": {
-          "defined_in": "synthran.acceptance",
+          "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path') -> 'None'"
         },
@@ -5578,7 +5194,7 @@
           "signature": "(row: 'dict[str, Any]', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
         },
         "load_matrix": {
-          "defined_in": "synthran.qualification",
+          "defined_in": "synthran.testbed.candidates",
           "kind": "function",
           "signature": "() -> 'dict'"
         },
@@ -5660,31 +5276,6 @@
         }
       }
     },
-    "synthran.profile_validation": {
-      "all": null,
-      "names": {
-        "require_mapping": {
-          "defined_in": "synthran.core.validate",
-          "kind": "function",
-          "signature": "(value: 'Any', label: 'str') -> 'dict[str, Any]'"
-        },
-        "validate_network_profile": {
-          "defined_in": "synthran.profile_validation",
-          "kind": "function",
-          "signature": "(profile: 'Any') -> 'None'"
-        },
-        "validate_ue_catalog": {
-          "defined_in": "synthran.profile_validation",
-          "kind": "function",
-          "signature": "(catalog: 'Any') -> 'None'"
-        },
-        "validate_ue_slice_assignments": {
-          "defined_in": "synthran.profile_validation",
-          "kind": "function",
-          "signature": "(assignments: 'Any', selected_ues: 'list[str]', profile: 'dict') -> 'None'"
-        }
-      }
-    },
     "synthran.provenance": {
       "all": null,
       "names": {
@@ -5751,19 +5342,13 @@
             "physical-qualified"
           ]
         },
-        "PACKAGE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>/synthran"
-          }
-        },
         "deployment_row": {
-          "defined_in": "synthran.qualification",
+          "defined_in": "synthran.testbed.candidates",
           "kind": "function",
           "signature": "(core: 'str', ran: 'str', platform: 'str', radio: 'str | None' = None) -> 'dict'"
         },
         "deployment_row_by_id": {
-          "defined_in": "synthran.qualification",
+          "defined_in": "synthran.testbed.candidates",
           "kind": "function",
           "signature": "(row_id: 'str') -> 'dict'"
         },
@@ -5773,7 +5358,7 @@
           "signature": "() -> 'dict'"
         },
         "load_matrix": {
-          "defined_in": "synthran.qualification",
+          "defined_in": "synthran.testbed.candidates",
           "kind": "function",
           "signature": "() -> 'dict'"
         },
@@ -5783,12 +5368,12 @@
           "signature": "() -> 'None'"
         },
         "require_candidate": {
-          "defined_in": "synthran.qualification",
+          "defined_in": "synthran.testbed.candidates",
           "kind": "function",
           "signature": "(core: 'str', ran: 'str', platform: 'str', radio: 'str | None' = None) -> 'dict'"
         },
         "validate_matrix": {
-          "defined_in": "synthran.qualification",
+          "defined_in": "synthran.testbed.candidates",
           "kind": "function",
           "signature": "(document: 'Any') -> 'dict'"
         }
@@ -6255,7 +5840,7 @@
       "all": null,
       "names": {
         "bindings_match_deployment": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(deployment: 'dict', bindings: 'list[dict]') -> 'bool'"
         },
@@ -6270,12 +5855,12 @@
           "signature": "(expected, publisher, broker, output='summary.json', scenario=None, require_deployment_identity=False) -> 'dict'"
         },
         "validate_current_cluster_runtime": {
-          "defined_in": "synthran.deployment_identity",
+          "defined_in": "synthran.testbed.identity",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]', provenance_path: 'str | Path') -> 'dict[str, Any]'"
         },
         "validate_live_evidence": {
-          "defined_in": "synthran.acceptance",
+          "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
           "signature": "(identity_path: 'str | Path', evidence_path: 'str | Path', *, max_age_seconds: 'int | None' = 300) -> 'dict[str, Any]'"
         }
@@ -6327,137 +5912,6 @@
           "defined_in": "synthran.runtime",
           "kind": "function",
           "signature": "() -> 'Path'"
-        }
-      }
-    },
-    "synthran.scenario": {
-      "all": null,
-      "names": {
-        "BOOTSTRAP": {
-          "kind": "value",
-          "value": "bootstrap"
-        },
-        "FRESH": {
-          "kind": "value",
-          "value": "fresh"
-        },
-        "PROVIDER_MODES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "create",
-              "disabled",
-              "require-existing"
-            ]
-          }
-        },
-        "RESERVATION_MODES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "create",
-              "disabled",
-              "require-existing"
-            ]
-          }
-        },
-        "SUPPORTED_CORES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "free5gc",
-              "oai",
-              "open5gs"
-            ]
-          }
-        },
-        "SUPPORTED_PLATFORMS": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "r2lab",
-              "rfsim"
-            ]
-          }
-        },
-        "SUPPORTED_R2LAB_RADIOS": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "n300",
-              "n320"
-            ]
-          }
-        },
-        "SUPPORTED_RANS": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "oai",
-              "srsran",
-              "ueransim"
-            ]
-          }
-        },
-        "_PROVIDER_MODES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "create",
-              "disabled",
-              "require-existing"
-            ]
-          }
-        },
-        "_RESERVATION_MODES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "create",
-              "disabled",
-              "require-existing"
-            ]
-          }
-        },
-        "_normalize_reservation_policy": {
-          "defined_in": "synthran.scenario",
-          "kind": "function",
-          "signature": "(deployment: 'dict') -> 'None'"
-        },
-        "_validate_selected_topology": {
-          "defined_in": "synthran.scenario",
-          "kind": "function",
-          "signature": "(deployment: 'dict') -> 'None'"
-        },
-        "load_scenario": {
-          "defined_in": "synthran.scenario",
-          "kind": "function",
-          "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
-        },
-        "redacted": {
-          "defined_in": "synthran.core.redaction",
-          "kind": "function",
-          "signature": "(data: 'dict[Any, Any]') -> 'dict[Any, Any]'"
-        },
-        "validate_network_profile": {
-          "defined_in": "synthran.profile_validation",
-          "kind": "function",
-          "signature": "(profile: 'Any') -> 'None'"
-        },
-        "validate_preparation_mode": {
-          "defined_in": "synthran.host_preparation",
-          "kind": "function",
-          "signature": "(value: 'object') -> 'str'"
-        },
-        "validate_ue_catalog": {
-          "defined_in": "synthran.profile_validation",
-          "kind": "function",
-          "signature": "(catalog: 'Any') -> 'None'"
-        },
-        "validate_ue_slice_assignments": {
-          "defined_in": "synthran.profile_validation",
-          "kind": "function",
-          "signature": "(assignments: 'Any', selected_ues: 'list[str]', profile: 'dict') -> 'None'"
         }
       }
     },
@@ -6758,7 +6212,7 @@
           "bases": [
             "builtins.ValueError"
           ],
-          "defined_in": "synthran.testbed_attachment",
+          "defined_in": "synthran.testbed.attachment",
           "kind": "class",
           "methods": {}
         },
@@ -6779,12 +6233,12 @@
           "methods": {}
         },
         "accepted_deployment_hash": {
-          "defined_in": "synthran.acceptance",
+          "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]') -> 'str'"
         },
         "attach_active_deployment": {
-          "defined_in": "synthran.testbed_attachment",
+          "defined_in": "synthran.testbed.attachment",
           "kind": "function",
           "signature": "(requirements: 'dict[str, Any] | None' = None, *, endpoint_path: 'str | Path' = PosixPath('<root>/.synthran/active-deployment.json'), evidence_max_age_seconds: 'int | None' = None) -> 'dict[str, Any]'"
         },
@@ -6839,12 +6293,12 @@
           "signature": "() -> 'str'"
         },
         "validate_prerequisite_evidence": {
-          "defined_in": "synthran.acceptance",
+          "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path') -> 'None'"
         },
         "validate_retained_execution_context": {
-          "defined_in": "synthran.deployment_identity",
+          "defined_in": "synthran.testbed.identity",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'None'"
         },
@@ -6952,7 +6406,119 @@
         }
       }
     },
-    "synthran.testbed_attachment": {
+    "synthran.testbed": {
+      "all": null,
+      "names": {}
+    },
+    "synthran.testbed.acceptance": {
+      "all": null,
+      "names": {
+        "ACCEPTANCE_SCHEMA_VERSION": {
+          "kind": "value",
+          "value": 1
+        },
+        "ACCEPTED_ENDPOINT_SCHEMA_VERSION": {
+          "kind": "value",
+          "value": 2
+        },
+        "_file_sha256": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
+        },
+        "accept": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(candidate_path: 'str | Path', active_path: 'str | Path', evidence_path: 'str | Path', cluster_snapshot_path: 'str | Path', endpoint_path: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "accepted_deployment_hash": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]') -> 'str'"
+        },
+        "bind_prerequisite_evidence": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(run_dir: 'str | Path', configuration_hash: 'str') -> 'dict[str, Any]'"
+        },
+        "bindings_match_deployment": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(deployment: 'dict', bindings: 'list[dict]') -> 'bool'"
+        },
+        "build_implementation_identity": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(candidate: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "content_hash": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "dumps_document": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "fail": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(candidate_path: 'str | Path', *, phase: 'str', exit_code: 'int', reason: 'str') -> 'None'"
+        },
+        "file_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
+        },
+        "main": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "parse_iso_datetime": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
+        },
+        "read_json": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(path: 'str | Path') -> 'dict'"
+        },
+        "seal_provisioning": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(candidate_path: 'str | Path', evidence_path: 'str | Path', run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "validate_current_cluster_runtime": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]', provenance_path: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "validate_live_evidence": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(identity_path: 'str | Path', evidence_path: 'str | Path', *, max_age_seconds: 'int | None' = 300) -> 'dict[str, Any]'"
+        },
+        "validate_prerequisite_evidence": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path') -> 'None'"
+        },
+        "validate_retained_execution_context": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'None'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
+        }
+      }
+    },
+    "synthran.testbed.attachment": {
       "all": null,
       "names": {
         "ACCEPTED_ENDPOINT_SCHEMA_VERSION": {
@@ -6969,7 +6535,7 @@
           "bases": [
             "builtins.ValueError"
           ],
-          "defined_in": "synthran.testbed_attachment",
+          "defined_in": "synthran.testbed.attachment",
           "kind": "class",
           "methods": {}
         },
@@ -6990,12 +6556,12 @@
           }
         },
         "attach_active_deployment": {
-          "defined_in": "synthran.testbed_attachment",
+          "defined_in": "synthran.testbed.attachment",
           "kind": "function",
           "signature": "(requirements: 'dict[str, Any] | None' = None, *, endpoint_path: 'str | Path' = PosixPath('<root>/.synthran/active-deployment.json'), evidence_max_age_seconds: 'int | None' = None) -> 'dict[str, Any]'"
         },
         "prove_service_ready": {
-          "defined_in": "synthran.testbed_attachment",
+          "defined_in": "synthran.testbed.attachment",
           "kind": "function",
           "signature": "(readiness_evidence_path: 'str | Path', requirements: 'dict[str, Any] | None' = None, *, endpoint_path: 'str | Path' = PosixPath('<root>/.synthran/active-deployment.json'), max_age_seconds: 'int' = 120, attachment: 'dict[str, Any] | None' = None, cluster_snapshot_path: 'str | Path | None' = None) -> 'dict[str, Any]'"
         },
@@ -7005,34 +6571,517 @@
           "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
         },
         "requirements_from_deployment": {
-          "defined_in": "synthran.testbed_attachment",
+          "defined_in": "synthran.testbed.attachment",
           "kind": "function",
           "signature": "(deployment: 'dict[str, Any]') -> 'dict[str, Any]'"
         },
         "validate_current_cluster_runtime": {
-          "defined_in": "synthran.deployment_identity",
+          "defined_in": "synthran.testbed.identity",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]', provenance_path: 'str | Path') -> 'dict[str, Any]'"
         },
         "validate_live_evidence": {
-          "defined_in": "synthran.acceptance",
+          "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
           "signature": "(identity_path: 'str | Path', evidence_path: 'str | Path', *, max_age_seconds: 'int | None' = 300) -> 'dict[str, Any]'"
         },
         "validate_prerequisite_evidence": {
-          "defined_in": "synthran.acceptance",
+          "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path') -> 'None'"
         },
         "validate_requirements": {
-          "defined_in": "synthran.testbed_attachment",
+          "defined_in": "synthran.testbed.attachment",
           "kind": "function",
           "signature": "(deployment: 'dict[str, Any]', requirements: 'dict[str, Any] | None', *, deployment_hash: 'str') -> 'None'"
         },
         "validate_retained_execution_context": {
-          "defined_in": "synthran.deployment_identity",
+          "defined_in": "synthran.testbed.identity",
           "kind": "function",
           "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'None'"
+        }
+      }
+    },
+    "synthran.testbed.candidates": {
+      "all": null,
+      "names": {
+        "CONFIGS": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/synthran/configs"
+          }
+        },
+        "LEVELS": {
+          "kind": "value",
+          "value": [
+            "source-qualified",
+            "controller-qualified",
+            "software-qualified",
+            "physical-qualified"
+          ]
+        },
+        "PACKAGE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/synthran"
+          }
+        },
+        "deployment_row": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "(core: 'str', ran: 'str', platform: 'str', radio: 'str | None' = None) -> 'dict'"
+        },
+        "deployment_row_by_id": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "(row_id: 'str') -> 'dict'"
+        },
+        "load_matrix": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "() -> 'dict'"
+        },
+        "require_candidate": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "(core: 'str', ran: 'str', platform: 'str', radio: 'str | None' = None) -> 'dict'"
+        },
+        "validate_matrix": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "(document: 'Any') -> 'dict'"
+        }
+      }
+    },
+    "synthran.testbed.cluster_identity": {
+      "all": null,
+      "names": {
+        "selected_cluster_runtime": {
+          "defined_in": "synthran.testbed.cluster_identity",
+          "kind": "function",
+          "signature": "(deployment: 'dict[str, Any]', snapshot: 'dict[str, Any]') -> 'dict[str, Any]'"
+        },
+        "validate_current_cluster": {
+          "defined_in": "synthran.testbed.cluster_identity",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]', snapshot: 'dict[str, Any]') -> 'dict[str, Any]'"
+        }
+      }
+    },
+    "synthran.testbed.identity": {
+      "all": null,
+      "names": {
+        "ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "_sha256_file": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
+        },
+        "build_execution_manifest": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(deployment: 'dict[str, Any]', staged_root: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "build_implementation_identity": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(candidate: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "content_hash": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "execution_reference": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "() -> 'dict[str, str]'"
+        },
+        "file_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
+        },
+        "read_json_object": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
+        },
+        "selected_cluster_runtime": {
+          "defined_in": "synthran.testbed.cluster_identity",
+          "kind": "function",
+          "signature": "(deployment: 'dict[str, Any]', snapshot: 'dict[str, Any]') -> 'dict[str, Any]'"
+        },
+        "selected_cluster_runtime_identity": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(deployment: 'dict[str, Any]', run_dir: 'Path') -> 'dict[str, Any]'"
+        },
+        "selected_source_pins": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(deployment: 'dict[str, Any]', run_dir: 'Path') -> 'dict[str, Any]'"
+        },
+        "validate_current_cluster": {
+          "defined_in": "synthran.testbed.cluster_identity",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]', snapshot: 'dict[str, Any]') -> 'dict[str, Any]'"
+        },
+        "validate_current_cluster_runtime": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]', provenance_path: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "validate_retained_execution_context": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'None'"
+        },
+        "write_execution_manifest": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(deployment: 'dict[str, Any]', staged_root: 'str | Path', output: 'str | Path') -> 'dict[str, Any]'"
+        }
+      }
+    },
+    "synthran.testbed.inventory": {
+      "all": null,
+      "names": {
+        "_ssh_common_args": {
+          "defined_in": "synthran.core.ssh",
+          "kind": "function",
+          "signature": "(known_hosts: 'Path', extra: 'str' = '') -> 'str'"
+        },
+        "access": {
+          "defined_in": "synthran.r2lab",
+          "kind": "function",
+          "signature": "(deployment: 'dict') -> 'dict[str, str]'"
+        },
+        "ansible_common_args": {
+          "defined_in": "synthran.core.ssh",
+          "kind": "function",
+          "signature": "(known_hosts: 'Path', extra: 'str' = '') -> 'str'"
+        },
+        "build_manifest": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict | None' = None) -> 'dict'"
+        },
+        "build_ue_map": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
+        },
+        "content_hash": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "main": {
+          "defined_in": "synthran.testbed.inventory",
+          "kind": "function",
+          "signature": "(argv=None)"
+        },
+        "redacted": {
+          "defined_in": "synthran.core.redaction",
+          "kind": "function",
+          "signature": "(data: 'dict[Any, Any]') -> 'dict[Any, Any]'"
+        },
+        "render_inventory": {
+          "defined_in": "synthran.testbed.inventory",
+          "kind": "function",
+          "signature": "(d: 'dict', ue_map: 'list[dict]', controller_known_hosts: 'Path', faraday_known_hosts: 'Path') -> 'dict'"
+        },
+        "resolve_network_profile": {
+          "defined_in": "synthran.testbed.inventory",
+          "kind": "function",
+          "signature": "(d: 'dict') -> 'tuple[dict, str]'"
+        },
+        "resolve_topology": {
+          "defined_in": "synthran.testbed.inventory",
+          "kind": "function",
+          "signature": "(d: 'dict') -> 'dict'"
+        },
+        "resolve_user_plane_targets": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
+        },
+        "ssh_options": {
+          "defined_in": "synthran.r2lab",
+          "kind": "function",
+          "signature": "(host: 'str', known_hosts: 'str | Path', identity_file: 'str' = '', *, connect_timeout: 'int' = 15) -> 'list[str]'"
+        },
+        "validate_network_profile": {
+          "defined_in": "synthran.testbed.profile_validation",
+          "kind": "function",
+          "signature": "(profile: 'Any') -> 'None'"
+        },
+        "validate_ue_catalog": {
+          "defined_in": "synthran.testbed.profile_validation",
+          "kind": "function",
+          "signature": "(catalog: 'Any') -> 'None'"
+        },
+        "write_execution_manifest": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(deployment: 'dict[str, Any]', staged_root: 'str | Path', output: 'str | Path') -> 'dict[str, Any]'"
+        }
+      }
+    },
+    "synthran.testbed.profile_validation": {
+      "all": null,
+      "names": {
+        "require_mapping": {
+          "defined_in": "synthran.core.validate",
+          "kind": "function",
+          "signature": "(value: 'Any', label: 'str') -> 'dict[str, Any]'"
+        },
+        "validate_network_profile": {
+          "defined_in": "synthran.testbed.profile_validation",
+          "kind": "function",
+          "signature": "(profile: 'Any') -> 'None'"
+        },
+        "validate_ue_catalog": {
+          "defined_in": "synthran.testbed.profile_validation",
+          "kind": "function",
+          "signature": "(catalog: 'Any') -> 'None'"
+        },
+        "validate_ue_slice_assignments": {
+          "defined_in": "synthran.testbed.profile_validation",
+          "kind": "function",
+          "signature": "(assignments: 'Any', selected_ues: 'list[str]', profile: 'dict') -> 'None'"
+        }
+      }
+    },
+    "synthran.testbed.scenario": {
+      "all": null,
+      "names": {
+        "BOOTSTRAP": {
+          "kind": "value",
+          "value": "bootstrap"
+        },
+        "FRESH": {
+          "kind": "value",
+          "value": "fresh"
+        },
+        "PROVIDER_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "create",
+              "disabled",
+              "require-existing"
+            ]
+          }
+        },
+        "RESERVATION_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "create",
+              "disabled",
+              "require-existing"
+            ]
+          }
+        },
+        "SUPPORTED_CORES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "free5gc",
+              "oai",
+              "open5gs"
+            ]
+          }
+        },
+        "SUPPORTED_PLATFORMS": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "r2lab",
+              "rfsim"
+            ]
+          }
+        },
+        "SUPPORTED_R2LAB_RADIOS": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "n300",
+              "n320"
+            ]
+          }
+        },
+        "SUPPORTED_RANS": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "oai",
+              "srsran",
+              "ueransim"
+            ]
+          }
+        },
+        "_PROVIDER_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "create",
+              "disabled",
+              "require-existing"
+            ]
+          }
+        },
+        "_RESERVATION_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "create",
+              "disabled",
+              "require-existing"
+            ]
+          }
+        },
+        "_normalize_reservation_policy": {
+          "defined_in": "synthran.testbed.scenario",
+          "kind": "function",
+          "signature": "(deployment: 'dict') -> 'None'"
+        },
+        "_validate_selected_topology": {
+          "defined_in": "synthran.testbed.scenario",
+          "kind": "function",
+          "signature": "(deployment: 'dict') -> 'None'"
+        },
+        "load_scenario": {
+          "defined_in": "synthran.testbed.scenario",
+          "kind": "function",
+          "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
+        },
+        "redacted": {
+          "defined_in": "synthran.core.redaction",
+          "kind": "function",
+          "signature": "(data: 'dict[Any, Any]') -> 'dict[Any, Any]'"
+        },
+        "validate_network_profile": {
+          "defined_in": "synthran.testbed.profile_validation",
+          "kind": "function",
+          "signature": "(profile: 'Any') -> 'None'"
+        },
+        "validate_preparation_mode": {
+          "defined_in": "synthran.host_preparation",
+          "kind": "function",
+          "signature": "(value: 'object') -> 'str'"
+        },
+        "validate_ue_catalog": {
+          "defined_in": "synthran.testbed.profile_validation",
+          "kind": "function",
+          "signature": "(catalog: 'Any') -> 'None'"
+        },
+        "validate_ue_slice_assignments": {
+          "defined_in": "synthran.testbed.profile_validation",
+          "kind": "function",
+          "signature": "(assignments: 'Any', selected_ues: 'list[str]', profile: 'dict') -> 'None'"
+        }
+      }
+    },
+    "synthran.testbed.state": {
+      "all": null,
+      "names": {
+        "SCHEMA_VERSION": {
+          "kind": "value",
+          "value": 2
+        },
+        "_canonical": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'bytes'"
+        },
+        "binding_identity": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(item: 'dict') -> 'tuple'"
+        },
+        "bindings_match_deployment": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(deployment: 'dict', bindings: 'list[dict]') -> 'bool'"
+        },
+        "build_manifest": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict | None' = None) -> 'dict'"
+        },
+        "build_ue_map": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
+        },
+        "canonical_json": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(value: 'Any', *, allow_nan: 'bool') -> 'bytes'"
+        },
+        "content_hash": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "expected_user_plane_target": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(contract: 'dict') -> 'str | None'"
+        },
+        "invalidate": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(active_path: 'str | Path', endpoint_path: 'str | Path | None' = None) -> 'None'"
+        },
+        "load_scenario": {
+          "defined_in": "synthran.testbed.scenario",
+          "kind": "function",
+          "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
+        },
+        "main": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "read_json": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(path: 'str | Path') -> 'dict'"
+        },
+        "resolve_scenario": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(source: 'str | Path', output: 'str | Path') -> 'dict'"
+        },
+        "resolve_user_plane_targets": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
+        },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -7198,20 +7247,6 @@
     }
   },
   "failure_records": {
-    "synthran.acceptance:fail": {
-      "assigned_keys": [
-        "failed_at",
-        "failure",
-        "status"
-      ],
-      "record_keys": [
-        [
-          "exit_code",
-          "phase",
-          "reason"
-        ]
-      ]
-    },
     "synthran.core.process:record_failure": {
       "assigned_keys": [],
       "record_keys": []
@@ -7530,6 +7565,20 @@
     "synthran.teardown_controller:_record_failure": {
       "assigned_keys": [],
       "record_keys": []
+    },
+    "synthran.testbed.acceptance:fail": {
+      "assigned_keys": [
+        "failed_at",
+        "failure",
+        "status"
+      ],
+      "record_keys": [
+        [
+          "exit_code",
+          "phase",
+          "reason"
+        ]
+      ]
     },
     "synthran.workload.replay:replay": {
       "assigned_keys": [

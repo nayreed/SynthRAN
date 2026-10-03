@@ -11,8 +11,9 @@ from jinja2 import Environment, StrictUndefined
 import pytest
 import yaml
 
-from synthran import qualification, scenario
-from synthran.inventory import resolve_network_profile, resolve_topology
+from synthran import qualification
+from synthran.testbed import scenario
+from synthran.testbed.inventory import resolve_network_profile, resolve_topology
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = ROOT / "deployment/group_vars/all/network_profile_default.yaml"

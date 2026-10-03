@@ -10,9 +10,10 @@ from unittest.mock import patch
 from jsonschema import Draft202012Validator, ValidationError
 import yaml
 
-from synthran import qualification, scenario
-from synthran.deployment_state import build_ue_map
-from synthran.inventory import resolve_network_profile
+from synthran import qualification
+from synthran.testbed import scenario
+from synthran.testbed.state import build_ue_map
+from synthran.testbed.inventory import resolve_network_profile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -245,7 +246,7 @@ class QualificationMatrixTests(unittest.TestCase):
                             side_effect=AssertionError("remote execution forbidden"),
                         ),
                         patch(
-                            "synthran.scenario._normalize_reservation_policy",
+                            "synthran.testbed.scenario._normalize_reservation_policy",
                             side_effect=AssertionError("reservation must not resolve"),
                         ),
                     ):
