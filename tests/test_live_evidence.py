@@ -338,3 +338,38 @@ def test_full_campaign_requires_one_sha_canonical_order_and_cleanup(tmp_path):
     )
     with pytest.raises(ValueError, match="overlap"):
         live_evidence.validate_campaign(tmp_path)
+
+
+def test_both_validators_share_timestamp_and_deployment_rules(tmp_path, monkeypatch):
+    from synthran.qualification.evidence import physical as physical_evidence
+    from synthran.qualification.policy import physical as physical_policy
+
+    for module in (live_evidence, physical_evidence):
+        with pytest.raises(ValueError, match="must include timezone"):
+            module.timestamp("2026-10-02T10:00:00")
+    offset = "2026-10-02T12:00:00+02:00"
+    assert live_evidence.timestamp(offset).utcoffset() == dt.timedelta(hours=2)
+    assert physical_evidence.timestamp(offset) == dt.datetime(
+        2026, 10, 2, 10, tzinfo=dt.timezone.utc
+    )
+    assert physical_evidence.timestamp(offset).utcoffset() == dt.timedelta(0)
+    for missing in ("", None, 5):
+        with pytest.raises(ValueError, match="evidence timestamp is missing"):
+            physical_evidence.timestamp(missing)
+
+    software_row = live_policy.software_rows("debug", "oai-oai-rfsim")[0]
+    physical_row = physical_policy.physical_rows("n300", "debug", "oai-oai-r2lab-n300")[
+        0
+    ]
+    expected = (
+        live_evidence.canonical_deployment(software_row, 10),
+        physical_evidence.canonical_deployment(physical_row, 10),
+    )
+    monkeypatch.chdir(tmp_path)
+    assert (
+        live_evidence.canonical_deployment(software_row, 10),
+        physical_evidence.canonical_deployment(physical_row, 10),
+    ) == expected
+    assert Path.cwd() == tmp_path
+    assert expected[0]["platform"] == "rfsim"
+    assert expected[1]["platform"] == "r2lab"

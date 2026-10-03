@@ -617,6 +617,15 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.qualification.evidence.common:
+    layer: qualification
+    destination: synthran/qualification/evidence/common.py
+    path: synthran/qualification/evidence/common.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.qualification.evidence.physical:
     layer: qualification
     destination: synthran/qualification/evidence/physical.py
@@ -639,7 +648,8 @@ modules:
     - tools/validate_live_evidence.py
     state_paths: []
     test_private_names: []
-    notes: Common evidence helpers are extracted to qualification/evidence/common.py.
+    notes: Software row and campaign validation; timestamp and canonical-deployment helpers are shared
+      in evidence.common.
   synthran.qualification.matrix:
     layer: qualification
     destination: synthran/qualification/matrix.py

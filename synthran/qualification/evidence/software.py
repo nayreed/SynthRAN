@@ -2,28 +2,21 @@
 
 from __future__ import annotations
 
-from contextlib import chdir
 import datetime as dt
 import math
 from pathlib import Path
-import tempfile
 
-import yaml
 
+from synthran.qualification.evidence import common
 from synthran.testbed.acceptance import (
     validate_live_evidence,
     validate_prerequisite_evidence,
 )
-from synthran.core.timeutil import parse_iso_datetime
 from synthran.core.validate import require
 from synthran.testbed.identity import validate_current_cluster_runtime
 from synthran.testbed.state import (
-    build_manifest,
-    build_ue_map,
     content_hash,
-    resolve_user_plane_targets,
 )
-from synthran.testbed.inventory import resolve_network_profile, resolve_topology
 from synthran.qualification.policy.software import (
     CAMPAIGN_SCHEMA,
     live_scenario,
@@ -32,38 +25,19 @@ from synthran.qualification.policy.software import (
     software_rows,
 )
 from synthran.qualification.controller import validate_target_sha
-from synthran.testbed.scenario import load_scenario
 from synthran.core.paths import SOURCE_ROOT
 
 ROOT = SOURCE_ROOT
 
 
 def timestamp(value: str) -> dt.datetime:
-    result = parse_iso_datetime(value)
-    require(result.tzinfo is not None, "evidence timestamp must include timezone")
-    return result
+    return common.aware_timestamp(value)
 
 
 def canonical_deployment(row: dict, minimum_minutes: int) -> dict:
-    with (
-        tempfile.TemporaryDirectory(prefix="synthran-live-policy-") as tmp,
-        chdir(ROOT),
-    ):
-        path = Path(tmp) / "scenario.yml"
-        path.write_text(
-            yaml.safe_dump(live_scenario(row, minimum_minutes)), encoding="utf-8"
-        )
-        document = load_scenario(path, deployment_only=True)
-        deployment = document["deployment"]
-        profile, _ = resolve_network_profile(deployment)
-        topology = resolve_topology(deployment)
-        ues = resolve_user_plane_targets(
-            document, profile, build_ue_map(document, profile), topology
-        )
-        selected = build_manifest(document, profile, ues, topology)["deployment"]
-        for key in ("ansible_vars", "host_vars"):
-            selected[f"{key}_hash"] = content_hash(selected.pop(key, {}))
-        return selected
+    return common.canonical_deployment(
+        live_scenario(row, minimum_minutes), "synthran-live-policy-"
+    )
 
 
 def validate_row(

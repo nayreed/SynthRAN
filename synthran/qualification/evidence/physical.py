@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
-from contextlib import chdir
 import datetime as dt
 import math
 from pathlib import Path
 import re
-import tempfile
 from typing import Any
 
-import yaml
 
+from synthran.qualification.evidence import common
 from synthran.testbed.acceptance import (
     accepted_deployment_hash,
     validate_live_evidence,
@@ -20,12 +18,8 @@ from synthran.testbed.acceptance import (
 from synthran.qualification.controller import validate_target_sha
 from synthran.testbed.identity import validate_current_cluster_runtime
 from synthran.testbed.state import (
-    build_manifest,
-    build_ue_map,
     content_hash,
-    resolve_user_plane_targets,
 )
-from synthran.testbed.inventory import resolve_network_profile, resolve_topology
 from synthran.qualification.policy.common import read_record, reservation_identity
 from synthran.qualification.policy.physical import (
     AUTHORITY_SNAPSHOT_SCHEMA,
@@ -36,9 +30,7 @@ from synthran.qualification.policy.physical import (
     r2lab_identity,
     unsupported_rows,
 )
-from synthran.testbed.scenario import load_scenario
 from synthran.core.hashing import file_sha256
-from synthran.core.timeutil import parse_iso_datetime
 from synthran.core.validate import require
 from synthran.core.paths import SOURCE_ROOT
 
@@ -52,9 +44,7 @@ FINAL_VALIDATION_SCHEMA = "synthran/physical-validation/v1"
 
 def timestamp(value: object) -> dt.datetime:
     require(isinstance(value, str) and bool(value), "evidence timestamp is missing")
-    result = parse_iso_datetime(value)
-    require(result.tzinfo is not None, "evidence timestamp must include timezone")
-    return result.astimezone(dt.timezone.utc)
+    return common.aware_timestamp(value).astimezone(dt.timezone.utc)
 
 
 def _sha256(path: Path) -> str:
@@ -62,26 +52,9 @@ def _sha256(path: Path) -> str:
 
 
 def canonical_deployment(row: dict[str, Any], minimum_minutes: int) -> dict[str, Any]:
-    with (
-        tempfile.TemporaryDirectory(prefix="synthran-physical-policy-") as tmp,
-        chdir(ROOT),
-    ):
-        path = Path(tmp) / "scenario.yml"
-        path.write_text(
-            yaml.safe_dump(physical_scenario(row, minimum_minutes)),
-            encoding="utf-8",
-        )
-        document = load_scenario(path, deployment_only=True)
-        deployment = document["deployment"]
-        profile, _ = resolve_network_profile(deployment)
-        topology = resolve_topology(deployment)
-        ues = resolve_user_plane_targets(
-            document, profile, build_ue_map(document, profile), topology
-        )
-        selected = build_manifest(document, profile, ues, topology)["deployment"]
-        for key in ("ansible_vars", "host_vars"):
-            selected[f"{key}_hash"] = content_hash(selected.pop(key, {}))
-        return selected
+    return common.canonical_deployment(
+        physical_scenario(row, minimum_minutes), "synthran-physical-policy-"
+    )
 
 
 def _validate_bootstrap(
