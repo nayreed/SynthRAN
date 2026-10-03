@@ -63,15 +63,6 @@ def _normalize_public_repository(repository: str) -> tuple[str, str, str]:
     return display, registry, canonical
 
 
-def _normalize_docker_hub_repository(repository: str) -> tuple[str, str]:
-    """Compatibility helper retained for the existing Docker Hub caller."""
-
-    display, registry, canonical = _normalize_public_repository(repository)
-    if registry != _DOCKER_REGISTRY:
-        raise ValueError(f"unsupported Docker Hub repository: {repository!r}")
-    return display, canonical
-
-
 def _token_url(challenge: str, canonical_repository: str) -> str:
     if not challenge or not challenge.lower().startswith("bearer "):
         raise RuntimeError("registry did not return a supported Bearer challenge")
@@ -150,17 +141,6 @@ def resolve_public_image(
         raise ValueError(f"invalid OCI image tag: {tag!r}")
     digest = _manifest_digest(registry, canonical_repository, tag, timeout)
     return f"{display_repository}@{digest}"
-
-
-def resolve_docker_hub(
-    reference_repository: str,
-    tag: str,
-    timeout: float = 20.0,
-) -> str:
-    """Resolve a Docker Hub tag while preserving the historical public API."""
-
-    _normalize_docker_hub_repository(reference_repository)
-    return resolve_public_image(reference_repository, tag, timeout)
 
 
 def main(argv: list[str] | None = None) -> None:

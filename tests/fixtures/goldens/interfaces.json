@@ -4713,11 +4713,6 @@
           "kind": "function",
           "signature": "(argv: 'list[str] | None' = None) -> 'None'"
         },
-        "resolve_docker_hub": {
-          "defined_in": "synthran.image_digest",
-          "kind": "function",
-          "signature": "(reference_repository: 'str', tag: 'str', timeout: 'float' = 20.0) -> 'str'"
-        },
         "resolve_public_image": {
           "defined_in": "synthran.image_digest",
           "kind": "function",

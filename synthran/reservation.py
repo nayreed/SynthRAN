@@ -605,14 +605,6 @@ def _reclaim_allocation_for_fresh(node: str, *, result_folder: str) -> str:
     return "reclaimed"
 
 
-def _allocate_for_fresh(node: str, *, result_folder: str) -> str:
-    """Compatibility helper for callers that prepare a single node."""
-    state = _probe_allocation_for_fresh(node, result_folder=result_folder)
-    if state == "new":
-        return state
-    return _reclaim_allocation_for_fresh(node, result_folder=result_folder)
-
-
 def _boot_parameters(node: str) -> tuple[str, str]:
     if node in {"sopnode-f1", "sopnode-f2", "sopnode-f3"}:
         return "reference-n3xx", REFERENCE_BOOT_RAN_PARAMETERS

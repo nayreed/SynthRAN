@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 4
-  platform-contract: 55
+  platform-contract: 56
   deployment-source-render-contract: 20
   external-reference-contract: 8
   retained-live-artifact-validator: 3
@@ -1295,5 +1295,12 @@ entries:
   purpose: Explicit text encodings in package I/O, a non-UTF-8 locale round trip, and single ownership of reservation modes.
   owner: tests
   destination: tests/test_source_conventions.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_removed_symbols.py
+  category: platform-contract
+  purpose: Removed symbols stay absent, unreferenced and documented with reason, replacement and caller proof.
+  owner: tests
+  destination: tests/test_removed_symbols.py
   disposition: retain
   execution_layer: local-and-github-hosted
