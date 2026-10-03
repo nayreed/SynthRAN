@@ -42,8 +42,8 @@ def resolve_network_profile(d: dict) -> tuple[dict, str]:
     if not catalog_source.is_file():
         raise SystemExit(f"UE catalog not found: {catalog_source}")
 
-    profile = yaml.safe_load(profile_source.read_text())
-    catalog = yaml.safe_load(catalog_source.read_text())
+    profile = yaml.safe_load(profile_source.read_text(encoding="utf-8"))
+    catalog = yaml.safe_load(catalog_source.read_text(encoding="utf-8"))
     validate_network_profile(profile)
     validate_ue_catalog(catalog)
 
@@ -193,7 +193,7 @@ def main(argv=None):
     parser.add_argument("config", type=Path)
     parser.add_argument("run_dir", type=Path)
     args = parser.parse_args(argv)
-    c = yaml.safe_load(args.config.read_text())
+    c = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     d = c["deployment"]
     nodes, ues = d["nodes"], d["ues"]
     if d["ran"].lower() == "srsran" and d["platform"] == "rfsim" and len(ues) > 635:
@@ -233,17 +233,23 @@ def main(argv=None):
     )
 
     private_inventory_path = private_dir / "inventory.yml"
-    private_inventory_path.write_text(yaml.safe_dump(raw_inventory, sort_keys=False))
+    private_inventory_path.write_text(
+        yaml.safe_dump(raw_inventory, sort_keys=False), encoding="utf-8"
+    )
     private_inventory_path.chmod(0o600)
     (args.run_dir / "inventory.yml").write_text(
-        yaml.safe_dump(redacted(raw_inventory), sort_keys=False)
+        yaml.safe_dump(redacted(raw_inventory), sort_keys=False),
+        encoding="utf-8",
     )
 
     effective_profile_path = private_dir / "network-profile.yml"
-    effective_profile_path.write_text(yaml.safe_dump(profile, sort_keys=False))
+    effective_profile_path.write_text(
+        yaml.safe_dump(profile, sort_keys=False), encoding="utf-8"
+    )
     effective_profile_path.chmod(0o600)
     (args.run_dir / "network-profile.yml").write_text(
-        yaml.safe_dump(redacted(profile), sort_keys=False)
+        yaml.safe_dump(redacted(profile), sort_keys=False),
+        encoding="utf-8",
     )
 
     topology = resolve_topology(d)
@@ -255,7 +261,9 @@ def main(argv=None):
         selected[f"{key}_hash"] = content_hash(raw)
     manifest["deployment_hash"] = content_hash(selected)
     manifest_path = Path(args.run_dir, "deployment-fingerprint.json")
-    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
     context = private_dir / "ansible"
     shutil.copytree("deployment/playbooks", context / "playbooks", dirs_exist_ok=True)
@@ -301,10 +309,13 @@ def main(argv=None):
         "synthran_private_dir": str(private_dir.resolve()),
     }
     private_vars_path = private_dir / "deployment-vars.yml"
-    private_vars_path.write_text(yaml.safe_dump(variables, sort_keys=False))
+    private_vars_path.write_text(
+        yaml.safe_dump(variables, sort_keys=False), encoding="utf-8"
+    )
     private_vars_path.chmod(0o600)
     Path(args.run_dir, "deployment-vars.yml").write_text(
-        yaml.safe_dump(redacted(variables), sort_keys=False)
+        yaml.safe_dump(redacted(variables), sort_keys=False),
+        encoding="utf-8",
     )
 
 

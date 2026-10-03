@@ -22,7 +22,9 @@ LEVELS = (
 
 def validate_matrix(document: Any) -> dict:
     """Validate shape, complete candidate coverage, backend and evidence policy."""
-    schema = json.loads((CONFIGS / "deployment-matrix.schema.json").read_text())
+    schema = json.loads(
+        (CONFIGS / "deployment-matrix.schema.json").read_text(encoding="utf-8")
+    )
     Draft202012Validator(schema).validate(document)
     rows = document["rows"]
     identities = [row["id"] for row in rows]
@@ -103,7 +105,7 @@ def validate_matrix(document: Any) -> dict:
 
 def load_matrix() -> dict:
     return validate_matrix(
-        yaml.safe_load((CONFIGS / "deployment-matrix.yml").read_text())
+        yaml.safe_load((CONFIGS / "deployment-matrix.yml").read_text(encoding="utf-8"))
     )
 
 

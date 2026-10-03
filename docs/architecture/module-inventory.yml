@@ -658,6 +658,8 @@ modules:
     - docs/reservation-authority.md
     state_paths: []
     test_private_names:
+    - _PROVIDER_MODES
+    - _RESERVATION_MODES
     - _normalize_reservation_policy
     - _validate_selected_topology
     notes: Imported by frozen synthran.ambient_iot.scenario; synthran/scenario.py stays as a permanent

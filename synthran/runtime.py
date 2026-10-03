@@ -42,7 +42,7 @@ def ensure(extra: str, log: Path) -> None:
         return
     stamp.parent.mkdir(parents=True, exist_ok=True)
     log.parent.mkdir(parents=True, exist_ok=True)
-    with log.open("w") as stream:
+    with log.open("w", encoding="utf-8") as stream:
         result = subprocess.run(
             [
                 sys.executable,

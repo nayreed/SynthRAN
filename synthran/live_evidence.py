@@ -47,7 +47,9 @@ def canonical_deployment(row: dict, minimum_minutes: int) -> dict:
         chdir(ROOT),
     ):
         path = Path(tmp) / "scenario.yml"
-        path.write_text(yaml.safe_dump(live_scenario(row, minimum_minutes)))
+        path.write_text(
+            yaml.safe_dump(live_scenario(row, minimum_minutes)), encoding="utf-8"
+        )
         document = load_scenario(path, deployment_only=True)
         deployment = document["deployment"]
         profile, _ = resolve_network_profile(deployment)
@@ -79,11 +81,11 @@ def validate_row(
     deployed = timestamp(record["deploy_completed_at"])
     require(started <= deployed, "invalid deployment observation window")
     require(
-        (run / "controller-exit-code").read_text().strip() == "0",
+        (run / "controller-exit-code").read_text(encoding="utf-8").strip() == "0",
         "deployment controller failed",
     )
     require(
-        (run / "source-revision.txt").read_text().strip() == target_sha,
+        (run / "source-revision.txt").read_text(encoding="utf-8").strip() == target_sha,
         "deployment source revision differs",
     )
     provenance = read_record(run / "provenance/controller.json")["source"]

@@ -20,6 +20,7 @@ from .core.process import run_text
 from .core.ssh import node_probe_options
 from .core.timeutil import parse_iso_datetime
 from .host_preparation import BOOTSTRAP, validate_preparation_mode
+from .scenario import PROVIDER_MODES, RESERVATION_MODES
 
 
 STATE_PATH = Path(".synthran/pos-reservation.json")
@@ -29,8 +30,8 @@ PROVIDER_PREFIX_INTERVAL_SECONDS = 5.0
 POS_READY_ATTEMPTS = 60
 POS_READY_INTERVAL_SECONDS = 5.0
 
-ACQUISITION_MODES = {"create", "require-existing", "disabled"}
-PROVIDER_MODES = {"create", "require-existing", "disabled"}
+# Validation (scenario) and execution accept exactly the same modes.
+ACQUISITION_MODES = RESERVATION_MODES
 R2LAB_MODES = {"book", "require-existing", "disabled"}
 _SAFE_CONTEXT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 

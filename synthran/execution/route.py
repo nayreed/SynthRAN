@@ -231,7 +231,7 @@ class RouteBinding:
         return state
 
     def cleanup(self):
-        state = json.loads(self.journal.read_text())
+        state = json.loads(self.journal.read_text(encoding="utf-8"))
         if state.get("path") != self.path:
             raise ValueError("routing journal belongs to another path")
         if state.get("pending"):
@@ -287,11 +287,13 @@ def main():
     parser.add_argument("--kubectl", default="/usr/bin/kubectl")
     parser.add_argument("--binding-observed-at")
     args = parser.parse_args()
-    path = json.loads(Path(args.path).read_text())
+    path = json.loads(Path(args.path).read_text(encoding="utf-8"))
     journal = Path(args.journal)
     journal.parent.mkdir(parents=True, exist_ok=True)
     # Serialize all SynthRAN routing changes on this host, including pod namespaces.
-    with Path("/run/lock/synthran-reader-routing.lock").open("a") as lock:
+    with Path("/run/lock/synthran-reader-routing.lock").open(
+        "a", encoding="utf-8"
+    ) as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         identity = {"source": path["source"], "destination": path["destination"]}
         digest = hashlib.sha256(
@@ -302,7 +304,7 @@ def main():
         binding = RouteBinding(path, journal, kubectl=args.kubectl)
         if args.action == "activate":
             require_fresh_binding(args.binding_observed_at)
-            with claim.open("x") as stream:
+            with claim.open("x", encoding="utf-8") as stream:
                 json.dump(owner, stream)
             try:
                 result = binding.activate()
@@ -313,11 +315,12 @@ def main():
                 raise
         else:
             if claim.exists():
-                if json.loads(claim.read_text()) != owner:
+                if json.loads(claim.read_text(encoding="utf-8")) != owner:
                     raise ValueError("selected path is claimed by another operation")
             elif (
                 args.action != "cleanup"
-                or json.loads(journal.read_text()).get("status") != "cleaned"
+                or json.loads(journal.read_text(encoding="utf-8")).get("status")
+                != "cleaned"
             ):
                 raise ValueError("selected path has no retained ownership claim")
             if args.action == "inspect":

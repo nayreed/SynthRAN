@@ -287,7 +287,7 @@ class WrongRouteOverride:
     def cleanup(self):
         if not self.journal.exists():
             return {"schema_version": 1, "status": "not-created", "path": self.path}
-        state = json.loads(self.journal.read_text())
+        state = json.loads(self.journal.read_text(encoding="utf-8"))
         if state.get("path") != self.path:
             raise ValueError(
                 "wrong-route qualification journal belongs to another path"
@@ -327,10 +327,12 @@ def main(argv=None):
     parser.add_argument("--journal", required=True)
     parser.add_argument("--kubectl", default="/usr/bin/kubectl")
     args = parser.parse_args(argv)
-    path = json.loads(Path(args.path).read_text())
+    path = json.loads(Path(args.path).read_text(encoding="utf-8"))
     journal = Path(args.journal)
     journal.parent.mkdir(parents=True, exist_ok=True)
-    with Path("/run/lock/synthran-reader-wrong-route.lock").open("a") as lock:
+    with Path("/run/lock/synthran-reader-wrong-route.lock").open(
+        "a", encoding="utf-8"
+    ) as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         override = WrongRouteOverride(path, journal, kubectl=args.kubectl)
         result = override.apply() if args.action == "apply" else override.cleanup()

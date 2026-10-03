@@ -488,7 +488,7 @@ def main(argv=None):
         )
     else:
         result = attest(
-            json.loads(Path(args.authority).read_text()),
+            json.loads(Path(args.authority).read_text(encoding="utf-8")),
             json.loads(args.session_json),
             kubectl=args.kubectl,
             ctr=args.ctr,

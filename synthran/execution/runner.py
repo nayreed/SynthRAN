@@ -53,12 +53,14 @@ STAGED_RUNTIME = (
 
 
 def read_json(path):
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def read_jsonl(path):
     return [
-        json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()
+        json.loads(line)
+        for line in Path(path).read_text(encoding="utf-8").splitlines()
+        if line.strip()
     ]
 
 
@@ -79,7 +81,9 @@ def stage_runtime(destination):
 
 def playbook(name, run, private, variables, *, inventory=None):
     variables_file = run / "service-vars.yml"
-    variables_file.write_text(yaml.safe_dump(variables, sort_keys=False))
+    variables_file.write_text(
+        yaml.safe_dump(variables, sort_keys=False), encoding="utf-8"
+    )
     environment = dict(os.environ)
     environment.update(
         ANSIBLE_CONFIG=str(private / "ansible/ansible.cfg"),
@@ -111,7 +115,7 @@ def playbook(name, run, private, variables, *, inventory=None):
 
 
 def publisher_inventory(private, run, plan, deployment, *, paths=None):
-    inventory = yaml.safe_load((private / "inventory.yml").read_text())
+    inventory = yaml.safe_load((private / "inventory.yml").read_text(encoding="utf-8"))
     hosts = {}
     for path in plan["paths"] if paths is None else paths:
         location = path["source"]["execution"]
@@ -127,7 +131,7 @@ def publisher_inventory(private, run, plan, deployment, *, paths=None):
         "hosts": hosts
     }
     destination = run / "reader-inventory.yml"
-    destination.write_text(yaml.safe_dump(inventory, sort_keys=False))
+    destination.write_text(yaml.safe_dump(inventory, sort_keys=False), encoding="utf-8")
     destination.chmod(0o600)
     return destination
 
@@ -314,7 +318,7 @@ def _execute(config, output, *, qualification=None):
     run.mkdir(parents=True, exist_ok=False, mode=0o700)
     operation = uuid.uuid4().hex[:16]
     claim = ROOT / ".synthran/reader-service-claim.json"
-    with (private / "reader-service.lock").open("a") as lock:
+    with (private / "reader-service.lock").open("a", encoding="utf-8") as lock:
         acquire_exclusive(lock)
         if claim.exists():
             raise ValueError(
@@ -404,7 +408,7 @@ def _execute(config, output, *, qualification=None):
                     read_events(run / "model/events.jsonl"),
                     publishers,
                     read_jsonl(run / "broker.jsonl"),
-                    (run / "mqtt-connections.log").read_text(),
+                    (run / "mqtt-connections.log").read_text(encoding="utf-8"),
                     routes,
                     translations,
                     translation_authorities=authorities,
@@ -485,7 +489,7 @@ def _recover(output):
         {"deployment_hash": snapshot["deployment_hash"]}
     )
     private = Path(attachment["private_execution_dir"])
-    with (private / "reader-service.lock").open("a") as lock:
+    with (private / "reader-service.lock").open("a", encoding="utf-8") as lock:
         acquire_exclusive(lock)
         claim = ROOT / ".synthran/reader-service-claim.json"
         owner = read_json(claim)
@@ -493,7 +497,9 @@ def _recover(output):
             raise ValueError(
                 "recovery output does not own the retained deployment claim"
             )
-        variables = yaml.safe_load((run / "service-vars.yml").read_text())
+        variables = yaml.safe_load(
+            (run / "service-vars.yml").read_text(encoding="utf-8")
+        )
         if variables.get("synthran_operation_id") != owner.get("operation_id"):
             raise ValueError("recovery variables differ from the retained operation")
         plan_file = run / "reader-path-plan.json"
@@ -522,7 +528,7 @@ def _recover(output):
 def deployment_lock():
     directory = ROOT / ".synthran"
     directory.mkdir(exist_ok=True)
-    with (directory / "deploy.lock").open("a") as lock:
+    with (directory / "deploy.lock").open("a", encoding="utf-8") as lock:
         acquire_exclusive(lock)
         yield
 

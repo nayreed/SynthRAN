@@ -107,7 +107,9 @@ def main(argv=None):
             gateway=args.gateway,
             reader_ids=args.reader,
             path_context=json.loads(
-                __import__("pathlib").Path(args.path_context).read_text()
+                __import__("pathlib")
+                .Path(args.path_context)
+                .read_text(encoding="utf-8")
             )
             if args.path_context
             else None,

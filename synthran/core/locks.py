@@ -16,7 +16,7 @@ def open_private_lock(path: Path) -> IO[str]:
     """Open a lock file readable only by its owner, refusing a symlink."""
 
     descriptor = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
-    return os.fdopen(descriptor, "a+")
+    return os.fdopen(descriptor, "a+", encoding="utf-8")
 
 
 def acquire_exclusive(stream: IO[str], *, blocking: bool = False) -> None:

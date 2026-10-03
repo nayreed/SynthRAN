@@ -5651,6 +5651,16 @@
           "kind": "value",
           "value": "biosdevname=0 net.ifnames=0 mitigations=off intel_iommu=on iommu=pt selinux=0 enforcing=0 isolcpus=managed_irq,16-63 nohz_full=16-63 nohz=on rcu_nocbs=16-63 kthread_cpus=0-4 irqaffinity=0-4 rcu_nocb_poll nosoftlockup intel_pstate=disable idle=poll skew_tick=1 tsc=nowatchdog nmi_watchdog=0 softlockup_panic=0 audit=0 nosmt"
         },
+        "RESERVATION_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "create",
+              "disabled",
+              "require-existing"
+            ]
+          }
+        },
         "ReservationError": {
           "bases": [
             "builtins.RuntimeError"
@@ -6035,6 +6045,26 @@
           "kind": "value",
           "value": "fresh"
         },
+        "PROVIDER_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "create",
+              "disabled",
+              "require-existing"
+            ]
+          }
+        },
+        "RESERVATION_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "create",
+              "disabled",
+              "require-existing"
+            ]
+          }
+        },
         "SUPPORTED_CORES": {
           "kind": "value",
           "value": {
@@ -6070,6 +6100,26 @@
               "oai",
               "srsran",
               "ueransim"
+            ]
+          }
+        },
+        "_PROVIDER_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "create",
+              "disabled",
+              "require-existing"
+            ]
+          }
+        },
+        "_RESERVATION_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "create",
+              "disabled",
+              "require-existing"
             ]
           }
         },
