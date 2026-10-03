@@ -1,0 +1,447 @@
+name: Protected qualification
+
+'on':
+  workflow_call:
+    inputs:
+      layer:
+        description: Qualification layer selected by the reviewed manual launcher
+        required: true
+        type: string
+      target_sha:
+        description: Exact 40-character SynthRAN commit SHA to qualify
+        required: true
+        type: string
+      mode:
+        description: Full qualification or one-row debug execution
+        required: false
+        type: string
+        default: qualification
+      row_id:
+        description: Canonical row ID; required only for debug mode
+        required: false
+        type: string
+        default: ''
+      radio_unit:
+        description: Physical RRU for the physical layer
+        required: false
+        type: string
+        default: ''
+      minimum_remaining_minutes:
+        description: Minimum caller-owned reservation coverage for live layers
+        required: false
+        type: string
+        default: ''
+
+permissions: {}
+
+jobs:
+  authorize:
+    name: Authorize exact source
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      target_sha: ${{ steps.authorize.outputs.target_sha }}
+      workflow_control_sha: ${{ steps.authorize.outputs.workflow_control_sha }}
+      hosted_ci_run_id: ${{ steps.authorize.outputs.hosted_ci_run_id }}
+      hosted_ci_run_url: ${{ steps.authorize.outputs.hosted_ci_run_url }}
+      evidence_name: ${{ steps.authorize.outputs.evidence_name }}
+      evidence_paths: ${{ steps.authorize.outputs.evidence_paths }}
+    steps:
+      - name: Require private main control plane and green hosted CI
+        id: authorize
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+          LAYER: ${{ inputs.layer }}
+          TARGET_SHA: ${{ inputs.target_sha }}
+          MODE: ${{ inputs.mode }}
+          ROW_ID: ${{ inputs.row_id }}
+          RADIO_UNIT: ${{ inputs.radio_unit }}
+          MINIMUM_REMAINING_MINUTES: ${{ inputs.minimum_remaining_minutes }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          case "${LAYER}" in
+            controller) label="Controller qualification" ;;
+            software) label="RFSIM qualification" ;;
+            physical) label="Physical qualification" ;;
+            *)
+              echo "Unknown qualification layer: ${LAYER}" >&2
+              exit 1
+              ;;
+          esac
+
+          if [[ "${GITHUB_REF}" != "refs/heads/main" ]]; then
+            echo "${label} must be dispatched from main." >&2
+            exit 1
+          fi
+          if [[ "${REPOSITORY_PRIVATE}" != "true" ]]; then
+            echo "Duckburg self-hosted qualification is forbidden while the" \
+              "repository is public." >&2
+            exit 1
+          fi
+          if [[ ! "${TARGET_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "target_sha must be an exact lowercase 40-character Git SHA." >&2
+            exit 1
+          fi
+          if [[ "${MODE}" != "qualification" && "${MODE}" != "debug" ]]; then
+            echo "mode must be qualification or debug." >&2
+            exit 1
+          fi
+
+          if [[ "${LAYER}" == "controller" ]]; then
+            if [[ "${MODE}" != "qualification" || -n "${ROW_ID}" \
+              || -n "${RADIO_UNIT}" || -n "${MINIMUM_REMAINING_MINUTES}" ]]; then
+              echo "Controller qualification always covers the full canonical" \
+                "matrix and takes no live campaign inputs." >&2
+              exit 1
+            fi
+          else
+            if [[ ! "${MINIMUM_REMAINING_MINUTES}" =~ ^[1-9][0-9]*$ ]]; then
+              echo "minimum_remaining_minutes must be a positive integer." >&2
+              exit 1
+            fi
+            if [[ "${MODE}" == "qualification" && -n "${ROW_ID}" ]]; then
+              echo "qualification mode always selects every canonical row" \
+                "for the selected layer." >&2
+              exit 1
+            fi
+            if [[ "${MODE}" == "debug" && -z "${ROW_ID}" ]]; then
+              echo "debug mode requires one canonical row_id." >&2
+              exit 1
+            fi
+          fi
+
+          if [[ "${LAYER}" == "software" && -n "${RADIO_UNIT}" ]]; then
+            echo "RFSIM qualification does not select a physical radio." >&2
+            exit 1
+          fi
+          if [[ "${LAYER}" == "physical" ]]; then
+            if [[ "${RADIO_UNIT}" != "n300" && "${RADIO_UNIT}" != "n320" ]]; then
+              echo "radio_unit must be n300 or n320." >&2
+              exit 1
+            fi
+            if [[ "${MODE}" == "debug" && "${ROW_ID}" != *"-r2lab-${RADIO_UNIT}" ]]; then
+              echo "debug row_id must select the requested physical radio." >&2
+              exit 1
+            fi
+          fi
+
+          commit_json="${RUNNER_TEMP}/qualification-commit.json"
+          commit_status="$(
+            curl --silent --show-error --location \
+              --output "${commit_json}" \
+              --write-out '%{http_code}' \
+              --header "Accept: application/vnd.github+json" \
+              --header "Authorization: Bearer ${GH_TOKEN}" \
+              --header "X-GitHub-Api-Version: 2022-11-28" \
+              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}"
+          )"
+          if [[ "${commit_status}" != "200" ]]; then
+            echo "target_sha does not resolve in this repository." >&2
+            exit 1
+          fi
+
+          runs_json="${RUNNER_TEMP}/qualification-ci-runs.json"
+          runs_url="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs"
+          curl --fail --silent --show-error --location \
+            --output "${runs_json}" \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            "${runs_url}?head_sha=${TARGET_SHA}&status=success&per_page=100"
+
+          ci_run="$(
+            jq --compact-output --arg sha "${TARGET_SHA}" \
+              '[.workflow_runs[]
+                | select(.head_sha == $sha and .conclusion == "success")]
+               | sort_by(.run_number)
+               | last // empty' \
+              "${runs_json}"
+          )"
+          if [[ -z "${ci_run}" ]]; then
+            echo "No successful hosted CI run exists for target_sha ${TARGET_SHA}." >&2
+            exit 1
+          fi
+
+          case "${LAYER}" in
+            controller)
+              evidence_name="controller-qualification-${TARGET_SHA}"
+              evidence_paths=("target/artifacts/controller")
+              ;;
+            software)
+              evidence_name="software-qualification-${TARGET_SHA}-${MODE}"
+              evidence_paths=(
+                "artifacts/software-baseline"
+                "target/artifacts/software-qualification"
+              )
+              ;;
+            physical)
+              evidence_name="physical-qualification-${TARGET_SHA}-${RADIO_UNIT}-${MODE}"
+              evidence_paths=("target/artifacts/physical-qualification")
+              ;;
+          esac
+
+          hosted_ci_run_id="$(printf '%s' "${ci_run}" | jq --raw-output '.id')"
+          hosted_ci_run_url="$(printf '%s' "${ci_run}" | jq --raw-output '.html_url')"
+          {
+            printf 'target_sha=%s\n' "${TARGET_SHA}"
+            printf 'workflow_control_sha=%s\n' "${GITHUB_SHA}"
+            printf 'hosted_ci_run_id=%s\n' "${hosted_ci_run_id}"
+            printf 'hosted_ci_run_url=%s\n' "${hosted_ci_run_url}"
+            printf 'evidence_name=%s\n' "${evidence_name}"
+            # One JSON-encoded string keeps the newline-separated upload paths
+            # on a single output line; the upload step decodes it.
+            printf 'evidence_paths=%s\n' "$(
+              jq --null-input --compact-output \
+                --arg paths "$(printf '%s\n' "${evidence_paths[@]}")" '$paths'
+            )"
+          } >>"${GITHUB_OUTPUT}"
+
+  qualify:
+    name: >-
+      ${{ inputs.layer == 'controller' && 'Duckburg controller matrix'
+      || inputs.layer == 'software' && 'Sequential SOP RFSIM campaign'
+      || 'Sequential R2Lab physical campaign' }}
+    needs: authorize
+    if: ${{ needs.authorize.result == 'success' }}
+    runs-on: [self-hosted, linux, x64, duckburg-controller]
+    timeout-minutes: >-
+      ${{ inputs.layer == 'controller' && 60
+      || inputs.layer == 'software' && 360
+      || 720 }}
+    permissions:
+      contents: read
+    env:
+      LAYER: ${{ inputs.layer }}
+      TARGET_SHA: ${{ needs.authorize.outputs.target_sha }}
+      WORKFLOW_CONTROL_SHA: ${{ needs.authorize.outputs.workflow_control_sha }}
+      HOSTED_CI_RUN_ID: ${{ needs.authorize.outputs.hosted_ci_run_id }}
+      HOSTED_CI_RUN_URL: ${{ needs.authorize.outputs.hosted_ci_run_url }}
+      MODE: ${{ inputs.mode }}
+      ROW_ID: ${{ inputs.row_id }}
+      RADIO_UNIT: ${{ inputs.radio_unit }}
+      MINIMUM_REMAINING_MINUTES: ${{ inputs.minimum_remaining_minutes }}
+    steps:
+      - name: Check out exact target source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.authorize.outputs.target_sha }}
+          path: target
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify exact clean target source
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual="$(git -C target rev-parse HEAD)"
+          if [[ "${actual}" != "${TARGET_SHA}" ]]; then
+            echo "Checked-out source ${actual} does not match target ${TARGET_SHA}." >&2
+            exit 1
+          fi
+          if [[ -n "$(git -C target status --porcelain)" ]]; then
+            echo "Target checkout is not clean." >&2
+            exit 1
+          fi
+
+      - name: Bootstrap qualification controller from native Python 3.11
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v python3.11 >/dev/null
+          bootstrap="${RUNNER_TEMP}/synthran-${LAYER}-qualification-"
+          bootstrap+="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          rm -rf "${bootstrap}"
+          python3.11 -m venv "${bootstrap}"
+          if [[ "${LAYER}" == "controller" ]]; then
+            "${bootstrap}/bin/python" -m pip install --disable-pip-version-check \
+              nox==2026.8.17
+          fi
+          "${bootstrap}/bin/python" -m pip install --disable-pip-version-check \
+            -e "${GITHUB_WORKSPACE}/target"
+          printf 'QUALIFICATION_BOOTSTRAP_ROOT=%s\n' "${bootstrap}" >>"${GITHUB_ENV}"
+          printf 'QUALIFICATION_PYTHON=%s\n' "${bootstrap}/bin/python" >>"${GITHUB_ENV}"
+
+      # Controller layer: native Duckburg preflight, source reproduction and
+      # zero-mutation resolution of every canonical matrix row.
+      - name: Inspect native Duckburg controller
+        if: ${{ inputs.layer == 'controller' }}
+        working-directory: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" \
+            -m synthran.controller_qualification preflight \
+            --output artifacts/controller/controller-preflight.json \
+            --target-sha "${TARGET_SHA}" \
+            --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
+
+      - name: Reproduce canonical source CI on Duckburg
+        if: ${{ inputs.layer == 'controller' }}
+        working-directory: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" -m nox -s quality tests contracts deployment package
+
+      - name: Record hosted and Duckburg source authority
+        if: ${{ inputs.layer == 'controller' }}
+        working-directory: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/controller
+          printf '%s\n' \
+            '{' \
+            "  \"schema\": \"synthran/controller-source-ci/v1\"," \
+            "  \"workflow_control_sha\": \"${WORKFLOW_CONTROL_SHA}\"," \
+            "  \"target_source_sha\": \"${TARGET_SHA}\"," \
+            "  \"hosted_ci_run_id\": ${HOSTED_CI_RUN_ID}," \
+            "  \"hosted_ci_run_url\": \"${HOSTED_CI_RUN_URL}\"," \
+            '  "duckburg_source_ci": "passed",' \
+            '  "remote_mutation_performed": false' \
+            '}' \
+            >artifacts/controller/source-ci.json
+
+      - name: Check out pinned Free5GC source
+        if: ${{ inputs.layer == 'controller' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sopnode/free5gc-helm
+          ref: 499ad3d6b0c0c8879f49edcc174f306ee72a4ff4
+          path: target/free5gc-source
+          persist-credentials: false
+
+      - name: Check out pinned Open5GS source
+        if: ${{ inputs.layer == 'controller' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sopnode/open5gs-k8s
+          ref: e53601e5209425867413d45d3d01ed9a1b696de7
+          path: target/open5gs-source
+          persist-credentials: false
+
+      - name: Check out pinned srsRAN chart
+        if: ${{ inputs.layer == 'controller' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: turletti/srsran-helm
+          ref: 8dfb9890d127734cdcd6eee9df8c5d09b1a8076a
+          path: target/chart
+          persist-credentials: false
+
+      - name: Fetch pinned OAI helper
+        if: ${{ inputs.layer == 'controller' }}
+        working-directory: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tests/deployment/fixtures/fetch_pinned_public_source.sh \
+            https://github.com/sopnode/oai5g-rru.git \
+            9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19 \
+            oai5g-rru-reference
+
+      - name: Reproduce pinned external-source contracts on Duckburg
+        if: ${{ inputs.layer == 'controller' }}
+        working-directory: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" -m nox -s deployment_sources
+          cp artifacts/deployment-sources.xml \
+            artifacts/controller/external-source-results.xml
+
+      - name: Controller-qualify all canonical rows
+        if: ${{ inputs.layer == 'controller' }}
+        working-directory: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" \
+            -m synthran.controller_qualification qualify \
+            --output-root artifacts/controller \
+            --target-sha "${TARGET_SHA}" \
+            --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
+
+      # Software layer: sequential SOP/RFSIM campaign on the operator-owned
+      # POS reservation.
+      - name: Ensure SOP baseline before counted campaign
+        if: ${{ inputs.layer == 'software' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence_root="${GITHUB_WORKSPACE}/artifacts/software-baseline"
+          rm -rf "${evidence_root}"
+          mkdir -p "${evidence_root}"
+
+          "${QUALIFICATION_PYTHON}" -m synthran.software_baseline \
+            --source "${GITHUB_WORKSPACE}/target" \
+            --live-root "${HOME}/.synthran/live-rfsim-qualification" \
+            --target-sha "${TARGET_SHA}" \
+            --workflow-control-sha "${WORKFLOW_CONTROL_SHA}" \
+            --minimum-remaining-minutes "${MINIMUM_REMAINING_MINUTES}" \
+            --evidence-dir "${evidence_root}"
+
+      - name: Run canonical protected software campaign
+        if: ${{ inputs.layer == 'software' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          live_root="${HOME}/.synthran/live-rfsim-qualification"
+          export_dir="${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
+          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+            --source "${GITHUB_WORKSPACE}/target" \
+            --live-root "${live_root}" \
+            --target-sha "${TARGET_SHA}" \
+            --workflow-control-sha "${WORKFLOW_CONTROL_SHA}" \
+            --hosted-ci-run-url "${HOSTED_CI_RUN_URL}" \
+            --mode "${MODE}" \
+            --row-id "${ROW_ID}" \
+            --minimum-remaining-minutes "${MINIMUM_REMAINING_MINUTES}" \
+            --export-dir "${export_dir}"
+
+      # Physical layer: sequential R2Lab N300/N320 campaign on the
+      # operator-owned POS reservation and R2Lab lease.
+      - name: Run canonical protected physical campaign
+        if: ${{ inputs.layer == 'physical' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          live_root="${HOME}/.synthran/live-r2lab-qualification"
+          export_dir="${GITHUB_WORKSPACE}/target/artifacts/physical-qualification"
+          "${QUALIFICATION_PYTHON}" -m synthran.physical_campaign \
+            --source "${GITHUB_WORKSPACE}/target" \
+            --live-root "${live_root}" \
+            --target-sha "${TARGET_SHA}" \
+            --workflow-control-sha "${WORKFLOW_CONTROL_SHA}" \
+            --hosted-ci-run-url "${HOSTED_CI_RUN_URL}" \
+            --radio-unit "${RADIO_UNIT}" \
+            --mode "${MODE}" \
+            --row-id "${ROW_ID}" \
+            --minimum-remaining-minutes "${MINIMUM_REMAINING_MINUTES}" \
+            --export-dir "${export_dir}"
+
+      - name: Retain qualification evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ needs.authorize.outputs.evidence_name }}
+          path: ${{ fromJSON(needs.authorize.outputs.evidence_paths) }}
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Remove disposable qualification bootstrap
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf "${QUALIFICATION_BOOTSTRAP_ROOT:-}"
+          # Only the controller layer owns a disposable checkout-local state
+          # directory; live layers keep their state under the live root.
+          if [[ "${LAYER}" == "controller" ]]; then
+            rm -rf "${GITHUB_WORKSPACE}/target/.synthran"
+          fi
