@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from contextlib import chdir
 import datetime as dt
-import hashlib
 import math
 from pathlib import Path
 import re
@@ -38,6 +37,7 @@ from .physical_policy import (
     unsupported_rows,
 )
 from .scenario import load_scenario
+from .core.hashing import file_sha256
 from .core.paths import SOURCE_ROOT
 
 ROOT = SOURCE_ROOT
@@ -61,7 +61,7 @@ def timestamp(value: object) -> dt.datetime:
 
 
 def _sha256(path: Path) -> str:
-    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+    return "sha256:" + file_sha256(path)
 
 
 def canonical_deployment(row: dict[str, Any], minimum_minutes: int) -> dict[str, Any]:

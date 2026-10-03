@@ -1,7 +1,7 @@
 """Validation shared by reader planning, execution and evidence consumers."""
 
 from datetime import datetime, timezone
-from synthran.deployment_state import content_hash
+from synthran.core.hashing import content_hash
 
 
 def check_hash(document, field, *, excluded=()):

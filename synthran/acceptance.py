@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import hashlib
 import json
 import os
 from pathlib import Path
 from typing import Any
 
+from .core.hashing import file_sha256
 from .deployment_identity import (
     build_implementation_identity,
     validate_current_cluster_runtime,
@@ -33,11 +33,7 @@ def _atomic_json(path: str | Path, value: dict[str, Any]) -> None:
 
 
 def _file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return "sha256:" + digest.hexdigest()
+    return "sha256:" + file_sha256(path)
 
 
 def _configuration_hash(candidate: dict[str, Any]) -> str:

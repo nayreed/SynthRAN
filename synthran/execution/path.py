@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from synthran.deployment_state import content_hash
+from synthran.core.hashing import content_hash
 from synthran.execution.route import validate_path
 from synthran.services.mqtt import seal_mqtt_service_endpoint
 

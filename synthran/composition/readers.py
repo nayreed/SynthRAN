@@ -9,7 +9,7 @@ import copy
 import re
 from typing import Any
 
-from synthran.deployment_state import content_hash
+from synthran.core.hashing import content_hash
 
 CELLULAR_READER_SCHEMA_VERSION = 1
 CELLULAR_READER_INTENT_SCHEMA_VERSION = 1

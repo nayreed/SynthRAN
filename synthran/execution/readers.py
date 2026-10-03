@@ -9,7 +9,7 @@ import copy
 import ipaddress
 from typing import Any
 
-from synthran.deployment_state import content_hash
+from synthran.core.hashing import content_hash
 from synthran.execution.authority import check_hash
 
 LIVE_READER_EXECUTION_SCHEMA_VERSION = 1

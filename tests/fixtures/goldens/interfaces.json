@@ -2966,7 +2966,7 @@
           "signature": "(candidate: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
         },
         "content_hash": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
@@ -2974,6 +2974,11 @@
           "defined_in": "synthran.acceptance",
           "kind": "function",
           "signature": "(candidate_path: 'str | Path', *, phase: 'str', exit_code: 'int', reason: 'str') -> 'None'"
+        },
+        "file_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
         },
         "main": {
           "defined_in": "synthran.acceptance",
@@ -3049,7 +3054,7 @@
           "signature": "(mc: 'str', local: 'Path', remote: 'str', expected_sha256: 'str') -> 'None'"
         },
         "_sha256": {
-          "defined_in": "synthran.archive",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(path: 'Path') -> 'str'"
         },
@@ -3057,6 +3062,16 @@
           "defined_in": "synthran.archive",
           "kind": "function",
           "signature": "(evidence_root: 'str | Path', *, settings: 'dict[str, Any]', collection_id: 'str', archive_kind: 'str', archive_id: 'str', phase: 'str', source_revision: 'str', remote_suffix: 'str', selected_files: 'Iterable[str | Path] | None' = None) -> 'dict[str, Any]'"
+        },
+        "canonical_json": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(value: 'Any', *, allow_nan: 'bool') -> 'bytes'"
+        },
+        "file_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
         }
       }
     },
@@ -3191,7 +3206,7 @@
           "signature": "(scenario: 'dict[str, Any]') -> 'str'"
         },
         "content_hash": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
@@ -3385,6 +3400,35 @@
       "all": null,
       "names": {}
     },
+    "synthran.core.hashing": {
+      "all": null,
+      "names": {
+        "PREFIX": {
+          "kind": "value",
+          "value": "sha256:"
+        },
+        "canonical_json": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(value: 'Any', *, allow_nan: 'bool') -> 'bytes'"
+        },
+        "content_hash": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "file_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
+        },
+        "sha256_hex": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(data: 'bytes') -> 'str'"
+        }
+      }
+    },
     "synthran.core.paths": {
       "all": null,
       "names": {
@@ -3437,7 +3481,7 @@
           }
         },
         "_sha256_file": {
-          "defined_in": "synthran.deployment_identity",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(path: 'Path') -> 'str'"
         },
@@ -3452,7 +3496,7 @@
           "signature": "(candidate: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
         },
         "content_hash": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
@@ -3460,6 +3504,11 @@
           "defined_in": "synthran.deployment_identity",
           "kind": "function",
           "signature": "() -> 'dict[str, str]'"
+        },
+        "file_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
         },
         "selected_cluster_runtime": {
           "defined_in": "synthran.cluster_identity",
@@ -3530,8 +3579,13 @@
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
         },
+        "canonical_json": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(value: 'Any', *, allow_nan: 'bool') -> 'bytes'"
+        },
         "content_hash": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
@@ -3621,7 +3675,7 @@
           "signature": "(document, field, *, excluded=())"
         },
         "content_hash": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
@@ -3685,7 +3739,7 @@
           "signature": "(executions: 'dict[str, Any]', service: 'dict[str, Any]') -> 'dict[str, Any]'"
         },
         "content_hash": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
@@ -3729,7 +3783,7 @@
           "signature": "(document, field, *, excluded=())"
         },
         "content_hash": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
@@ -4199,7 +4253,7 @@
           "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
         },
         "content_hash": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
@@ -4290,7 +4344,7 @@
           "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
         },
         "content_hash": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
@@ -4739,9 +4793,14 @@
           "signature": "(row: 'dict[str, Any]', minimum_minutes: 'int') -> 'dict[str, Any]'"
         },
         "content_hash": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
+        },
+        "file_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
         },
         "load_scenario": {
           "defined_in": "synthran.scenario",
@@ -5053,6 +5112,11 @@
           "defined_in": "synthran.provenance",
           "kind": "function",
           "signature": "(run_dir: 'Path') -> 'Path'"
+        },
+        "file_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
         },
         "main": {
           "defined_in": "synthran.provenance",
@@ -5724,7 +5788,7 @@
           "signature": "(mqtt: 'dict[str, Any]', deployment: 'dict[str, Any]', *, service_id: 'str', deployment_hash: 'str', workload_schema_version: 'int', composition_hash: 'str | None' = None) -> 'dict[str, Any]'"
         },
         "content_hash": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
@@ -6006,7 +6070,7 @@
           "signature": "(endpoint_path: 'str | Path', result_path: 'str | Path') -> 'None'"
         },
         "content_hash": {
-          "defined_in": "synthran.deployment_state",
+          "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },

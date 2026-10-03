@@ -125,6 +125,16 @@ modules:
     path: synthran/core/__init__.py
     entrypoint: false
     host_executed: false
+    callers:
+    - docs/ci/check-migration.yml
+    state_paths: []
+    test_private_names: []
+  synthran.core.hashing:
+    layer: core
+    destination: synthran/core/hashing.py
+    path: synthran/core/hashing.py
+    entrypoint: false
+    host_executed: false
     callers: []
     state_paths: []
     test_private_names: []

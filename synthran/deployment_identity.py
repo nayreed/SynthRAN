@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from pathlib import Path
@@ -9,7 +8,7 @@ from typing import Any, Iterable
 import yaml
 
 from .cluster_identity import selected_cluster_runtime, validate_current_cluster
-from .deployment_state import content_hash
+from .core.hashing import content_hash, file_sha256
 from .core.paths import SOURCE_ROOT
 
 ROOT = SOURCE_ROOT
@@ -47,12 +46,7 @@ def _yaml_object(path: Path, label: str) -> dict[str, Any]:
     return value
 
 
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+_sha256_file = file_sha256
 
 
 def _files(entries: Iterable[Path]) -> list[Path]:

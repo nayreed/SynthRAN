@@ -28,26 +28,6 @@ frozen_edges:
 - {source: synthran.ambient_iot.scenario, target: synthran.composition.readers}
 - {source: synthran.ambient_iot.scenario, target: synthran.scenario}
 exceptions:
-- source: synthran.composition.readers
-  target: synthran.deployment_state
-  owner: composition
-  reason: content_hash is defined in the deployment state module.
-  resolution: Take content_hash from the core hashing primitive.
-- source: synthran.execution.authority
-  target: synthran.deployment_state
-  owner: execution
-  reason: content_hash is defined in the deployment state module.
-  resolution: Take content_hash from the core hashing primitive.
-- source: synthran.execution.path
-  target: synthran.deployment_state
-  owner: execution
-  reason: content_hash is defined in the deployment state module.
-  resolution: Take content_hash from the core hashing primitive.
-- source: synthran.execution.readers
-  target: synthran.deployment_state
-  owner: execution
-  reason: content_hash is defined in the deployment state module.
-  resolution: Take content_hash from the core hashing primitive.
 - source: synthran.execution.runner
   target: synthran.ambient_iot.scenario
   owner: execution
@@ -73,11 +53,6 @@ exceptions:
   owner: testbed
   reason: load_scenario rejects coordinates the canonical matrix does not support.
   resolution: Move the pure candidate-matrix contract to a testbed-owned module with a qualification facade.
-- source: synthran.services.mqtt
-  target: synthran.deployment_state
-  owner: services
-  reason: content_hash is defined in the deployment state module.
-  resolution: Take content_hash from the core hashing primitive.
 - source: synthran.workload.trace
   target: synthran.scenario
   owner: workload

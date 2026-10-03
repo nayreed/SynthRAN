@@ -9,7 +9,7 @@ import ipaddress
 import re
 from typing import Any
 
-from synthran.deployment_state import content_hash
+from synthran.core.hashing import content_hash
 
 MQTT_SERVICE_SCHEMA_VERSION = 1
 _SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\Z")

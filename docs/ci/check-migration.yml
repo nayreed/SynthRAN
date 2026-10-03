@@ -6,7 +6,7 @@ entry_state:
 baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
-  unit-behavior: 3
+  unit-behavior: 4
   platform-contract: 54
   deployment-source-render-contract: 20
   external-reference-contract: 8
@@ -1281,5 +1281,12 @@ entries:
   purpose: Staged publisher/collector import closure and isolated replay, collect and host-script execution without the checkout.
   owner: tests
   destination: tests/test_remote_runtime.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_core.py
+  category: unit-behavior
+  purpose: Behavior of the standard-library primitives shared through synthran.core.
+  owner: tests
+  destination: tests/test_core.py
   disposition: retain
   execution_layer: local-and-github-hosted
