@@ -94,6 +94,9 @@ record_exit() {
   fi
 
   printf '%s\n' "$status" >"$RUN_DIR/controller-exit-code"
+  # The stage ledger only reads retained evidence; it never changes the status.
+  "$SYNTHRAN_PYTHON" -m synthran.testbed.support.stages \
+    --run-dir "$RUN_DIR" >/dev/null 2>&1 || true
   echo "SynthRAN deployment controller exited with status $status; shareable artifacts retained in $RUN_DIR"
   exit "$status"
 }

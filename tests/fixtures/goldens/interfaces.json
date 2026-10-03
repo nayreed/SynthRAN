@@ -2424,6 +2424,39 @@
       "prog": "synthran.testbed.support.runtime",
       "subcommands": {}
     },
+    "synthran.testbed.support.stages": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "run_dir",
+          "nargs": null,
+          "options": [
+            "--run-dir"
+          ],
+          "required": true,
+          "type": "Path"
+        },
+        {
+          "action": "_AppendAction",
+          "choices": null,
+          "const": null,
+          "default": [],
+          "dest": "operation",
+          "nargs": null,
+          "options": [
+            "--operation"
+          ],
+          "required": false,
+          "type": "Path"
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "synthran.testbed.support.stages",
+      "subcommands": {}
+    },
     "synthran.testbed.teardown.controller": {
       "arguments": [
         {
@@ -3166,6 +3199,28 @@
         ],
         "returncode": 2,
         "stderr_last": "runtime.py: error: --log is required when preparing a runtime extra",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.testbed.support.stages": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "--run-dir",
+          "absent"
+        ],
+        "returncode": 1,
+        "stderr_last": "synthran testbed stages: error: deployment run directory not found: absent",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -7427,6 +7482,184 @@
         }
       }
     },
+    "synthran.testbed.support.stages": {
+      "all": null,
+      "names": {
+        "ARTIFACT": {
+          "kind": "value",
+          "value": "deployment-stages.json"
+        },
+        "EVIDENCE": {
+          "kind": "value",
+          "value": {
+            "acceptance": [
+              "deployment-fingerprint.json",
+              "live-deployment-evidence.json",
+              "acceptance-cluster.json"
+            ],
+            "cleanup": [
+              "teardown-result.json",
+              "namespace-absence.json"
+            ],
+            "prepare": [
+              "bootstrap-evidence.json"
+            ],
+            "reserve": [
+              "reservation-authority.json",
+              "pos-selection.json",
+              "r2lab-lease.json"
+            ]
+          }
+        },
+        "EXECUTION_ORDER": {
+          "kind": "value",
+          "value": [
+            "reserve",
+            "prepare",
+            "ue",
+            "bootstrap",
+            "transport",
+            "core",
+            "ran",
+            "acceptance",
+            "workload",
+            "cleanup"
+          ]
+        },
+        "SCHEMA": {
+          "kind": "value",
+          "value": "synthran/deployment-stages/v1"
+        },
+        "STAGES": {
+          "kind": "value",
+          "value": [
+            "reserve",
+            "prepare",
+            "bootstrap",
+            "transport",
+            "core",
+            "ran",
+            "ue",
+            "acceptance",
+            "workload",
+            "cleanup"
+          ]
+        },
+        "TIMING": {
+          "kind": "value",
+          "value": {
+            "acceptance": [
+              [
+                "verification",
+                null
+              ]
+            ],
+            "bootstrap": [
+              [
+                "kubernetes_bootstrap",
+                null
+              ]
+            ],
+            "core": [
+              [
+                "stack_deployment",
+                "core"
+              ]
+            ],
+            "prepare": [
+              [
+                "pos_image_staging",
+                null
+              ],
+              [
+                "pos_reset",
+                null
+              ],
+              [
+                "ssh_readiness",
+                null
+              ],
+              [
+                "boot_parameter_mutation",
+                null
+              ],
+              [
+                "bootstrap_reboot",
+                null
+              ]
+            ],
+            "ran": [
+              [
+                "stack_deployment",
+                "ran"
+              ],
+              [
+                "r2lab_rru_setup",
+                null
+              ]
+            ],
+            "reserve": [
+              [
+                "reservation",
+                null
+              ]
+            ],
+            "transport": [
+              [
+                "stack_deployment",
+                "transport"
+              ]
+            ],
+            "ue": [
+              [
+                "ue_setup",
+                null
+              ]
+            ]
+          }
+        },
+        "build": {
+          "defined_in": "synthran.testbed.support.stages",
+          "kind": "function",
+          "signature": "(run_dir: 'str | Path', operations: 'list[str | Path] | None' = None) -> 'dict[str, Any]'"
+        },
+        "dumps_document": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "file_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
+        },
+        "main": {
+          "defined_in": "synthran.testbed.support.stages",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
+        "write": {
+          "defined_in": "synthran.testbed.support.stages",
+          "kind": "function",
+          "signature": "(run_dir: 'str | Path', operations: 'list[str | Path] | None' = None) -> 'dict[str, Any]'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
+        }
+      }
+    },
     "synthran.testbed.teardown": {
       "all": null,
       "names": {}
@@ -7486,6 +7719,11 @@
           "defined_in": "synthran.testbed.teardown.state",
           "kind": "class",
           "methods": {}
+        },
+        "_refresh_stage_ledger": {
+          "defined_in": "synthran.testbed.teardown.controller",
+          "kind": "function",
+          "signature": "(run_dir: 'Path') -> 'None'"
         },
         "acquire_exclusive": {
           "defined_in": "synthran.core.locks",
@@ -8138,6 +8376,30 @@
         "status"
       ],
       "record_keys": []
+    },
+    "synthran.testbed.support.stages:_acceptance": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.testbed.support.stages:_outcome": {
+      "assigned_keys": [
+        "failure"
+      ],
+      "record_keys": [
+        [
+          "exit_code",
+          "status"
+        ]
+      ]
+    },
+    "synthran.testbed.support.stages:_workload": {
+      "assigned_keys": [],
+      "record_keys": [
+        [
+          "path",
+          "sha256"
+        ]
+      ]
     },
     "synthran.testbed.teardown.controller:_record_failure": {
       "assigned_keys": [],

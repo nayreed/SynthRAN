@@ -51,6 +51,7 @@ CLI_ENTRYPOINTS = {
     "synthran.testbed.inventory": "main",
     "synthran.testbed.support.phase_timing": "main",
     "synthran.testbed.support.reference_checkout": "main",
+    "synthran.testbed.support.stages": "main",
     "synthran.qualification.campaign.physical": "main",
     "synthran.testbed.support.provenance": "main",
     "synthran.qualification": "main",
@@ -138,6 +139,7 @@ COMMAND_CASES = {
         ["--run-dir", "absent", "--private-dir", "absent"]
     ],
     "synthran.testbed.support.runtime": [[], ["deployment"]],
+    "synthran.testbed.support.stages": [["--run-dir", "absent"]],
     "synthran.agents.publisher_cleanup": [["--marker", "relative/publisher.jsonl"]],
 }
 

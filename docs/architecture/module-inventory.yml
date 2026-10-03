@@ -1164,6 +1164,16 @@ modules:
     stdout_consumers:
     - deploy.sh
     - teardown.sh
+  synthran.testbed.support.stages:
+    layer: testbed
+    destination: synthran/testbed/support/stages.py
+    path: synthran/testbed/support/stages.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/scripts/run_deployment.sh
+    state_paths: []
+    test_private_names: []
   synthran.testbed.teardown:
     layer: testbed
     destination: synthran/testbed/teardown/__init__.py
@@ -1186,7 +1196,8 @@ modules:
     - .synthran/deploy.lock
     - .synthran/reader-service-claim.json
     - .synthran/reader-service.lock
-    test_private_names: []
+    test_private_names:
+    - _refresh_stage_ledger
   synthran.testbed.teardown.state:
     layer: testbed
     destination: synthran/testbed/teardown/state.py
