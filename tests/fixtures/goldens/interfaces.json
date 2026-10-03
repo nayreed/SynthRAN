@@ -4000,6 +4000,11 @@
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
         },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
         "write_text_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",

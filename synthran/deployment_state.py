@@ -12,6 +12,7 @@ import yaml
 
 from .core.hashing import canonical_json, content_hash
 from .core.jsonio import write_text_atomic
+from .core.timeutil import utc_now_iso
 from .scenario import load_scenario
 
 
@@ -390,9 +391,7 @@ def invalidate(
     value = {
         "schema_version": SCHEMA_VERSION,
         "status": "invalidated",
-        "invalidated_at": __import__("datetime")
-        .datetime.now(__import__("datetime").timezone.utc)
-        .isoformat(),
+        "invalidated_at": utc_now_iso(),
     }
     _atomic_text(Path(active_path), json.dumps(value, indent=2, sort_keys=True) + "\n")
     if endpoint_path is not None:
