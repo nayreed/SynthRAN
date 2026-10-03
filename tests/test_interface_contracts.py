@@ -189,6 +189,8 @@ def _normalize(text: str) -> str:
     text = re.sub(r" at 0x[0-9a-f]+>", ">", text)
     # Python 3.13 reports pathlib classes from their private implementation module.
     text = text.replace("pathlib._local.", "pathlib.")
+    # Warnings name a frozen standard-library frame whose line varies by version.
+    text = re.sub(r"<frozen (\w+)>:\d+:", r"<frozen \1>:", text)
     return text.replace(str(ROOT), "<root>").replace(HOME, "<home>")
 
 

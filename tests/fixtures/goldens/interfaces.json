@@ -2722,7 +2722,7 @@
           "plan.json"
         ],
         "returncode": 0,
-        "stderr_last": "<frozen runpy>:128: RuntimeWarning: 'synthran.execution.path' found in sys.modules after import of package 'synthran.execution', but prior to execution of 'synthran.execution.path'; this may result in unpredictable behaviour",
+        "stderr_last": "<frozen runpy>: RuntimeWarning: 'synthran.execution.path' found in sys.modules after import of package 'synthran.execution', but prior to execution of 'synthran.execution.path'; this may result in unpredictable behaviour",
         "stdout_json": {
           "keys": [
             "path_plan_hash",
