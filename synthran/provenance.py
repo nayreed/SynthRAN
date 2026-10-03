@@ -11,7 +11,9 @@ import re
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+from .core.paths import SOURCE_ROOT
+
+ROOT = SOURCE_ROOT
 HOME = Path.home()
 
 

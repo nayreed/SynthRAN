@@ -38,8 +38,9 @@ from .physical_policy import (
     unsupported_rows,
 )
 from .scenario import load_scenario
+from .core.paths import SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT
 ROW_SCHEMA = "synthran/physical-row/v1"
 REJECTION_SCHEMA = "synthran/physical-row-rejection/v1"
 CAMPAIGN_SCHEMA = "synthran/physical-campaign/v1"

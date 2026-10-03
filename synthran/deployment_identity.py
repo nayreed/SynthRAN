@@ -10,8 +10,9 @@ import yaml
 
 from .cluster_identity import selected_cluster_runtime, validate_current_cluster
 from .deployment_state import content_hash
+from .core.paths import SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT
 _GIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 _EXECUTION_MANIFEST_SCHEMA = 1
 _REFERENCE_REPO_PATH = "third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json"

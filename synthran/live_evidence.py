@@ -28,8 +28,9 @@ from .live_policy import (
 )
 from .controller_qualification import validate_target_sha
 from .scenario import load_scenario
+from .core.paths import SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT
 
 
 def require(condition: bool, message: str) -> None:

@@ -17,9 +17,10 @@ from . import r2lab
 from .controller_qualification import fixture_for_row
 from .live_policy import check_coverage, reservation_identity
 from .qualification import load_matrix
+from .core.paths import PACKAGE_ROOT, SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
-POLICY_PATH = ROOT / "synthran/configs/physical-qualification.yml"
+ROOT = SOURCE_ROOT
+POLICY_PATH = PACKAGE_ROOT / "configs/physical-qualification.yml"
 CATALOG_PATH = ROOT / "deployment/group_vars/all/ue_catalog.yaml"
 CANONICAL_REJECTION = "UERANSIM cannot drive an R2Lab physical radio"
 RADIO_UNITS = ("n300", "n320")

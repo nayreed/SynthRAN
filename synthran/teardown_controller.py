@@ -25,8 +25,9 @@ from .teardown import (
     phase_completed,
     record_phase,
 )
+from .core.paths import SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT
 ACTIVE_ENDPOINT = ROOT / ".synthran/active-deployment.json"
 
 

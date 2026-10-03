@@ -3304,6 +3304,12 @@
             "pattern": "[0-9a-f]{40}\\Z"
           }
         },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
         "UNSUPPORTED_PHYSICAL_REASON": {
           "kind": "value",
           "value": "UERANSIM cannot drive an R2Lab physical radio"
@@ -3375,6 +3381,27 @@
         }
       }
     },
+    "synthran.core": {
+      "all": null,
+      "names": {}
+    },
+    "synthran.core.paths": {
+      "all": null,
+      "names": {
+        "PACKAGE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/synthran"
+          }
+        },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        }
+      }
+    },
     "synthran.data": {
       "all": null,
       "names": {}
@@ -3398,6 +3425,12 @@
       "all": null,
       "names": {
         "ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "SOURCE_ROOT": {
           "kind": "value",
           "value": {
             "path": "<root>"
@@ -3758,6 +3791,12 @@
           }
         },
         "ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "SOURCE_ROOT": {
           "kind": "value",
           "value": {
             "path": "<root>"
@@ -4229,6 +4268,12 @@
             "path": "<root>"
           }
         },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
         "build_manifest": {
           "defined_in": "synthran.deployment_state",
           "kind": "function",
@@ -4662,6 +4707,12 @@
           "kind": "value",
           "value": "synthran/physical-row/v1"
         },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
         "_sha256": {
           "defined_in": "synthran.physical_evidence",
           "kind": "function",
@@ -4811,6 +4862,12 @@
             "path": "<root>/deployment/group_vars/all/ue_catalog.yaml"
           }
         },
+        "PACKAGE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/synthran"
+          }
+        },
         "POLICY_PATH": {
           "kind": "value",
           "value": {
@@ -4837,6 +4894,12 @@
           "value": "synthran/physical-resource-discovery/v1"
         },
         "ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "SOURCE_ROOT": {
           "kind": "value",
           "value": {
             "path": "<root>"
@@ -4975,6 +5038,12 @@
             "path": "<root>"
           }
         },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
         "_sha256": {
           "defined_in": "synthran.provenance",
           "kind": "function",
@@ -5078,6 +5147,12 @@
           }
         },
         "ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "SOURCE_ROOT": {
           "kind": "value",
           "value": {
             "path": "<root>"
@@ -5477,6 +5552,12 @@
       "all": null,
       "names": {
         "ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "SOURCE_ROOT": {
           "kind": "value",
           "value": {
             "path": "<root>"
@@ -5984,6 +6065,12 @@
           "kind": "class",
           "methods": {}
         },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
         "TeardownControllerError": {
           "bases": [
             "builtins.RuntimeError"
@@ -6077,6 +6164,12 @@
         "SCHEMA_VERSION": {
           "kind": "value",
           "value": 2
+        },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
         },
         "attach_active_deployment": {
           "defined_in": "synthran.testbed_attachment",

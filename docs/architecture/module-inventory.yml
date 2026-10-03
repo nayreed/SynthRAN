@@ -119,6 +119,24 @@ modules:
     test_private_names:
     - _render_supported_row
     - _run_read_only_command
+  synthran.core:
+    layer: core
+    destination: synthran/core/__init__.py
+    path: synthran/core/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.core.paths:
+    layer: core
+    destination: synthran/core/paths.py
+    path: synthran/core/paths.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.data:
     layer: package
     destination: synthran/data/__init__.py

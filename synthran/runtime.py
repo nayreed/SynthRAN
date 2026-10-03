@@ -10,8 +10,9 @@ import subprocess
 import sys
 
 from .reference_checkout import ensure_execution_reference
+from .core.paths import SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT
 VENV = ROOT / ".venv"
 VENV_PYTHON = VENV / "bin" / "python"
 

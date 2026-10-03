@@ -34,8 +34,9 @@ from synthran.testbed_attachment import (
     requirements_from_deployment,
 )
 from synthran.workload.bundle import validate_bundle, read_events
+from synthran.core.paths import SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = SOURCE_ROOT
 ANSIBLE = Path(__file__).parent / "ansible"
 # Package files copied to reader and MQTT hosts for `synthran.cli workload
 # replay|collect`. They carry only generic publisher/collector dependencies.

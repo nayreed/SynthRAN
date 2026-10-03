@@ -21,8 +21,9 @@ from . import scenario
 from .deployment_state import resolve_scenario
 from .inventory import main as render_production_inventory
 from .qualification import load_matrix
+from .core.paths import SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT
 POLICY_PATH = Path(__file__).parent / "configs" / "controller-qualification.yml"
 SHA_RE = re.compile(r"[0-9a-f]{40}\Z")
 UNSUPPORTED_PHYSICAL_REASON = "UERANSIM cannot drive an R2Lab physical radio"

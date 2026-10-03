@@ -23,8 +23,9 @@ from synthran.deployment_identity import (
     validate_retained_execution_context,
 )
 from synthran.deployment_state import SCHEMA_VERSION
+from synthran.core.paths import SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT
 ACTIVE_DEPLOYMENT_ENDPOINT = ROOT / ".synthran/active-deployment.json"
 
 
