@@ -73,6 +73,34 @@ The durable implementation is split by ownership:
   has `workflow_dispatch` as its sole trigger and is intended to be reviewed on
   `main` before any self-hosted run.
 
+### One protected qualification pipeline
+
+Controller, SOP/RFSIM and R2Lab qualification share one reusable pipeline,
+`.github/workflows/_qualification.yml` (`workflow_call` only). The three
+launchers are thin `workflow_dispatch` callers that differ only in their
+dispatch inputs, their concurrency group and the literal `layer` they pass:
+
+| Launcher | `layer` | Layer-specific steps |
+| --- | --- | --- |
+| `controller-qualification.yml` | `controller` | native preflight, Duckburg source CI, pinned external sources, `synthran.controller_qualification qualify` |
+| `integration-rfsim.yml` | `software` | `synthran.software_baseline`, then `synthran.software_campaign` |
+| `hil-r2lab.yml` | `physical` | `synthran.physical_campaign` |
+
+Every layer runs the same sequence: hosted `Authorize exact source`, exact
+clean target checkout on Duckburg, native Python 3.11 bootstrap, the
+layer-specific steps, evidence retention under the existing artifact names,
+and removal of the disposable bootstrap. Authorization also validates the
+layer's inputs before Duckburg is scheduled: the controller layer accepts no
+live campaign inputs, live layers require a positive
+`minimum_remaining_minutes`, debug mode requires one row, and the physical
+layer requires `radio_unit=n300|n320` with a same-radio debug row.
+
+Every layer-specific step carries an exact `inputs.layer == '<layer>'` guard.
+Permanent tests require those guards, forbid a controller step from invoking a
+live campaign entrypoint, and allow only the three reviewed launchers to call
+the pipeline. Because the launchers call the pipeline by local path, the
+pipeline is resolved from the same reviewed `main` commit as the launcher.
+
 ### Trusted launch boundary
 
 The hosted `Authorize exact source` job runs before a Duckburg job can be
@@ -90,8 +118,9 @@ the target-source SHA. The Duckburg job checks out only the target SHA with Git
 credentials disabled after checkout and verifies `git rev-parse HEAD` before
 executing source qualification.
 
-Only the controller job may target
-`[self-hosted, linux, x64, duckburg-controller]`. No push, pull-request,
+Only the shared pipeline's `qualify` job may target
+`[self-hosted, linux, x64, duckburg-controller]`, and only the three reviewed
+`workflow_dispatch` launchers may call that pipeline. No push, pull-request,
 schedule, or workflow-run trigger is allowed to select that runner.
 
 ### Native controller evidence
@@ -184,7 +213,8 @@ layers.
 
 Software qualification is a separate protected live boundary after controller
 qualification. The reviewed `.github/workflows/integration-rfsim.yml` launcher
-is `workflow_dispatch` only and must live on `main` before use. Its hosted
+is `workflow_dispatch` only and must live on `main` before use. It calls the
+shared qualification pipeline with `layer: software`, whose hosted
 authorization job requires a private repository, an exact 40-character
 `target_sha` that resolves in the repository, and a successful normal hosted
 CI run for that exact source SHA. The reviewed workflow-control SHA is retained
@@ -272,7 +302,8 @@ debug runs, or a partial live campaign are not promotion evidence.
 Physical qualification is a separate HIL boundary. The reviewed
 `.github/workflows/hil-r2lab.yml` launcher is `workflow_dispatch` only and
 lives on `main`; it never runs from push, pull-request, schedule, or
-workflow-run events. Its hosted authorization job requires a private repository,
+workflow-run events. It calls the shared qualification pipeline with
+`layer: physical`, whose hosted authorization job requires a private repository,
 dispatch from `main`, an exact lowercase 40-character `target_sha`, and a
 successful normal hosted `CI` run for that exact source revision before the
 Duckburg live job can become eligible.

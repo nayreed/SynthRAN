@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 3
-  platform-contract: 47
+  platform-contract: 48
   deployment-source-render-contract: 20
   external-reference-contract: 8
   retained-live-artifact-validator: 3
@@ -670,9 +670,16 @@ entries:
   destination: .github/workflows/ci.yml
   disposition: retain
   execution_layer: github-hosted
+- path: .github/workflows/_qualification.yml
+  category: platform-contract
+  purpose: Reusable protected Duckburg qualification pipeline shared by the controller, SOP/RFSIM and R2Lab launchers.
+  owner: workflow-orchestration
+  destination: .github/workflows/_qualification.yml
+  disposition: retain
+  execution_layer: protected-duckburg-live
 - path: .github/workflows/controller-qualification.yml
   category: controller-only-preflight
-  purpose: Manual exact-SHA Duckburg controller qualification with a non-mutating remote boundary.
+  purpose: Manual exact-SHA Duckburg controller qualification launcher; calls the shared qualification pipeline with a non-mutating controller layer.
   owner: github-actions
   destination: .github/workflows/controller-qualification.yml
   disposition: retain
@@ -1188,7 +1195,7 @@ entries:
 
 - path: .github/workflows/integration-rfsim.yml
   category: sop-integration
-  purpose: Manual exact-SHA sequential protected SOP/RFSIM qualification with operator-owned reservation preservation.
+  purpose: Manual exact-SHA SOP/RFSIM qualification launcher; calls the shared qualification pipeline with operator-owned reservation preservation.
   owner: workflow-orchestration
   destination: .github/workflows/integration-rfsim.yml
   disposition: retain
@@ -1228,7 +1235,7 @@ entries:
 
 - path: .github/workflows/hil-r2lab.yml
   category: r2lab-hil
-  purpose: Manual exact-SHA sequential protected R2Lab N300/N320 physical qualification using caller-owned reservation authority.
+  purpose: Manual exact-SHA R2Lab N300/N320 qualification launcher; calls the shared qualification pipeline using caller-owned reservation authority.
   owner: workflow-orchestration
   destination: .github/workflows/hil-r2lab.yml
   disposition: retain

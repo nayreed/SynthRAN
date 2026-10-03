@@ -77,6 +77,7 @@ Seven workflow files own the complete GitHub source surface:
 | `_deployment.yml` | Portable contracts, 27 canonical source rows, pinned external-source execution and disposable-host bootstrap. |
 | `_package.yml` | Independent built-package qualification and artifacts. |
 | `codeql.yml` | Separate security analysis entrypoint. |
+| `_qualification.yml` | Shared protected Duckburg pipeline called only by the manual `controller-qualification.yml`, `integration-rfsim.yml` and `hil-r2lab.yml` launchers. |
 
 The 13 legacy workflows were retired after all 15 old/new entry workflows and
 all 39 reusable CI jobs passed on `0678acabdaefa8960d96b137499f6a2d1cdadc95`.

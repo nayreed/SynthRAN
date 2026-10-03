@@ -16,6 +16,13 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/controller-qualification.yml"
 SOFTWARE_WORKFLOW = ROOT / ".github/workflows/integration-rfsim.yml"
 PHYSICAL_WORKFLOW = ROOT / ".github/workflows/hil-r2lab.yml"
+QUALIFICATION_WORKFLOW = ROOT / ".github/workflows/_qualification.yml"
+LAUNCHER_LAYERS = {
+    WORKFLOW: "controller",
+    SOFTWARE_WORKFLOW: "software",
+    PHYSICAL_WORKFLOW: "physical",
+}
+DUCKBURG_LABELS = ["self-hosted", "linux", "x64", "duckburg-controller"]
 CANONICAL_REJECTION = "UERANSIM cannot drive an R2Lab physical radio"
 
 
@@ -180,61 +187,141 @@ def test_controller_probe_allowlist_rejects_mutation_commands(command):
         controller_qualification.assert_read_only_command(command)
 
 
-def test_controller_workflow_is_manual_private_gated_and_exact_sha_bound():
-    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
-    assert set(workflow["on"]) == {"workflow_dispatch"}
-    dispatch = workflow["on"]["workflow_dispatch"]
-    assert dispatch["inputs"]["target_sha"]["required"] is True
+def _workflow(path: Path) -> dict:
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def _layer_guard(layer: str) -> str:
+    return "${{ inputs.layer == '" + layer + "' }}"
+
+
+def test_launchers_are_manual_thin_callers_of_one_qualification_pipeline():
+    for path, layer in LAUNCHER_LAYERS.items():
+        workflow = _workflow(path)
+        assert set(workflow["on"]) == {"workflow_dispatch"}, path
+        dispatch = workflow["on"]["workflow_dispatch"]
+        assert dispatch["inputs"]["target_sha"]["required"] is True
+        assert workflow["permissions"] == {}
+        assert list(workflow["jobs"]) == ["qualify"]
+        job = workflow["jobs"]["qualify"]
+        assert job["uses"] == "./.github/workflows/_qualification.yml"
+        assert job["permissions"] == {"actions": "read", "contents": "read"}
+        assert "secrets" not in job
+        assert "runs-on" not in job
+        assert job["with"]["layer"] == layer
+        assert job["with"]["target_sha"] == "${{ inputs.target_sha }}"
+
+    controller = _workflow(WORKFLOW)
+    assert set(controller["on"]["workflow_dispatch"]["inputs"]) == {"target_sha"}
+    assert set(controller["jobs"]["qualify"]["with"]) == {"layer", "target_sha"}
+
+
+def test_qualification_pipeline_is_private_gated_and_exact_sha_bound():
+    workflow = _workflow(QUALIFICATION_WORKFLOW)
+    assert set(workflow["on"]) == {"workflow_call"}
+    assert workflow["on"]["workflow_call"]["inputs"]["layer"]["required"] is True
+    assert workflow["on"]["workflow_call"]["inputs"]["target_sha"]["required"] is True
     assert workflow["permissions"] == {}
 
     authorize = workflow["jobs"]["authorize"]
     assert authorize["runs-on"] == "ubuntu-24.04"
     assert authorize["permissions"] == {"actions": "read", "contents": "read"}
     authorize_source = "\n".join(step.get("run", "") for step in authorize["steps"])
+    assert "refs/heads/main" in authorize_source
     assert "REPOSITORY_PRIVATE" in authorize_source
     assert "repository is public" in authorize_source
     assert "actions/workflows/ci.yml/runs" in authorize_source
     assert "head_sha=" in authorize_source
     assert "status=success" in authorize_source
+    assert "Unknown qualification layer" in authorize_source
 
-    controller = workflow["jobs"]["controller"]
-    assert controller["needs"] == "authorize"
-    assert controller["runs-on"] == [
-        "self-hosted",
-        "linux",
-        "x64",
-        "duckburg-controller",
-    ]
-    assert controller["permissions"] == {"contents": "read"}
-    assert "needs.authorize.result == 'success'" in controller["if"]
+    qualify = workflow["jobs"]["qualify"]
+    assert qualify["needs"] == "authorize"
+    assert qualify["runs-on"] == DUCKBURG_LABELS
+    assert qualify["permissions"] == {"contents": "read"}
+    assert "needs.authorize.result == 'success'" in qualify["if"]
 
     checkout = next(
         step
-        for step in controller["steps"]
+        for step in qualify["steps"]
         if step["name"] == "Check out exact target source"
     )
     assert checkout["with"]["ref"] == "${{ needs.authorize.outputs.target_sha }}"
     assert checkout["with"]["persist-credentials"] is False
     assert checkout["with"]["fetch-depth"] == 1
 
-    workflow_text = WORKFLOW.read_text(encoding="utf-8")
+    workflow_text = QUALIFICATION_WORKFLOW.read_text(encoding="utf-8")
     assert "actions/setup-python@" not in workflow_text
     assert "workflow_control_sha" in workflow_text
     assert "target_source_sha" in workflow_text
-    for forbidden in (
-        "deploy.sh",
-        "teardown.sh",
-        "reserve_sop.py",
-        "reserve_r2lab.py",
-        "run_deployment.sh",
-        "playbooks/site.yml",
-        "helm install",
-        "helm upgrade",
-        "helm uninstall",
-        "kubectl apply",
-        "kubectl delete",
-    ):
-        assert forbidden not in workflow_text
+    for path in (QUALIFICATION_WORKFLOW, *LAUNCHER_LAYERS):
+        text = path.read_text(encoding="utf-8")
+        for forbidden in (
+            "deploy.sh",
+            "teardown.sh",
+            "reserve_sop.py",
+            "reserve_r2lab.py",
+            "run_deployment.sh",
+            "playbooks/site.yml",
+            "helm install",
+            "helm upgrade",
+            "helm uninstall",
+            "kubectl apply",
+            "kubectl delete",
+            "--no-reservation",
+        ):
+            assert forbidden not in text, (path, forbidden)
+
+
+def test_controller_layer_cannot_reach_live_campaign_entrypoints():
+    steps = _workflow(QUALIFICATION_WORKFLOW)["jobs"]["qualify"]["steps"]
+    shared = {
+        "Check out exact target source",
+        "Verify exact clean target source",
+        "Bootstrap qualification controller from native Python 3.11",
+        "Retain qualification evidence",
+        "Remove disposable qualification bootstrap",
+    }
+    entrypoints = {
+        "controller": ("synthran.controller_qualification", "-m nox"),
+        "software": ("synthran.software_baseline", "synthran.software_campaign"),
+        "physical": ("synthran.physical_campaign",),
+    }
+    guarded: dict[str, list[str]] = {layer: [] for layer in entrypoints}
+    for step in steps:
+        name = step["name"]
+        if name in shared:
+            assert step.get("if") in (None, "${{ always() }}"), name
+            for modules in entrypoints.values():
+                assert not any(module in step.get("run", "") for module in modules)
+            continue
+        layer = next(
+            (layer for layer in entrypoints if step.get("if") == _layer_guard(layer)),
+            None,
+        )
+        assert layer is not None, f"layer-specific step {name!r} lacks a layer guard"
+        guarded[layer].append(name)
+        command = step.get("run", "")
+        for other, modules in entrypoints.items():
+            if other != layer:
+                assert not any(module in command for module in modules), name
+
+    assert "Controller-qualify all canonical rows" in guarded["controller"]
+    assert guarded["software"] == [
+        "Ensure SOP baseline before counted campaign",
+        "Run canonical protected software campaign",
+    ]
+    assert guarded["physical"] == ["Run canonical protected physical campaign"]
+
+
+def test_qualification_pipeline_is_only_reachable_from_reviewed_launchers():
+    callers = []
+    for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        workflow = _workflow(path)
+        for job_name, job in workflow.get("jobs", {}).items():
+            if "_qualification.yml" in str(job.get("uses", "")):
+                callers.append((path, job_name))
+    assert callers == sorted((path, "qualify") for path in LAUNCHER_LAYERS)
 
 
 def test_only_reviewed_manual_workflows_can_target_self_hosted_runner():
@@ -242,33 +329,17 @@ def test_only_reviewed_manual_workflows_can_target_self_hosted_runner():
     self_hosted_jobs = []
 
     for path in workflows:
-        workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
+        workflow = _workflow(path)
         for job_name, job in workflow.get("jobs", {}).items():
             runs_on = job.get("runs-on")
             labels = [runs_on] if isinstance(runs_on, str) else list(runs_on or [])
             if "self-hosted" in labels:
                 self_hosted_jobs.append((path, job_name, labels))
 
-    assert self_hosted_jobs == [
-        (
-            WORKFLOW,
-            "controller",
-            ["self-hosted", "linux", "x64", "duckburg-controller"],
-        ),
-        (
-            PHYSICAL_WORKFLOW,
-            "live",
-            ["self-hosted", "linux", "x64", "duckburg-controller"],
-        ),
-        (
-            SOFTWARE_WORKFLOW,
-            "live",
-            ["self-hosted", "linux", "x64", "duckburg-controller"],
-        ),
-    ]
-    for path in (WORKFLOW, PHYSICAL_WORKFLOW, SOFTWARE_WORKFLOW):
-        workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
-        assert set(workflow["on"]) == {"workflow_dispatch"}
+    assert self_hosted_jobs == [(QUALIFICATION_WORKFLOW, "qualify", DUCKBURG_LABELS)]
+    assert set(_workflow(QUALIFICATION_WORKFLOW)["on"]) == {"workflow_call"}
+    for path in LAUNCHER_LAYERS:
+        assert set(_workflow(path)["on"]) == {"workflow_dispatch"}
 
 
 def test_controller_engine_routes_supported_rows_through_production_owners():

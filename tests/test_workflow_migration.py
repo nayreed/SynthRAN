@@ -80,6 +80,7 @@ class WorkflowMigrationTests(unittest.TestCase):
             "_contracts.yml",
             "_deployment.yml",
             "_package.yml",
+            "_qualification.yml",
             "controller-qualification.yml",
             "hil-r2lab.yml",
             "integration-rfsim.yml",
@@ -94,11 +95,7 @@ class WorkflowMigrationTests(unittest.TestCase):
             for job_name, job in workflow["jobs"].items():
                 if "runs-on" in job:
                     expected_runner = "ubuntu-24.04"
-                    if (name, job_name) in {
-                        ("controller-qualification.yml", "controller"),
-                        ("hil-r2lab.yml", "live"),
-                        ("integration-rfsim.yml", "live"),
-                    }:
+                    if (name, job_name) == ("_qualification.yml", "qualify"):
                         expected_runner = [
                             "self-hosted",
                             "linux",
@@ -118,6 +115,16 @@ class WorkflowMigrationTests(unittest.TestCase):
                     self.assertNotIn("<<", command, (name, step.get("name")))
                     self.assertNotRegex(command, r"python(?:3)?\s+-c\b")
 
+    def _qualification_command(self, step_name):
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/_qualification.yml").read_text()
+        )
+        return next(
+            step["run"]
+            for step in workflow["jobs"]["qualify"]["steps"]
+            if step.get("name") == step_name
+        )
+
     def test_protected_rfsim_workflow_is_manual_serialized_and_canonical(self):
         path = ROOT / ".github/workflows/integration-rfsim.yml"
         workflow = yaml.safe_load(path.read_text())
@@ -130,15 +137,14 @@ class WorkflowMigrationTests(unittest.TestCase):
         self.assertEqual(inputs["mode"]["options"], ["qualification", "debug"])
         self.assertTrue(inputs["target_sha"]["required"])
         self.assertTrue(inputs["minimum_remaining_minutes"]["required"])
-        live = workflow["jobs"]["live"]
-        self.assertEqual(
-            live["runs-on"],
-            ["self-hosted", "linux", "x64", "duckburg-controller"],
-        )
-        command = next(
-            step["run"]
-            for step in live["steps"]
-            if step.get("name") == "Run canonical protected software campaign"
+        caller = workflow["jobs"]["qualify"]
+        self.assertEqual(caller["uses"], "./.github/workflows/_qualification.yml")
+        self.assertEqual(caller["with"]["layer"], "software")
+        for name in ("mode", "row_id", "minimum_remaining_minutes"):
+            self.assertEqual(caller["with"][name], f"${{{{ inputs.{name} }}}}")
+        self.assertNotIn("radio_unit", caller["with"])
+        command = self._qualification_command(
+            "Run canonical protected software campaign"
         )
         self.assertIn("-m synthran.software_campaign", command)
         self.assertNotIn("--no-reservation", command)
@@ -158,25 +164,26 @@ class WorkflowMigrationTests(unittest.TestCase):
         self.assertEqual(inputs["mode"]["options"], ["qualification", "debug"])
         self.assertTrue(inputs["target_sha"]["required"])
         self.assertTrue(inputs["minimum_remaining_minutes"]["required"])
-        live = workflow["jobs"]["live"]
-        self.assertEqual(
-            live["runs-on"],
-            ["self-hosted", "linux", "x64", "duckburg-controller"],
-        )
-        command = next(
-            step["run"]
-            for step in live["steps"]
-            if step.get("name") == "Run canonical protected physical campaign"
+        caller = workflow["jobs"]["qualify"]
+        self.assertEqual(caller["uses"], "./.github/workflows/_qualification.yml")
+        self.assertEqual(caller["with"]["layer"], "physical")
+        for name in ("radio_unit", "mode", "row_id", "minimum_remaining_minutes"):
+            self.assertEqual(caller["with"][name], f"${{{{ inputs.{name} }}}}")
+        command = self._qualification_command(
+            "Run canonical protected physical campaign"
         )
         self.assertIn("-m synthran.physical_campaign", command)
         self.assertIn("--radio-unit", command)
         self.assertIn("--minimum-remaining-minutes", command)
         self.assertIn("--row-id", command)
         self.assertNotIn("--no-reservation", command)
-        text = path.read_text()
-        self.assertNotIn("reserve_r2lab.py", text)
-        self.assertNotRegex(text, r"(?m)^\s*(?:pos|rhubarbe)\s+")
-        self.assertNotIn("--mode book", text)
+        for text in (
+            path.read_text(),
+            (ROOT / ".github/workflows/_qualification.yml").read_text(),
+        ):
+            self.assertNotIn("reserve_r2lab.py", text)
+            self.assertNotRegex(text, r"(?m)^\s*(?:pos|rhubarbe)\s+")
+            self.assertNotIn("--mode book", text)
 
     def test_reusable_execution_preserves_hosted_and_external_boundaries(self):
         workflow = yaml.safe_load(
