@@ -8,13 +8,13 @@ elapsed durations that are not distorted by wall-clock corrections.
 from __future__ import annotations
 
 import argparse
-import fcntl
 import json
 import time
 from pathlib import Path
 from typing import Any, Callable
 
 from .core.jsonio import dumps_document, write_text_atomic
+from .core.locks import acquire_exclusive, release
 from .core.timeutil import utc_now_iso
 
 SCHEMA = "synthran/phase-timings/v1"
@@ -66,12 +66,12 @@ def _mutate(run_dir: str | Path, action: Callable[[dict[str, Any]], Any]) -> Any
     artifact = root / ARTIFACT
     lock_path = root / _LOCK
     with lock_path.open("a+", encoding="utf-8") as lock:
-        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        acquire_exclusive(lock, blocking=True)
         value = _read(artifact)
         result = action(value)
         value["updated_at"] = _utc_now()
         _write(artifact, value)
-        fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+        release(lock)
     return result
 
 

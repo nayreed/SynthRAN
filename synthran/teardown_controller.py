@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -12,6 +11,7 @@ import subprocess
 import sys
 from typing import IO, Any
 
+from .core.locks import acquire_exclusive
 from .reservation_release import (
     ReservationReleaseError,
     release_pos_calendar,
@@ -45,7 +45,7 @@ def _acquire_lock(path: Path, label: str) -> IO[str]:
     path.parent.mkdir(parents=True, exist_ok=True)
     stream = path.open("a+", encoding="utf-8")
     try:
-        fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        acquire_exclusive(stream)
     except BlockingIOError as exc:
         stream.close()
         raise TeardownControllerError(label) from exc

@@ -4,15 +4,14 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import datetime as dt
-import fcntl
 import json
-import os
 from pathlib import Path
 import subprocess
 from typing import Iterator
 
 from .controller_qualification import fixture_for_row, validate_target_sha
 from .core.jsonio import write_json_atomic
+from .core.locks import acquire_exclusive, open_private_lock
 from .qualification import load_matrix
 from . import reservation
 
@@ -144,11 +143,9 @@ def workspace_lock(root: Path) -> Iterator[None]:
     if root.is_symlink():
         raise ValueError("live root cannot be a symlink")
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
-    lock_path = root / "campaign.lock"
-    descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
-    with os.fdopen(descriptor, "a+") as lock:
+    with open_private_lock(root / "campaign.lock") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            acquire_exclusive(lock)
         except BlockingIOError as error:
             raise ValueError(
                 "another live campaign holds the workspace lock"

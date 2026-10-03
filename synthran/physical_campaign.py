@@ -5,9 +5,7 @@ from __future__ import annotations
 import argparse
 from contextlib import chdir, contextmanager
 import datetime as dt
-import fcntl
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -18,6 +16,7 @@ from typing import Any, Iterator
 import yaml
 
 from .controller_qualification import fixture_for_row, validate_target_sha
+from .core.locks import acquire_exclusive, open_private_lock
 from .core.timeutil import utc_now_iso
 from .live_policy import assert_source, read_record, write_record
 from .physical_evidence import (
@@ -166,11 +165,9 @@ def _campaign_lock(root: Path) -> Iterator[None]:
     if root.is_symlink():
         raise PhysicalCampaignError("physical live root cannot be a symlink")
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
-    lock_path = root / "physical.lock"
-    descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
-    with os.fdopen(descriptor, "a+") as lock:
+    with open_private_lock(root / "physical.lock") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            acquire_exclusive(lock)
         except BlockingIOError as error:
             raise PhysicalCampaignError(
                 "another physical campaign holds the workspace lock"

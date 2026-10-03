@@ -3504,6 +3504,26 @@
         }
       }
     },
+    "synthran.core.locks": {
+      "all": null,
+      "names": {
+        "acquire_exclusive": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
+        },
+        "open_private_lock": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'IO[str]'"
+        },
+        "release": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(stream: 'IO[str]') -> 'None'"
+        }
+      }
+    },
     "synthran.core.paths": {
       "all": null,
       "names": {
@@ -4059,6 +4079,11 @@
             "workload/bundle.py",
             "workload/cleanup.py"
           ]
+        },
+        "acquire_exclusive": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
         },
         "attach_active_deployment": {
           "defined_in": "synthran.testbed_attachment",
@@ -4650,6 +4675,11 @@
           "kind": "value",
           "value": "synthran/software-campaign/v1"
         },
+        "acquire_exclusive": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
+        },
         "assert_idle": {
           "defined_in": "synthran.live_policy",
           "kind": "function",
@@ -4689,6 +4719,11 @@
           "defined_in": "synthran.qualification",
           "kind": "function",
           "signature": "() -> 'dict'"
+        },
+        "open_private_lock": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'IO[str]'"
         },
         "read_record": {
           "defined_in": "synthran.live_policy",
@@ -4768,6 +4803,11 @@
           "kind": "value",
           "value": "synthran/phase-timings/v1"
         },
+        "acquire_exclusive": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
+        },
         "capture_start": {
           "defined_in": "synthran.phase_timing",
           "kind": "function",
@@ -4797,6 +4837,11 @@
           "defined_in": "synthran.phase_timing",
           "kind": "function",
           "signature": "(run_dir: 'str | Path', phase: 'str', *, started: 'dict[str, Any]', scope: 'str' = '', status: 'str' = 'success', details: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
+        },
+        "release": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(stream: 'IO[str]') -> 'None'"
         },
         "start": {
           "defined_in": "synthran.phase_timing",
@@ -4876,6 +4921,11 @@
           "kind": "function",
           "signature": "(source: 'Path') -> 'set[str]'"
         },
+        "acquire_exclusive": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
+        },
         "assert_source": {
           "defined_in": "synthran.live_policy",
           "kind": "function",
@@ -4905,6 +4955,11 @@
           "defined_in": "synthran.physical_campaign",
           "kind": "function",
           "signature": "(argv: 'list[str] | None' = None) -> 'int'"
+        },
+        "open_private_lock": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'IO[str]'"
         },
         "physical_rows": {
           "defined_in": "synthran.physical_policy",
@@ -6498,6 +6553,11 @@
           "defined_in": "synthran.teardown",
           "kind": "class",
           "methods": {}
+        },
+        "acquire_exclusive": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
         },
         "begin_teardown": {
           "defined_in": "synthran.teardown",

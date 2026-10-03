@@ -12,12 +12,23 @@ from pathlib import Path
 import stat
 import subprocess
 import sys
+import textwrap
 import tempfile
 import unittest
 from unittest import mock
 
-from synthran.core import hashing, jsonio, paths, process, ssh, timeutil, validate
-from synthran.execution import route, wrong_route
+from synthran import live_policy, physical_campaign
+from synthran.core import (
+    hashing,
+    jsonio,
+    locks,
+    paths,
+    process,
+    ssh,
+    timeutil,
+    validate,
+)
+from synthran.execution import route, runner, wrong_route
 
 
 class PathTests(unittest.TestCase):
@@ -303,6 +314,100 @@ class SshProfileTests(unittest.TestCase):
             "-o 'UserKnownHostsFile=/known dir/hosts' "
             "-o StrictHostKeyChecking=accept-new -o A=b",
         )
+
+
+_HOLD_LOCK = textwrap.dedent(
+    """
+    import sys, time
+    from pathlib import Path
+    from synthran.core import locks
+    with locks.open_private_lock(Path(sys.argv[1])) as stream:
+        locks.acquire_exclusive(stream)
+        print("held", flush=True)
+        sys.stdin.read()
+    """
+)
+
+
+class LockTests(unittest.TestCase):
+    def setUp(self) -> None:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+
+    def _hold(self, path: Path) -> subprocess.Popen[str]:
+        holder = subprocess.Popen(
+            [sys.executable, "-c", _HOLD_LOCK, str(path)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        self.addCleanup(holder.wait, 30)
+        self.addCleanup(holder.stdin.close)
+        self.assertEqual(holder.stdout.readline(), "held\n")
+        return holder
+
+    def test_lock_held_by_another_process_is_reported_by_each_owner(self) -> None:
+        live = self.root / "live"
+        live.mkdir()
+        self._hold(live / "campaign.lock")
+        with self.assertRaisesRegex(ValueError, "holds the workspace lock"):
+            with live_policy.workspace_lock(live):
+                pass
+        with self.assertRaisesRegex(ValueError, "holds the workspace lock"):
+            with live_policy.campaign_lock(live):
+                pass
+
+        physical = self.root / "physical"
+        physical.mkdir()
+        self._hold(physical / "physical.lock")
+        with self.assertRaisesRegex(
+            physical_campaign.PhysicalCampaignError, "holds the workspace lock"
+        ):
+            with physical_campaign._campaign_lock(physical):
+                pass
+
+        state = self.root / ".synthran"
+        state.mkdir()
+        self._hold(state / "deploy.lock")
+        with mock.patch.object(runner, "ROOT", self.root):
+            with self.assertRaises(BlockingIOError):
+                with runner.deployment_lock():
+                    pass
+
+    def test_private_lock_files_refuse_symlinks_and_stay_owner_only(self) -> None:
+        target = self.root / "elsewhere.lock"
+        target.touch()
+        link = self.root / "linked.lock"
+        link.symlink_to(target)
+        with self.assertRaises(OSError):
+            locks.open_private_lock(link)
+
+        live = self.root / "live"
+        with live_policy.workspace_lock(live):
+            lock = live / "campaign.lock"
+            inode = lock.stat().st_ino
+            self.assertEqual(stat.S_IMODE(lock.stat().st_mode), 0o600)
+        with live_policy.workspace_lock(live):
+            self.assertEqual(lock.stat().st_ino, inode)
+
+    def test_locks_are_released_when_the_body_fails(self) -> None:
+        live = self.root / "live"
+        with self.assertRaisesRegex(RuntimeError, "body failed"):
+            with live_policy.workspace_lock(live):
+                raise RuntimeError("body failed")
+        with live_policy.workspace_lock(live):
+            pass
+
+        path = self.root / "plain.lock"
+        with path.open("a") as stream:
+            locks.acquire_exclusive(stream)
+            with path.open("a") as other:
+                with self.assertRaises(BlockingIOError):
+                    locks.acquire_exclusive(other)
+            locks.release(stream)
+            with path.open("a") as other:
+                locks.acquire_exclusive(other)
 
 
 class HostJournalTests(unittest.TestCase):

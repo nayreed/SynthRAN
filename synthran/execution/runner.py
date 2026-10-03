@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
-import fcntl
 import hashlib
 import json
 import os
@@ -35,6 +34,7 @@ from synthran.testbed_attachment import (
 )
 from synthran.workload.bundle import validate_bundle, read_events
 from synthran.core.jsonio import write_json_atomic
+from synthran.core.locks import acquire_exclusive
 from synthran.core.paths import SOURCE_ROOT
 from synthran.core.process import record_failure
 
@@ -315,7 +315,7 @@ def _execute(config, output, *, qualification=None):
     operation = uuid.uuid4().hex[:16]
     claim = ROOT / ".synthran/reader-service-claim.json"
     with (private / "reader-service.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        acquire_exclusive(lock)
         if claim.exists():
             raise ValueError(
                 "a prior reader service requires cleanup/recovery: " + str(claim)
@@ -486,7 +486,7 @@ def _recover(output):
     )
     private = Path(attachment["private_execution_dir"])
     with (private / "reader-service.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        acquire_exclusive(lock)
         claim = ROOT / ".synthran/reader-service-claim.json"
         owner = read_json(claim)
         if owner.get("output") != str(run):
@@ -523,7 +523,7 @@ def deployment_lock():
     directory = ROOT / ".synthran"
     directory.mkdir(exist_ok=True)
     with (directory / "deploy.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        acquire_exclusive(lock)
         yield
 
 

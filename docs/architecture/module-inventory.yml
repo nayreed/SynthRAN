@@ -147,6 +147,15 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.core.locks:
+    layer: core
+    destination: synthran/core/locks.py
+    path: synthran/core/locks.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.core.paths:
     layer: core
     destination: synthran/core/paths.py
