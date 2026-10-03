@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 4
-  platform-contract: 57
+  platform-contract: 58
   deployment-source-render-contract: 20
   external-reference-contract: 8
   retained-live-artifact-validator: 3
@@ -1302,6 +1302,13 @@ entries:
   purpose: Removed symbols stay absent, unreferenced and documented with reason, replacement and caller proof.
   owner: tests
   destination: tests/test_removed_symbols.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_campaign_lifecycle.py
+  category: platform-contract
+  purpose: Software and physical campaigns follow the documented step order, journals and failure outcomes, and refuse a held or unreconciled workspace.
+  owner: tests
+  destination: tests/test_campaign_lifecycle.py
   disposition: retain
   execution_layer: local-and-github-hosted
 - path: tests/test_compatibility_paths.py
