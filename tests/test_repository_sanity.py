@@ -25,7 +25,6 @@ class RepositorySanityTests(unittest.TestCase):
             "README references removed presentation artwork",
         )
 
-
     def test_readme_badges_are_private_repository_safe(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
@@ -60,6 +59,7 @@ class RepositorySanityTests(unittest.TestCase):
             readme,
             "CI badge must remain a private-repository-safe navigation badge",
         )
+
 
 if __name__ == "__main__":
     unittest.main()
