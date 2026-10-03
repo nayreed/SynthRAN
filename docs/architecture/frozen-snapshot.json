@@ -1,0 +1,39 @@
+{
+  "baseline_commit": "adffadaac9616e452fff3a4dfb21435d961fe288",
+  "description": "Byte-exact integrated Amber model and Ambient-IoT snapshot. Paths under these prefixes must not be added, removed, renamed or changed.",
+  "files": {
+    "synthran/ambient_iot/__init__.py": "429aa598c6a2281b3f6644a12268fbb7514be4adea50d2e7d7f2522dc223d054",
+    "synthran/ambient_iot/bridge.py": "afd6df83fa14db6e3487dd1bb9ede43edeb21fbc9844d9e70bca0e4bd960d6d5",
+    "synthran/ambient_iot/config.py": "1b07de17f1ac1c313afae068ab412a25a54b9627d7dbc9c3ba9acdf683a93187",
+    "synthran/ambient_iot/delivery.py": "f7198d4baad882eaafe11a73325a81bfe8500f198bdcc57dc550224394853596",
+    "synthran/ambient_iot/evidence.py": "e445f7a31c991093032951b3c3d876388fe7f8cf5c78b064eb9940ca7f8e2849",
+    "synthran/ambient_iot/examples/README.md": "b34dbb737f1a02956c6b448a7b178731b241042b92e7c6cada72084c65ac7f5f",
+    "synthran/ambient_iot/examples/adaptive_aloha.yml": "07f3e6c01c2f192dce6f27a47595e88e921f6658710e61ec8fad07c0e3fa60f0",
+    "synthran/ambient_iot/examples/base.yml": "b3511751dfffd9ff1748141e8e547d041e1f26663cc1d6d380c8f5212fa61a4f",
+    "synthran/ambient_iot/examples/broadcast.yml": "978e5ae1bb84f62a1683b5fce828b600f0d09b03a79e9473fa07d9fe95e484b6",
+    "synthran/ambient_iot/examples/broadcast_sic.yml": "e07be38d21bb87ff6c96f02f29962a5679b23017b3013942ab7df182cafdc7b6",
+    "synthran/ambient_iot/examples/unicast.yml": "18ea09408e5a79c4132c5769ac80bea6c075ce060d71e2a0259fe5540d9b2ba2",
+    "synthran/ambient_iot/observations.py": "64e26f53c6c667a6eb2539688c930f50725e4591f7da4c1d86071b9e6b7b886a",
+    "synthran/ambient_iot/outcomes.py": "7de43236d5cde89b44b59d75770894c89237cf44d9f33f1eeac440c95a549ba3",
+    "synthran/ambient_iot/protocols.py": "5e08b97f079657e5d866bfd717fe12c77c21a7d3cabc2dca84ffc0871579aee1",
+    "synthran/ambient_iot/runner.py": "afa58dcf2950372ac1571fe9ffde0327008ade8dabbab726cf4b975fd0b327ac",
+    "synthran/ambient_iot/scenario.py": "525c33bacaca292507bd1512a52730ee9553e7b38a976a9368090d3f7c4709e3",
+    "synthran/model/__init__.py": "a432289297f84d8ffcabe86b1b6291b097363c935e7a7af1881bcce2293b4f78",
+    "synthran/model/backscatter.py": "2c8fc9510f30478f264b81dde98b466c5016c7b67f4823936457c13c09551ce3",
+    "synthran/model/bsengine.py": "8de27a26dae1e6ac3ae9b2afba7c1faea1db0328a40ed6e43cf35a0630b82a44",
+    "synthran/model/capacitor.py": "019c6ab3fb6f18012de66cd3a6c9733662816a02994e0c0ed00eaa5afd0a9433",
+    "synthran/model/controller.py": "68feedc0923276b544eefbf0b094ccf1128953d20bb2c912c185de4c1451d77d",
+    "synthran/model/energy.py": "795d73297c499395acfd2bde5579f5bdea1734ab927d4146ee05fd723086e3b1",
+    "synthran/model/packet_analysis.py": "60a475db31fc294903294c045cac513958b70475ccf0e6821db74928da6fba69",
+    "synthran/model/propagation.py": "a226143ea8638c164ff9c21f53745acba2be31c3024dd12fc33878dc29db35fd",
+    "synthran/model/radiodevices.py": "991f8f85c48f2c2e825054796f170764ab1571c60396733b6ab86c17aa700923",
+    "synthran/model/receiver.py": "0f1633660ee52916b494f4af0deab5db387e42b7eac8eb745cff90e08aec0006"
+  },
+  "origin_commit": "08dd6bd445e607ad3accf4e9a2dff51a499ebdf9",
+  "origin_record": "third_party/amber/SOURCE.json",
+  "prefixes": [
+    "synthran/ambient_iot/",
+    "synthran/model/"
+  ],
+  "schema_version": 1
+}
