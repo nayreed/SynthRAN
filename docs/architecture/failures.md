@@ -77,6 +77,56 @@ are written by shell scripts from a shell status and carry no Python
 exception; `read_failure` reads them as they are. Distinct cleanup failures
 keep their own files, and no record is overwritten by a later failure.
 
+## Deployment stage ledger
+
+`synthran.testbed.support.stages` writes `deployment-stages.json`
+(`synthran/deployment-stages/v1`) into a deployment run directory. It is
+derived from evidence the run already retains, records the SHA-256 digest of
+each evidence file it read and never changes that evidence. The controller
+writes it when it exits, without changing its exit status, and teardown
+rewrites it, whatever the teardown outcome, so cleanup is recorded
+(`tests/test_deployment_stages.py`).
+
+| Stage | Derived from |
+|---|---|
+| `reserve` | `reservation` timing records, `reservation-authority.json` |
+| `prepare` | pos image staging, reset, SSH readiness, boot parameter and reboot timing records |
+| `bootstrap` | `kubernetes_bootstrap` timing record |
+| `transport`, `core`, `ran` | `stack_deployment` timing records of each network play (scope `transport`, `core` or `ran`); a run without them shares its whole `stack_deployment` record; `ran` also holds `r2lab_rru_setup` |
+| `ue` | `ue_setup` timing record |
+| `acceptance` | `deployment-fingerprint.json` status and failure phase, `verification` timing record |
+| `workload` | `operation.json` of the reader operations named with `--operation` |
+| `cleanup` | `teardown-result.json` |
+
+Each stage is `succeeded`, `failed`, `skipped`, `not-reached` or `pending`. A
+stage without records is `skipped` when the run passed it, `not-reached` when
+the run failed before it and `pending` while the run or its cleanup has not
+finished. Passed and not reached follow the order the controller runs the
+stages in: R2Lab RRU and UE setup run before Kubernetes bootstrap, and cleanup
+runs whatever the outcome. `outcome` keeps the controller exit status, the
+fingerprint failure and `failed_stage`, the first failed stage in that order.
+
+## Recovery ownership and live state
+
+Recovery acts only on what the failed run acquired and leaves every retained
+record in place until a supported recovery has run:
+
+- A retained reader service claim refuses a new reader operation, testbed
+  teardown and the next campaign row. `synthran.execution.runner.recover`
+  cleans only when the claim names the same output directory and operation,
+  the retained path plan keeps its hash and the plan belongs to the attached
+  deployment; it then removes only that operation's credentials. A refused
+  recovery runs no playbook and changes no record (`tests/test_reader_runner.py`).
+- A campaign's live workspace never overlaps its source checkout, and an
+  unresolved `active.json` or unfinished campaign refuses the next campaign
+  without changing any retained file (`tests/test_live_policy.py`).
+- The qualification workflow keeps live state under
+  `${HOME}/.synthran/live-rfsim-qualification` and
+  `${HOME}/.synthran/live-r2lab-qualification`, outside every checkout it
+  cleans. It removes only the disposable paths of its own run, and only the
+  controller layer removes the checkout-local `.synthran`
+  (`tests/test_workflow_migration.py`).
+
 ## Command-line behavior
 
 Every package command runs inside `run_command` (**checked**). Exit statuses

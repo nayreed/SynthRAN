@@ -122,6 +122,46 @@ def test_retained_failure_cannot_be_bypassed_by_deleting_active_marker(tmp_path)
         live_policy.assert_idle(tmp_path)
 
 
+@pytest.mark.parametrize("campaign", ["software", "physical"])
+@pytest.mark.parametrize(
+    "live", [".", "live", ".."], ids=["same", "inside-source", "contains-source"]
+)
+def test_live_workspace_never_overlaps_the_source_checkout(tmp_path, campaign, live):
+    import importlib
+
+    from synthran.qualification.campaign import base
+
+    module = importlib.import_module(f"synthran.qualification.campaign.{campaign}")
+    kind = getattr(module, campaign.upper())
+    source = tmp_path / "work" / "target"
+    source.mkdir(parents=True)
+    with pytest.raises(kind.error, match="cannot overlap"):
+        base.require_separate_workspace(source, (source / live).resolve(), kind)
+    base.require_separate_workspace(source, tmp_path / "home/.synthran/live", kind)
+
+
+def test_unresolved_journal_and_evidence_survive_a_refused_campaign(tmp_path):
+    live_policy.write_record(tmp_path / "active.json", {"status": "failed"})
+    live_policy.write_record(
+        tmp_path / "campaigns/one/campaign.json",
+        {"schema": live_policy.CAMPAIGN_SCHEMA, "status": "failed"},
+    )
+    before = {
+        path.relative_to(tmp_path): path.read_bytes()
+        for path in tmp_path.rglob("*")
+        if path.is_file()
+    }
+    with pytest.raises(ValueError, match="unreconciled"):
+        with live_policy.campaign_lock(tmp_path):
+            pytest.fail("must not enter live boundary")
+    after = {
+        path.relative_to(tmp_path): path.read_bytes()
+        for path in tmp_path.rglob("*")
+        if path.is_file() and path.name != "campaign.lock"
+    }
+    assert after == before
+
+
 def test_lock_rejects_overlap_and_keeps_state(tmp_path):
     with live_policy.campaign_lock(tmp_path):
         with pytest.raises(ValueError, match="holds"):
