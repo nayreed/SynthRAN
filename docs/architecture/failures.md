@@ -117,6 +117,12 @@ record in place until a supported recovery has run:
   the retained path plan keeps its hash and the plan belongs to the attached
   deployment; it then removes only that operation's credentials. A refused
   recovery runs no playbook and changes no record (`tests/test_reader_runner.py`).
+- Teardown fences only the endpoint it resolved, unchanged, and refuses one
+  that another teardown fenced or that names another deployment. It records
+  reservations kept with `--keep-reservations` as preserved without releasing
+  them, releases only through the accepted run's own reservation evidence and
+  never releases a retained success again
+  (`tests/test_teardown_ownership.py`).
 - A campaign's live workspace never overlaps its source checkout, and an
   unresolved `active.json` or unfinished campaign refuses the next campaign
   without changing any retained file (`tests/test_live_policy.py`).

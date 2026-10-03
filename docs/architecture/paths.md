@@ -40,5 +40,8 @@ file all resolve through `checkout_root`.
   never `deployment/`, `results/`, `third_party/` or local state.
   `tests/fixtures/installed_package_smoke.py` imports every module from the
   installed wheel outside the checkout, reads the packaged resources, runs the
-  portable commands and checks that checkout-only operations fail with the
-  message above.
+  portable commands (the deployment matrix, a model run of the packaged
+  reference configuration and its workload validation) and checks that
+  checkout-only operations fail with the message above. A model scenario with
+  a `deployment` section reads the checkout's deployment defaults, so it needs
+  a checkout or explicit profile, UE catalog and topology files.

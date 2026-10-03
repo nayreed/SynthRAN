@@ -89,6 +89,29 @@ if mode == "extras":
         check=True,
     )
     assert json.loads(matrix.stdout)["id"] == "oai-oai-rfsim", matrix.stdout
+    # The packaged reference model runs and validates from here.
+    reference = Path(origin).parent / "configs/reference.yml"
+    synthran_command = [sys.executable, "-I", "-m", "synthran"]
+    subprocess.run(
+        [
+            *synthran_command,
+            "model",
+            "run",
+            "--config",
+            str(reference),
+            "--output",
+            "model",
+        ],
+        capture_output=True,
+        check=True,
+    )
+    validated = subprocess.run(
+        [*synthran_command, "workload", "validate", "--source", "model"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert json.loads(validated.stdout)["event_count"] > 0, validated.stdout
 else:
     installed = {dist.metadata["Name"].lower() for dist in metadata.distributions()}
     assert not installed & {"pytest", "build", "twine", "numpy", "ansible-core"}, (

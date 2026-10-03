@@ -8016,6 +8016,16 @@
           "kind": "function",
           "signature": "(run_dir: 'Path') -> 'None'"
         },
+        "_release_pos": {
+          "defined_in": "synthran.testbed.teardown.controller",
+          "kind": "function",
+          "signature": "(context: 'dict[str, Any]', *, keep_reservations: 'bool') -> 'int'"
+        },
+        "_release_r2lab": {
+          "defined_in": "synthran.testbed.teardown.controller",
+          "kind": "function",
+          "signature": "(context: 'dict[str, Any]', *, keep_reservations: 'bool') -> 'int'"
+        },
         "acquire_exclusive": {
           "defined_in": "synthran.core.locks",
           "kind": "function",

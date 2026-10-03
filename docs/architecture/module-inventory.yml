@@ -1105,6 +1105,8 @@ modules:
     - .synthran/reader-service.lock
     test_private_names:
     - _refresh_stage_ledger
+    - _release_pos
+    - _release_r2lab
   synthran.testbed.teardown.state:
     layer: testbed
     path: synthran/testbed/teardown/state.py

@@ -117,6 +117,7 @@ def test_sealed_deployment_holds_no_checkout_or_working_location(tmp_path, monke
     sealed = json.dumps(software_evidence.canonical_deployment(row, 10))
     assert str(ROOT) not in sealed
     assert str(tmp_path) not in sealed
+    assert str(Path.home()) not in sealed
 
 
 def test_deploy_script_refuses_another_working_directory(tmp_path):
