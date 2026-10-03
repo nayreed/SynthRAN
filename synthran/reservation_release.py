@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 from pathlib import Path
@@ -238,10 +239,7 @@ def release_pos_calendar(authority_path: str | Path) -> dict[str, Any]:
             "POS provider event nodes differ from recorded created set"
         )
     try:
-        ended = (
-            stamp(str(live["end_date"]))
-            <= __import__("datetime").datetime.now().astimezone()
-        )
+        ended = stamp(str(live["end_date"])) <= dt.datetime.now(dt.timezone.utc)
     except (KeyError, TypeError, ValueError) as exc:
         raise ReservationReleaseError(
             "POS provider event has invalid end timestamp"

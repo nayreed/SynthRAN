@@ -16,6 +16,7 @@ import yaml
 
 from . import phase_timing
 from .core.jsonio import dumps_document, write_text_atomic
+from .core.timeutil import parse_iso_datetime
 from .host_preparation import BOOTSTRAP, validate_preparation_mode
 
 
@@ -150,7 +151,7 @@ def run_visible(
 
 
 def stamp(value: str) -> dt.datetime:
-    parsed = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    parsed = parse_iso_datetime(str(value))
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=dt.datetime.now().astimezone().tzinfo)
     return parsed

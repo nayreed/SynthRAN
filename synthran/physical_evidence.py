@@ -38,6 +38,8 @@ from .physical_policy import (
 )
 from .scenario import load_scenario
 from .core.hashing import file_sha256
+from .core.timeutil import parse_iso_datetime
+from .core.validate import require
 from .core.paths import SOURCE_ROOT
 
 ROOT = SOURCE_ROOT
@@ -48,14 +50,9 @@ RADIO_VALIDATION_SCHEMA = "synthran/physical-radio-validation/v1"
 FINAL_VALIDATION_SCHEMA = "synthran/physical-validation/v1"
 
 
-def require(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValueError(message)
-
-
 def timestamp(value: object) -> dt.datetime:
     require(isinstance(value, str) and bool(value), "evidence timestamp is missing")
-    result = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    result = parse_iso_datetime(value)
     require(result.tzinfo is not None, "evidence timestamp must include timezone")
     return result.astimezone(dt.timezone.utc)
 

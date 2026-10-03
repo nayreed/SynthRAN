@@ -62,4 +62,3 @@ dynamic_imports:
 - {module: synthran.cli, call: __import__, target: pathlib}
 - {module: synthran.deployment_state, call: __import__, target: datetime}
 - {module: synthran.deployment_state, call: __import__, target: datetime}
-- {module: synthran.reservation_release, call: __import__, target: datetime}

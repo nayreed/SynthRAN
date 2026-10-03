@@ -10,15 +10,13 @@ import ipaddress
 from typing import Any
 
 from synthran.core.hashing import content_hash
+from synthran.core.validate import require_mapping
 from synthran.execution.authority import check_hash
 
 LIVE_READER_EXECUTION_SCHEMA_VERSION = 1
 
 
-def _mapping(value: Any, label: str) -> dict[str, Any]:
-    if not isinstance(value, dict):
-        raise ValueError(f"{label} must be a mapping")
-    return value
+_mapping = require_mapping
 
 
 def _nonempty(value: Any, label: str) -> str:

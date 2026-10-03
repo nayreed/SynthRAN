@@ -8,7 +8,6 @@ elapsed durations that are not distorted by wall-clock corrections.
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import fcntl
 import json
 import time
@@ -16,6 +15,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .core.jsonio import dumps_document, write_text_atomic
+from .core.timeutil import utc_now_iso
 
 SCHEMA = "synthran/phase-timings/v1"
 ARTIFACT = "phase-timings.json"
@@ -27,8 +27,7 @@ class PhaseTimingError(ValueError):
     pass
 
 
-def _utc_now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat()
+_utc_now = utc_now_iso
 
 
 def capture_start() -> dict[str, Any]:

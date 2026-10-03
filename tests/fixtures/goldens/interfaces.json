@@ -2990,6 +2990,11 @@
           "kind": "function",
           "signature": "(argv: 'list[str] | None' = None) -> 'None'"
         },
+        "parse_iso_datetime": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
+        },
         "read_json": {
           "defined_in": "synthran.deployment_state",
           "kind": "function",
@@ -3501,6 +3506,36 @@
         }
       }
     },
+    "synthran.core.timeutil": {
+      "all": null,
+      "names": {
+        "parse_iso_datetime": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
+        },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        }
+      }
+    },
+    "synthran.core.validate": {
+      "all": null,
+      "names": {
+        "require": {
+          "defined_in": "synthran.core.validate",
+          "kind": "function",
+          "signature": "(condition: 'bool', message: 'str') -> 'None'"
+        },
+        "require_mapping": {
+          "defined_in": "synthran.core.validate",
+          "kind": "function",
+          "signature": "(value: 'Any', label: 'str') -> 'dict[str, Any]'"
+        }
+      }
+    },
     "synthran.data": {
       "all": null,
       "names": {}
@@ -3744,6 +3779,11 @@
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
+        "parse_iso_datetime": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
+        },
         "require_fresh": {
           "defined_in": "synthran.execution.authority",
           "kind": "function",
@@ -3866,6 +3906,11 @@
           "defined_in": "synthran.core.hashing",
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
+        },
+        "require_mapping": {
+          "defined_in": "synthran.core.validate",
+          "kind": "function",
+          "signature": "(value: 'Any', label: 'str') -> 'dict[str, Any]'"
         },
         "resolve_live_reader_executions": {
           "defined_in": "synthran.execution.readers",
@@ -4443,13 +4488,18 @@
           "kind": "function",
           "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
         },
+        "parse_iso_datetime": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
+        },
         "read_record": {
           "defined_in": "synthran.live_policy",
           "kind": "function",
           "signature": "(path: 'Path') -> 'dict'"
         },
         "require": {
-          "defined_in": "synthran.live_evidence",
+          "defined_in": "synthran.core.validate",
           "kind": "function",
           "signature": "(condition: 'bool', message: 'str') -> 'None'"
         },
@@ -4675,6 +4725,11 @@
           "kind": "function",
           "signature": "(run_dir: 'str | Path', phase: 'str', *, scope: 'str' = '', details: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
         },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
         "write_text_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
@@ -4798,6 +4853,11 @@
           "kind": "function",
           "signature": "(radio_unit: 'str') -> 'list[dict[str, Any]]'"
         },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
         "validate_radio_campaign": {
           "defined_in": "synthran.physical_evidence",
           "kind": "function",
@@ -4907,6 +4967,11 @@
           "kind": "function",
           "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
         },
+        "parse_iso_datetime": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
+        },
         "physical_rows": {
           "defined_in": "synthran.physical_policy",
           "kind": "function",
@@ -4928,7 +4993,7 @@
           "signature": "(path: 'Path') -> 'dict'"
         },
         "require": {
-          "defined_in": "synthran.physical_evidence",
+          "defined_in": "synthran.core.validate",
           "kind": "function",
           "signature": "(condition: 'bool', message: 'str') -> 'None'"
         },
@@ -5099,6 +5164,11 @@
           "kind": "function",
           "signature": "(path: 'str | Path' = PosixPath('<root>/synthran/configs/physical-qualification.yml')) -> 'dict[str, Any]'"
         },
+        "parse_iso_datetime": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
+        },
         "physical_rows": {
           "defined_in": "synthran.physical_policy",
           "kind": "function",
@@ -5113,6 +5183,11 @@
           "defined_in": "synthran.physical_policy",
           "kind": "function",
           "signature": "(record: 'dict[str, Any]') -> 'dict[str, Any]'"
+        },
+        "require": {
+          "defined_in": "synthran.core.validate",
+          "kind": "function",
+          "signature": "(condition: 'bool', message: 'str') -> 'None'"
         },
         "required_resources": {
           "defined_in": "synthran.physical_policy",
@@ -5165,6 +5240,11 @@
     "synthran.profile_validation": {
       "all": null,
       "names": {
+        "require_mapping": {
+          "defined_in": "synthran.core.validate",
+          "kind": "function",
+          "signature": "(value: 'Any', label: 'str') -> 'dict[str, Any]'"
+        },
         "validate_network_profile": {
           "defined_in": "synthran.profile_validation",
           "kind": "function",
@@ -5487,6 +5567,11 @@
           "kind": "function",
           "signature": "(argv: 'Sequence[str] | None' = None) -> 'int'"
         },
+        "parse_iso_datetime": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
+        },
         "prepare_hosts": {
           "defined_in": "synthran.reservation",
           "kind": "function",
@@ -5689,6 +5774,11 @@
           "defined_in": "synthran.results.metrics",
           "kind": "function",
           "signature": "(expected, publisher, receipts, sessions, manifest, contract, collector_records)"
+        },
+        "parse_iso_datetime": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
         },
         "quantile": {
           "defined_in": "synthran.results.metrics",
@@ -5907,6 +5997,11 @@
           "kind": "function",
           "signature": "(value: 'Any') -> 'str'"
         },
+        "require_mapping": {
+          "defined_in": "synthran.core.validate",
+          "kind": "function",
+          "signature": "(value: 'Any', label: 'str') -> 'dict[str, Any]'"
+        },
         "seal_mqtt_service_endpoint": {
           "defined_in": "synthran.services.mqtt",
           "kind": "function",
@@ -6107,6 +6202,11 @@
           "kind": "function",
           "signature": "(mode: 'str', row_id: 'str' = '') -> 'list[dict]'"
         },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
         "validate_campaign": {
           "defined_in": "synthran.live_evidence",
           "kind": "function",
@@ -6218,6 +6318,11 @@
           "defined_in": "synthran.teardown",
           "kind": "function",
           "signature": "(endpoint_path: 'str | Path', *, allow_retry: 'bool' = True) -> 'dict[str, Any]'"
+        },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
         },
         "validate_prerequisite_evidence": {
           "defined_in": "synthran.acceptance",

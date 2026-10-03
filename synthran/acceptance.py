@@ -7,6 +7,7 @@ from typing import Any
 
 from .core.hashing import file_sha256
 from .core.jsonio import dumps_document, write_text_atomic
+from .core.timeutil import parse_iso_datetime
 from .deployment_identity import (
     build_implementation_identity,
     validate_current_cluster_runtime,
@@ -139,7 +140,7 @@ def _parse_observed_at(
     if not isinstance(value, str) or not value:
         raise ValueError(f"{label} has no observation timestamp")
     try:
-        parsed = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = parse_iso_datetime(value)
     except ValueError as exc:
         raise ValueError(f"{label} has an invalid observation timestamp") from exc
     if parsed.tzinfo is None:

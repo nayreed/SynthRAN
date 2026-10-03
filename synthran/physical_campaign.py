@@ -18,6 +18,7 @@ from typing import Any, Iterator
 import yaml
 
 from .controller_qualification import fixture_for_row, validate_target_sha
+from .core.timeutil import utc_now_iso
 from .live_policy import assert_source, read_record, write_record
 from .physical_evidence import (
     CAMPAIGN_SCHEMA,
@@ -43,8 +44,7 @@ class PhysicalCampaignError(RuntimeError):
     """The protected physical qualification campaign cannot safely continue."""
 
 
-def _now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat()
+_now = utc_now_iso
 
 
 def _campaign_id(target_sha: str, radio_unit: str, mode: str) -> str:

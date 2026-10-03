@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import errno
 import hashlib
 import json
@@ -13,7 +14,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from synthran.core import hashing, jsonio, paths
+from synthran.core import hashing, jsonio, paths, timeutil, validate
 from synthran.execution import route, wrong_route
 
 
@@ -186,6 +187,34 @@ class JsonDocumentTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             jsonio.write_json_atomic(target, {}, parents=False)
         self.assertFalse(target.parent.exists())
+
+
+class TimeAndValidationTests(unittest.TestCase):
+    def test_now_is_aware_utc_iso_text(self) -> None:
+        parsed = dt.datetime.fromisoformat(timeutil.utc_now_iso())
+        self.assertEqual(parsed.utcoffset(), dt.timedelta(0))
+
+    def test_parse_accepts_z_and_keeps_offsets_and_naive_values(self) -> None:
+        self.assertEqual(
+            timeutil.parse_iso_datetime("2026-10-03T12:00:00Z"),
+            dt.datetime(2026, 10, 3, 12, tzinfo=dt.timezone.utc),
+        )
+        offset = timeutil.parse_iso_datetime("2026-10-03T14:00:00+02:00")
+        self.assertEqual(offset.utcoffset(), dt.timedelta(hours=2))
+        self.assertIsNone(timeutil.parse_iso_datetime("2026-10-03T12:00:00").tzinfo)
+        with self.assertRaises(ValueError):
+            timeutil.parse_iso_datetime("not a time")
+        with self.assertRaises(AttributeError):
+            timeutil.parse_iso_datetime(None)  # type: ignore[arg-type]
+
+    def test_require_and_mapping(self) -> None:
+        validate.require(True, "unused")
+        with self.assertRaisesRegex(ValueError, "^broken$"):
+            validate.require(False, "broken")
+        value = {"a": 1}
+        self.assertIs(validate.require_mapping(value, "thing"), value)
+        with self.assertRaisesRegex(ValueError, "^thing must be a mapping$"):
+            validate.require_mapping([], "thing")
 
 
 class HostJournalTests(unittest.TestCase):

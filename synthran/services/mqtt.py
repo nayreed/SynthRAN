@@ -10,6 +10,7 @@ import re
 from typing import Any
 
 from synthran.core.hashing import content_hash
+from synthran.core.validate import require_mapping
 
 MQTT_SERVICE_SCHEMA_VERSION = 1
 _SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
@@ -17,10 +18,7 @@ _SAFE_TOPIC = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./-]*\Z")
 _SAFE_HOST = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]*\Z")
 
 
-def _mapping(value: Any, label: str) -> dict[str, Any]:
-    if not isinstance(value, dict):
-        raise ValueError(f"{label} must be a mapping")
-    return value
+_mapping = require_mapping
 
 
 def _safe(value: Any, pattern: re.Pattern[str], label: str) -> str:

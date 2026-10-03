@@ -11,6 +11,8 @@ import tempfile
 import yaml
 
 from .acceptance import validate_live_evidence, validate_prerequisite_evidence
+from .core.timeutil import parse_iso_datetime
+from .core.validate import require
 from .deployment_identity import validate_current_cluster_runtime
 from .deployment_state import (
     build_manifest,
@@ -33,13 +35,8 @@ from .core.paths import SOURCE_ROOT
 ROOT = SOURCE_ROOT
 
 
-def require(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValueError(message)
-
-
 def timestamp(value: str) -> dt.datetime:
-    result = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    result = parse_iso_datetime(value)
     require(result.tzinfo is not None, "evidence timestamp must include timezone")
     return result
 

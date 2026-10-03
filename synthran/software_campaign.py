@@ -14,6 +14,7 @@ from typing import Any
 import yaml
 
 from .controller_qualification import validate_target_sha
+from .core.timeutil import utc_now_iso
 from .live_evidence import validate_campaign, validate_row
 from .live_policy import (
     CAMPAIGN_SCHEMA,
@@ -36,8 +37,7 @@ class SoftwareCampaignError(RuntimeError):
     """The protected software qualification campaign cannot safely continue."""
 
 
-def _now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat()
+_now = utc_now_iso
 
 
 def _campaign_id(target_sha: str, mode: str) -> str:

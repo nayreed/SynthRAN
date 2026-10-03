@@ -6,6 +6,8 @@ import ipaddress
 import re
 from typing import Any
 
+from .core.validate import require_mapping
+
 _SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
 _DNN = re.compile(
     r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
@@ -15,10 +17,7 @@ _HEX_128 = re.compile(r"[0-9A-Fa-f]{32}\Z")
 _BANDWIDTH = re.compile(r"(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:bps|Kbps|Mbps|Gbps)\Z")
 
 
-def _mapping(value: Any, label: str) -> dict:
-    if not isinstance(value, dict):
-        raise ValueError(f"{label} must be a mapping")
-    return value
+_mapping = require_mapping
 
 
 def _exact_keys(value: dict, allowed: set[str], label: str) -> None:

@@ -8,11 +8,11 @@ all subsequent phases can report into one retained result.
 
 from __future__ import annotations
 
-import datetime as dt
 from pathlib import Path
 from typing import Any
 
 from .core.jsonio import dumps_document, read_json_object, write_text_atomic
+from .core.timeutil import utc_now_iso
 from .acceptance import (
     ACCEPTANCE_SCHEMA_VERSION,
     ACCEPTED_ENDPOINT_SCHEMA_VERSION,
@@ -42,8 +42,7 @@ class TeardownError(RuntimeError):
     """The selected accepted-testbed teardown contract cannot be proven."""
 
 
-def _now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat()
+_now = utc_now_iso
 
 
 def _atomic_json(path: str | Path, value: dict[str, Any]) -> None:

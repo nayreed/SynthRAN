@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 from synthran.core.hashing import content_hash
+from synthran.core.timeutil import parse_iso_datetime
 
 
 def check_hash(document, field, *, excluded=()):
@@ -13,7 +14,7 @@ def check_hash(document, field, *, excluded=()):
 
 def require_fresh(timestamp, *, now=None, max_age_seconds=120):
     try:
-        observed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        observed = parse_iso_datetime(timestamp)
         if observed.tzinfo is None:
             raise ValueError("timestamp requires timezone")
         age = ((now or datetime.now(timezone.utc)) - observed).total_seconds()
