@@ -6,8 +6,8 @@ import sys
 
 import yaml
 
-from synthran.pos_images import resolve_scenario_pos_image
-from synthran.reservation import main
+from synthran.testbed.reservation.images import resolve_scenario_pos_image
+from synthran.testbed.reservation.pos import main
 
 
 def _resolve_effective_image(argv: list[str]) -> None:

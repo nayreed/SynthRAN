@@ -17,14 +17,40 @@ aliases:
     target: synthran.testbed.identity
   synthran.deployment_state:
     target: synthran.testbed.state
+  synthran.host_preparation:
+    target: synthran.testbed.reservation.host_preparation
+  synthran.image_digest:
+    target: synthran.testbed.support.image_digest
   synthran.inventory:
     target: synthran.testbed.inventory
+  synthran.phase_timing:
+    target: synthran.testbed.support.phase_timing
+  synthran.pos_images:
+    target: synthran.testbed.reservation.images
   synthran.profile_validation:
     target: synthran.testbed.profile_validation
+  synthran.provenance:
+    target: synthran.testbed.support.provenance
+  synthran.r2lab:
+    target: synthran.testbed.reservation.r2lab
+  synthran.reference_checkout:
+    target: synthran.testbed.support.reference_checkout
+  synthran.reservation:
+    target: synthran.testbed.reservation.pos
+  synthran.reservation_release:
+    target: synthran.testbed.reservation.release
+  synthran.result_safety:
+    target: synthran.testbed.support.result_safety
+  synthran.runtime:
+    target: synthran.testbed.support.runtime
   synthran.scenario:
     target: synthran.testbed.scenario
     permanent: true
     reason: Frozen synthran.ambient_iot.scenario imports load_scenario from this path.
+  synthran.teardown:
+    target: synthran.testbed.teardown.state
+  synthran.teardown_controller:
+    target: synthran.testbed.teardown.controller
   synthran.testbed_attachment:
     target: synthran.testbed.attachment
 entrypoints:

@@ -354,31 +354,23 @@ modules:
     test_private_names: []
     notes: Standalone host script for wrong-route qualification.
   synthran.host_preparation:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/reservation/host_preparation.py
     path: synthran/host_preparation.py
     entrypoint: false
     host_executed: false
-    callers:
-    - docs/host-preparation.md
-    - docs/reservation-authority.md
+    callers: []
     state_paths: []
     test_private_names: []
   synthran.image_digest:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/support/image_digest.py
     path: synthran/image_digest.py
     entrypoint: true
     host_executed: false
-    callers:
-    - deployment/roles/5g/srsRAN/config/tasks/harden_runtime.yml
-    - deployment/roles/5g/srsRAN/config/tasks/main.yml
-    - noxfile.py
+    callers: []
     state_paths: []
     test_private_names: []
-    stdout_consumers:
-    - deployment/roles/5g/srsRAN/config/tasks/main.yml
-    - deployment/roles/5g/srsRAN/config/tasks/harden_runtime.yml
   synthran.inventory:
     layer: compatibility
     destination: synthran/testbed/inventory.py
@@ -422,20 +414,13 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.phase_timing:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/support/phase_timing.py
     path: synthran/phase_timing.py
     entrypoint: true
     host_executed: false
-    callers:
-    - deploy.sh
-    - deployment/playbooks/bootstrap_classify.yml
-    - deployment/playbooks/bootstrap_nodes.yml
-    - deployment/playbooks/network.yml
-    - deployment/playbooks/provision_r2lab.yml
-    - deployment/scripts/run_deployment.sh
-    state_paths:
-    - .phase-timings.lock
+    callers: []
+    state_paths: []
     test_private_names: []
   synthran.physical_campaign:
     layer: qualification
@@ -483,13 +468,12 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.pos_images:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/reservation/images.py
     path: synthran/pos_images.py
     entrypoint: false
     host_executed: false
-    callers:
-    - deployment/scripts/reserve_sop.py
+    callers: []
     state_paths: []
     test_private_names: []
   synthran.profile_validation:
@@ -502,16 +486,14 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.provenance:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/support/provenance.py
     path: synthran/provenance.py
     entrypoint: true
     host_executed: false
-    callers:
-    - deployment/scripts/run_deployment.sh
+    callers: []
     state_paths: []
-    test_private_names:
-    - _sha256
+    test_private_names: []
   synthran.qualification:
     layer: qualification
     destination: synthran/qualification/matrix.py
@@ -527,70 +509,48 @@ modules:
     - .github/workflows/_deployment.yml
     notes: 'Becomes a package: __init__ keeps exports and __main__ keeps python -m synthran.qualification.'
   synthran.r2lab:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/reservation/r2lab.py
     path: synthran/r2lab.py
     entrypoint: false
     host_executed: false
-    callers:
-    - deploy.sh
+    callers: []
     state_paths: []
     test_private_names: []
   synthran.reference_checkout:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/support/reference_checkout.py
     path: synthran/reference_checkout.py
     entrypoint: true
     host_executed: false
-    callers:
-    - deployment/roles/5g/oai/core/tasks/materialize_reference.yml
-    - deployment/roles/5g/srsRAN/deploy/tasks/materialize_reference.yml
-    - docs/5g-ansible-execution-contract.md
-    - noxfile.py
-    state_paths:
-    - .synthran/reference/sopnode-5g-ansible
+    callers: []
+    state_paths: []
     test_private_names: []
-    stdout_consumers:
-    - noxfile.py
-    - deployment/roles/5g/oai/core/tasks/materialize_reference.yml
-    - deployment/roles/5g/srsRAN/deploy/tasks/materialize_reference.yml
   synthran.reservation:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/reservation/pos.py
     path: synthran/reservation.py
     entrypoint: true
     host_executed: false
-    callers:
-    - deployment/group_vars/all/all.yml
-    - deployment/scripts/reserve_sop.py
-    - docs/reservation-authority.md
-    state_paths:
-    - .synthran/pos-reservation.json
-    test_private_names:
-    - _output
-    - _probe_allocation_for_fresh
-    - _save_state
-    - _wait_for_ssh
-    - _write_json
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.reservation_release:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/reservation/release.py
     path: synthran/reservation_release.py
     entrypoint: false
     host_executed: false
     callers: []
-    state_paths:
-    - .synthran/r2lab/faraday_known_hosts
-    test_private_names:
-    - _remote
+    state_paths: []
+    test_private_names: []
   synthran.result_safety:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/support/result_safety.py
     path: synthran/result_safety.py
     entrypoint: true
     host_executed: false
-    callers:
-    - deployment/scripts/run_deployment.sh
+    callers: []
     state_paths: []
     test_private_names: []
   synthran.results:
@@ -621,20 +581,14 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.runtime:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/support/runtime.py
     path: synthran/runtime.py
     entrypoint: true
     host_executed: false
-    callers:
-    - deploy.sh
-    - teardown.sh
-    state_paths:
-    - .synthran/runtime
+    callers: []
+    state_paths: []
     test_private_names: []
-    stdout_consumers:
-    - deploy.sh
-    - teardown.sh
   synthran.scenario:
     layer: compatibility
     destination: synthran/testbed/scenario.py
@@ -700,7 +654,7 @@ modules:
     - _invoke_deploy
     - _invoke_teardown
   synthran.teardown:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/teardown/state.py
     path: synthran/teardown.py
     entrypoint: false
@@ -709,18 +663,13 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.teardown_controller:
-    layer: testbed
+    layer: compatibility
     destination: synthran/testbed/teardown/controller.py
     path: synthran/teardown_controller.py
     entrypoint: true
     host_executed: false
-    callers:
-    - teardown.sh
-    state_paths:
-    - .synthran/active-deployment.json
-    - .synthran/deploy.lock
-    - .synthran/reader-service-claim.json
-    - .synthran/reader-service.lock
+    callers: []
+    state_paths: []
     test_private_names: []
   synthran.testbed:
     layer: testbed
@@ -806,6 +755,75 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.testbed.reservation:
+    layer: testbed
+    destination: synthran/testbed/reservation/__init__.py
+    path: synthran/testbed/reservation/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.testbed.reservation.host_preparation:
+    layer: testbed
+    destination: synthran/testbed/reservation/host_preparation.py
+    path: synthran/testbed/reservation/host_preparation.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - docs/host-preparation.md
+    - docs/reservation-authority.md
+    state_paths: []
+    test_private_names: []
+  synthran.testbed.reservation.images:
+    layer: testbed
+    destination: synthran/testbed/reservation/images.py
+    path: synthran/testbed/reservation/images.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - deployment/scripts/reserve_sop.py
+    state_paths: []
+    test_private_names: []
+  synthran.testbed.reservation.pos:
+    layer: testbed
+    destination: synthran/testbed/reservation/pos.py
+    path: synthran/testbed/reservation/pos.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/group_vars/all/all.yml
+    - deployment/scripts/reserve_sop.py
+    - docs/reservation-authority.md
+    state_paths:
+    - .synthran/pos-reservation.json
+    test_private_names:
+    - _output
+    - _probe_allocation_for_fresh
+    - _save_state
+    - _wait_for_ssh
+    - _write_json
+  synthran.testbed.reservation.r2lab:
+    layer: testbed
+    destination: synthran/testbed/reservation/r2lab.py
+    path: synthran/testbed/reservation/r2lab.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - deploy.sh
+    state_paths: []
+    test_private_names: []
+  synthran.testbed.reservation.release:
+    layer: testbed
+    destination: synthran/testbed/reservation/release.py
+    path: synthran/testbed/reservation/release.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths:
+    - .synthran/r2lab/faraday_known_hosts
+    test_private_names:
+    - _remote
   synthran.testbed.scenario:
     layer: testbed
     destination: synthran/testbed/scenario.py
@@ -832,6 +850,132 @@ modules:
     state_paths: []
     test_private_names:
     - _canonical
+  synthran.testbed.support:
+    layer: testbed
+    destination: synthran/testbed/support/__init__.py
+    path: synthran/testbed/support/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.testbed.support.image_digest:
+    layer: testbed
+    destination: synthran/testbed/support/image_digest.py
+    path: synthran/testbed/support/image_digest.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/roles/5g/srsRAN/config/tasks/harden_runtime.yml
+    - deployment/roles/5g/srsRAN/config/tasks/main.yml
+    - noxfile.py
+    state_paths: []
+    test_private_names: []
+    stdout_consumers:
+    - deployment/roles/5g/srsRAN/config/tasks/main.yml
+    - deployment/roles/5g/srsRAN/config/tasks/harden_runtime.yml
+  synthran.testbed.support.phase_timing:
+    layer: testbed
+    destination: synthran/testbed/support/phase_timing.py
+    path: synthran/testbed/support/phase_timing.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deploy.sh
+    - deployment/playbooks/bootstrap_classify.yml
+    - deployment/playbooks/bootstrap_nodes.yml
+    - deployment/playbooks/network.yml
+    - deployment/playbooks/provision_r2lab.yml
+    - deployment/scripts/run_deployment.sh
+    state_paths:
+    - .phase-timings.lock
+    test_private_names: []
+  synthran.testbed.support.provenance:
+    layer: testbed
+    destination: synthran/testbed/support/provenance.py
+    path: synthran/testbed/support/provenance.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/scripts/run_deployment.sh
+    state_paths: []
+    test_private_names:
+    - _sha256
+  synthran.testbed.support.reference_checkout:
+    layer: testbed
+    destination: synthran/testbed/support/reference_checkout.py
+    path: synthran/testbed/support/reference_checkout.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/roles/5g/oai/core/tasks/materialize_reference.yml
+    - deployment/roles/5g/srsRAN/deploy/tasks/materialize_reference.yml
+    - docs/5g-ansible-execution-contract.md
+    - noxfile.py
+    state_paths:
+    - .synthran/reference/sopnode-5g-ansible
+    test_private_names: []
+    stdout_consumers:
+    - noxfile.py
+    - deployment/roles/5g/oai/core/tasks/materialize_reference.yml
+    - deployment/roles/5g/srsRAN/deploy/tasks/materialize_reference.yml
+  synthran.testbed.support.result_safety:
+    layer: testbed
+    destination: synthran/testbed/support/result_safety.py
+    path: synthran/testbed/support/result_safety.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/scripts/run_deployment.sh
+    state_paths: []
+    test_private_names: []
+  synthran.testbed.support.runtime:
+    layer: testbed
+    destination: synthran/testbed/support/runtime.py
+    path: synthran/testbed/support/runtime.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deploy.sh
+    - teardown.sh
+    state_paths:
+    - .synthran/runtime
+    test_private_names: []
+    stdout_consumers:
+    - deploy.sh
+    - teardown.sh
+  synthran.testbed.teardown:
+    layer: testbed
+    destination: synthran/testbed/teardown/__init__.py
+    path: synthran/testbed/teardown/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.testbed.teardown.controller:
+    layer: testbed
+    destination: synthran/testbed/teardown/controller.py
+    path: synthran/testbed/teardown/controller.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - teardown.sh
+    state_paths:
+    - .synthran/active-deployment.json
+    - .synthran/deploy.lock
+    - .synthran/reader-service-claim.json
+    - .synthran/reader-service.lock
+    test_private_names: []
+  synthran.testbed.teardown.state:
+    layer: testbed
+    destination: synthran/testbed/teardown/state.py
+    path: synthran/testbed/teardown/state.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.testbed_attachment:
     layer: compatibility
     destination: synthran/testbed/attachment.py

@@ -1310,222 +1310,6 @@
       "prog": "synthran.execution.wrong_route",
       "subcommands": {}
     },
-    "synthran.image_digest": {
-      "arguments": [
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "repository",
-          "nargs": null,
-          "options": [
-            "--repository"
-          ],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "tag",
-          "nargs": null,
-          "options": [
-            "--tag"
-          ],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": 20.0,
-          "dest": "timeout",
-          "nargs": null,
-          "options": [
-            "--timeout"
-          ],
-          "required": false,
-          "type": "float"
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "synthran.image_digest",
-      "subcommands": {}
-    },
-    "synthran.phase_timing": {
-      "arguments": [],
-      "mutually_exclusive": [],
-      "prog": "python -m synthran.phase_timing",
-      "subcommands": {
-        "commands": {
-          "close-open": {
-            "arguments": [
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "run_dir",
-                "nargs": null,
-                "options": [
-                  "--run-dir"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": [
-                  "failed",
-                  "incomplete"
-                ],
-                "const": null,
-                "default": null,
-                "dest": "status",
-                "nargs": null,
-                "options": [
-                  "--status"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": "",
-                "dest": "reason",
-                "nargs": null,
-                "options": [
-                  "--reason"
-                ],
-                "required": false,
-                "type": null
-              }
-            ],
-            "mutually_exclusive": [],
-            "prog": "python -m synthran.phase_timing close-open",
-            "subcommands": {}
-          },
-          "finish": {
-            "arguments": [
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "run_dir",
-                "nargs": null,
-                "options": [
-                  "--run-dir"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "phase",
-                "nargs": null,
-                "options": [
-                  "--phase"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": "",
-                "dest": "scope",
-                "nargs": null,
-                "options": [
-                  "--scope"
-                ],
-                "required": false,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": [
-                  "failed",
-                  "incomplete",
-                  "skipped",
-                  "success"
-                ],
-                "const": null,
-                "default": "success",
-                "dest": "status",
-                "nargs": null,
-                "options": [
-                  "--status"
-                ],
-                "required": false,
-                "type": null
-              }
-            ],
-            "mutually_exclusive": [],
-            "prog": "python -m synthran.phase_timing finish",
-            "subcommands": {}
-          },
-          "start": {
-            "arguments": [
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "run_dir",
-                "nargs": null,
-                "options": [
-                  "--run-dir"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "phase",
-                "nargs": null,
-                "options": [
-                  "--phase"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": "",
-                "dest": "scope",
-                "nargs": null,
-                "options": [
-                  "--scope"
-                ],
-                "required": false,
-                "type": null
-              }
-            ],
-            "mutually_exclusive": [],
-            "prog": "python -m synthran.phase_timing start",
-            "subcommands": {}
-          }
-        },
-        "dest": "command",
-        "required": true
-      }
-    },
     "synthran.physical_campaign": {
       "arguments": [
         {
@@ -1669,26 +1453,6 @@
       "prog": "python -m synthran.physical_campaign",
       "subcommands": {}
     },
-    "synthran.provenance": {
-      "arguments": [
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "run_dir",
-          "nargs": null,
-          "options": [
-            "--run-dir"
-          ],
-          "required": true,
-          "type": "Path"
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "synthran.provenance",
-      "subcommands": {}
-    },
     "synthran.qualification": {
       "arguments": [
         {
@@ -1725,99 +1489,6 @@
         ]
       ],
       "prog": "synthran.qualification",
-      "subcommands": {}
-    },
-    "synthran.reservation": {
-      "arguments": [
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "config",
-          "nargs": null,
-          "options": [],
-          "required": true,
-          "type": "Path"
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "run_dir",
-          "nargs": null,
-          "options": [],
-          "required": true,
-          "type": "Path"
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "synthran.reservation",
-      "subcommands": {}
-    },
-    "synthran.result_safety": {
-      "arguments": [
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "run_dir",
-          "nargs": null,
-          "options": [
-            "--run-dir"
-          ],
-          "required": true,
-          "type": "Path"
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "private_dir",
-          "nargs": null,
-          "options": [
-            "--private-dir"
-          ],
-          "required": true,
-          "type": "Path"
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "python -m synthran.result_safety",
-      "subcommands": {}
-    },
-    "synthran.runtime": {
-      "arguments": [
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "action",
-          "nargs": null,
-          "options": [],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "log",
-          "nargs": null,
-          "options": [
-            "--log"
-          ],
-          "required": false,
-          "type": "Path"
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "synthran.runtime",
       "subcommands": {}
     },
     "synthran.software_baseline": {
@@ -2030,68 +1701,6 @@
       ],
       "mutually_exclusive": [],
       "prog": "python -m synthran.software_campaign",
-      "subcommands": {}
-    },
-    "synthran.teardown_controller": {
-      "arguments": [
-        {
-          "action": "_StoreTrueAction",
-          "choices": null,
-          "const": true,
-          "default": false,
-          "dest": "delete_namespace",
-          "nargs": 0,
-          "options": [
-            "--delete-namespace"
-          ],
-          "required": false,
-          "type": null
-        },
-        {
-          "action": "_StoreTrueAction",
-          "choices": null,
-          "const": true,
-          "default": false,
-          "dest": "keep_reservations",
-          "nargs": 0,
-          "options": [
-            "--keep-reservations"
-          ],
-          "required": false,
-          "type": null
-        },
-        {
-          "action": "_StoreTrueAction",
-          "choices": null,
-          "const": true,
-          "default": false,
-          "dest": "verbose",
-          "nargs": 0,
-          "options": [
-            "-v",
-            "--verbose"
-          ],
-          "required": false,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": {
-            "path": "<root>/.synthran/active-deployment.json"
-          },
-          "dest": "endpoint",
-          "nargs": null,
-          "options": [
-            "--endpoint"
-          ],
-          "required": false,
-          "type": "Path"
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "./teardown.sh",
       "subcommands": {}
     },
     "synthran.testbed.acceptance": {
@@ -2383,6 +1992,35 @@
       "prog": "synthran.testbed.inventory",
       "subcommands": {}
     },
+    "synthran.testbed.reservation.pos": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "config",
+          "nargs": null,
+          "options": [],
+          "required": true,
+          "type": "Path"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "run_dir",
+          "nargs": null,
+          "options": [],
+          "required": true,
+          "type": "Path"
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "synthran.testbed.reservation.pos",
+      "subcommands": {}
+    },
     "synthran.testbed.state": {
       "arguments": [],
       "mutually_exclusive": [],
@@ -2459,6 +2097,368 @@
         "dest": "command",
         "required": true
       }
+    },
+    "synthran.testbed.support.image_digest": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "repository",
+          "nargs": null,
+          "options": [
+            "--repository"
+          ],
+          "required": true,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "tag",
+          "nargs": null,
+          "options": [
+            "--tag"
+          ],
+          "required": true,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": 20.0,
+          "dest": "timeout",
+          "nargs": null,
+          "options": [
+            "--timeout"
+          ],
+          "required": false,
+          "type": "float"
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "synthran.testbed.support.image_digest",
+      "subcommands": {}
+    },
+    "synthran.testbed.support.phase_timing": {
+      "arguments": [],
+      "mutually_exclusive": [],
+      "prog": "python -m synthran.phase_timing",
+      "subcommands": {
+        "commands": {
+          "close-open": {
+            "arguments": [
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "run_dir",
+                "nargs": null,
+                "options": [
+                  "--run-dir"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": [
+                  "failed",
+                  "incomplete"
+                ],
+                "const": null,
+                "default": null,
+                "dest": "status",
+                "nargs": null,
+                "options": [
+                  "--status"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": "",
+                "dest": "reason",
+                "nargs": null,
+                "options": [
+                  "--reason"
+                ],
+                "required": false,
+                "type": null
+              }
+            ],
+            "mutually_exclusive": [],
+            "prog": "python -m synthran.phase_timing close-open",
+            "subcommands": {}
+          },
+          "finish": {
+            "arguments": [
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "run_dir",
+                "nargs": null,
+                "options": [
+                  "--run-dir"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "phase",
+                "nargs": null,
+                "options": [
+                  "--phase"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": "",
+                "dest": "scope",
+                "nargs": null,
+                "options": [
+                  "--scope"
+                ],
+                "required": false,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": [
+                  "failed",
+                  "incomplete",
+                  "skipped",
+                  "success"
+                ],
+                "const": null,
+                "default": "success",
+                "dest": "status",
+                "nargs": null,
+                "options": [
+                  "--status"
+                ],
+                "required": false,
+                "type": null
+              }
+            ],
+            "mutually_exclusive": [],
+            "prog": "python -m synthran.phase_timing finish",
+            "subcommands": {}
+          },
+          "start": {
+            "arguments": [
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "run_dir",
+                "nargs": null,
+                "options": [
+                  "--run-dir"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "phase",
+                "nargs": null,
+                "options": [
+                  "--phase"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": "",
+                "dest": "scope",
+                "nargs": null,
+                "options": [
+                  "--scope"
+                ],
+                "required": false,
+                "type": null
+              }
+            ],
+            "mutually_exclusive": [],
+            "prog": "python -m synthran.phase_timing start",
+            "subcommands": {}
+          }
+        },
+        "dest": "command",
+        "required": true
+      }
+    },
+    "synthran.testbed.support.provenance": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "run_dir",
+          "nargs": null,
+          "options": [
+            "--run-dir"
+          ],
+          "required": true,
+          "type": "Path"
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "synthran.testbed.support.provenance",
+      "subcommands": {}
+    },
+    "synthran.testbed.support.result_safety": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "run_dir",
+          "nargs": null,
+          "options": [
+            "--run-dir"
+          ],
+          "required": true,
+          "type": "Path"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "private_dir",
+          "nargs": null,
+          "options": [
+            "--private-dir"
+          ],
+          "required": true,
+          "type": "Path"
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "python -m synthran.result_safety",
+      "subcommands": {}
+    },
+    "synthran.testbed.support.runtime": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "action",
+          "nargs": null,
+          "options": [],
+          "required": true,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "log",
+          "nargs": null,
+          "options": [
+            "--log"
+          ],
+          "required": false,
+          "type": "Path"
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "synthran.testbed.support.runtime",
+      "subcommands": {}
+    },
+    "synthran.testbed.teardown.controller": {
+      "arguments": [
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "const": true,
+          "default": false,
+          "dest": "delete_namespace",
+          "nargs": 0,
+          "options": [
+            "--delete-namespace"
+          ],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "const": true,
+          "default": false,
+          "dest": "keep_reservations",
+          "nargs": 0,
+          "options": [
+            "--keep-reservations"
+          ],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "const": true,
+          "default": false,
+          "dest": "verbose",
+          "nargs": 0,
+          "options": [
+            "-v",
+            "--verbose"
+          ],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": {
+            "path": "<root>/.synthran/active-deployment.json"
+          },
+          "dest": "endpoint",
+          "nargs": null,
+          "options": [
+            "--endpoint"
+          ],
+          "required": false,
+          "type": "Path"
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "./teardown.sh",
+      "subcommands": {}
     },
     "synthran.workload.cleanup": {
       "arguments": [
@@ -2728,60 +2728,7 @@
         "writes": []
       }
     ],
-    "synthran.image_digest": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [
-          "--repository",
-          "Not A Repository",
-          "--tag",
-          "v1"
-        ],
-        "returncode": 1,
-        "stderr_last": "ValueError: unsupported public image repository: 'Not A Repository'",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": true,
-        "writes": []
-      }
-    ],
-    "synthran.phase_timing": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [],
-        "returncode": 2,
-        "stderr_last": "python -m synthran.phase_timing: error: the following arguments are required: command",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": false,
-        "writes": []
-      }
-    ],
     "synthran.physical_campaign": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      }
-    ],
-    "synthran.provenance": [
       {
         "argv": [
           "--help"
@@ -2903,86 +2850,6 @@
         "writes": []
       }
     ],
-    "synthran.reference_checkout": [],
-    "synthran.reservation": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      }
-    ],
-    "synthran.result_safety": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [
-          "--run-dir",
-          "absent",
-          "--private-dir",
-          "absent"
-        ],
-        "returncode": 0,
-        "stderr_last": null,
-        "stdout_json": {
-          "keys": [
-            "removed_files",
-            "sanitized_files"
-          ],
-          "removed_files": {
-            "first": null,
-            "items": 0
-          },
-          "sanitized_files": {
-            "first": null,
-            "items": 0
-          }
-        },
-        "stdout_last": "{\"removed_files\": [], \"sanitized_files\": []}",
-        "traceback": false,
-        "writes": [
-          "absent"
-        ]
-      }
-    ],
-    "synthran.runtime": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [],
-        "returncode": 2,
-        "stderr_last": "runtime.py: error: the following arguments are required: action",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [
-          "deployment"
-        ],
-        "returncode": 2,
-        "stderr_last": "runtime.py: error: --log is required when preparing a runtime extra",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": false,
-        "writes": []
-      }
-    ],
     "synthran.software_baseline": [
       {
         "argv": [
@@ -2994,16 +2861,6 @@
       }
     ],
     "synthran.software_campaign": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      }
-    ],
-    "synthran.teardown_controller": [
       {
         "argv": [
           "--help"
@@ -3109,6 +2966,16 @@
         "writes": []
       }
     ],
+    "synthran.testbed.reservation.pos": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      }
+    ],
     "synthran.testbed.state": [
       {
         "argv": [
@@ -3142,6 +3009,139 @@
         "stdout_json": null,
         "stdout_last": null,
         "traceback": true,
+        "writes": []
+      }
+    ],
+    "synthran.testbed.support.image_digest": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "--repository",
+          "Not A Repository",
+          "--tag",
+          "v1"
+        ],
+        "returncode": 1,
+        "stderr_last": "ValueError: unsupported public image repository: 'Not A Repository'",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": true,
+        "writes": []
+      }
+    ],
+    "synthran.testbed.support.phase_timing": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [],
+        "returncode": 2,
+        "stderr_last": "python -m synthran.phase_timing: error: the following arguments are required: command",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.testbed.support.provenance": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.testbed.support.reference_checkout": [],
+    "synthran.testbed.support.result_safety": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "--run-dir",
+          "absent",
+          "--private-dir",
+          "absent"
+        ],
+        "returncode": 0,
+        "stderr_last": null,
+        "stdout_json": {
+          "keys": [
+            "removed_files",
+            "sanitized_files"
+          ],
+          "removed_files": {
+            "first": null,
+            "items": 0
+          },
+          "sanitized_files": {
+            "first": null,
+            "items": 0
+          }
+        },
+        "stdout_last": "{\"removed_files\": [], \"sanitized_files\": []}",
+        "traceback": false,
+        "writes": [
+          "absent"
+        ]
+      }
+    ],
+    "synthran.testbed.support.runtime": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [],
+        "returncode": 2,
+        "stderr_last": "runtime.py: error: the following arguments are required: action",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "deployment"
+        ],
+        "returncode": 2,
+        "stderr_last": "runtime.py: error: --log is required when preparing a runtime extra",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.testbed.teardown.controller": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
         "writes": []
       }
     ],
@@ -4334,114 +4334,6 @@
         }
       }
     },
-    "synthran.host_preparation": {
-      "all": null,
-      "names": {
-        "BOOTSTRAP": {
-          "kind": "value",
-          "value": "bootstrap"
-        },
-        "EXECUTABLE_PREPARATION_MODES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "bootstrap",
-              "fresh",
-              "preserve"
-            ]
-          }
-        },
-        "FRESH": {
-          "kind": "value",
-          "value": "fresh"
-        },
-        "PREPARATION_CONTRACT": {
-          "kind": "value",
-          "value": {
-            "bootstrap": {
-              "allows_allocation_reclaim": false,
-              "allows_boot_parameter_mutation": true,
-              "allows_image_staging": false,
-              "allows_package_or_service_reconcile": true,
-              "allows_pos_reset": false,
-              "allows_reboot": true,
-              "implementation": "active",
-              "mutates_host": true,
-              "requires_pos_calendar_authority": true,
-              "silent_escalation_to_fresh": false
-            },
-            "fresh": {
-              "allows_allocation_reclaim": true,
-              "allows_boot_parameter_mutation": true,
-              "allows_image_staging": true,
-              "allows_package_or_service_reconcile": true,
-              "allows_pos_reset": true,
-              "allows_reboot": true,
-              "implementation": "active",
-              "mutates_host": true,
-              "requires_pos_calendar_authority": true,
-              "silent_escalation_to_fresh": false
-            },
-            "preserve": {
-              "allows_allocation_reclaim": false,
-              "allows_boot_parameter_mutation": false,
-              "allows_image_staging": false,
-              "allows_package_or_service_reconcile": false,
-              "allows_pos_reset": false,
-              "allows_reboot": false,
-              "implementation": "active",
-              "mutates_host": false,
-              "requires_pos_calendar_authority": false,
-              "silent_escalation_to_fresh": false
-            }
-          }
-        },
-        "PREPARATION_MODES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "bootstrap",
-              "fresh",
-              "preserve"
-            ]
-          }
-        },
-        "PRESERVE": {
-          "kind": "value",
-          "value": "preserve"
-        },
-        "is_executable": {
-          "defined_in": "synthran.host_preparation",
-          "kind": "function",
-          "signature": "(mode: 'str') -> 'bool'"
-        },
-        "requires_pos_calendar_authority": {
-          "defined_in": "synthran.host_preparation",
-          "kind": "function",
-          "signature": "(mode: 'str') -> 'bool'"
-        },
-        "validate_preparation_mode": {
-          "defined_in": "synthran.host_preparation",
-          "kind": "function",
-          "signature": "(value: 'object') -> 'str'"
-        }
-      }
-    },
-    "synthran.image_digest": {
-      "all": null,
-      "names": {
-        "main": {
-          "defined_in": "synthran.image_digest",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
-        },
-        "resolve_public_image": {
-          "defined_in": "synthran.image_digest",
-          "kind": "function",
-          "signature": "(reference_repository: 'str', tag: 'str', timeout: 'float' = 20.0) -> 'str'"
-        }
-      }
-    },
     "synthran.live_evidence": {
       "all": null,
       "names": {
@@ -4681,82 +4573,6 @@
           "defined_in": "synthran.mqtt_auth",
           "kind": "function",
           "signature": "(private_dir: 'Path') -> 'Path'"
-        }
-      }
-    },
-    "synthran.phase_timing": {
-      "all": null,
-      "names": {
-        "ARTIFACT": {
-          "kind": "value",
-          "value": "phase-timings.json"
-        },
-        "PhaseTimingError": {
-          "bases": [
-            "builtins.ValueError"
-          ],
-          "defined_in": "synthran.phase_timing",
-          "kind": "class",
-          "methods": {}
-        },
-        "SCHEMA": {
-          "kind": "value",
-          "value": "synthran/phase-timings/v1"
-        },
-        "acquire_exclusive": {
-          "defined_in": "synthran.core.locks",
-          "kind": "function",
-          "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
-        },
-        "capture_start": {
-          "defined_in": "synthran.phase_timing",
-          "kind": "function",
-          "signature": "() -> 'dict[str, Any]'"
-        },
-        "close_open": {
-          "defined_in": "synthran.phase_timing",
-          "kind": "function",
-          "signature": "(run_dir: 'str | Path', *, status: 'str', reason: 'str' = '') -> 'list[dict[str, Any]]'"
-        },
-        "dumps_document": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(value: 'Any') -> 'str'"
-        },
-        "finish": {
-          "defined_in": "synthran.phase_timing",
-          "kind": "function",
-          "signature": "(run_dir: 'str | Path', phase: 'str', *, scope: 'str' = '', status: 'str' = 'success', details: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
-        },
-        "main": {
-          "defined_in": "synthran.phase_timing",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
-        },
-        "record_interval": {
-          "defined_in": "synthran.phase_timing",
-          "kind": "function",
-          "signature": "(run_dir: 'str | Path', phase: 'str', *, started: 'dict[str, Any]', scope: 'str' = '', status: 'str' = 'success', details: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
-        },
-        "release": {
-          "defined_in": "synthran.core.locks",
-          "kind": "function",
-          "signature": "(stream: 'IO[str]') -> 'None'"
-        },
-        "start": {
-          "defined_in": "synthran.phase_timing",
-          "kind": "function",
-          "signature": "(run_dir: 'str | Path', phase: 'str', *, scope: 'str' = '', details: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
-        },
-        "utc_now_iso": {
-          "defined_in": "synthran.core.timeutil",
-          "kind": "function",
-          "signature": "() -> 'str'"
-        },
-        "write_text_atomic": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -5255,75 +5071,6 @@
         }
       }
     },
-    "synthran.pos_images": {
-      "all": null,
-      "names": {
-        "POS_IMAGE_ALIASES": {
-          "kind": "value",
-          "value": {
-            "ubuntu-jammy": "ubuntu-jammy-slices@2025-04-02T01:33:28+00:00"
-          }
-        },
-        "resolve_pos_image": {
-          "defined_in": "synthran.pos_images",
-          "kind": "function",
-          "signature": "(value: 'str') -> 'str'"
-        },
-        "resolve_scenario_pos_image": {
-          "defined_in": "synthran.pos_images",
-          "kind": "function",
-          "signature": "(path: 'str | Path') -> 'tuple[str, str]'"
-        }
-      }
-    },
-    "synthran.provenance": {
-      "all": null,
-      "names": {
-        "HOME": {
-          "kind": "value",
-          "value": {
-            "path": "<home>"
-          }
-        },
-        "ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "SOURCE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "_sha256": {
-          "defined_in": "synthran.provenance",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'str | None'"
-        },
-        "collect": {
-          "defined_in": "synthran.provenance",
-          "kind": "function",
-          "signature": "(run_dir: 'Path') -> 'Path'"
-        },
-        "file_sha256": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'str'"
-        },
-        "main": {
-          "defined_in": "synthran.provenance",
-          "kind": "function",
-          "signature": "(argv=None) -> 'None'"
-        },
-        "run_text": {
-          "defined_in": "synthran.core.process",
-          "kind": "function",
-          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
-        }
-      }
-    },
     "synthran.qualification": {
       "all": null,
       "names": {
@@ -5376,421 +5123,6 @@
           "defined_in": "synthran.testbed.candidates",
           "kind": "function",
           "signature": "(document: 'Any') -> 'dict'"
-        }
-      }
-    },
-    "synthran.r2lab": {
-      "all": null,
-      "names": {
-        "access": {
-          "defined_in": "synthran.r2lab",
-          "kind": "function",
-          "signature": "(deployment: 'dict') -> 'dict[str, str]'"
-        },
-        "gateway_options": {
-          "defined_in": "synthran.core.ssh",
-          "kind": "function",
-          "signature": "(host: 'str', known_hosts: 'str | Path', identity_file: 'str' = '', *, connect_timeout: 'int' = 15) -> 'list[str]'"
-        },
-        "ssh_options": {
-          "defined_in": "synthran.r2lab",
-          "kind": "function",
-          "signature": "(host: 'str', known_hosts: 'str | Path', identity_file: 'str' = '', *, connect_timeout: 'int' = 15) -> 'list[str]'"
-        }
-      }
-    },
-    "synthran.reference_checkout": {
-      "all": null,
-      "names": {
-        "CACHE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>/.synthran/reference/sopnode-5g-ansible"
-          }
-        },
-        "CONTRACT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>/third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json"
-          }
-        },
-        "ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "SOURCE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "ensure_execution_reference": {
-          "defined_in": "synthran.reference_checkout",
-          "kind": "function",
-          "signature": "() -> 'Path'"
-        }
-      }
-    },
-    "synthran.reservation": {
-      "all": null,
-      "names": {
-        "ACQUISITION_MODES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "create",
-              "disabled",
-              "require-existing"
-            ]
-          }
-        },
-        "BOOTSTRAP": {
-          "kind": "value",
-          "value": "bootstrap"
-        },
-        "FIRST_EXCEPTION": {
-          "kind": "value",
-          "value": "FIRST_EXCEPTION"
-        },
-        "FreshNodePreparationCancelled": {
-          "bases": [
-            "synthran.reservation.ReservationError"
-          ],
-          "defined_in": "synthran.reservation",
-          "kind": "class",
-          "methods": {
-            "__init__": "(self, node: 'str', record: 'Mapping[str, Any]') -> 'None'"
-          }
-        },
-        "FreshNodePreparationError": {
-          "bases": [
-            "synthran.reservation.ReservationError"
-          ],
-          "defined_in": "synthran.reservation",
-          "kind": "class",
-          "methods": {
-            "__init__": "(self, node: 'str', phase: 'str', record: 'Mapping[str, Any]', cause: 'Exception') -> 'None'"
-          }
-        },
-        "FreshPreparationError": {
-          "bases": [
-            "synthran.reservation.ReservationError"
-          ],
-          "defined_in": "synthran.reservation",
-          "kind": "class",
-          "methods": {
-            "__init__": "(self, nodes: 'Mapping[str, Mapping[str, Any]]', failures: 'Mapping[str, str]') -> 'None'"
-          }
-        },
-        "POS_READY_ATTEMPTS": {
-          "kind": "value",
-          "value": 60
-        },
-        "POS_READY_INTERVAL_SECONDS": {
-          "kind": "value",
-          "value": 5.0
-        },
-        "PROVIDER_MODES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "create",
-              "disabled",
-              "require-existing"
-            ]
-          }
-        },
-        "PROVIDER_PREFIX_ATTEMPTS_AFTER_CREATE": {
-          "kind": "value",
-          "value": 12
-        },
-        "PROVIDER_PREFIX_ATTEMPTS_EXISTING": {
-          "kind": "value",
-          "value": 3
-        },
-        "PROVIDER_PREFIX_INTERVAL_SECONDS": {
-          "kind": "value",
-          "value": 5.0
-        },
-        "R2LAB_MODES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "book",
-              "disabled",
-              "require-existing"
-            ]
-          }
-        },
-        "REFERENCE_BOOT_PARAMETERS": {
-          "kind": "value",
-          "value": "biosdevname=0 net.ifnames=0 mitigations=off intel_iommu=on iommu=pt selinux=0 enforcing=0 nosoftlockup intel_pstate=disable idle=poll nosmt"
-        },
-        "REFERENCE_BOOT_RAN_PARAMETERS": {
-          "kind": "value",
-          "value": "biosdevname=0 net.ifnames=0 mitigations=off intel_iommu=on iommu=pt selinux=0 enforcing=0 isolcpus=managed_irq,16-63 nohz_full=16-63 nohz=on rcu_nocbs=16-63 kthread_cpus=0-4 irqaffinity=0-4 rcu_nocb_poll nosoftlockup intel_pstate=disable idle=poll skew_tick=1 tsc=nowatchdog nmi_watchdog=0 softlockup_panic=0 audit=0 nosmt"
-        },
-        "RESERVATION_MODES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "create",
-              "disabled",
-              "require-existing"
-            ]
-          }
-        },
-        "ReservationError": {
-          "bases": [
-            "builtins.RuntimeError"
-          ],
-          "defined_in": "synthran.reservation",
-          "kind": "class",
-          "methods": {}
-        },
-        "STATE_PATH": {
-          "kind": "value",
-          "value": {
-            "path": ".synthran/pos-reservation.json"
-          }
-        },
-        "_output": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(result: 'subprocess.CompletedProcess[str]') -> 'str'"
-        },
-        "_probe_allocation_for_fresh": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(node: 'str', *, result_folder: 'str') -> 'str'"
-        },
-        "_save_state": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(calendar: 'Mapping[str, Any]', role_nodes: 'Mapping[str, str]') -> 'dict[str, Any]'"
-        },
-        "_wait_for_ssh": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(node: 'str') -> 'int'"
-        },
-        "_write_json": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(path: 'Path', value: 'Mapping[str, Any]') -> 'None'"
-        },
-        "acquire_calendar": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(reservation: 'Mapping[str, Any]', *, selected: 'Sequence[str]', owner: 'str', now: 'dt.datetime') -> 'dict[str, Any]'"
-        },
-        "dumps_document": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(value: 'Any') -> 'str'"
-        },
-        "execute": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(config_path: 'Path', run_dir: 'Path') -> 'dict[str, Any]'"
-        },
-        "main": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(argv: 'Sequence[str] | None' = None) -> 'int'"
-        },
-        "node_probe_options": {
-          "defined_in": "synthran.core.ssh",
-          "kind": "function",
-          "signature": "(*, connect_timeout: 'int' = 5) -> 'list[str]'"
-        },
-        "parse_iso_datetime": {
-          "defined_in": "synthran.core.timeutil",
-          "kind": "function",
-          "signature": "(value: 'str') -> 'dt.datetime'"
-        },
-        "prepare_hosts": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(reservation: 'Mapping[str, Any]', *, selected: 'Sequence[str]', calendar: 'Mapping[str, Any]', allocation_authority: 'dict[str, Any] | None' = None, timing_run_dir: 'Path | None' = None) -> 'dict[str, Any]'"
-        },
-        "provider_context": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(provider: 'Mapping[str, Any]') -> 'dict[str, Any]'"
-        },
-        "run": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(argv: 'Sequence[str]', *, check: 'bool' = True, stdin: 'str | None' = None, echo: 'bool' = False) -> 'subprocess.CompletedProcess[str]'"
-        },
-        "run_text": {
-          "defined_in": "synthran.core.process",
-          "kind": "function",
-          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
-        },
-        "run_visible": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(argv: 'Sequence[str]', *, check: 'bool' = True, stdin: 'str | None' = None) -> 'subprocess.CompletedProcess[str]'"
-        },
-        "stamp": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(value: 'str') -> 'dt.datetime'"
-        },
-        "validate_preparation_mode": {
-          "defined_in": "synthran.host_preparation",
-          "kind": "function",
-          "signature": "(value: 'object') -> 'str'"
-        },
-        "write_text_atomic": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
-        }
-      }
-    },
-    "synthran.reservation_release": {
-      "all": null,
-      "names": {
-        "R2LAB_RELEASE_CODE": {
-          "kind": "value",
-          "value": "import json, sys, time\nfrom rhubarbe.book import Book\nfrom rhubarbe.r2labapiproxy import iso_to_epoch\n\n(\n    email,\n    expected_id_text,\n    expected_slice,\n    start_text,\n    end_text,\n    expected_from,\n    expected_until,\n) = sys.argv[1:8]\npassword = sys.stdin.readline().rstrip(\"\\r\\n\")\nif not email or not password:\n    raise SystemExit(\"R2Lab email/password are required to release a booked lease\")\n\ntry:\n    expected_id = int(expected_id_text)\nexcept ValueError as error:\n    raise SystemExit(\"recorded R2Lab lease id is invalid\") from error\n\nbook = Book(email=email, password=password, verbose=False)\nstart = book.canonical_date(start_text)\nend = book.canonical_date(end_text)\nleases = book.leases(start, end)\nif len(leases) != 1:\n    raise SystemExit(\n        f\"expected exactly one provider lease in recorded interval, found {len(leases)}\"\n    )\nlease = leases[0]\nif int(lease.get(\"id\", -1)) != expected_id:\n    raise SystemExit(\"provider lease id differs from recorded SynthRAN booking\")\nif str(lease.get(\"slice_name\", \"\")) != expected_slice:\n    raise SystemExit(\"provider lease slice differs from recorded SynthRAN booking\")\nif str(lease.get(\"t_from\", \"\")) != expected_from:\n    raise SystemExit(\"provider lease start differs from recorded SynthRAN booking\")\nif str(lease.get(\"t_until\", \"\")) != expected_until:\n    raise SystemExit(\"provider lease end differs from recorded SynthRAN booking\")\n\nnow = int(time.time())\nif iso_to_epoch(lease[\"t_until\"]) <= now:\n    print(json.dumps({\n        \"status\": \"already-ended\",\n        \"lease_id\": expected_id,\n        \"slice_name\": expected_slice,\n        \"t_until\": lease[\"t_until\"],\n    }, separators=(\",\", \":\")))\n    raise SystemExit(0)\n\nif not book.delete(start, end):\n    raise SystemExit(\"R2Lab provider refused the recorded lease release\")\n\nafter = [\n    item for item in book.leases(start, end)\n    if int(item.get(\"id\", -1)) == expected_id\n    and str(item.get(\"slice_name\", \"\")) == expected_slice\n]\nnow_after = int(time.time())\nif any(iso_to_epoch(item[\"t_until\"]) > now_after + 2 for item in after):\n    raise SystemExit(\"R2Lab lease still extends into the future after release\")\nprint(json.dumps({\n    \"status\": \"released\",\n    \"lease_id\": expected_id,\n    \"slice_name\": expected_slice,\n    \"remaining\": [\n        {\"t_from\": item.get(\"t_from\"), \"t_until\": item.get(\"t_until\")}\n        for item in after\n    ],\n}, separators=(\",\", \":\")))"
-        },
-        "ReservationError": {
-          "bases": [
-            "builtins.RuntimeError"
-          ],
-          "defined_in": "synthran.reservation",
-          "kind": "class",
-          "methods": {}
-        },
-        "ReservationReleaseError": {
-          "bases": [
-            "builtins.RuntimeError"
-          ],
-          "defined_in": "synthran.reservation_release",
-          "kind": "class",
-          "methods": {}
-        },
-        "STATE_PATH": {
-          "kind": "value",
-          "value": {
-            "path": ".synthran/pos-reservation.json"
-          }
-        },
-        "_remote": {
-          "defined_in": "synthran.reservation_release",
-          "kind": "function",
-          "signature": "(*, host: 'str', username: 'str', identity_file: 'str', known_hosts: 'Path', argv: 'list[str]', stdin: 'str') -> 'subprocess.CompletedProcess[str]'"
-        },
-        "access": {
-          "defined_in": "synthran.r2lab",
-          "kind": "function",
-          "signature": "(deployment: 'dict') -> 'dict[str, str]'"
-        },
-        "read_json_object": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
-        },
-        "release_pos_calendar": {
-          "defined_in": "synthran.reservation_release",
-          "kind": "function",
-          "signature": "(authority_path: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "release_r2lab_lease": {
-          "defined_in": "synthran.reservation_release",
-          "kind": "function",
-          "signature": "(run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "run_text": {
-          "defined_in": "synthran.core.process",
-          "kind": "function",
-          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
-        },
-        "run_visible": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(argv: 'Sequence[str]', *, check: 'bool' = True, stdin: 'str | None' = None) -> 'subprocess.CompletedProcess[str]'"
-        },
-        "ssh_options": {
-          "defined_in": "synthran.r2lab",
-          "kind": "function",
-          "signature": "(host: 'str', known_hosts: 'str | Path', identity_file: 'str' = '', *, connect_timeout: 'int' = 15) -> 'list[str]'"
-        },
-        "stamp": {
-          "defined_in": "synthran.reservation",
-          "kind": "function",
-          "signature": "(value: 'str') -> 'dt.datetime'"
-        }
-      }
-    },
-    "synthran.result_safety": {
-      "all": null,
-      "names": {
-        "CLIENT_KEY_DATA": {
-          "kind": "value",
-          "value": {
-            "pattern": "(?m)^(\\s*client-key-data\\s*:\\s*).+$"
-          }
-        },
-        "DANGEROUS_NAMES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              ".kubeadm_join_command.txt",
-              "admin.conf",
-              "kubeadm_join_command.txt"
-            ]
-          }
-        },
-        "KUBEADM_TOKEN": {
-          "kind": "value",
-          "value": {
-            "pattern": "\\b[a-z0-9]{6}\\.[a-z0-9]{16}\\b"
-          }
-        },
-        "PEM_PRIVATE_KEY": {
-          "kind": "value",
-          "value": {
-            "pattern": "-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----.*?-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY-----"
-          }
-        },
-        "SENSITIVE_JSON_VALUE": {
-          "kind": "value",
-          "value": {
-            "pattern": "(?i)(\"(?:password|secret|token|credential|private_key|full_key|opc)\"\\s*:\\s*)(\"(?:\\\\.|[^\"\\\\])*\"|[^,}\\n]+)"
-          }
-        },
-        "SENSITIVE_KEY": {
-          "kind": "value",
-          "value": {
-            "pattern": "password|secret|token|credential|private_key|full_key|(?:^|_)opc(?:$|_)"
-          }
-        },
-        "SENSITIVE_YAML_LINE": {
-          "kind": "value",
-          "value": {
-            "pattern": "(?im)^(\\s*(?:password|secret|token|credential|private_key|full_key|opc)\\s*:\\s*).+$"
-          }
-        },
-        "TEXT_LIMIT": {
-          "kind": "value",
-          "value": 33554432
-        },
-        "main": {
-          "defined_in": "synthran.result_safety",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
-        },
-        "sanitize_results": {
-          "defined_in": "synthran.result_safety",
-          "kind": "function",
-          "signature": "(run_dir: 'Path', private_dir: 'Path') -> 'dict'"
         }
       }
     },
@@ -5863,55 +5195,6 @@
           "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
           "signature": "(identity_path: 'str | Path', evidence_path: 'str | Path', *, max_age_seconds: 'int | None' = 300) -> 'dict[str, Any]'"
-        }
-      }
-    },
-    "synthran.runtime": {
-      "all": null,
-      "names": {
-        "ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "SOURCE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "VENV": {
-          "kind": "value",
-          "value": {
-            "path": "<root>/.venv"
-          }
-        },
-        "VENV_PYTHON": {
-          "kind": "value",
-          "value": {
-            "path": "<root>/.venv/bin/python"
-          }
-        },
-        "ensure": {
-          "defined_in": "synthran.runtime",
-          "kind": "function",
-          "signature": "(extra: 'str', log: 'Path') -> 'None'"
-        },
-        "ensure_execution_reference": {
-          "defined_in": "synthran.reference_checkout",
-          "kind": "function",
-          "signature": "() -> 'Path'"
-        },
-        "main": {
-          "defined_in": "synthran.runtime",
-          "kind": "function",
-          "signature": "() -> 'None'"
-        },
-        "shared_python": {
-          "defined_in": "synthran.runtime",
-          "kind": "function",
-          "signature": "() -> 'Path'"
         }
       }
     },
@@ -6056,7 +5339,7 @@
           "signature": "(path: 'Path') -> 'dict'"
         },
         "resolve_scenario_pos_image": {
-          "defined_in": "synthran.pos_images",
+          "defined_in": "synthran.testbed.reservation.images",
           "kind": "function",
           "signature": "(path: 'str | Path') -> 'tuple[str, str]'"
         },
@@ -6194,215 +5477,6 @@
           "defined_in": "synthran.live_policy",
           "kind": "function",
           "signature": "(path: 'Path', value: 'dict') -> 'None'"
-        }
-      }
-    },
-    "synthran.teardown": {
-      "all": null,
-      "names": {
-        "ACCEPTANCE_SCHEMA_VERSION": {
-          "kind": "value",
-          "value": 1
-        },
-        "ACCEPTED_ENDPOINT_SCHEMA_VERSION": {
-          "kind": "value",
-          "value": 2
-        },
-        "AttachmentError": {
-          "bases": [
-            "builtins.ValueError"
-          ],
-          "defined_in": "synthran.testbed.attachment",
-          "kind": "class",
-          "methods": {}
-        },
-        "SCHEMA_VERSION": {
-          "kind": "value",
-          "value": 2
-        },
-        "TEARDOWN_SCHEMA": {
-          "kind": "value",
-          "value": "synthran/testbed-teardown/v1"
-        },
-        "TeardownError": {
-          "bases": [
-            "builtins.RuntimeError"
-          ],
-          "defined_in": "synthran.teardown",
-          "kind": "class",
-          "methods": {}
-        },
-        "accepted_deployment_hash": {
-          "defined_in": "synthran.testbed.acceptance",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]') -> 'str'"
-        },
-        "attach_active_deployment": {
-          "defined_in": "synthran.testbed.attachment",
-          "kind": "function",
-          "signature": "(requirements: 'dict[str, Any] | None' = None, *, endpoint_path: 'str | Path' = PosixPath('<root>/.synthran/active-deployment.json'), evidence_max_age_seconds: 'int | None' = None) -> 'dict[str, Any]'"
-        },
-        "begin_teardown": {
-          "defined_in": "synthran.teardown",
-          "kind": "function",
-          "signature": "(endpoint_path: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "complete_teardown": {
-          "defined_in": "synthran.teardown",
-          "kind": "function",
-          "signature": "(endpoint_path: 'str | Path', result_path: 'str | Path') -> 'None'"
-        },
-        "content_hash": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(value: 'Any') -> 'str'"
-        },
-        "dumps_document": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(value: 'Any') -> 'str'"
-        },
-        "fail_teardown": {
-          "defined_in": "synthran.teardown",
-          "kind": "function",
-          "signature": "(endpoint_path: 'str | Path', result_path: 'str | Path', *, phase: 'str', exit_code: 'int', reason: 'str') -> 'None'"
-        },
-        "phase_completed": {
-          "defined_in": "synthran.teardown",
-          "kind": "function",
-          "signature": "(result_path: 'str | Path', phase: 'str') -> 'bool'"
-        },
-        "read_json_object": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
-        },
-        "record_phase": {
-          "defined_in": "synthran.teardown",
-          "kind": "function",
-          "signature": "(result_path: 'str | Path', phase: 'str', *, status: 'str', exit_code: 'int | None' = None, detail: 'str | None' = None, evidence_file: 'str | Path | None' = None) -> 'None'"
-        },
-        "resolve_teardown_context": {
-          "defined_in": "synthran.teardown",
-          "kind": "function",
-          "signature": "(endpoint_path: 'str | Path', *, allow_retry: 'bool' = True) -> 'dict[str, Any]'"
-        },
-        "utc_now_iso": {
-          "defined_in": "synthran.core.timeutil",
-          "kind": "function",
-          "signature": "() -> 'str'"
-        },
-        "validate_prerequisite_evidence": {
-          "defined_in": "synthran.testbed.acceptance",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path') -> 'None'"
-        },
-        "validate_retained_execution_context": {
-          "defined_in": "synthran.testbed.identity",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'None'"
-        },
-        "write_text_atomic": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
-        }
-      }
-    },
-    "synthran.teardown_controller": {
-      "all": null,
-      "names": {
-        "ACTIVE_ENDPOINT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>/.synthran/active-deployment.json"
-          }
-        },
-        "ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "ReservationReleaseError": {
-          "bases": [
-            "builtins.RuntimeError"
-          ],
-          "defined_in": "synthran.reservation_release",
-          "kind": "class",
-          "methods": {}
-        },
-        "SOURCE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "TeardownControllerError": {
-          "bases": [
-            "builtins.RuntimeError"
-          ],
-          "defined_in": "synthran.teardown_controller",
-          "kind": "class",
-          "methods": {}
-        },
-        "TeardownError": {
-          "bases": [
-            "builtins.RuntimeError"
-          ],
-          "defined_in": "synthran.teardown",
-          "kind": "class",
-          "methods": {}
-        },
-        "acquire_exclusive": {
-          "defined_in": "synthran.core.locks",
-          "kind": "function",
-          "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
-        },
-        "begin_teardown": {
-          "defined_in": "synthran.teardown",
-          "kind": "function",
-          "signature": "(endpoint_path: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "complete_teardown": {
-          "defined_in": "synthran.teardown",
-          "kind": "function",
-          "signature": "(endpoint_path: 'str | Path', result_path: 'str | Path') -> 'None'"
-        },
-        "execute": {
-          "defined_in": "synthran.teardown_controller",
-          "kind": "function",
-          "signature": "(*, endpoint: 'Path', delete_namespace: 'bool', keep_reservations: 'bool', verbose: 'bool') -> 'int'"
-        },
-        "fail_teardown": {
-          "defined_in": "synthran.teardown",
-          "kind": "function",
-          "signature": "(endpoint_path: 'str | Path', result_path: 'str | Path', *, phase: 'str', exit_code: 'int', reason: 'str') -> 'None'"
-        },
-        "main": {
-          "defined_in": "synthran.teardown_controller",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | None' = None) -> 'int'"
-        },
-        "phase_completed": {
-          "defined_in": "synthran.teardown",
-          "kind": "function",
-          "signature": "(result_path: 'str | Path', phase: 'str') -> 'bool'"
-        },
-        "record_phase": {
-          "defined_in": "synthran.teardown",
-          "kind": "function",
-          "signature": "(result_path: 'str | Path', phase: 'str', *, status: 'str', exit_code: 'int | None' = None, detail: 'str | None' = None, evidence_file: 'str | Path | None' = None) -> 'None'"
-        },
-        "release_pos_calendar": {
-          "defined_in": "synthran.reservation_release",
-          "kind": "function",
-          "signature": "(authority_path: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "release_r2lab_lease": {
-          "defined_in": "synthran.reservation_release",
-          "kind": "function",
-          "signature": "(run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
         }
       }
     },
@@ -6764,7 +5838,7 @@
           "signature": "(known_hosts: 'Path', extra: 'str' = '') -> 'str'"
         },
         "access": {
-          "defined_in": "synthran.r2lab",
+          "defined_in": "synthran.testbed.reservation.r2lab",
           "kind": "function",
           "signature": "(deployment: 'dict') -> 'dict[str, str]'"
         },
@@ -6819,7 +5893,7 @@
           "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
         },
         "ssh_options": {
-          "defined_in": "synthran.r2lab",
+          "defined_in": "synthran.testbed.reservation.r2lab",
           "kind": "function",
           "signature": "(host: 'str', known_hosts: 'str | Path', identity_file: 'str' = '', *, connect_timeout: 'int' = 15) -> 'list[str]'"
         },
@@ -6862,6 +5936,440 @@
           "defined_in": "synthran.testbed.profile_validation",
           "kind": "function",
           "signature": "(assignments: 'Any', selected_ues: 'list[str]', profile: 'dict') -> 'None'"
+        }
+      }
+    },
+    "synthran.testbed.reservation": {
+      "all": null,
+      "names": {}
+    },
+    "synthran.testbed.reservation.host_preparation": {
+      "all": null,
+      "names": {
+        "BOOTSTRAP": {
+          "kind": "value",
+          "value": "bootstrap"
+        },
+        "EXECUTABLE_PREPARATION_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "bootstrap",
+              "fresh",
+              "preserve"
+            ]
+          }
+        },
+        "FRESH": {
+          "kind": "value",
+          "value": "fresh"
+        },
+        "PREPARATION_CONTRACT": {
+          "kind": "value",
+          "value": {
+            "bootstrap": {
+              "allows_allocation_reclaim": false,
+              "allows_boot_parameter_mutation": true,
+              "allows_image_staging": false,
+              "allows_package_or_service_reconcile": true,
+              "allows_pos_reset": false,
+              "allows_reboot": true,
+              "implementation": "active",
+              "mutates_host": true,
+              "requires_pos_calendar_authority": true,
+              "silent_escalation_to_fresh": false
+            },
+            "fresh": {
+              "allows_allocation_reclaim": true,
+              "allows_boot_parameter_mutation": true,
+              "allows_image_staging": true,
+              "allows_package_or_service_reconcile": true,
+              "allows_pos_reset": true,
+              "allows_reboot": true,
+              "implementation": "active",
+              "mutates_host": true,
+              "requires_pos_calendar_authority": true,
+              "silent_escalation_to_fresh": false
+            },
+            "preserve": {
+              "allows_allocation_reclaim": false,
+              "allows_boot_parameter_mutation": false,
+              "allows_image_staging": false,
+              "allows_package_or_service_reconcile": false,
+              "allows_pos_reset": false,
+              "allows_reboot": false,
+              "implementation": "active",
+              "mutates_host": false,
+              "requires_pos_calendar_authority": false,
+              "silent_escalation_to_fresh": false
+            }
+          }
+        },
+        "PREPARATION_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "bootstrap",
+              "fresh",
+              "preserve"
+            ]
+          }
+        },
+        "PRESERVE": {
+          "kind": "value",
+          "value": "preserve"
+        },
+        "is_executable": {
+          "defined_in": "synthran.testbed.reservation.host_preparation",
+          "kind": "function",
+          "signature": "(mode: 'str') -> 'bool'"
+        },
+        "requires_pos_calendar_authority": {
+          "defined_in": "synthran.testbed.reservation.host_preparation",
+          "kind": "function",
+          "signature": "(mode: 'str') -> 'bool'"
+        },
+        "validate_preparation_mode": {
+          "defined_in": "synthran.testbed.reservation.host_preparation",
+          "kind": "function",
+          "signature": "(value: 'object') -> 'str'"
+        }
+      }
+    },
+    "synthran.testbed.reservation.images": {
+      "all": null,
+      "names": {
+        "POS_IMAGE_ALIASES": {
+          "kind": "value",
+          "value": {
+            "ubuntu-jammy": "ubuntu-jammy-slices@2025-04-02T01:33:28+00:00"
+          }
+        },
+        "resolve_pos_image": {
+          "defined_in": "synthran.testbed.reservation.images",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'str'"
+        },
+        "resolve_scenario_pos_image": {
+          "defined_in": "synthran.testbed.reservation.images",
+          "kind": "function",
+          "signature": "(path: 'str | Path') -> 'tuple[str, str]'"
+        }
+      }
+    },
+    "synthran.testbed.reservation.pos": {
+      "all": null,
+      "names": {
+        "ACQUISITION_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "create",
+              "disabled",
+              "require-existing"
+            ]
+          }
+        },
+        "BOOTSTRAP": {
+          "kind": "value",
+          "value": "bootstrap"
+        },
+        "FIRST_EXCEPTION": {
+          "kind": "value",
+          "value": "FIRST_EXCEPTION"
+        },
+        "FreshNodePreparationCancelled": {
+          "bases": [
+            "synthran.testbed.reservation.pos.ReservationError"
+          ],
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, node: 'str', record: 'Mapping[str, Any]') -> 'None'"
+          }
+        },
+        "FreshNodePreparationError": {
+          "bases": [
+            "synthran.testbed.reservation.pos.ReservationError"
+          ],
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, node: 'str', phase: 'str', record: 'Mapping[str, Any]', cause: 'Exception') -> 'None'"
+          }
+        },
+        "FreshPreparationError": {
+          "bases": [
+            "synthran.testbed.reservation.pos.ReservationError"
+          ],
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, nodes: 'Mapping[str, Mapping[str, Any]]', failures: 'Mapping[str, str]') -> 'None'"
+          }
+        },
+        "POS_READY_ATTEMPTS": {
+          "kind": "value",
+          "value": 60
+        },
+        "POS_READY_INTERVAL_SECONDS": {
+          "kind": "value",
+          "value": 5.0
+        },
+        "PROVIDER_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "create",
+              "disabled",
+              "require-existing"
+            ]
+          }
+        },
+        "PROVIDER_PREFIX_ATTEMPTS_AFTER_CREATE": {
+          "kind": "value",
+          "value": 12
+        },
+        "PROVIDER_PREFIX_ATTEMPTS_EXISTING": {
+          "kind": "value",
+          "value": 3
+        },
+        "PROVIDER_PREFIX_INTERVAL_SECONDS": {
+          "kind": "value",
+          "value": 5.0
+        },
+        "R2LAB_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "book",
+              "disabled",
+              "require-existing"
+            ]
+          }
+        },
+        "REFERENCE_BOOT_PARAMETERS": {
+          "kind": "value",
+          "value": "biosdevname=0 net.ifnames=0 mitigations=off intel_iommu=on iommu=pt selinux=0 enforcing=0 nosoftlockup intel_pstate=disable idle=poll nosmt"
+        },
+        "REFERENCE_BOOT_RAN_PARAMETERS": {
+          "kind": "value",
+          "value": "biosdevname=0 net.ifnames=0 mitigations=off intel_iommu=on iommu=pt selinux=0 enforcing=0 isolcpus=managed_irq,16-63 nohz_full=16-63 nohz=on rcu_nocbs=16-63 kthread_cpus=0-4 irqaffinity=0-4 rcu_nocb_poll nosoftlockup intel_pstate=disable idle=poll skew_tick=1 tsc=nowatchdog nmi_watchdog=0 softlockup_panic=0 audit=0 nosmt"
+        },
+        "RESERVATION_MODES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "create",
+              "disabled",
+              "require-existing"
+            ]
+          }
+        },
+        "ReservationError": {
+          "bases": [
+            "builtins.RuntimeError"
+          ],
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "class",
+          "methods": {}
+        },
+        "STATE_PATH": {
+          "kind": "value",
+          "value": {
+            "path": ".synthran/pos-reservation.json"
+          }
+        },
+        "_output": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(result: 'subprocess.CompletedProcess[str]') -> 'str'"
+        },
+        "_probe_allocation_for_fresh": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(node: 'str', *, result_folder: 'str') -> 'str'"
+        },
+        "_save_state": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(calendar: 'Mapping[str, Any]', role_nodes: 'Mapping[str, str]') -> 'dict[str, Any]'"
+        },
+        "_wait_for_ssh": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(node: 'str') -> 'int'"
+        },
+        "_write_json": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(path: 'Path', value: 'Mapping[str, Any]') -> 'None'"
+        },
+        "acquire_calendar": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(reservation: 'Mapping[str, Any]', *, selected: 'Sequence[str]', owner: 'str', now: 'dt.datetime') -> 'dict[str, Any]'"
+        },
+        "dumps_document": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "execute": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(config_path: 'Path', run_dir: 'Path') -> 'dict[str, Any]'"
+        },
+        "main": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str] | None' = None) -> 'int'"
+        },
+        "node_probe_options": {
+          "defined_in": "synthran.core.ssh",
+          "kind": "function",
+          "signature": "(*, connect_timeout: 'int' = 5) -> 'list[str]'"
+        },
+        "parse_iso_datetime": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
+        },
+        "prepare_hosts": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(reservation: 'Mapping[str, Any]', *, selected: 'Sequence[str]', calendar: 'Mapping[str, Any]', allocation_authority: 'dict[str, Any] | None' = None, timing_run_dir: 'Path | None' = None) -> 'dict[str, Any]'"
+        },
+        "provider_context": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(provider: 'Mapping[str, Any]') -> 'dict[str, Any]'"
+        },
+        "run": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, check: 'bool' = True, stdin: 'str | None' = None, echo: 'bool' = False) -> 'subprocess.CompletedProcess[str]'"
+        },
+        "run_text": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
+        },
+        "run_visible": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, check: 'bool' = True, stdin: 'str | None' = None) -> 'subprocess.CompletedProcess[str]'"
+        },
+        "stamp": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
+        },
+        "validate_preparation_mode": {
+          "defined_in": "synthran.testbed.reservation.host_preparation",
+          "kind": "function",
+          "signature": "(value: 'object') -> 'str'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
+        }
+      }
+    },
+    "synthran.testbed.reservation.r2lab": {
+      "all": null,
+      "names": {
+        "access": {
+          "defined_in": "synthran.testbed.reservation.r2lab",
+          "kind": "function",
+          "signature": "(deployment: 'dict') -> 'dict[str, str]'"
+        },
+        "gateway_options": {
+          "defined_in": "synthran.core.ssh",
+          "kind": "function",
+          "signature": "(host: 'str', known_hosts: 'str | Path', identity_file: 'str' = '', *, connect_timeout: 'int' = 15) -> 'list[str]'"
+        },
+        "ssh_options": {
+          "defined_in": "synthran.testbed.reservation.r2lab",
+          "kind": "function",
+          "signature": "(host: 'str', known_hosts: 'str | Path', identity_file: 'str' = '', *, connect_timeout: 'int' = 15) -> 'list[str]'"
+        }
+      }
+    },
+    "synthran.testbed.reservation.release": {
+      "all": null,
+      "names": {
+        "R2LAB_RELEASE_CODE": {
+          "kind": "value",
+          "value": "import json, sys, time\nfrom rhubarbe.book import Book\nfrom rhubarbe.r2labapiproxy import iso_to_epoch\n\n(\n    email,\n    expected_id_text,\n    expected_slice,\n    start_text,\n    end_text,\n    expected_from,\n    expected_until,\n) = sys.argv[1:8]\npassword = sys.stdin.readline().rstrip(\"\\r\\n\")\nif not email or not password:\n    raise SystemExit(\"R2Lab email/password are required to release a booked lease\")\n\ntry:\n    expected_id = int(expected_id_text)\nexcept ValueError as error:\n    raise SystemExit(\"recorded R2Lab lease id is invalid\") from error\n\nbook = Book(email=email, password=password, verbose=False)\nstart = book.canonical_date(start_text)\nend = book.canonical_date(end_text)\nleases = book.leases(start, end)\nif len(leases) != 1:\n    raise SystemExit(\n        f\"expected exactly one provider lease in recorded interval, found {len(leases)}\"\n    )\nlease = leases[0]\nif int(lease.get(\"id\", -1)) != expected_id:\n    raise SystemExit(\"provider lease id differs from recorded SynthRAN booking\")\nif str(lease.get(\"slice_name\", \"\")) != expected_slice:\n    raise SystemExit(\"provider lease slice differs from recorded SynthRAN booking\")\nif str(lease.get(\"t_from\", \"\")) != expected_from:\n    raise SystemExit(\"provider lease start differs from recorded SynthRAN booking\")\nif str(lease.get(\"t_until\", \"\")) != expected_until:\n    raise SystemExit(\"provider lease end differs from recorded SynthRAN booking\")\n\nnow = int(time.time())\nif iso_to_epoch(lease[\"t_until\"]) <= now:\n    print(json.dumps({\n        \"status\": \"already-ended\",\n        \"lease_id\": expected_id,\n        \"slice_name\": expected_slice,\n        \"t_until\": lease[\"t_until\"],\n    }, separators=(\",\", \":\")))\n    raise SystemExit(0)\n\nif not book.delete(start, end):\n    raise SystemExit(\"R2Lab provider refused the recorded lease release\")\n\nafter = [\n    item for item in book.leases(start, end)\n    if int(item.get(\"id\", -1)) == expected_id\n    and str(item.get(\"slice_name\", \"\")) == expected_slice\n]\nnow_after = int(time.time())\nif any(iso_to_epoch(item[\"t_until\"]) > now_after + 2 for item in after):\n    raise SystemExit(\"R2Lab lease still extends into the future after release\")\nprint(json.dumps({\n    \"status\": \"released\",\n    \"lease_id\": expected_id,\n    \"slice_name\": expected_slice,\n    \"remaining\": [\n        {\"t_from\": item.get(\"t_from\"), \"t_until\": item.get(\"t_until\")}\n        for item in after\n    ],\n}, separators=(\",\", \":\")))"
+        },
+        "ReservationError": {
+          "bases": [
+            "builtins.RuntimeError"
+          ],
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "class",
+          "methods": {}
+        },
+        "ReservationReleaseError": {
+          "bases": [
+            "builtins.RuntimeError"
+          ],
+          "defined_in": "synthran.testbed.reservation.release",
+          "kind": "class",
+          "methods": {}
+        },
+        "STATE_PATH": {
+          "kind": "value",
+          "value": {
+            "path": ".synthran/pos-reservation.json"
+          }
+        },
+        "_remote": {
+          "defined_in": "synthran.testbed.reservation.release",
+          "kind": "function",
+          "signature": "(*, host: 'str', username: 'str', identity_file: 'str', known_hosts: 'Path', argv: 'list[str]', stdin: 'str') -> 'subprocess.CompletedProcess[str]'"
+        },
+        "access": {
+          "defined_in": "synthran.testbed.reservation.r2lab",
+          "kind": "function",
+          "signature": "(deployment: 'dict') -> 'dict[str, str]'"
+        },
+        "read_json_object": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
+        },
+        "release_pos_calendar": {
+          "defined_in": "synthran.testbed.reservation.release",
+          "kind": "function",
+          "signature": "(authority_path: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "release_r2lab_lease": {
+          "defined_in": "synthran.testbed.reservation.release",
+          "kind": "function",
+          "signature": "(run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "run_text": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
+        },
+        "run_visible": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, check: 'bool' = True, stdin: 'str | None' = None) -> 'subprocess.CompletedProcess[str]'"
+        },
+        "ssh_options": {
+          "defined_in": "synthran.testbed.reservation.r2lab",
+          "kind": "function",
+          "signature": "(host: 'str', known_hosts: 'str | Path', identity_file: 'str' = '', *, connect_timeout: 'int' = 15) -> 'list[str]'"
+        },
+        "stamp": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
         }
       }
     },
@@ -6980,7 +6488,7 @@
           "signature": "(profile: 'Any') -> 'None'"
         },
         "validate_preparation_mode": {
-          "defined_in": "synthran.host_preparation",
+          "defined_in": "synthran.testbed.reservation.host_preparation",
           "kind": "function",
           "signature": "(value: 'object') -> 'str'"
         },
@@ -7077,6 +6585,510 @@
           "defined_in": "synthran.core.timeutil",
           "kind": "function",
           "signature": "() -> 'str'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
+        }
+      }
+    },
+    "synthran.testbed.support": {
+      "all": null,
+      "names": {}
+    },
+    "synthran.testbed.support.image_digest": {
+      "all": null,
+      "names": {
+        "main": {
+          "defined_in": "synthran.testbed.support.image_digest",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "resolve_public_image": {
+          "defined_in": "synthran.testbed.support.image_digest",
+          "kind": "function",
+          "signature": "(reference_repository: 'str', tag: 'str', timeout: 'float' = 20.0) -> 'str'"
+        }
+      }
+    },
+    "synthran.testbed.support.phase_timing": {
+      "all": null,
+      "names": {
+        "ARTIFACT": {
+          "kind": "value",
+          "value": "phase-timings.json"
+        },
+        "PhaseTimingError": {
+          "bases": [
+            "builtins.ValueError"
+          ],
+          "defined_in": "synthran.testbed.support.phase_timing",
+          "kind": "class",
+          "methods": {}
+        },
+        "SCHEMA": {
+          "kind": "value",
+          "value": "synthran/phase-timings/v1"
+        },
+        "acquire_exclusive": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
+        },
+        "capture_start": {
+          "defined_in": "synthran.testbed.support.phase_timing",
+          "kind": "function",
+          "signature": "() -> 'dict[str, Any]'"
+        },
+        "close_open": {
+          "defined_in": "synthran.testbed.support.phase_timing",
+          "kind": "function",
+          "signature": "(run_dir: 'str | Path', *, status: 'str', reason: 'str' = '') -> 'list[dict[str, Any]]'"
+        },
+        "dumps_document": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "finish": {
+          "defined_in": "synthran.testbed.support.phase_timing",
+          "kind": "function",
+          "signature": "(run_dir: 'str | Path', phase: 'str', *, scope: 'str' = '', status: 'str' = 'success', details: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
+        },
+        "main": {
+          "defined_in": "synthran.testbed.support.phase_timing",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "record_interval": {
+          "defined_in": "synthran.testbed.support.phase_timing",
+          "kind": "function",
+          "signature": "(run_dir: 'str | Path', phase: 'str', *, started: 'dict[str, Any]', scope: 'str' = '', status: 'str' = 'success', details: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
+        },
+        "release": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(stream: 'IO[str]') -> 'None'"
+        },
+        "start": {
+          "defined_in": "synthran.testbed.support.phase_timing",
+          "kind": "function",
+          "signature": "(run_dir: 'str | Path', phase: 'str', *, scope: 'str' = '', details: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
+        },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
+        }
+      }
+    },
+    "synthran.testbed.support.provenance": {
+      "all": null,
+      "names": {
+        "HOME": {
+          "kind": "value",
+          "value": {
+            "path": "<home>"
+          }
+        },
+        "ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "_sha256": {
+          "defined_in": "synthran.testbed.support.provenance",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str | None'"
+        },
+        "collect": {
+          "defined_in": "synthran.testbed.support.provenance",
+          "kind": "function",
+          "signature": "(run_dir: 'Path') -> 'Path'"
+        },
+        "file_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
+        },
+        "main": {
+          "defined_in": "synthran.testbed.support.provenance",
+          "kind": "function",
+          "signature": "(argv=None) -> 'None'"
+        },
+        "run_text": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
+        }
+      }
+    },
+    "synthran.testbed.support.reference_checkout": {
+      "all": null,
+      "names": {
+        "CACHE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/.synthran/reference/sopnode-5g-ansible"
+          }
+        },
+        "CONTRACT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json"
+          }
+        },
+        "ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "ensure_execution_reference": {
+          "defined_in": "synthran.testbed.support.reference_checkout",
+          "kind": "function",
+          "signature": "() -> 'Path'"
+        }
+      }
+    },
+    "synthran.testbed.support.result_safety": {
+      "all": null,
+      "names": {
+        "CLIENT_KEY_DATA": {
+          "kind": "value",
+          "value": {
+            "pattern": "(?m)^(\\s*client-key-data\\s*:\\s*).+$"
+          }
+        },
+        "DANGEROUS_NAMES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              ".kubeadm_join_command.txt",
+              "admin.conf",
+              "kubeadm_join_command.txt"
+            ]
+          }
+        },
+        "KUBEADM_TOKEN": {
+          "kind": "value",
+          "value": {
+            "pattern": "\\b[a-z0-9]{6}\\.[a-z0-9]{16}\\b"
+          }
+        },
+        "PEM_PRIVATE_KEY": {
+          "kind": "value",
+          "value": {
+            "pattern": "-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----.*?-----END (?:[A-Z0-9 ]+ )?PRIVATE KEY-----"
+          }
+        },
+        "SENSITIVE_JSON_VALUE": {
+          "kind": "value",
+          "value": {
+            "pattern": "(?i)(\"(?:password|secret|token|credential|private_key|full_key|opc)\"\\s*:\\s*)(\"(?:\\\\.|[^\"\\\\])*\"|[^,}\\n]+)"
+          }
+        },
+        "SENSITIVE_KEY": {
+          "kind": "value",
+          "value": {
+            "pattern": "password|secret|token|credential|private_key|full_key|(?:^|_)opc(?:$|_)"
+          }
+        },
+        "SENSITIVE_YAML_LINE": {
+          "kind": "value",
+          "value": {
+            "pattern": "(?im)^(\\s*(?:password|secret|token|credential|private_key|full_key|opc)\\s*:\\s*).+$"
+          }
+        },
+        "TEXT_LIMIT": {
+          "kind": "value",
+          "value": 33554432
+        },
+        "main": {
+          "defined_in": "synthran.testbed.support.result_safety",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "sanitize_results": {
+          "defined_in": "synthran.testbed.support.result_safety",
+          "kind": "function",
+          "signature": "(run_dir: 'Path', private_dir: 'Path') -> 'dict'"
+        }
+      }
+    },
+    "synthran.testbed.support.runtime": {
+      "all": null,
+      "names": {
+        "ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "VENV": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/.venv"
+          }
+        },
+        "VENV_PYTHON": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/.venv/bin/python"
+          }
+        },
+        "ensure": {
+          "defined_in": "synthran.testbed.support.runtime",
+          "kind": "function",
+          "signature": "(extra: 'str', log: 'Path') -> 'None'"
+        },
+        "ensure_execution_reference": {
+          "defined_in": "synthran.testbed.support.reference_checkout",
+          "kind": "function",
+          "signature": "() -> 'Path'"
+        },
+        "main": {
+          "defined_in": "synthran.testbed.support.runtime",
+          "kind": "function",
+          "signature": "() -> 'None'"
+        },
+        "shared_python": {
+          "defined_in": "synthran.testbed.support.runtime",
+          "kind": "function",
+          "signature": "() -> 'Path'"
+        }
+      }
+    },
+    "synthran.testbed.teardown": {
+      "all": null,
+      "names": {}
+    },
+    "synthran.testbed.teardown.controller": {
+      "all": null,
+      "names": {
+        "ACTIVE_ENDPOINT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/.synthran/active-deployment.json"
+          }
+        },
+        "ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "ReservationReleaseError": {
+          "bases": [
+            "builtins.RuntimeError"
+          ],
+          "defined_in": "synthran.testbed.reservation.release",
+          "kind": "class",
+          "methods": {}
+        },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "TeardownControllerError": {
+          "bases": [
+            "builtins.RuntimeError"
+          ],
+          "defined_in": "synthran.testbed.teardown.controller",
+          "kind": "class",
+          "methods": {}
+        },
+        "TeardownError": {
+          "bases": [
+            "builtins.RuntimeError"
+          ],
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "class",
+          "methods": {}
+        },
+        "acquire_exclusive": {
+          "defined_in": "synthran.core.locks",
+          "kind": "function",
+          "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
+        },
+        "begin_teardown": {
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "function",
+          "signature": "(endpoint_path: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "complete_teardown": {
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "function",
+          "signature": "(endpoint_path: 'str | Path', result_path: 'str | Path') -> 'None'"
+        },
+        "execute": {
+          "defined_in": "synthran.testbed.teardown.controller",
+          "kind": "function",
+          "signature": "(*, endpoint: 'Path', delete_namespace: 'bool', keep_reservations: 'bool', verbose: 'bool') -> 'int'"
+        },
+        "fail_teardown": {
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "function",
+          "signature": "(endpoint_path: 'str | Path', result_path: 'str | Path', *, phase: 'str', exit_code: 'int', reason: 'str') -> 'None'"
+        },
+        "main": {
+          "defined_in": "synthran.testbed.teardown.controller",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'int'"
+        },
+        "phase_completed": {
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "function",
+          "signature": "(result_path: 'str | Path', phase: 'str') -> 'bool'"
+        },
+        "record_phase": {
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "function",
+          "signature": "(result_path: 'str | Path', phase: 'str', *, status: 'str', exit_code: 'int | None' = None, detail: 'str | None' = None, evidence_file: 'str | Path | None' = None) -> 'None'"
+        },
+        "release_pos_calendar": {
+          "defined_in": "synthran.testbed.reservation.release",
+          "kind": "function",
+          "signature": "(authority_path: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "release_r2lab_lease": {
+          "defined_in": "synthran.testbed.reservation.release",
+          "kind": "function",
+          "signature": "(run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
+        }
+      }
+    },
+    "synthran.testbed.teardown.state": {
+      "all": null,
+      "names": {
+        "ACCEPTANCE_SCHEMA_VERSION": {
+          "kind": "value",
+          "value": 1
+        },
+        "ACCEPTED_ENDPOINT_SCHEMA_VERSION": {
+          "kind": "value",
+          "value": 2
+        },
+        "AttachmentError": {
+          "bases": [
+            "builtins.ValueError"
+          ],
+          "defined_in": "synthran.testbed.attachment",
+          "kind": "class",
+          "methods": {}
+        },
+        "SCHEMA_VERSION": {
+          "kind": "value",
+          "value": 2
+        },
+        "TEARDOWN_SCHEMA": {
+          "kind": "value",
+          "value": "synthran/testbed-teardown/v1"
+        },
+        "TeardownError": {
+          "bases": [
+            "builtins.RuntimeError"
+          ],
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "class",
+          "methods": {}
+        },
+        "accepted_deployment_hash": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]') -> 'str'"
+        },
+        "attach_active_deployment": {
+          "defined_in": "synthran.testbed.attachment",
+          "kind": "function",
+          "signature": "(requirements: 'dict[str, Any] | None' = None, *, endpoint_path: 'str | Path' = PosixPath('<root>/.synthran/active-deployment.json'), evidence_max_age_seconds: 'int | None' = None) -> 'dict[str, Any]'"
+        },
+        "begin_teardown": {
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "function",
+          "signature": "(endpoint_path: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "complete_teardown": {
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "function",
+          "signature": "(endpoint_path: 'str | Path', result_path: 'str | Path') -> 'None'"
+        },
+        "content_hash": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "dumps_document": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "fail_teardown": {
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "function",
+          "signature": "(endpoint_path: 'str | Path', result_path: 'str | Path', *, phase: 'str', exit_code: 'int', reason: 'str') -> 'None'"
+        },
+        "phase_completed": {
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "function",
+          "signature": "(result_path: 'str | Path', phase: 'str') -> 'bool'"
+        },
+        "read_json_object": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
+        },
+        "record_phase": {
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "function",
+          "signature": "(result_path: 'str | Path', phase: 'str', *, status: 'str', exit_code: 'int | None' = None, detail: 'str | None' = None, evidence_file: 'str | Path | None' = None) -> 'None'"
+        },
+        "resolve_teardown_context": {
+          "defined_in": "synthran.testbed.teardown.state",
+          "kind": "function",
+          "signature": "(endpoint_path: 'str | Path', *, allow_retry: 'bool' = True) -> 'dict[str, Any]'"
+        },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
+        "validate_prerequisite_evidence": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path') -> 'None'"
+        },
+        "validate_retained_execution_context": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path', private_dir: 'str | Path') -> 'None'"
         },
         "write_text_atomic": {
           "defined_in": "synthran.core.jsonio",
@@ -7355,124 +7367,6 @@
         ]
       ]
     },
-    "synthran.reservation:_prepare_fresh_node": {
-      "assigned_keys": [
-        "cancelled_before_phase",
-        "failed_phase",
-        "failure",
-        "reset",
-        "ssh_ready_attempt",
-        "status"
-      ],
-      "record_keys": [
-        [
-          "allocation",
-          "allocation_id",
-          "boot_profile",
-          "completed_phases",
-          "image",
-          "status"
-        ],
-        [
-          "message",
-          "type"
-        ]
-      ]
-    },
-    "synthran.reservation:execute": {
-      "assigned_keys": [
-        "completed_at",
-        "failed_at",
-        "failure",
-        "host_preparation",
-        "pos_calendar",
-        "provider",
-        "status"
-      ],
-      "record_keys": [
-        [
-          "coverage_end",
-          "coverage_start",
-          "event_id"
-        ],
-        [
-          "host_preparation",
-          "managed_by",
-          "nodes",
-          "provider",
-          "r2lab_mode",
-          "reservation_mode",
-          "selected_resources"
-        ],
-        [
-          "host_preparation",
-          "pos_calendar",
-          "provider",
-          "r2lab"
-        ],
-        [
-          "managed_by",
-          "mode",
-          "nodes",
-          "parallel_preparation",
-          "status"
-        ],
-        [
-          "managed_by",
-          "policies",
-          "schema",
-          "selected_nodes",
-          "selected_resources",
-          "started_at",
-          "status"
-        ],
-        [
-          "message",
-          "type"
-        ],
-        [
-          "mode"
-        ]
-      ]
-    },
-    "synthran.reservation:prepare_hosts": {
-      "assigned_keys": [],
-      "record_keys": [
-        [
-          "allocation",
-          "allocation_id",
-          "boot_profile",
-          "completed_phases",
-          "image",
-          "status"
-        ],
-        [
-          "allocation",
-          "boot_profile",
-          "image",
-          "reconcile"
-        ],
-        [
-          "managed_by",
-          "mode",
-          "mutations",
-          "nodes"
-        ],
-        [
-          "managed_by",
-          "mode",
-          "nodes",
-          "parallel_preparation"
-        ]
-      ]
-    },
-    "synthran.reservation:stop_if_peer_failed": {
-      "assigned_keys": [
-        "cancelled_before_phase",
-        "status"
-      ],
-      "record_keys": []
-    },
     "synthran.software_baseline:_archive_failed_campaign": {
       "assigned_keys": [],
       "record_keys": [
@@ -7528,31 +7422,11 @@
         ]
       ]
     },
-    "synthran.teardown:_retry_result": {
-      "assigned_keys": [
-        "attempts",
-        "retry_started_at",
-        "status"
-      ],
-      "record_keys": []
-    },
-    "synthran.teardown:complete_teardown": {
-      "assigned_keys": [
-        "completed_at",
-        "status",
-        "teardown_result_file",
-        "torn_down_at"
-      ],
-      "record_keys": []
-    },
-    "synthran.teardown:fail_teardown": {
+    "synthran.testbed.acceptance:fail": {
       "assigned_keys": [
         "failed_at",
         "failure",
-        "status",
-        "teardown_failed_at",
-        "teardown_failure",
-        "teardown_result_file"
+        "status"
       ],
       "record_keys": [
         [
@@ -7562,15 +7436,153 @@
         ]
       ]
     },
-    "synthran.teardown_controller:_record_failure": {
+    "synthran.testbed.reservation.pos:_prepare_fresh_node": {
+      "assigned_keys": [
+        "cancelled_before_phase",
+        "failed_phase",
+        "failure",
+        "reset",
+        "ssh_ready_attempt",
+        "status"
+      ],
+      "record_keys": [
+        [
+          "allocation",
+          "allocation_id",
+          "boot_profile",
+          "completed_phases",
+          "image",
+          "status"
+        ],
+        [
+          "message",
+          "type"
+        ]
+      ]
+    },
+    "synthran.testbed.reservation.pos:execute": {
+      "assigned_keys": [
+        "completed_at",
+        "failed_at",
+        "failure",
+        "host_preparation",
+        "pos_calendar",
+        "provider",
+        "status"
+      ],
+      "record_keys": [
+        [
+          "coverage_end",
+          "coverage_start",
+          "event_id"
+        ],
+        [
+          "host_preparation",
+          "managed_by",
+          "nodes",
+          "provider",
+          "r2lab_mode",
+          "reservation_mode",
+          "selected_resources"
+        ],
+        [
+          "host_preparation",
+          "pos_calendar",
+          "provider",
+          "r2lab"
+        ],
+        [
+          "managed_by",
+          "mode",
+          "nodes",
+          "parallel_preparation",
+          "status"
+        ],
+        [
+          "managed_by",
+          "policies",
+          "schema",
+          "selected_nodes",
+          "selected_resources",
+          "started_at",
+          "status"
+        ],
+        [
+          "message",
+          "type"
+        ],
+        [
+          "mode"
+        ]
+      ]
+    },
+    "synthran.testbed.reservation.pos:prepare_hosts": {
+      "assigned_keys": [],
+      "record_keys": [
+        [
+          "allocation",
+          "allocation_id",
+          "boot_profile",
+          "completed_phases",
+          "image",
+          "status"
+        ],
+        [
+          "allocation",
+          "boot_profile",
+          "image",
+          "reconcile"
+        ],
+        [
+          "managed_by",
+          "mode",
+          "mutations",
+          "nodes"
+        ],
+        [
+          "managed_by",
+          "mode",
+          "nodes",
+          "parallel_preparation"
+        ]
+      ]
+    },
+    "synthran.testbed.reservation.pos:stop_if_peer_failed": {
+      "assigned_keys": [
+        "cancelled_before_phase",
+        "status"
+      ],
+      "record_keys": []
+    },
+    "synthran.testbed.teardown.controller:_record_failure": {
       "assigned_keys": [],
       "record_keys": []
     },
-    "synthran.testbed.acceptance:fail": {
+    "synthran.testbed.teardown.state:_retry_result": {
+      "assigned_keys": [
+        "attempts",
+        "retry_started_at",
+        "status"
+      ],
+      "record_keys": []
+    },
+    "synthran.testbed.teardown.state:complete_teardown": {
+      "assigned_keys": [
+        "completed_at",
+        "status",
+        "teardown_result_file",
+        "torn_down_at"
+      ],
+      "record_keys": []
+    },
+    "synthran.testbed.teardown.state:fail_teardown": {
       "assigned_keys": [
         "failed_at",
         "failure",
-        "status"
+        "status",
+        "teardown_failed_at",
+        "teardown_failure",
+        "teardown_result_file"
       ],
       "record_keys": [
         [

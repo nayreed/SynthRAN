@@ -13,7 +13,7 @@ from pathlib import Path
 
 import yaml
 
-from synthran import reservation
+from synthran.testbed.reservation import pos as reservation
 
 ROOT = Path(__file__).resolve().parents[2]
 

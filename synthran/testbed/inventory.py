@@ -26,7 +26,7 @@ from synthran.testbed.profile_validation import (
     validate_network_profile,
     validate_ue_catalog,
 )
-from synthran.r2lab import access, ssh_options
+from synthran.testbed.reservation.r2lab import access, ssh_options
 from synthran.core.redaction import redacted
 
 

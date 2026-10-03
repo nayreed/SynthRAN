@@ -492,7 +492,7 @@ def _execution_plan(deployment: dict[str, Any], row: dict[str, Any]) -> dict[str
             },
         ],
         "cleanup": {
-            "owner": "synthran.teardown_controller",
+            "owner": "synthran.testbed.teardown.controller",
             "entrypoint": "teardown.sh",
             "executed": False,
         },

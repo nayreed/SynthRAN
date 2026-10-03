@@ -15,7 +15,8 @@ from unittest import mock
 from synthran.testbed import acceptance
 from synthran import archive
 from synthran.testbed import identity as deployment_identity, state as deployment_state
-from synthran import physical_evidence, provenance
+from synthran import physical_evidence
+from synthran.testbed.support import provenance
 from synthran.composition.readers import resolve_cellular_readers
 from synthran.execution.authority import check_hash
 from synthran.execution.path import build_reader_path_plan

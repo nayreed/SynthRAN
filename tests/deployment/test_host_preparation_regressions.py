@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from synthran import reservation
+from synthran.testbed.reservation import pos as reservation
 
 ROOT = Path(__file__).resolve().parents[2]
 

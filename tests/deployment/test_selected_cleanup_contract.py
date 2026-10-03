@@ -13,8 +13,8 @@ import tempfile
 
 import yaml
 
-from synthran import reservation_release as release
-from synthran import teardown as teardown_state
+from synthran.testbed.reservation import release
+from synthran.testbed.teardown import state as teardown_state
 
 ROOT = Path(__file__).resolve().parents[2]
 TEARDOWN_PLAYBOOK = ROOT / "deployment/playbooks/teardown.yml"
@@ -186,7 +186,7 @@ def check_static_boundaries() -> None:
     experiment_cleanup = (
         ROOT / "synthran/execution/ansible/playbooks/cleanup.yml"
     ).read_text()
-    controller = (ROOT / "synthran/teardown_controller.py").read_text()
+    controller = (ROOT / "synthran/testbed/teardown/controller.py").read_text()
 
     for label, text in (
         ("cleanup role", cleanup),

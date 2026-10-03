@@ -24,7 +24,7 @@ from .live_policy import (
     workspace_lock,
     write_record,
 )
-from .pos_images import resolve_scenario_pos_image
+from synthran.testbed.reservation.images import resolve_scenario_pos_image
 from .core.process import run_text
 from .core.ssh import node_probe_options
 

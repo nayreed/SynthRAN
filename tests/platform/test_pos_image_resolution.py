@@ -9,8 +9,8 @@ from pathlib import Path
 
 import yaml
 
-from synthran import reservation
-from synthran.pos_images import (
+from synthran.testbed.reservation import pos as reservation
+from synthran.testbed.reservation.images import (
     POS_IMAGE_ALIASES,
     resolve_pos_image,
     resolve_scenario_pos_image,

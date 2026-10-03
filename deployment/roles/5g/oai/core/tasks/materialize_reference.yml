@@ -23,7 +23,7 @@
     argv:
       - "{{ ansible_playbook_python }}"
       - -m
-      - synthran.reference_checkout
+      - synthran.testbed.support.reference_checkout
   register: synthran_oai_core_reference_checkout
   changed_when: false
   delegate_to: localhost

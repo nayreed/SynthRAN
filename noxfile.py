@@ -44,9 +44,9 @@ ANSIBLE_PLAYBOOKS = (
 )
 TYPECHECK_TARGETS = (
     "synthran/core",
-    "synthran/reference_checkout.py",
+    "synthran/testbed/support/reference_checkout.py",
     "synthran/testbed/cluster_identity.py",
-    "synthran/image_digest.py",
+    "synthran/testbed/support/image_digest.py",
 )
 
 
@@ -361,7 +361,7 @@ def _deployment_execution_runtime(session: nox.Session) -> str:
         "deployment/collections/requirements.yml",
     )
     return session.run(
-        "python", "-m", "synthran.reference_checkout", silent=True
+        "python", "-m", "synthran.testbed.support.reference_checkout", silent=True
     ).strip()
 
 

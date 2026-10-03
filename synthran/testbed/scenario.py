@@ -6,7 +6,11 @@ import yaml
 
 from synthran.core.redaction import redacted as redacted
 
-from synthran.host_preparation import BOOTSTRAP, FRESH, validate_preparation_mode
+from synthran.testbed.reservation.host_preparation import (
+    BOOTSTRAP,
+    FRESH,
+    validate_preparation_mode,
+)
 from synthran.testbed.profile_validation import (
     validate_network_profile,
     validate_ue_catalog,

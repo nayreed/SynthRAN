@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 
-from synthran.image_digest import _normalize_public_repository
+from synthran.testbed.support.image_digest import _normalize_public_repository
 
 ROOT = Path(__file__).resolve().parents[2]
 EXECUTION_REFERENCE = ROOT / "third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json"
@@ -306,7 +306,7 @@ def check_local() -> None:
     materialize = text(MATERIALIZE)
     for needle in (
         "EXECUTION_REFERENCE.json",
-        "synthran.reference_checkout",
+        "synthran.testbed.support.reference_checkout",
         "rev-parse",
         "synthran_srsran_reference_deploy_with_check",
         "synthran_srsran_reference_deploy_srsues",

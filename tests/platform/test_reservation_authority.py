@@ -17,7 +17,7 @@ from typing import Any, Callable
 
 import yaml
 
-from synthran import reservation
+from synthran.testbed.reservation import pos as reservation
 from synthran.testbed.scenario import _normalize_reservation_policy
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -972,7 +972,9 @@ def no_input_checks() -> dict[str, str]:
             selection = json.loads((result_dir / "pos-selection.json").read_text())
             assert evidence["selected_nodes"] == nodes == selection["nodes"]
             assert evidence["status"] == "ready"
-        assert "input(" not in (ROOT / "synthran/reservation.py").read_text()
+        assert (
+            "input(" not in (ROOT / "synthran/testbed/reservation/pos.py").read_text()
+        )
         assert "input(" not in (ROOT / "deployment/scripts/reserve_sop.py").read_text()
         return {
             "stdin_eof_safe": "passed",

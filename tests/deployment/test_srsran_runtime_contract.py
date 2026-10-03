@@ -29,7 +29,7 @@ LEGACY_DEPLOY_CONFIGMAP = (
 START_BROKER = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/start_broker.yml"
 VERIFY_LOGGING = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_logging.yml"
 HEALTH = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_ran_health.yml"
-IMAGE_DIGEST = ROOT / "synthran/image_digest.py"
+IMAGE_DIGEST = ROOT / "synthran/testbed/support/image_digest.py"
 CHART_DEFAULTS = ROOT / "deployment/roles/5g/srsRAN/common/defaults/main.yml"
 
 
@@ -69,7 +69,7 @@ def test_srsran_runtime_contract() -> None:
         "Require one sequential deployment-contract entry per selected RFSIM UE",
         "synthran_srsue_image_source",
         "synthran_srsue_image_reference",
-        "synthran.image_digest",
+        "synthran.testbed.support.image_digest",
         'repository: "{{ synthran_srsue_image_reference }}"',
         'tag: ""',
         "prepare_rfsim_chart.yml",

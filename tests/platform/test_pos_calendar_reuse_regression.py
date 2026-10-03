@@ -15,7 +15,7 @@ import json
 import subprocess
 from typing import Any
 
-from synthran import reservation
+from synthran.testbed.reservation import pos as reservation
 
 
 class CheckError(RuntimeError):

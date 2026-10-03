@@ -61,7 +61,7 @@ synthran_ran_boot_nodes:
   - sopnode-f3
 
 # These token lists mirror the pinned POS boot profiles used by
-# synthran.reservation. The preflight checks the running kernel before any
+# synthran.testbed.reservation.pos. The preflight checks the running kernel before any
 # R2Lab radio/UE mutation; contract CI guards this vocabulary.
 synthran_boot_common_tokens:
   - biosdevname=0

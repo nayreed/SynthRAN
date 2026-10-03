@@ -8,7 +8,7 @@
         argv:
           - "{{ synthran_controller_python | default(ansible_playbook_python) }}"
           - -m
-          - synthran.phase_timing
+          - synthran.testbed.support.phase_timing
           - start
           - --run-dir
           - "{{ run_dir }}"
@@ -114,7 +114,7 @@
         argv:
           - "{{ synthran_controller_python | default(ansible_playbook_python) }}"
           - -m
-          - synthran.phase_timing
+          - synthran.testbed.support.phase_timing
           - finish
           - --run-dir
           - "{{ run_dir }}"

@@ -47,22 +47,22 @@ CLI_ENTRYPOINTS = {
     "synthran.execution.runner": "main",
     "synthran.execution.translation": "main",
     "synthran.execution.wrong_route": "main",
-    "synthran.image_digest": "main",
+    "synthran.testbed.support.image_digest": "main",
     "synthran.testbed.inventory": "main",
-    "synthran.phase_timing": "main",
+    "synthran.testbed.support.phase_timing": "main",
     "synthran.physical_campaign": "main",
-    "synthran.provenance": "main",
+    "synthran.testbed.support.provenance": "main",
     "synthran.qualification": "main",
-    "synthran.reservation": "main",
-    "synthran.result_safety": "main",
-    "synthran.runtime": "main",
+    "synthran.testbed.reservation.pos": "main",
+    "synthran.testbed.support.result_safety": "main",
+    "synthran.testbed.support.runtime": "main",
     "synthran.software_baseline": "main",
     "synthran.software_campaign": "main",
-    "synthran.teardown_controller": "main",
+    "synthran.testbed.teardown.controller": "main",
     "synthran.workload.cleanup": "main",
 }
 # Executed as `python -m`, but without command-line arguments.
-ARGUMENTLESS_ENTRYPOINTS = {"synthran.reference_checkout"}
+ARGUMENTLESS_ENTRYPOINTS = {"synthran.testbed.support.reference_checkout"}
 
 # Characterized command outcomes: argv relative to an empty working directory.
 COMMAND_CASES = {
@@ -122,17 +122,21 @@ COMMAND_CASES = {
             "out",
         ]
     ],
-    "synthran.image_digest": [["--repository", "Not A Repository", "--tag", "v1"]],
+    "synthran.testbed.support.image_digest": [
+        ["--repository", "Not A Repository", "--tag", "v1"]
+    ],
     "synthran.testbed.inventory": [["absent.yml", "run"]],
-    "synthran.phase_timing": [[]],
+    "synthran.testbed.support.phase_timing": [[]],
     "synthran.qualification": [
         ["--row-id", "absent-row"],
         ["--github-matrix", "--row-id", "x"],
         ["--github-matrix"],
         ["--row-id", "oai-oai-rfsim"],
     ],
-    "synthran.result_safety": [["--run-dir", "absent", "--private-dir", "absent"]],
-    "synthran.runtime": [[], ["deployment"]],
+    "synthran.testbed.support.result_safety": [
+        ["--run-dir", "absent", "--private-dir", "absent"]
+    ],
+    "synthran.testbed.support.runtime": [[], ["deployment"]],
     "synthran.workload.cleanup": [["--marker", "relative/publisher.jsonl"]],
 }
 
@@ -507,7 +511,11 @@ def _matrix() -> dict:
 
 def _ssh() -> dict:
     from synthran.testbed import inventory
-    from synthran import r2lab, reservation, reservation_release
+    from synthran.testbed.reservation import (
+        r2lab,
+        pos as reservation,
+        release as reservation_release,
+    )
     from synthran import software_baseline
 
     known = Path("/fixture/known_hosts")

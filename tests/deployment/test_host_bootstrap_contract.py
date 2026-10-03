@@ -466,10 +466,10 @@ def test_host_bootstrap_contract(reference_root):
     ):
         require(reference_containerd, marker, "reference containerd role")
 
-    runtime = (ROOT / "synthran/runtime.py").read_text(encoding="utf-8")
-    reference_checkout = (ROOT / "synthran/reference_checkout.py").read_text(
-        encoding="utf-8"
-    )
+    runtime = (ROOT / "synthran/testbed/support/runtime.py").read_text(encoding="utf-8")
+    reference_checkout = (
+        ROOT / "synthran/testbed/support/reference_checkout.py"
+    ).read_text(encoding="utf-8")
     require(runtime, "ensure_execution_reference()", "runtime.py")
     require(reference_checkout, "rev-parse", "reference_checkout.py")
     require(reference_checkout, "status", "reference_checkout.py")

@@ -110,10 +110,10 @@ deployment_section() {
 }
 
 command -v python3 >/dev/null || { echo "python3 is required" >&2; exit 1; }
-SYNTHRAN_PYTHON="$(python3 -m synthran.runtime python)"
+SYNTHRAN_PYTHON="$(python3 -m synthran.testbed.support.runtime python)"
 
 deployment_section "Preparing the local SynthRAN runtime"
-"$SYNTHRAN_PYTHON" -m synthran.runtime deployment --log "$RUN_DIR/bootstrap.log"
+"$SYNTHRAN_PYTHON" -m synthran.testbed.support.runtime deployment --log "$RUN_DIR/bootstrap.log"
 
 choose_sop_node() {
   local label="$1" default_node="$2" node_choice
@@ -778,7 +778,7 @@ fi
 
 mapfile -t R2LAB_SETTINGS < <("$SYNTHRAN_PYTHON" - "$CONFIG" <<'PY'
 import sys, yaml
-from synthran.r2lab import access
+from synthran.testbed.reservation.r2lab import access
 d = yaml.safe_load(open(sys.argv[1]))['deployment']
 r = d.get('r2lab_reservation', {})
 a = access(d)
@@ -825,7 +825,7 @@ PY
 
   R2LAB_END=$(TZ=Europe/Paris date -d "@$R2LAB_END_EPOCH" +'%Y-%m-%dT%H:%M')
   echo "Resolving provider-backed R2Lab coverage for $R2LAB_START to $R2LAB_END"
-  "$SYNTHRAN_PYTHON" -m synthran.phase_timing start \
+  "$SYNTHRAN_PYTHON" -m synthran.testbed.support.phase_timing start \
     --run-dir "$RUN_DIR" --phase reservation --scope r2lab
   if ! printf '%s\n' "${R2LAB_PASSWORD:-}" | \
     "$SYNTHRAN_PYTHON" deployment/scripts/reserve_r2lab.py \
@@ -838,12 +838,12 @@ PY
       --end "$R2LAB_END" \
       --output "$RUN_DIR/r2lab-lease.json" \
       --log "$RUN_DIR/r2lab-reservation.log"; then
-    "$SYNTHRAN_PYTHON" -m synthran.phase_timing finish \
+    "$SYNTHRAN_PYTHON" -m synthran.testbed.support.phase_timing finish \
       --run-dir "$RUN_DIR" --phase reservation --scope r2lab --status failed || true
     echo "R2Lab reservation/coverage verification failed; the separate SOP allocation was left intact" >&2
     exit 1
   fi
-  "$SYNTHRAN_PYTHON" -m synthran.phase_timing finish \
+  "$SYNTHRAN_PYTHON" -m synthran.testbed.support.phase_timing finish \
     --run-dir "$RUN_DIR" --phase reservation --scope r2lab
 fi
 

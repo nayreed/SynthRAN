@@ -13,7 +13,7 @@ from typing import Any, Callable
 
 import yaml
 
-from . import r2lab
+from synthran.testbed.reservation import r2lab
 from .controller_qualification import fixture_for_row
 from .live_policy import check_coverage, reservation_identity
 from synthran.testbed.candidates import load_matrix
