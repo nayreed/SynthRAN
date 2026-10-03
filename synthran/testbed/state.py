@@ -403,7 +403,7 @@ def invalidate(
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m synthran.deployment_state")
+    parser = argparse.ArgumentParser(prog="synthran testbed state")
     commands = parser.add_subparsers(dest="command", required=True)
     resolve = commands.add_parser("resolve")
     resolve.add_argument("--source", required=True)

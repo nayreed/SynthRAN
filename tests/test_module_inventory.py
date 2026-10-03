@@ -166,16 +166,11 @@ class ModuleInventoryTests(unittest.TestCase):
                 recorded = {key: record.get(key) for key in observed[name]}
                 self.assertEqual(recorded, observed[name])
 
-    def test_owner_and_destination_are_declared(self) -> None:
+    def test_owner_layer_is_declared(self) -> None:
         for name, record in self.inventory["modules"].items():
             with self.subTest(module=name):
                 self.assertIn(record["layer"], LAYERS)
-                destination = record["destination"]
-                self.assertTrue(
-                    destination.startswith("synthran/") and destination.endswith(".py"),
-                    destination,
-                )
-                self.assertFalse(destination.startswith(FROZEN_PREFIXES))
+                self.assertFalse(record["path"].startswith(FROZEN_PREFIXES))
                 for consumer in record.get("stdout_consumers", []):
                     self.assertIn(consumer, record["callers"])
 

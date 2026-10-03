@@ -228,7 +228,7 @@ def close_open(
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m synthran.phase_timing")
+    parser = argparse.ArgumentParser(prog="synthran testbed timing")
     sub = parser.add_subparsers(dest="command", required=True)
 
     for name in ("start", "finish"):

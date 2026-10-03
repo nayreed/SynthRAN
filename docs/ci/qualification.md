@@ -5,8 +5,9 @@ is the versioned candidate and qualification authority. Its bundled JSON Schema
 and `synthran.qualification` validate shape, unique IDs, complete coordinates,
 backend semantics, hardware distinction and evidence-reference requirements.
 
-Use `python -m synthran.qualification` to inspect it, or add `--github-matrix`
-to obtain GitHub's `include` structure. Workflow YAML must consume this output
+Use `synthran qualify matrix` to inspect it, or add `--github-matrix` to
+obtain GitHub's `include` structure; the qualification workflow runs the same
+command as `python -m synthran.qualification`. Workflow YAML must consume this output
 rather than declaring another support cross-product.
 
 The matrix records 27 coordinates: nine software-radio candidates, twelve

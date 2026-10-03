@@ -98,10 +98,11 @@ def ensure_execution_reference() -> Path:
 
 def _main(argv: list[str] | None = None) -> None:
     argparse.ArgumentParser(
+        prog="synthran testbed reference",
         description=(
             "Print the verified pinned execution reference checkout, "
             "materializing it first if needed."
-        )
+        ),
     ).parse_args(argv)
     print(ensure_execution_reference())
 

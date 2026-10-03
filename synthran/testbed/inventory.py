@@ -201,7 +201,9 @@ def render_inventory(
 
 
 def _main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="synthran testbed inventory", description=__doc__
+    )
     parser.add_argument("config", type=Path)
     parser.add_argument("run_dir", type=Path)
     args = parser.parse_args(argv)

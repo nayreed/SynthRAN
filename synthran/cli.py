@@ -3,8 +3,99 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys
 
 from .core.errors import failure_stage, run_command
+
+# Commands owned by another module's ``main(argv)``. They are imported only
+# when they run, through synthran.commands, so the staged reader runtime never
+# loads the deployment code.
+DELEGATED = {
+    "testbed": {
+        "acceptance": (
+            "synthran.testbed.acceptance",
+            "record provisioning, acceptance or failure and validate live evidence",
+        ),
+        "image-digest": (
+            "synthran.testbed.support.image_digest",
+            "resolve a public image tag to its digest",
+        ),
+        "inventory": (
+            "synthran.testbed.inventory",
+            "render the deployment inventory of a resolved scenario",
+        ),
+        "provenance": (
+            "synthran.testbed.support.provenance",
+            "record the sanitized runtime provenance of a run",
+        ),
+        "reference": (
+            "synthran.testbed.support.reference_checkout",
+            "print the verified pinned execution reference checkout",
+        ),
+        "reserve": (
+            "synthran.testbed.reservation.pos",
+            "apply the SLICES/POS reservation and host-preparation policy",
+        ),
+        "result-safety": (
+            "synthran.testbed.support.result_safety",
+            "sanitize the shareable artifacts of a run",
+        ),
+        "runtime": (
+            "synthran.testbed.support.runtime",
+            "create the shared runtime and install optional extras",
+        ),
+        "stages": (
+            "synthran.testbed.support.stages",
+            "write the stage ledger of a deployment run",
+        ),
+        "state": (
+            "synthran.testbed.state",
+            "resolve a scenario or invalidate the active deployment",
+        ),
+        "teardown": (
+            "synthran.testbed.teardown.controller",
+            "tear down the accepted testbed",
+        ),
+        "timing": (
+            "synthran.testbed.support.phase_timing",
+            "record deployment phase timing",
+        ),
+    },
+    "qualify": {
+        "baseline": (
+            "synthran.qualification.baseline",
+            "prepare the protected SOP baseline or reconcile a failed run",
+        ),
+        "controller": (
+            "synthran.qualification.controller",
+            "qualify the deployment controller without remote mutation",
+        ),
+        "matrix": (
+            "synthran.qualification.matrix",
+            "print the canonical deployment matrix or one row",
+        ),
+        "physical": (
+            "synthran.qualification.campaign.physical",
+            "run the protected physical R2Lab qualification",
+        ),
+        "software": (
+            "synthran.qualification.campaign.software",
+            "run the protected software RFSIM qualification",
+        ),
+    },
+    "reader": {
+        "path": (
+            "synthran.execution.path",
+            "prepare a reader transport path plan",
+        ),
+    },
+    "results": {
+        "archive": (
+            "synthran.results.archive_cli",
+            "archive a completed result directory (opt-in)",
+        ),
+    },
+}
 
 
 def _mqtt_auth_arguments(command) -> None:
@@ -15,7 +106,10 @@ def _mqtt_auth_arguments(command) -> None:
 def parser():
     root = argparse.ArgumentParser(prog="synthran")
     commands = root.add_subparsers(dest="area", required=True)
-    reader = commands.add_parser("reader").add_subparsers(dest="command", required=True)
+    areas = {}
+    reader = areas["reader"] = commands.add_parser("reader").add_subparsers(
+        dest="command", required=True
+    )
     reader_run = reader.add_parser("run")
     reader_run.add_argument("--config", required=True)
     reader_run.add_argument("--output", required=True)
@@ -63,7 +157,7 @@ def parser():
     import_command.add_argument("--config", required=True)
     validate = workload.add_parser("validate")
     validate.add_argument("--source", required=True)
-    results = commands.add_parser("results").add_subparsers(
+    results = areas["results"] = commands.add_parser("results").add_subparsers(
         dest="command", required=True
     )
     reconcile = results.add_parser("reconcile")
@@ -73,10 +167,32 @@ def parser():
     reconcile.add_argument("--scenario")
     reconcile.add_argument("--output", default="summary.json")
     reconcile.add_argument("--require-deployment-identity", action="store_true")
+    for area in ("testbed", "qualify"):
+        areas[area] = commands.add_parser(area).add_subparsers(
+            dest="command", required=True
+        )
+    for area, owned in DELEGATED.items():
+        for name, (_, summary) in sorted(owned.items()):
+            # The owner parses its own arguments, including --help.
+            areas[area].add_parser(name, help=summary, add_help=False)
     return root
 
 
+def delegated_owner(argv):
+    """The module that owns ``argv``'s command, or None for this module."""
+    if len(argv) < 2:
+        return None
+    owner = DELEGATED.get(argv[0], {}).get(argv[1])
+    return owner[0] if owner else None
+
+
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    owner = delegated_owner(argv)
+    if owner is not None:
+        from .commands import owner_main
+
+        return owner_main(owner)(argv[2:])
     args = parser().parse_args(argv)
     return run_command(
         lambda: _dispatch(args), program=f"synthran {args.area} {args.command}"
@@ -166,4 +282,4 @@ def _dispatch(args):
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -89,7 +89,7 @@ entrypoints through the pinned checkout.
 The shared materializer is:
 
 ```bash
-python -m synthran.testbed.support.reference_checkout
+synthran testbed reference
 ```
 
 It reads the repository and SHA from `EXECUTION_REFERENCE.json`, fetches that

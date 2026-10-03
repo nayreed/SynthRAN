@@ -152,7 +152,7 @@ def sanitize_results(run_dir: Path, private_dir: Path) -> dict:
 
 
 def _main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="python -m synthran.result_safety")
+    parser = argparse.ArgumentParser(prog="synthran testbed result-safety")
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--private-dir", type=Path, required=True)
     args = parser.parse_args(argv)

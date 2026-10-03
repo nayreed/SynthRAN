@@ -145,7 +145,9 @@ def resolve_public_image(
 
 
 def _main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="synthran testbed image-digest", description=__doc__
+    )
     parser.add_argument("--repository", required=True)
     parser.add_argument("--tag", required=True)
     parser.add_argument("--timeout", type=float, default=20.0)

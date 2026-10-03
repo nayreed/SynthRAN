@@ -44,7 +44,9 @@ def github_matrix() -> dict:
 
 
 def _main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="synthran qualify matrix", description=__doc__
+    )
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--github-matrix", action="store_true")
     selection.add_argument("--row-id")

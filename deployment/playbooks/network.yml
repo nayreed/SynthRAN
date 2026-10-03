@@ -8,7 +8,9 @@
         argv:
           - "{{ synthran_controller_python | default(ansible_playbook_python) }}"
           - -m
-          - synthran.testbed.support.phase_timing
+          - synthran
+          - testbed
+          - timing
           - start
           - --run-dir
           - "{{ run_dir }}"
@@ -26,7 +28,9 @@
         argv:
           - "{{ synthran_controller_python | default(ansible_playbook_python) }}"
           - -m
-          - synthran.testbed.support.phase_timing
+          - synthran
+          - testbed
+          - timing
           - start
           - --run-dir
           - "{{ run_dir }}"
@@ -44,7 +48,9 @@
         argv:
           - "{{ synthran_controller_python | default(ansible_playbook_python) }}"
           - -m
-          - synthran.testbed.support.phase_timing
+          - synthran
+          - testbed
+          - timing
           - finish
           - --run-dir
           - "{{ run_dir }}"
@@ -68,7 +74,9 @@
         argv:
           - "{{ synthran_controller_python | default(ansible_playbook_python) }}"
           - -m
-          - synthran.testbed.support.phase_timing
+          - synthran
+          - testbed
+          - timing
           - start
           - --run-dir
           - "{{ run_dir }}"
@@ -86,7 +94,9 @@
         argv:
           - "{{ synthran_controller_python | default(ansible_playbook_python) }}"
           - -m
-          - synthran.testbed.support.phase_timing
+          - synthran
+          - testbed
+          - timing
           - finish
           - --run-dir
           - "{{ run_dir }}"
@@ -128,7 +138,9 @@
         argv:
           - "{{ synthran_controller_python | default(ansible_playbook_python) }}"
           - -m
-          - synthran.testbed.support.phase_timing
+          - synthran
+          - testbed
+          - timing
           - start
           - --run-dir
           - "{{ run_dir }}"
@@ -146,7 +158,9 @@
         argv:
           - "{{ synthran_controller_python | default(ansible_playbook_python) }}"
           - -m
-          - synthran.testbed.support.phase_timing
+          - synthran
+          - testbed
+          - timing
           - finish
           - --run-dir
           - "{{ run_dir }}"
@@ -222,7 +236,9 @@
         argv:
           - "{{ synthran_controller_python | default(ansible_playbook_python) }}"
           - -m
-          - synthran.testbed.support.phase_timing
+          - synthran
+          - testbed
+          - timing
           - finish
           - --run-dir
           - "{{ run_dir }}"

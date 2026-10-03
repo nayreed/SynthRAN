@@ -204,6 +204,47 @@
               "required": true
             }
           },
+          "qualify": {
+            "arguments": [],
+            "mutually_exclusive": [],
+            "prog": "synthran qualify",
+            "subcommands": {
+              "commands": {
+                "baseline": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran qualify baseline",
+                  "subcommands": {}
+                },
+                "controller": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran qualify controller",
+                  "subcommands": {}
+                },
+                "matrix": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran qualify matrix",
+                  "subcommands": {}
+                },
+                "physical": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran qualify physical",
+                  "subcommands": {}
+                },
+                "software": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran qualify software",
+                  "subcommands": {}
+                }
+              },
+              "dest": "command",
+              "required": true
+            }
+          },
           "reader": {
             "arguments": [],
             "mutually_exclusive": [],
@@ -228,6 +269,12 @@
                   ],
                   "mutually_exclusive": [],
                   "prog": "synthran reader cleanup",
+                  "subcommands": {}
+                },
+                "path": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran reader path",
                   "subcommands": {}
                 },
                 "qualify-wrong-route": {
@@ -307,6 +354,12 @@
             "prog": "synthran results",
             "subcommands": {
               "commands": {
+                "archive": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran results archive",
+                  "subcommands": {}
+                },
                 "reconcile": {
                   "arguments": [
                     {
@@ -390,6 +443,89 @@
                   ],
                   "mutually_exclusive": [],
                   "prog": "synthran results reconcile",
+                  "subcommands": {}
+                }
+              },
+              "dest": "command",
+              "required": true
+            }
+          },
+          "testbed": {
+            "arguments": [],
+            "mutually_exclusive": [],
+            "prog": "synthran testbed",
+            "subcommands": {
+              "commands": {
+                "acceptance": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed acceptance",
+                  "subcommands": {}
+                },
+                "image-digest": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed image-digest",
+                  "subcommands": {}
+                },
+                "inventory": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed inventory",
+                  "subcommands": {}
+                },
+                "provenance": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed provenance",
+                  "subcommands": {}
+                },
+                "reference": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed reference",
+                  "subcommands": {}
+                },
+                "reserve": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed reserve",
+                  "subcommands": {}
+                },
+                "result-safety": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed result-safety",
+                  "subcommands": {}
+                },
+                "runtime": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed runtime",
+                  "subcommands": {}
+                },
+                "stages": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed stages",
+                  "subcommands": {}
+                },
+                "state": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed state",
+                  "subcommands": {}
+                },
+                "teardown": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed teardown",
+                  "subcommands": {}
+                },
+                "timing": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed timing",
                   "subcommands": {}
                 }
               },
@@ -876,7 +1012,7 @@
     "synthran.execution.path": {
       "arguments": [],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.execution.path",
+      "prog": "synthran reader path",
       "subcommands": {
         "commands": {
           "prepare": {
@@ -948,7 +1084,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.execution.path prepare",
+            "prog": "synthran reader path prepare",
             "subcommands": {}
           }
         },
@@ -986,7 +1122,7 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.execution.runner",
+      "prog": "synthran reader run",
       "subcommands": {}
     },
     "synthran.execution.translation": {
@@ -1166,7 +1302,7 @@
           "row_id"
         ]
       ],
-      "prog": "synthran.qualification",
+      "prog": "synthran qualify matrix",
       "subcommands": {}
     },
     "synthran.qualification.baseline": {
@@ -1251,7 +1387,7 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.software_baseline",
+      "prog": "synthran qualify baseline",
       "subcommands": {}
     },
     "synthran.qualification.campaign.physical": {
@@ -1394,7 +1530,7 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.physical_campaign",
+      "prog": "synthran qualify physical",
       "subcommands": {}
     },
     "synthran.qualification.campaign.software": {
@@ -1521,13 +1657,13 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.software_campaign",
+      "prog": "synthran qualify software",
       "subcommands": {}
     },
     "synthran.qualification.controller": {
       "arguments": [],
       "mutually_exclusive": [],
-      "prog": "synthran.qualification.controller",
+      "prog": "synthran qualify controller",
       "subcommands": {
         "commands": {
           "preflight": {
@@ -1573,7 +1709,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "synthran.qualification.controller preflight",
+            "prog": "synthran qualify controller preflight",
             "subcommands": {}
           },
           "qualify": {
@@ -1619,7 +1755,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "synthran.qualification.controller qualify",
+            "prog": "synthran qualify controller qualify",
             "subcommands": {}
           }
         },
@@ -1720,13 +1856,13 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.results.archive_cli",
+      "prog": "synthran results archive",
       "subcommands": {}
     },
     "synthran.testbed.acceptance": {
       "arguments": [],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.acceptance",
+      "prog": "synthran testbed acceptance",
       "subcommands": {
         "commands": {
           "accept": {
@@ -1811,7 +1947,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.acceptance accept",
+            "prog": "synthran testbed acceptance accept",
             "subcommands": {}
           },
           "fail": {
@@ -1870,7 +2006,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.acceptance fail",
+            "prog": "synthran testbed acceptance fail",
             "subcommands": {}
           },
           "provisioning-complete": {
@@ -1929,7 +2065,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.acceptance provisioning-complete",
+            "prog": "synthran testbed acceptance provisioning-complete",
             "subcommands": {}
           },
           "validate-evidence": {
@@ -1975,7 +2111,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.acceptance validate-evidence",
+            "prog": "synthran testbed acceptance validate-evidence",
             "subcommands": {}
           }
         },
@@ -2009,7 +2145,7 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.testbed.inventory",
+      "prog": "synthran testbed inventory",
       "subcommands": {}
     },
     "synthran.testbed.reservation.pos": {
@@ -2038,13 +2174,13 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.testbed.reservation.pos",
+      "prog": "synthran testbed reserve",
       "subcommands": {}
     },
     "synthran.testbed.state": {
       "arguments": [],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.deployment_state",
+      "prog": "synthran testbed state",
       "subcommands": {
         "commands": {
           "invalidate": {
@@ -2077,7 +2213,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.deployment_state invalidate",
+            "prog": "synthran testbed state invalidate",
             "subcommands": {}
           },
           "resolve": {
@@ -2110,7 +2246,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.deployment_state resolve",
+            "prog": "synthran testbed state resolve",
             "subcommands": {}
           }
         },
@@ -2161,13 +2297,13 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.testbed.support.image_digest",
+      "prog": "synthran testbed image-digest",
       "subcommands": {}
     },
     "synthran.testbed.support.phase_timing": {
       "arguments": [],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.phase_timing",
+      "prog": "synthran testbed timing",
       "subcommands": {
         "commands": {
           "close-open": {
@@ -2216,7 +2352,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.phase_timing close-open",
+            "prog": "synthran testbed timing close-open",
             "subcommands": {}
           },
           "finish": {
@@ -2280,7 +2416,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.phase_timing finish",
+            "prog": "synthran testbed timing finish",
             "subcommands": {}
           },
           "start": {
@@ -2326,7 +2462,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.phase_timing start",
+            "prog": "synthran testbed timing start",
             "subcommands": {}
           }
         },
@@ -2351,13 +2487,13 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.testbed.support.provenance",
+      "prog": "synthran testbed provenance",
       "subcommands": {}
     },
     "synthran.testbed.support.reference_checkout": {
       "arguments": [],
       "mutually_exclusive": [],
-      "prog": "synthran.testbed.support.reference_checkout",
+      "prog": "synthran testbed reference",
       "subcommands": {}
     },
     "synthran.testbed.support.result_safety": {
@@ -2390,7 +2526,7 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.result_safety",
+      "prog": "synthran testbed result-safety",
       "subcommands": {}
     },
     "synthran.testbed.support.runtime": {
@@ -2421,7 +2557,7 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.testbed.support.runtime",
+      "prog": "synthran testbed runtime",
       "subcommands": {}
     },
     "synthran.testbed.support.stages": {
@@ -2454,7 +2590,7 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.testbed.support.stages",
+      "prog": "synthran testbed stages",
       "subcommands": {}
     },
     "synthran.testbed.teardown.controller": {
@@ -2725,7 +2861,7 @@
           "plan.json"
         ],
         "returncode": 0,
-        "stderr_last": "<frozen runpy>: RuntimeWarning: 'synthran.execution.path' found in sys.modules after import of package 'synthran.execution', but prior to execution of 'synthran.execution.path'; this may result in unpredictable behaviour",
+        "stderr_last": null,
         "stdout_json": {
           "keys": [
             "path_plan_hash",
@@ -2788,7 +2924,7 @@
           "x"
         ],
         "returncode": 2,
-        "stderr_last": "__main__.py: error: argument --row-id: not allowed with argument --github-matrix",
+        "stderr_last": "synthran qualify matrix: error: argument --row-id: not allowed with argument --github-matrix",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -2914,7 +3050,7 @@
       {
         "argv": [],
         "returncode": 2,
-        "stderr_last": "controller.py: error: the following arguments are required: command",
+        "stderr_last": "synthran qualify controller: error: the following arguments are required: command",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -2960,7 +3096,7 @@
           "provisioning-complete"
         ],
         "returncode": 2,
-        "stderr_last": "python -m synthran.acceptance provisioning-complete: error: the following arguments are required: --candidate, --evidence, --run-dir, --private-dir",
+        "stderr_last": "synthran testbed acceptance provisioning-complete: error: the following arguments are required: --candidate, --evidence, --run-dir, --private-dir",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -3051,7 +3187,7 @@
           "resolve"
         ],
         "returncode": 2,
-        "stderr_last": "python -m synthran.deployment_state resolve: error: the following arguments are required: --source, --output",
+        "stderr_last": "synthran testbed state resolve: error: the following arguments are required: --source, --output",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -3109,7 +3245,7 @@
       {
         "argv": [],
         "returncode": 2,
-        "stderr_last": "python -m synthran.phase_timing: error: the following arguments are required: command",
+        "stderr_last": "synthran testbed timing: error: the following arguments are required: command",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -3187,7 +3323,7 @@
       {
         "argv": [],
         "returncode": 2,
-        "stderr_last": "runtime.py: error: the following arguments are required: action",
+        "stderr_last": "synthran testbed runtime: error: the following arguments are required: action",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -3198,7 +3334,7 @@
           "deployment"
         ],
         "returncode": 2,
-        "stderr_last": "runtime.py: error: --log is required when preparing a runtime extra",
+        "stderr_last": "synthran testbed runtime: error: --log is required when preparing a runtime extra",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -3242,6 +3378,16 @@
     "synthran": {
       "all": null,
       "names": {}
+    },
+    "synthran.__main__": {
+      "all": null,
+      "names": {
+        "main": {
+          "defined_in": "synthran.cli",
+          "kind": "function",
+          "signature": "(argv=None)"
+        }
+      }
     },
     "synthran.agents": {
       "all": null,
@@ -3338,6 +3484,100 @@
     "synthran.cli": {
       "all": null,
       "names": {
+        "DELEGATED": {
+          "kind": "value",
+          "value": {
+            "qualify": {
+              "baseline": [
+                "synthran.qualification.baseline",
+                "prepare the protected SOP baseline or reconcile a failed run"
+              ],
+              "controller": [
+                "synthran.qualification.controller",
+                "qualify the deployment controller without remote mutation"
+              ],
+              "matrix": [
+                "synthran.qualification.matrix",
+                "print the canonical deployment matrix or one row"
+              ],
+              "physical": [
+                "synthran.qualification.campaign.physical",
+                "run the protected physical R2Lab qualification"
+              ],
+              "software": [
+                "synthran.qualification.campaign.software",
+                "run the protected software RFSIM qualification"
+              ]
+            },
+            "reader": {
+              "path": [
+                "synthran.execution.path",
+                "prepare a reader transport path plan"
+              ]
+            },
+            "results": {
+              "archive": [
+                "synthran.results.archive_cli",
+                "archive a completed result directory (opt-in)"
+              ]
+            },
+            "testbed": {
+              "acceptance": [
+                "synthran.testbed.acceptance",
+                "record provisioning, acceptance or failure and validate live evidence"
+              ],
+              "image-digest": [
+                "synthran.testbed.support.image_digest",
+                "resolve a public image tag to its digest"
+              ],
+              "inventory": [
+                "synthran.testbed.inventory",
+                "render the deployment inventory of a resolved scenario"
+              ],
+              "provenance": [
+                "synthran.testbed.support.provenance",
+                "record the sanitized runtime provenance of a run"
+              ],
+              "reference": [
+                "synthran.testbed.support.reference_checkout",
+                "print the verified pinned execution reference checkout"
+              ],
+              "reserve": [
+                "synthran.testbed.reservation.pos",
+                "apply the SLICES/POS reservation and host-preparation policy"
+              ],
+              "result-safety": [
+                "synthran.testbed.support.result_safety",
+                "sanitize the shareable artifacts of a run"
+              ],
+              "runtime": [
+                "synthran.testbed.support.runtime",
+                "create the shared runtime and install optional extras"
+              ],
+              "stages": [
+                "synthran.testbed.support.stages",
+                "write the stage ledger of a deployment run"
+              ],
+              "state": [
+                "synthran.testbed.state",
+                "resolve a scenario or invalidate the active deployment"
+              ],
+              "teardown": [
+                "synthran.testbed.teardown.controller",
+                "tear down the accepted testbed"
+              ],
+              "timing": [
+                "synthran.testbed.support.phase_timing",
+                "record deployment phase timing"
+              ]
+            }
+          }
+        },
+        "delegated_owner": {
+          "defined_in": "synthran.cli",
+          "kind": "function",
+          "signature": "(argv)"
+        },
         "failure_stage": {
           "defined_in": "synthran.core.errors",
           "kind": "function",
@@ -3357,6 +3597,16 @@
           "defined_in": "synthran.core.errors",
           "kind": "function",
           "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        }
+      }
+    },
+    "synthran.commands": {
+      "all": null,
+      "names": {
+        "owner_main": {
+          "defined_in": "synthran.commands",
+          "kind": "function",
+          "signature": "(owner: 'str') -> 'Callable[..., Any]'"
         }
       }
     },

@@ -16,8 +16,8 @@ export R2LAB_USERNAME R2LAB_EMAIL R2LAB_IDENTITY_FILE R2LAB_FARADAY_KNOWN_HOSTS
 export -n R2LAB_PASSWORD 2>/dev/null || true
 
 command -v python3 >/dev/null || { echo "python3 is required" >&2; exit 1; }
-SYNTHRAN_PYTHON="$(python3 -m synthran.testbed.support.runtime python)"
-"$SYNTHRAN_PYTHON" -m synthran.testbed.support.runtime deployment --log /tmp/synthran-teardown-bootstrap.log
+SYNTHRAN_PYTHON="$(python3 -m synthran testbed runtime python)"
+"$SYNTHRAN_PYTHON" -m synthran testbed runtime deployment --log /tmp/synthran-teardown-bootstrap.log
 
 # Open the secret channel only after runtime bootstrap. The controller receives
 # only the descriptor number; reservation_release consumes and closes it before
@@ -28,4 +28,4 @@ if [[ -n "${R2LAB_PASSWORD:-}" ]]; then
   unset R2LAB_PASSWORD
 fi
 
-exec "$SYNTHRAN_PYTHON" -m synthran.testbed.teardown.controller "$@"
+exec "$SYNTHRAN_PYTHON" -m synthran testbed teardown "$@"

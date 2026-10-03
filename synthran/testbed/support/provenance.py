@@ -117,7 +117,9 @@ def collect(run_dir: Path) -> Path:
 
 
 def _main(argv=None) -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="synthran testbed provenance", description=__doc__
+    )
     parser.add_argument("--run-dir", type=Path, required=True)
     args = parser.parse_args(argv)
     print(collect(args.run_dir.resolve()))

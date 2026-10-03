@@ -391,7 +391,7 @@ def run_campaign(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="python -m synthran.physical_campaign",
+        prog="synthran qualify physical",
         description=(
             "Run one protected canonical SOP/R2Lab campaign using production "
             "deployment and selected teardown controllers."

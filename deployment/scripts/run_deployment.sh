@@ -76,14 +76,14 @@ record_exit() {
     timing_reason="controller exited with status $original_status"
   fi
   if [[ -d "$RUN_DIR" ]]; then
-    "$SYNTHRAN_PYTHON" -m synthran.testbed.support.phase_timing close-open \
+    "$SYNTHRAN_PYTHON" -m synthran testbed timing close-open \
       --run-dir "$RUN_DIR" \
       --status "$timing_closure_status" \
       --reason "$timing_reason" || timing_status=$?
   fi
 
   if [[ -n "${SYNTHRAN_PRIVATE_DIR:-}" && -d "$RUN_DIR" ]]; then
-    "$SYNTHRAN_PYTHON" -m synthran.testbed.support.result_safety \
+    "$SYNTHRAN_PYTHON" -m synthran testbed result-safety \
       --run-dir "$RUN_DIR" --private-dir "$SYNTHRAN_PRIVATE_DIR" || safety_status=$?
   fi
   if (( status == 0 && timing_status != 0 )); then
@@ -95,7 +95,7 @@ record_exit() {
 
   printf '%s\n' "$status" >"$RUN_DIR/controller-exit-code"
   # The stage ledger only reads retained evidence; it never changes the status.
-  "$SYNTHRAN_PYTHON" -m synthran.testbed.support.stages \
+  "$SYNTHRAN_PYTHON" -m synthran testbed stages \
     --run-dir "$RUN_DIR" >/dev/null 2>&1 || true
   echo "SynthRAN deployment controller exited with status $status; shareable artifacts retained in $RUN_DIR"
   exit "$status"
@@ -126,7 +126,7 @@ run_step() {
 
 mark_failed() {
   local phase=$1 status=$2 reason=$3
-  "$SYNTHRAN_PYTHON" -m synthran.testbed.acceptance fail \
+  "$SYNTHRAN_PYTHON" -m synthran testbed acceptance fail \
     --candidate "$RUN_DIR/deployment-fingerprint.json" \
     --phase "$phase" \
     --exit-code "$status" \
@@ -194,7 +194,7 @@ if [[ -f "$RUN_DIR/source-revision.txt" ]]; then
 fi
 
 CONTROLLER_PROVENANCE_RC=0
-run_step "$SYNTHRAN_PYTHON" -m synthran.testbed.support.provenance --run-dir "$RUN_DIR" || CONTROLLER_PROVENANCE_RC=$?
+run_step "$SYNTHRAN_PYTHON" -m synthran testbed provenance --run-dir "$RUN_DIR" || CONTROLLER_PROVENANCE_RC=$?
 if (( CONTROLLER_PROVENANCE_RC != 0 )); then
   echo "Controller dependency provenance failed with status $CONTROLLER_PROVENANCE_RC; provisioning was not started." >&2
   mark_failed "controller-provenance" "$CONTROLLER_PROVENANCE_RC" "controller dependency provenance failed"
@@ -213,7 +213,7 @@ fi
 
 echo "Provisioning owners completed; sealing executable deployment identity."
 PROVISIONED_RC=0
-run_step "$SYNTHRAN_PYTHON" -m synthran.testbed.acceptance provisioning-complete \
+run_step "$SYNTHRAN_PYTHON" -m synthran testbed acceptance provisioning-complete \
   --candidate "$RUN_DIR/deployment-fingerprint.json" \
   --evidence "$RUN_DIR/live-deployment-evidence.json" \
   --run-dir "$RUN_DIR" \
@@ -269,12 +269,12 @@ if [[ "$ACCEPTANCE_REPLACED" != true ]]; then
 fi
 
 echo "Running path-specific accepted-testbed UE/session/user-plane verification."
-"$SYNTHRAN_PYTHON" -m synthran.testbed.support.phase_timing start \
+"$SYNTHRAN_PYTHON" -m synthran testbed timing start \
   --run-dir "$RUN_DIR" --phase verification
 ACCEPTANCE_ANSIBLE_RC=0
 run_step "${ACCEPTANCE_COMMAND[@]}" </dev/null >>"$RUN_DIR/ansible.log" 2>&1 || ACCEPTANCE_ANSIBLE_RC=$?
 if (( ACCEPTANCE_ANSIBLE_RC != 0 )); then
-  "$SYNTHRAN_PYTHON" -m synthran.testbed.support.phase_timing finish \
+  "$SYNTHRAN_PYTHON" -m synthran testbed timing finish \
     --run-dir "$RUN_DIR" --phase verification --status failed || true
   echo "Accepted-testbed live verification failed with status $ACCEPTANCE_ANSIBLE_RC; deployment was not published for reuse." >&2
   mark_failed "accepted-testbed-probe" "$ACCEPTANCE_ANSIBLE_RC" "path-specific UE/session/user-plane verification failed"
@@ -284,7 +284,7 @@ fi
 
 ACTIVE_DEPLOYMENT_ENDPOINT="$PWD/.synthran/active-deployment.json"
 ACCEPT_RC=0
-run_step "$SYNTHRAN_PYTHON" -m synthran.testbed.acceptance accept \
+run_step "$SYNTHRAN_PYTHON" -m synthran testbed acceptance accept \
   --candidate "$RUN_DIR/deployment-fingerprint.json" \
   --active "$ACTIVE_DEPLOYMENT_STATE" \
   --evidence "$RUN_DIR/live-deployment-evidence.json" \
@@ -292,7 +292,7 @@ run_step "$SYNTHRAN_PYTHON" -m synthran.testbed.acceptance accept \
   --endpoint "$ACTIVE_DEPLOYMENT_ENDPOINT" \
   --private-dir "$SYNTHRAN_PRIVATE_DIR" || ACCEPT_RC=$?
 if (( ACCEPT_RC != 0 )); then
-  "$SYNTHRAN_PYTHON" -m synthran.testbed.support.phase_timing finish \
+  "$SYNTHRAN_PYTHON" -m synthran testbed timing finish \
     --run-dir "$RUN_DIR" --phase verification --status failed || true
   echo "Accepted-testbed validation failed with status $ACCEPT_RC; deployment was not published for reuse." >&2
   mark_failed "accepted-testbed" "$ACCEPT_RC" "fresh selected workload/UE/user-plane acceptance failed"
@@ -300,7 +300,7 @@ if (( ACCEPT_RC != 0 )); then
   exit "$ACCEPT_RC"
 fi
 
-"$SYNTHRAN_PYTHON" -m synthran.testbed.support.phase_timing finish \
+"$SYNTHRAN_PYTHON" -m synthran testbed timing finish \
   --run-dir "$RUN_DIR" --phase verification
 
 echo "State: accepted-testbed."

@@ -196,7 +196,7 @@ def prepare_path_plan_files(
 
 
 def _main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(prog="python -m synthran.execution.path")
+    parser = argparse.ArgumentParser(prog="synthran reader path")
     commands = parser.add_subparsers(dest="command", required=True)
     prepare = commands.add_parser("prepare")
     prepare.add_argument("--executions", required=True)

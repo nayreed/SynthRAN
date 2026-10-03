@@ -24,7 +24,9 @@ def _git_revision() -> str:
 
 
 def _main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="synthran results archive", description=__doc__
+    )
     parser.add_argument("path", type=Path, help="result directory to archive")
     parser.add_argument("--alias", default=os.getenv("SYNTHRAN_ARCHIVE_ALIAS"))
     parser.add_argument("--bucket", default=os.getenv("SYNTHRAN_ARCHIVE_BUCKET"))

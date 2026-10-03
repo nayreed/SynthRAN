@@ -64,7 +64,7 @@ def ensure(extra: str, log: Path) -> None:
 
 
 def _main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(prog="synthran testbed runtime")
     parser.add_argument("action")
     parser.add_argument("--log", type=Path)
     args = parser.parse_args(argv)

@@ -371,7 +371,7 @@ def execute(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="python -m synthran.software_baseline",
+        prog="synthran qualify baseline",
         description=(
             "Prepare or reconcile the protected SOP baseline before a counted "
             "software qualification campaign."

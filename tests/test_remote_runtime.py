@@ -38,6 +38,9 @@ UNSTAGED_IMPORTS = {
         "synthran.execution.runner",
     ): "reader commands run on the controller",
     ("synthran.cli", "synthran.workload.trace"): "model runs happen on the controller",
+    ("synthran.cli", "synthran.commands"): (
+        "testbed, qualification, path and archive commands run on the controller"
+    ),
     ("synthran.cli", "synthran.results.reconcile"): (
         "reconciliation runs on the controller"
     ),

@@ -309,7 +309,8 @@ def write(
 
 def _main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        description="Write and print the stage ledger of one deployment run."
+        prog="synthran testbed stages",
+        description="Write and print the stage ledger of one deployment run.",
     )
     parser.add_argument("--run-dir", required=True, type=Path)
     parser.add_argument(

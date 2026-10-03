@@ -254,7 +254,7 @@ def run_campaign(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="python -m synthran.software_campaign",
+        prog="synthran qualify software",
         description=(
             "Run one protected canonical SOP/RFSIM campaign using the "
             "production deployment and selected teardown controllers."

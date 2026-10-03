@@ -306,7 +306,7 @@ def check_local() -> None:
     materialize = text(MATERIALIZE)
     for needle in (
         "EXECUTION_REFERENCE.json",
-        "synthran.testbed.support.reference_checkout",
+        "      - synthran\n      - testbed\n      - reference\n",
         "rev-parse",
         "synthran_srsran_reference_deploy_with_check",
         "synthran_srsran_reference_deploy_srsues",

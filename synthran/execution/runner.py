@@ -602,7 +602,7 @@ def recover(output):
 
 
 def _main(argv=None):
-    parser = argparse.ArgumentParser(prog="python -m synthran.execution.runner")
+    parser = argparse.ArgumentParser(prog="synthran reader run")
     parser.add_argument("--config", required=True)
     parser.add_argument("--output", required=True)
     args = parser.parse_args(argv)

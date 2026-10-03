@@ -329,7 +329,7 @@ def fail(
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m synthran.acceptance")
+    parser = argparse.ArgumentParser(prog="synthran testbed acceptance")
     commands = parser.add_subparsers(dest="command", required=True)
 
     provisioned = commands.add_parser("provisioning-complete")

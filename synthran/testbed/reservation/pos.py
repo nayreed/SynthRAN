@@ -1223,7 +1223,8 @@ def _main(argv: Sequence[str] | None = None) -> int:
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="Apply SynthRAN's explicit SLICES/POS reservation and host-preparation policy."
+        prog="synthran testbed reserve",
+        description="Apply SynthRAN's explicit SLICES/POS reservation and host-preparation policy.",
     )
     parser.add_argument("config", type=Path)
     parser.add_argument("run_dir", type=Path)

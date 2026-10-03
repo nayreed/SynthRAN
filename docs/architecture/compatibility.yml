@@ -7,7 +7,13 @@ description: >-
   alias calls the target's entrypoint with the former guard expression. Package
   code never imports an alias; frozen modules keep their recorded imports.
   Callers lists the files that must keep using the former path, with the
-  reason. tests/test_compatibility_paths.py checks every entry.
+  reason. An alias with neither callers nor permanent is deprecated: importing
+  it raises a DeprecationWarning and running it prints a notice naming its
+  synthran command first. A deprecated alias may be removed once a released
+  version has carried that warning, no caller is recorded for it and
+  removed-symbols.yml records the removal; an alias with callers stays until
+  every recorded caller has moved, and a permanent alias stays.
+  tests/test_compatibility_paths.py checks every entry.
 aliases:
   synthran.acceptance:
     target: synthran.testbed.acceptance

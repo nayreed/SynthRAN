@@ -77,6 +77,21 @@ flowchart LR
 
 A caller-supplied deployment file may be used with `--config <file>`. SynthRAN intentionally avoids maintaining a second duplicated catalog of generic deployment scenarios.
 
+### The `synthran` command
+
+Every package command runs through one command, `synthran` (or `python -m synthran`):
+
+| Area | Commands |
+|---|---|
+| `synthran reader` | `run`, `qualify-wrong-route`, `cleanup`, `path` |
+| `synthran model` | `run` |
+| `synthran workload` | `replay`, `collect`, `import`, `validate` |
+| `synthran results` | `reconcile`, `archive` |
+| `synthran testbed` | `acceptance`, `image-digest`, `inventory`, `provenance`, `reference`, `reserve`, `result-safety`, `runtime`, `stages`, `state`, `teardown`, `timing` |
+| `synthran qualify` | `baseline`, `controller`, `matrix`, `physical`, `software` |
+
+`synthran <area> <command> --help` describes each one. [`docs/architecture/layout.md`](docs/architecture/layout.md) maps every command to the module that owns it.
+
 ## Ambient-IoT model
 
 The scientific model lives primarily in [`synthran/model/`](synthran/model/) and [`synthran/ambient_iot/`](synthran/ambient_iot/).
@@ -189,11 +204,18 @@ SynthRAN/
 ├── deploy.sh                  # infrastructure controller
 ├── deployment/                # provisioning, networking, core/RAN/UE integration
 ├── synthran/
-│   ├── model/                 # Ambient-IoT scientific primitives
-│   ├── ambient_iot/           # protocol/model integration and evidence
+│   ├── cli.py                 # the synthran command
+│   ├── core/                  # shared standard-library primitives
+│   ├── model/                 # Ambient-IoT scientific primitives (frozen)
+│   ├── ambient_iot/           # protocol/model integration and evidence (frozen)
+│   ├── composition/           # cellular reader composition contracts
 │   ├── workload/              # immutable workload and replay logic
-│   ├── testbed_attachment.py  # read-only compatibility gate
-│   ├── archive.py             # optional immutable evidence archival
+│   ├── services/              # MQTT data-network service
+│   ├── execution/             # reader operations on an accepted testbed
+│   ├── agents/                # scripts run on testbed hosts
+│   ├── results/               # reconciliation, validation and archival
+│   ├── testbed/               # deployment state, identity, reservation, teardown
+│   ├── qualification/         # deployment matrix and qualification runs
 │   └── configs/
 │       └── reference.yml
 ├── docs/                      # focused technical documentation

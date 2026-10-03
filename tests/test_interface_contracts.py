@@ -285,8 +285,11 @@ def _exports() -> dict:
         if module_name in aliases:
             continue
         module = importlib.import_module(module_name)
-        names = {name for name in vars(module) if not name.startswith("_")} | set(
-            private.get(module_name, [])
+        # Names in __all__ count even when the module provides them lazily.
+        names = (
+            {name for name in vars(module) if not name.startswith("_")}
+            | set(getattr(module, "__all__", ()))
+            | set(private.get(module_name, []))
         )
         exported = {}
         for name in sorted(names):

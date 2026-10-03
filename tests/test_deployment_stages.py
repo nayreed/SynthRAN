@@ -272,7 +272,9 @@ def test_each_stack_play_records_its_own_stage(scope):
         (task,) = play[key]
         argv = task["ansible.builtin.command"]["argv"]
         assert argv[2:] == [
-            "synthran.testbed.support.phase_timing",
+            "synthran",
+            "testbed",
+            "timing",
             action,
             "--run-dir",
             "{{ run_dir }}",
@@ -289,7 +291,7 @@ def test_each_stack_play_records_its_own_stage(scope):
 def test_deployment_exit_writes_the_ledger_without_changing_the_status():
     text = RUN_DEPLOYMENT.read_text(encoding="utf-8")
     exit_code = text.index('>"$RUN_DIR/controller-exit-code"')
-    ledger = text.index("-m synthran.testbed.support.stages")
+    ledger = text.index("-m synthran testbed stages")
     final_exit = text.index('exit "$status"', ledger)
     assert exit_code < ledger < final_exit
     assert '--run-dir "$RUN_DIR" >/dev/null 2>&1 || true' in text[ledger:final_exit]
