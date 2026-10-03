@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 4
-  platform-contract: 60
+  platform-contract: 61
   deployment-source-render-contract: 20
   external-reference-contract: 8
   retained-live-artifact-validator: 3
@@ -1316,6 +1316,13 @@ entries:
   purpose: Package exceptions share the failure base with their ancestry, every package command runs inside the failure boundary and every failure record producer adds its detail.
   owner: tests
   destination: tests/test_failure_reporting.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_installation_boundaries.py
+  category: platform-contract
+  purpose: Production code never changes the working directory, checkout assets and state resolve through the source checkout, explicit scenario files stay relative to the scenario, sealed deployments hold no local locations and checkout-only operations fail clearly outside a checkout.
+  owner: tests
+  destination: tests/test_installation_boundaries.py
   disposition: retain
   execution_layer: local-and-github-hosted
 - path: tests/test_deployment_stages.py

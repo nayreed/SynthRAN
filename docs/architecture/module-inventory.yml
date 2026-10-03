@@ -965,6 +965,7 @@ modules:
     - .synthran/execution
     - .synthran/r2lab/faraday_known_hosts
     test_private_names:
+    - _main
     - _ssh_common_args
   synthran.testbed.profile_validation:
     layer: testbed
@@ -1056,7 +1057,10 @@ modules:
     test_private_names:
     - _PROVIDER_MODES
     - _RESERVATION_MODES
+    - _network_profile_source
     - _normalize_reservation_policy
+    - _topology_source
+    - _ue_catalog_source
     - _validate_selected_topology
     notes: Frozen synthran.ambient_iot.scenario imports it through the permanent synthran.scenario path.
   synthran.testbed.state:

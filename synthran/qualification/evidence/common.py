@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from contextlib import chdir
 import datetime as dt
 from pathlib import Path
 import tempfile
@@ -10,7 +9,6 @@ from typing import Any
 
 import yaml
 
-from synthran.core.paths import SOURCE_ROOT
 from synthran.core.timeutil import parse_iso_datetime
 from synthran.core.validate import require
 from synthran.testbed.inventory import resolve_network_profile, resolve_topology
@@ -34,14 +32,11 @@ def canonical_deployment(document: dict[str, Any], prefix: str) -> dict[str, Any
     """The sealed deployment section a canonical live scenario resolves to.
 
     The scenario is loaded and resolved by the production loader from a
-    temporary file. The checkout-relative defaults of the network profile, UE
-    catalog and topology resolve against the source checkout, which is the
-    working directory for the duration of the call.
+    temporary file. The defaults of the network profile, UE catalog and
+    topology resolve against the source checkout, whatever the working
+    directory.
     """
-    with (
-        tempfile.TemporaryDirectory(prefix=prefix) as tmp,
-        chdir(SOURCE_ROOT),
-    ):
+    with tempfile.TemporaryDirectory(prefix=prefix) as tmp:
         path = Path(tmp) / "scenario.yml"
         path.write_text(yaml.safe_dump(document), encoding="utf-8")
         loaded = load_scenario(path, deployment_only=True)

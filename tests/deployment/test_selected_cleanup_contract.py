@@ -660,7 +660,7 @@ printf '%s\\n' '{"status":"released","lease_id":77,"slice_name":"slice-ci","rema
     )
 
     old_env = os.environ.copy()
-    old_state_path = release.STATE_PATH
+    old_state_path = release.state_path
     try:
         os.environ.update(
             {
@@ -675,7 +675,7 @@ printf '%s\\n' '{"status":"released","lease_id":77,"slice_name":"slice-ci","rema
                 "R2LAB_FARADAY_KNOWN_HOSTS": str(tmp / "known-hosts"),
             }
         )
-        release.STATE_PATH = tmp / "compat-pos-state.json"
+        release.state_path = lambda: tmp / "compat-pos-state.json"
         now = dt.datetime.now().astimezone()
         event = {
             "id": "42",
@@ -794,7 +794,7 @@ printf '%s\\n' '{"status":"released","lease_id":77,"slice_name":"slice-ci","rema
         else:
             raise AssertionError("R2Lab SSH/provider failure was masked")
     finally:
-        release.STATE_PATH = old_state_path
+        release.state_path = old_state_path
         os.environ.clear()
         os.environ.update(old_env)
 

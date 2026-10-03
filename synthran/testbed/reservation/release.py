@@ -13,11 +13,12 @@ from typing import Any, Mapping
 import yaml
 
 from synthran.core.jsonio import read_json_object
+from synthran.core.paths import checkout_root
 from synthran.core.process import run_text
 from synthran.testbed.reservation.r2lab import access, ssh_options
 from synthran.testbed.reservation.pos import (
     ReservationError,
-    STATE_PATH,
+    state_path,
     _calendars,
     _owner,
     run_visible,
@@ -140,8 +141,9 @@ def _read_r2lab_password() -> str:
 def _clear_matching_global_pos_state(record: Mapping[str, Any]) -> None:
     """Remove only the compatibility state file that names this exact event."""
 
+    path = state_path()
     try:
-        value = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        value = json.loads(path.read_text(encoding="utf-8"))
     except (FileNotFoundError, OSError, json.JSONDecodeError):
         return
     if not isinstance(value, dict):
@@ -157,7 +159,7 @@ def _clear_matching_global_pos_state(record: Mapping[str, Any]) -> None:
     if set(map(str, state_nodes)) != set(map(str, record_nodes)):
         return
     try:
-        STATE_PATH.unlink()
+        path.unlink()
     except FileNotFoundError:
         pass
 
@@ -390,7 +392,10 @@ def release_r2lab_lease(
         Path(
             os.environ.get(
                 "R2LAB_FARADAY_KNOWN_HOSTS",
-                ".synthran/r2lab/faraday_known_hosts",
+                str(
+                    checkout_root("releasing an R2Lab lease")
+                    / ".synthran/r2lab/faraday_known_hosts"
+                ),
             )
         )
         .expanduser()

@@ -14,6 +14,7 @@ import sys
 
 import yaml
 
+from synthran.core.paths import checkout_root
 from synthran.core.ssh import ansible_common_args
 from synthran.testbed.identity import write_execution_manifest
 from synthran.testbed.state import (
@@ -36,10 +37,14 @@ def resolve_network_profile(d: dict) -> tuple[dict, str]:
     profile_name = d["network_profile"]
     profile_source = Path(
         d.get("network_profile_file")
-        or Path("deployment/group_vars/all", f"network_profile_{profile_name}.yaml")
+        or checkout_root("the default network profile")
+        / "deployment/group_vars/all"
+        / f"network_profile_{profile_name}.yaml"
     )
     catalog_source = Path(
-        d.get("ue_catalog_file") or "deployment/group_vars/all/ue_catalog.yaml"
+        d.get("ue_catalog_file")
+        or checkout_root("the default UE catalog")
+        / "deployment/group_vars/all/ue_catalog.yaml"
     )
     if not profile_source.is_file():
         raise SystemExit(f"network profile not found: {profile_source}")
@@ -73,7 +78,10 @@ def resolve_network_profile(d: dict) -> tuple[dict, str]:
 
 def resolve_topology(d: dict) -> dict:
     """Resolve the selected core/RAN topology through the production authority."""
-    topology_source = Path(d.get("topology_file", "deployment/topology.yml"))
+    topology_source = Path(
+        d.get("topology_file")
+        or checkout_root("the default topology") / "deployment/topology.yml"
+    )
     if not topology_source.is_file():
         raise SystemExit(f"topology not found: {topology_source}")
     topologies = yaml.safe_load(topology_source.read_text(encoding="utf-8"))
@@ -197,6 +205,7 @@ def _main(argv=None):
     parser.add_argument("config", type=Path)
     parser.add_argument("run_dir", type=Path)
     args = parser.parse_args(argv)
+    root = checkout_root("rendering the deployment inventory")
     c = yaml.safe_load(args.config.read_text(encoding="utf-8"))
     d = c["deployment"]
     nodes, ues = d["nodes"], d["ues"]
@@ -208,7 +217,7 @@ def _main(argv=None):
     profile, profile_name = resolve_network_profile(d)
     ue_map = build_ue_map(c, profile)
     args.run_dir.mkdir(parents=True, exist_ok=True)
-    private_dir = Path(".synthran/execution") / args.run_dir.name
+    private_dir = root / ".synthran/execution" / args.run_dir.name
     private_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     private_dir.chmod(0o700)
 
@@ -219,7 +228,7 @@ def _main(argv=None):
         Path(
             os.environ.get(
                 "R2LAB_FARADAY_KNOWN_HOSTS",
-                ".synthran/r2lab/faraday_known_hosts",
+                str(root / ".synthran/r2lab/faraday_known_hosts"),
             )
         )
         .expanduser()
@@ -270,14 +279,12 @@ def _main(argv=None):
     )
 
     context = private_dir / "ansible"
-    shutil.copytree("deployment/playbooks", context / "playbooks", dirs_exist_ok=True)
-    shutil.copytree("deployment/group_vars", context / "group_vars", dirs_exist_ok=True)
-    shutil.copytree("deployment/roles", context / "roles", dirs_exist_ok=True)
-    shutil.copytree("deployment/scripts", context / "scripts", dirs_exist_ok=True)
-    shutil.copyfile("deployment/ansible.cfg", context / "ansible.cfg")
+    for name in ("playbooks", "group_vars", "roles", "scripts"):
+        shutil.copytree(root / "deployment" / name, context / name, dirs_exist_ok=True)
+    shutil.copyfile(root / "deployment/ansible.cfg", context / "ansible.cfg")
     (context / "reference").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(
-        "third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json",
+        root / "third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json",
         context / "reference/EXECUTION_REFERENCE.json",
     )
     write_execution_manifest(
@@ -286,7 +293,7 @@ def _main(argv=None):
 
     variables = {
         **d.get("ansible_vars", {}),
-        "synthran_root": str(Path.cwd()),
+        "synthran_root": str(root),
         "synthran_controller_python": sys.executable,
         "synthran_execution_root": str(context.resolve()),
         "synthran_execution_reference_file": str(

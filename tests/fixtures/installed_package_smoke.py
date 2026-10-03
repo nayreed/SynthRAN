@@ -6,6 +6,7 @@ from importlib import metadata, resources
 import json
 from pathlib import Path
 import pkgutil
+import subprocess
 import sys
 
 import synthran
@@ -45,6 +46,49 @@ if mode == "extras":
     for name in modules:
         module = importlib.import_module(name)
         assert Path(module.__file__).resolve().is_relative_to(prefix), name
+    # Outside a checkout, checkout-only operations fail when they run and name
+    # what needed the checkout; portable commands keep working.
+    from synthran.core.paths import checkout_root
+    from synthran.testbed.reservation.pos import state_path
+
+    for operation, purpose in (
+        (lambda: checkout_root("a checkout operation"), "a checkout operation"),
+        (state_path, "the POS reservation state"),
+    ):
+        try:
+            operation()
+        except FileNotFoundError as error:
+            assert str(error).startswith(
+                f"{purpose} requires a SynthRAN source checkout"
+            ), error
+        else:
+            raise AssertionError(f"{purpose} resolved a checkout outside one")
+    inventory = subprocess.run(
+        [sys.executable, "-I", "-m", "synthran.testbed.inventory", "a.yml", "run"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert inventory.returncode == 1, inventory
+    assert inventory.stderr.startswith(
+        "synthran testbed inventory: error: rendering the deployment inventory "
+        "requires a SynthRAN source checkout"
+    ), inventory.stderr
+    assert not Path("run").exists()
+    matrix = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-m",
+            "synthran.qualification",
+            "--row-id",
+            "oai-oai-rfsim",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert json.loads(matrix.stdout)["id"] == "oai-oai-rfsim", matrix.stdout
 else:
     installed = {dist.metadata["Name"].lower() for dist in metadata.distributions()}
     assert not installed & {"pytest", "build", "twine", "numpy", "ansible-core"}, (

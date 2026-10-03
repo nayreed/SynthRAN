@@ -16,6 +16,7 @@ import yaml
 
 from synthran.testbed.support import phase_timing
 from synthran.core.jsonio import dumps_document, write_text_atomic
+from synthran.core.paths import checkout_root
 from synthran.core.process import run_text
 from synthran.core.ssh import node_probe_options
 from synthran.core.timeutil import parse_iso_datetime
@@ -28,6 +29,7 @@ from synthran.core.errors import SynthranError, annotate, failure_detail
 from synthran.core.errors import run_command
 
 
+# Relative to the source checkout; ``state_path`` resolves it.
 STATE_PATH = Path(".synthran/pos-reservation.json")
 PROVIDER_PREFIX_ATTEMPTS_AFTER_CREATE = 12
 PROVIDER_PREFIX_ATTEMPTS_EXISTING = 3
@@ -1009,9 +1011,14 @@ def prepare_hosts(
     }
 
 
+def state_path() -> Path:
+    """The POS reservation state file of the source checkout."""
+    return checkout_root("the POS reservation state") / STATE_PATH
+
+
 def _read_managed_state() -> dict[str, Any]:
     try:
-        value = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        value = json.loads(state_path().read_text(encoding="utf-8"))
     except (FileNotFoundError, OSError, json.JSONDecodeError):
         return {}
     return value if isinstance(value, dict) else {}
@@ -1066,9 +1073,10 @@ def _save_state(
         "allocation_result_folder": result_folder,
         "allocations": allocations,
     }
-    _write_json(STATE_PATH, state)
+    path = state_path()
+    _write_json(path, state)
     try:
-        STATE_PATH.chmod(0o600)
+        path.chmod(0o600)
     except OSError:
         pass
     return state
@@ -1089,9 +1097,10 @@ def _record_managed_allocation(
         "id": str(live.get("id", "")),
         "result_folder": str(live.get("result_folder", "")),
     }
-    _write_json(STATE_PATH, authority)
+    path = state_path()
+    _write_json(path, authority)
     try:
-        STATE_PATH.chmod(0o600)
+        path.chmod(0o600)
     except OSError:
         pass
 

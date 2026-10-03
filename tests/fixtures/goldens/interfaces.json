@@ -3659,6 +3659,10 @@
     "synthran.core.paths": {
       "all": null,
       "names": {
+        "CHECKOUT_MARKER": {
+          "kind": "value",
+          "value": "deployment/ansible.cfg"
+        },
         "PACKAGE_ROOT": {
           "kind": "value",
           "value": {
@@ -3670,6 +3674,11 @@
           "value": {
             "path": "<root>"
           }
+        },
+        "checkout_root": {
+          "defined_in": "synthran.core.paths",
+          "kind": "function",
+          "signature": "(purpose: 'str') -> 'Path'"
         },
         "require_checkout": {
           "defined_in": "synthran.core.paths",
@@ -4623,12 +4632,6 @@
           "kind": "value",
           "value": "synthran/physical-row/v1"
         },
-        "SOURCE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
         "SynthranError": {
           "bases": [
             "builtins.Exception"
@@ -5105,12 +5108,6 @@
     "synthran.qualification.evidence.common": {
       "all": null,
       "names": {
-        "SOURCE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
         "aware_timestamp": {
           "defined_in": "synthran.qualification.evidence.common",
           "kind": "function",
@@ -6342,6 +6339,11 @@
     "synthran.testbed.inventory": {
       "all": null,
       "names": {
+        "_main": {
+          "defined_in": "synthran.testbed.inventory",
+          "kind": "function",
+          "signature": "(argv=None)"
+        },
         "_ssh_common_args": {
           "defined_in": "synthran.core.ssh",
           "kind": "function",
@@ -6366,6 +6368,11 @@
           "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
+        },
+        "checkout_root": {
+          "defined_in": "synthran.core.paths",
+          "kind": "function",
+          "signature": "(purpose: 'str') -> 'Path'"
         },
         "content_hash": {
           "defined_in": "synthran.core.hashing",
@@ -6739,6 +6746,11 @@
           "kind": "function",
           "signature": "(error: 'ErrorT', *, stage: 'str', code: 'str | None' = None, evidence: 'str | None' = None) -> 'ErrorT'"
         },
+        "checkout_root": {
+          "defined_in": "synthran.core.paths",
+          "kind": "function",
+          "signature": "(purpose: 'str') -> 'Path'"
+        },
         "dumps_document": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
@@ -6804,6 +6816,11 @@
           "kind": "function",
           "signature": "(value: 'str') -> 'dt.datetime'"
         },
+        "state_path": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "() -> 'Path'"
+        },
         "validate_preparation_mode": {
           "defined_in": "synthran.testbed.reservation.host_preparation",
           "kind": "function",
@@ -6861,12 +6878,6 @@
           "kind": "class",
           "methods": {}
         },
-        "STATE_PATH": {
-          "kind": "value",
-          "value": {
-            "path": ".synthran/pos-reservation.json"
-          }
-        },
         "SynthranError": {
           "bases": [
             "builtins.Exception"
@@ -6884,6 +6895,11 @@
           "defined_in": "synthran.testbed.reservation.r2lab",
           "kind": "function",
           "signature": "(deployment: 'dict') -> 'dict[str, str]'"
+        },
+        "checkout_root": {
+          "defined_in": "synthran.core.paths",
+          "kind": "function",
+          "signature": "(purpose: 'str') -> 'Path'"
         },
         "read_json_object": {
           "defined_in": "synthran.core.jsonio",
@@ -6919,6 +6935,11 @@
           "defined_in": "synthran.testbed.reservation.pos",
           "kind": "function",
           "signature": "(value: 'str') -> 'dt.datetime'"
+        },
+        "state_path": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "() -> 'Path'"
         }
       }
     },
@@ -7011,15 +7032,35 @@
             ]
           }
         },
+        "_network_profile_source": {
+          "defined_in": "synthran.testbed.scenario",
+          "kind": "function",
+          "signature": "(deployment: 'dict') -> 'Path'"
+        },
         "_normalize_reservation_policy": {
           "defined_in": "synthran.testbed.scenario",
           "kind": "function",
           "signature": "(deployment: 'dict') -> 'None'"
         },
+        "_topology_source": {
+          "defined_in": "synthran.testbed.scenario",
+          "kind": "function",
+          "signature": "(deployment: 'dict') -> 'Path'"
+        },
+        "_ue_catalog_source": {
+          "defined_in": "synthran.testbed.scenario",
+          "kind": "function",
+          "signature": "(deployment: 'dict') -> 'Path'"
+        },
         "_validate_selected_topology": {
           "defined_in": "synthran.testbed.scenario",
           "kind": "function",
           "signature": "(deployment: 'dict') -> 'None'"
+        },
+        "checkout_root": {
+          "defined_in": "synthran.core.paths",
+          "kind": "function",
+          "signature": "(purpose: 'str') -> 'Path'"
         },
         "load_scenario": {
           "defined_in": "synthran.testbed.scenario",

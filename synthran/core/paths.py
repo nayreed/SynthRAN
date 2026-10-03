@@ -3,9 +3,10 @@
 Package resources (configs, data, Ansible roles shipped in the wheel) resolve
 against ``PACKAGE_ROOT``. Deployment assets, third-party pins and the local
 ``.synthran`` state belong to a source checkout and resolve against
-``SOURCE_ROOT``; operations that need them can call ``require_checkout``.
-Scenario-relative inputs and caller-provided outputs are resolved by their
-owners, never against either root.
+``SOURCE_ROOT``; operations that need them call ``checkout_root`` or
+``require_checkout`` when they run, never at import. Scenario-relative inputs
+and caller-provided outputs are resolved by their owners, never against
+either root, and no production code changes the working directory.
 """
 
 from __future__ import annotations
@@ -14,6 +15,27 @@ from pathlib import Path
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_ROOT = PACKAGE_ROOT.parent
+
+# Present in every source checkout and absent from an installed distribution.
+CHECKOUT_MARKER = "deployment/ansible.cfg"
+
+
+def checkout_root(purpose: str) -> Path:
+    """The source checkout whose deployment assets and local state ``purpose`` uses.
+
+    The checkout the package runs from comes first. A package installed
+    outside a checkout uses the working directory when that is a checkout,
+    as the deployment scripts do. Otherwise ``FileNotFoundError`` names the
+    operation. Nothing is resolved until an operation needs the checkout.
+    """
+
+    for root in (SOURCE_ROOT, Path.cwd()):
+        if (root / CHECKOUT_MARKER).is_file():
+            return root
+    raise FileNotFoundError(
+        f"{purpose} requires a SynthRAN source checkout; {CHECKOUT_MARKER} is "
+        f"missing from {SOURCE_ROOT} and from the working directory"
+    )
 
 
 def require_checkout(*relative: str, purpose: str, root: Path = SOURCE_ROOT) -> Path:

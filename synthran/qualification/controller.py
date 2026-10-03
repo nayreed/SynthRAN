@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import chdir
 import json
 import os
 from pathlib import Path
@@ -520,8 +519,7 @@ def _render_supported_row(
         staging = temporary_root / f"controller-qualification-{row['id']}"
         _write_yaml(raw_scenario, fixture)
 
-        with chdir(ROOT):
-            resolved = resolve_scenario(raw_scenario, resolved_private)
+        resolved = resolve_scenario(raw_scenario, resolved_private)
         _write_yaml(row_dir / "resolved-scenario.yml", redacted(resolved))
 
         private_execution = ROOT / ".synthran/execution" / staging.name
@@ -529,8 +527,7 @@ def _render_supported_row(
         previous_known_hosts = os.environ.get("R2LAB_FARADAY_KNOWN_HOSTS")
         os.environ["R2LAB_FARADAY_KNOWN_HOSTS"] = str(faraday_known_hosts)
         try:
-            with chdir(ROOT):
-                render_production_inventory([str(resolved_private), str(staging)])
+            render_production_inventory([str(resolved_private), str(staging)])
         finally:
             if previous_known_hosts is None:
                 os.environ.pop("R2LAB_FARADAY_KNOWN_HOSTS", None)
@@ -590,8 +587,7 @@ def _reject_unsupported_row(
         source = Path(temporary) / "input-scenario.yml"
         _write_yaml(source, fixture)
         try:
-            with chdir(ROOT):
-                scenario.load_scenario(source, deployment_only=True)
+            scenario.load_scenario(source, deployment_only=True)
         except ValueError as error:
             reason = str(error)
         else:

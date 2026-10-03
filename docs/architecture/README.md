@@ -13,6 +13,7 @@ that has to change together with the code.
 | `compatibility.yml` | `tests/test_compatibility_paths.py` | Former module paths kept after a move. Each alias is the moved module object itself and runs the same `python -m` entrypoint; the test compares every characterized command of the target under the former path, and lists the only files allowed to keep using a former path. |
 | `campaign-lifecycle.md` | `tests/test_campaign_lifecycle.py` | The software and physical live qualification campaigns compared step by step, with every failure outcome and the recovery boundary. The test runs both campaigns' real clone, deploy, teardown, journal and export code against fake processes and checks the documented order and outcomes. |
 | `failures.md` | `tests/test_failure_reporting.py` | The package exception classes and their ancestry, failure metadata, every failure record and its `detail`, the command-line exit and output policy, the frozen-model boundary and diagnostics. |
+| `paths.md` | `tests/test_installation_boundaries.py` | Which root each kind of path resolves against, the source checkout lookup, the working-directory rules and the installed-wheel boundary. |
 | `removed-symbols.yml` | `tests/test_removed_symbols.py` | Symbols removed because no supported consumer existed, each with its reason, replacement and the scan that showed it had no caller. The test keeps them absent and unreferenced. |
 
 Related goldens live in `tests/fixtures/goldens/`:

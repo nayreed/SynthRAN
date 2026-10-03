@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import chdir, contextmanager
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import subprocess
@@ -15,7 +15,6 @@ import yaml
 
 from synthran.qualification.campaign import base
 from synthran.qualification.controller import fixture_for_row, validate_target_sha
-from synthran.core.paths import SOURCE_ROOT
 from synthran.core.timeutil import utc_now_iso
 from synthran.qualification.policy.common import (
     WorkspacePolicy,
@@ -134,8 +133,7 @@ def _prove_rejections(
                 encoding="utf-8",
             )
             try:
-                with chdir(SOURCE_ROOT):
-                    load_scenario(source, deployment_only=True)
+                load_scenario(source, deployment_only=True)
             except ValueError as error:
                 reason = str(error)
             else:

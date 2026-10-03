@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Deployment assets and local state are relative to this checkout, and a
+# relative --config stays relative to the caller, so never change directory.
+DEPLOY_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+if [[ "$(pwd -P)" != "$DEPLOY_ROOT" ]]; then
+  echo "deploy.sh must be run from its checkout root: cd $DEPLOY_ROOT" >&2
+  exit 2
+fi
+
 CONFIG=""
 CONFIG_EXPLICIT=false
 INTERACTIVE=false
