@@ -58,7 +58,4 @@ exceptions:
   owner: workload
   reason: Model runs redact the resolved scenario with the testbed redaction helper.
   resolution: Decide during the testbed move whether redaction is a shared core primitive.
-dynamic_imports:
-- {module: synthran.cli, call: __import__, target: pathlib}
-- {module: synthran.deployment_state, call: __import__, target: datetime}
-- {module: synthran.deployment_state, call: __import__, target: datetime}
+dynamic_imports: []

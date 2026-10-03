@@ -1,10 +1,16 @@
-"""Command-line live deployment evidence validator."""
+"""Command-line live deployment evidence validator.
+
+Compatibility entrypoint for ``python -m synthran.acceptance validate-evidence``.
+"""
 
 from __future__ import annotations
 
 import argparse
 
+from . import acceptance
 from .acceptance import validate_live_evidence
+
+__all__ = ["main", "validate_live_evidence"]
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -17,14 +23,14 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> None:
     args = _parser().parse_args(argv)
-    try:
-        validate_live_evidence(
-            args.candidate,
-            args.evidence,
-            max_age_seconds=args.max_age_seconds,
-        )
-    except ValueError as error:
-        raise SystemExit(str(error)) from error
+    acceptance.main(
+        [
+            "validate-evidence",
+            f"--candidate={args.candidate}",
+            f"--evidence={args.evidence}",
+            f"--max-age-seconds={args.max_age_seconds}",
+        ]
+    )
 
 
 if __name__ == "__main__":

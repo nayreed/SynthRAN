@@ -10,6 +10,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from synthran import acceptance, deployment_evidence
 from synthran.acceptance import bind_prerequisite_evidence
 from synthran.cluster_identity import selected_cluster_runtime
 from synthran.deployment_identity import (
@@ -301,6 +302,26 @@ def test_acceptance_contract() -> None:
                 "published_at": now,
             },
         )
+
+        tampered = result / "tampered-evidence.json"
+        write_json(tampered, {**accepted_evidence, "deployment_hash": "sha256:other"})
+        for entrypoint in (
+            lambda argv: acceptance.main(["validate-evidence", *argv]),
+            deployment_evidence.main,
+        ):
+            assert (
+                entrypoint([f"--candidate={identity}", f"--evidence={evidence}"])
+                is None
+            )
+            try:
+                entrypoint([f"--candidate={identity}", f"--evidence={tampered}"])
+            except SystemExit as error:
+                assert str(error) == (
+                    "live deployment evidence does not match the executable "
+                    "deployment identity"
+                )
+            else:
+                raise AssertionError("tampered live evidence was accepted")
 
         requirements = {
             "core": "open5gs",

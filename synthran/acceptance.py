@@ -350,6 +350,11 @@ def _parser() -> argparse.ArgumentParser:
     failed.add_argument("--phase", required=True)
     failed.add_argument("--exit-code", required=True, type=int)
     failed.add_argument("--reason", required=True)
+
+    evidence = commands.add_parser("validate-evidence")
+    evidence.add_argument("--candidate", required=True)
+    evidence.add_argument("--evidence", required=True)
+    evidence.add_argument("--max-age-seconds", type=int, default=300)
     return parser
 
 
@@ -359,6 +364,12 @@ def main(argv: list[str] | None = None) -> None:
         if args.command == "provisioning-complete":
             seal_provisioning(
                 args.candidate, args.evidence, args.run_dir, args.private_dir
+            )
+        elif args.command == "validate-evidence":
+            validate_live_evidence(
+                args.candidate,
+                args.evidence,
+                max_age_seconds=args.max_age_seconds,
             )
         elif args.command == "accept":
             accept(

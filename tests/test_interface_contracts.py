@@ -64,6 +64,13 @@ ARGUMENTLESS_ENTRYPOINTS = {"synthran.reference_checkout"}
 # Characterized command outcomes: argv relative to an empty working directory.
 COMMAND_CASES = {
     "synthran.acceptance": [
+        [
+            "validate-evidence",
+            "--candidate",
+            "absent.json",
+            "--evidence",
+            "absent.json",
+        ],
         ["provisioning-complete"],
         [
             "fail",
