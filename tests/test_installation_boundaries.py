@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import ast
+from datetime import datetime, timedelta, timezone
+import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 import pytest
 import yaml
@@ -146,3 +150,102 @@ def test_path_rules_are_recorded():
         "installed_package_smoke.py",
     ):
         assert marker in text, marker
+
+
+def _delivery_records(model: Path, directory: Path, *, tamper: str | None = None):
+    """Publisher and collector records that deliver every modelled event."""
+    start = datetime(2026, 10, 4, 12, 0, tzinfo=timezone.utc)
+    events = [
+        json.loads(line)
+        for line in (model / "events.jsonl").read_text(encoding="utf-8").splitlines()
+        if line
+    ]
+    publisher, broker = [], []
+    for event in events:
+        planned = start + timedelta(seconds=event["time_offset_s"])
+        sent = planned + timedelta(milliseconds=1)
+        payload = hashlib.sha256(event["payload"].encode()).hexdigest()
+        publisher.append(
+            {
+                "record_type": "publish",
+                "event_id": event["event_id"],
+                "device": event["device"],
+                "accepted": True,
+                "acknowledged": True,
+                "planned_utc": planned.isoformat(),
+                "sent_utc": sent.isoformat(),
+                "release_error_s": 0.001,
+            }
+        )
+        broker.append(
+            {
+                "record_type": "receipt",
+                "event_id": event["event_id"],
+                "device": event["device"],
+                "topic": event["topic"],
+                "payload_sha256": "0" * 64 if event["event_id"] == tamper else payload,
+                "received_utc": (sent + timedelta(milliseconds=20)).isoformat(),
+            }
+        )
+    for name, rows in (("publisher.jsonl", publisher), ("broker.jsonl", broker)):
+        (directory / name).write_text(
+            "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
+        )
+    return [event["event_id"] for event in events]
+
+
+def test_model_workload_and_results_run_outside_the_checkout(tmp_path):
+    def synthran(*argv):
+        return subprocess.run(
+            [sys.executable, "-m", "synthran", *argv],
+            capture_output=True,
+            text=True,
+            cwd=tmp_path,
+            env={**os.environ, "PYTHONPATH": str(ROOT)},
+            check=False,
+        )
+
+    reference = ROOT / "synthran/configs/reference.yml"
+    modelled = synthran("model", "run", "--config", str(reference), "--output", "model")
+    assert modelled.returncode == 0, modelled.stderr
+    validated = synthran("workload", "validate", "--source", "model")
+    assert validated.returncode == 0, validated.stderr
+    events = _delivery_records(tmp_path / "model", tmp_path)
+    assert json.loads(validated.stdout)["event_count"] == len(events) > 0
+
+    arguments = [
+        "results",
+        "reconcile",
+        "--expected",
+        "model/events.jsonl",
+        "--publisher",
+        "publisher.jsonl",
+        "--broker",
+        "broker.jsonl",
+    ]
+    reconciled = synthran(*arguments)
+    assert reconciled.returncode == 0, reconciled.stderr
+    summary = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
+    assert json.loads(reconciled.stdout) == summary
+    delivery = summary["five_g"]
+    assert delivery["input"] == delivery["published"] == delivery["received"]
+    assert delivery["input"] == len(events)
+    assert delivery["transport_lost"] == []
+    assert delivery["receipt_integrity_mismatch_event_ids"] == []
+    assert delivery["receipt_payloads_verified"] is True
+    assert summary["deployment_identity"]["verified"] is False
+
+    _delivery_records(tmp_path / "model", tmp_path, tamper=events[0])
+    tampered = synthran(*arguments, "--output", "tampered.json")
+    assert tampered.returncode == 0, tampered.stderr
+    delivery = json.loads(tampered.stdout)["five_g"]
+    assert delivery["receipt_integrity_mismatch_event_ids"] == [events[0]]
+    assert events[0] in delivery["not_received_by_collection_end"]
+
+    refused = synthran(*arguments, "--require-deployment-identity")
+    assert refused.returncode == 1
+    assert refused.stderr.startswith(
+        "synthran results reconcile: error: result reconciliation refused: "
+        "service readiness evidence is incomplete"
+    )
+    assert "Traceback" not in refused.stderr
