@@ -24,12 +24,13 @@ from synthran.testbed.identity import (
 from synthran.testbed.state import SCHEMA_VERSION
 from synthran.core.jsonio import read_json_object
 from synthran.core.paths import SOURCE_ROOT
+from synthran.core.errors import SynthranError
 
 ROOT = SOURCE_ROOT
 ACTIVE_DEPLOYMENT_ENDPOINT = ROOT / ".synthran/active-deployment.json"
 
 
-class AttachmentError(ValueError):
+class AttachmentError(ValueError, SynthranError):
     """The saved accepted deployment cannot satisfy an service contract."""
 
 

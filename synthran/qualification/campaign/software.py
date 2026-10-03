@@ -26,12 +26,13 @@ from synthran.qualification.policy.software import (
     software_rows,
     write_record,
 )
+from synthran.core.errors import SynthranError
 
 ROW_SCHEMA = "synthran/software-row/v1"
 DEBUG_VALIDATION_SCHEMA = "synthran/software-debug-validation/v1"
 
 
-class SoftwareCampaignError(RuntimeError):
+class SoftwareCampaignError(RuntimeError, SynthranError):
     """The protected software qualification campaign cannot safely continue."""
 
 

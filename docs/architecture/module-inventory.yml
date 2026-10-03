@@ -164,6 +164,15 @@ modules:
     - docs/ci/check-migration.yml
     state_paths: []
     test_private_names: []
+  synthran.core.errors:
+    layer: core
+    destination: synthran/core/errors.py
+    path: synthran/core/errors.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.core.hashing:
     layer: core
     destination: synthran/core/hashing.py

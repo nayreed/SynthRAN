@@ -40,11 +40,12 @@ from synthran.qualification.policy.physical import (
     unsupported_rows,
 )
 from synthran.testbed.scenario import load_scenario
+from synthran.core.errors import SynthranError
 
 DEBUG_VALIDATION_SCHEMA = "synthran/physical-debug-validation/v1"
 
 
-class PhysicalCampaignError(RuntimeError):
+class PhysicalCampaignError(RuntimeError, SynthranError):
     """The protected physical qualification campaign cannot safely continue."""
 
 

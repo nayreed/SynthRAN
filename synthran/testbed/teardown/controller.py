@@ -26,12 +26,13 @@ from synthran.testbed.teardown.state import (
     record_phase,
 )
 from synthran.core.paths import SOURCE_ROOT
+from synthran.core.errors import SynthranError
 
 ROOT = SOURCE_ROOT
 ACTIVE_ENDPOINT = ROOT / ".synthran/active-deployment.json"
 
 
-class TeardownControllerError(RuntimeError):
+class TeardownControllerError(RuntimeError, SynthranError):
     """The teardown controller could not safely continue."""
 
 

@@ -23,6 +23,7 @@ from synthran.core import (
     hashing,
     jsonio,
     locks,
+    errors,
     paths,
     process,
     redaction,
@@ -318,6 +319,199 @@ class ProcessTests(unittest.TestCase):
         self.assertEqual(
             error.__notes__, ["failure evidence could not be written: disk full"]
         )
+
+
+class FailureMetadataTests(unittest.TestCase):
+    def test_package_errors_keep_their_ancestry_and_share_one_base(self) -> None:
+        from synthran.qualification.baseline import SoftwareBaselineError
+        from synthran.qualification.campaign.physical import PhysicalCampaignError
+        from synthran.qualification.campaign.software import SoftwareCampaignError
+        from synthran.results.archive import ArchiveError
+        from synthran.testbed.attachment import AttachmentError
+        from synthran.testbed.reservation import pos, release
+        from synthran.testbed.support.phase_timing import PhaseTimingError
+        from synthran.testbed.teardown.controller import TeardownControllerError
+        from synthran.testbed.teardown.state import TeardownError
+
+        runtime = (
+            SoftwareBaselineError,
+            PhysicalCampaignError,
+            SoftwareCampaignError,
+            ArchiveError,
+            pos.ReservationError,
+            pos.FreshNodePreparationError,
+            pos.FreshNodePreparationCancelled,
+            pos.FreshPreparationError,
+            release.ReservationReleaseError,
+            TeardownControllerError,
+            TeardownError,
+        )
+        for kind in (*runtime, AttachmentError, PhaseTimingError):
+            with self.subTest(kind=kind.__name__):
+                self.assertTrue(issubclass(kind, errors.SynthranError))
+                expected = (
+                    ValueError
+                    if kind in (AttachmentError, PhaseTimingError)
+                    else RuntimeError
+                )
+                self.assertTrue(issubclass(kind, expected))
+                self.assertIs(
+                    kind.__mro__[1],
+                    expected if kind.__bases__[0] is expected else kind.__bases__[0],
+                )
+        cause = OSError("disk")
+        error = pos.FreshNodePreparationError(
+            "sopnode-f2", "pos-reset", {"a": 1}, cause
+        )
+        self.assertEqual(
+            (error.node, error.phase, error.record, error.cause),
+            ("sopnode-f2", "pos-reset", {"a": 1}, cause),
+        )
+        with self.assertRaises(pos.ReservationError):
+            raise error
+
+    def test_innermost_stage_wins_and_the_exception_is_unchanged(self) -> None:
+        original = ValueError("bad input")
+        with self.assertRaises(ValueError) as raised:
+            with errors.failure_stage("outer", code="outer-code"):
+                with errors.failure_stage(
+                    "inner", code="inner-code", evidence="a.json"
+                ):
+                    raise original
+        self.assertIs(raised.exception, original)
+        detail = errors.failure_detail(raised.exception)
+        self.assertEqual(
+            {
+                key: detail[key]
+                for key in ("schema", "type", "message", "stage", "code", "evidence")
+            },
+            {
+                "schema": "synthran/failure-detail/v1",
+                "type": "builtins.ValueError",
+                "message": "bad input",
+                "stage": "inner",
+                "code": "inner-code",
+                "evidence": "a.json",
+            },
+        )
+        self.assertIsNone(detail["raised_in"])
+        from synthran.testbed.candidates import deployment_row_by_id
+
+        try:
+            deployment_row_by_id("absent-row")
+        except ValueError as error:
+            self.assertEqual(
+                errors.failure_detail(error)["raised_in"], "synthran.testbed.candidates"
+            )
+
+    def test_detail_names_the_cause_and_hides_credentials(self) -> None:
+        with mock.patch.dict(os.environ, {"POS_PASSWORD": "s3cret"}):
+            try:
+                try:
+                    raise OSError("connection with s3cret refused")
+                except OSError as cause:
+                    raise RuntimeError("reservation failed: s3cret") from cause
+            except RuntimeError as error:
+                detail = errors.failure_detail(error)
+        self.assertEqual(detail["message"], "reservation failed: <redacted>")
+        self.assertEqual(
+            detail["cause"],
+            {
+                "type": "builtins.OSError",
+                "message": "connection with <redacted> refused",
+                "raised_in": None,
+            },
+        )
+        self.assertIsNone(detail["stage"])
+
+    def test_records_of_every_shape_read_as_failure_detail(self) -> None:
+        current = {
+            "status": "failed",
+            "error": "x",
+            "detail": errors.failure_detail(ValueError("x")),
+        }
+        self.assertEqual(errors.read_failure(current), current["detail"])
+        legacy = {
+            "runner": ({"status": "failed", "error": "boom"}, (None, "boom", None)),
+            "campaign": (
+                {"phase": "deployment", "reason": "rc 2"},
+                (None, "rc 2", "deployment"),
+            ),
+            "reservation": (
+                {"type": "OSError", "message": "no route"},
+                ("OSError", "no route", None),
+            ),
+            "teardown": (
+                {"phase": "namespace", "exit_code": 3, "reason": "timeout"},
+                (None, "timeout", "namespace"),
+            ),
+        }
+        for name, (record, (kind, message, stage)) in legacy.items():
+            with self.subTest(shape=name):
+                detail = errors.read_failure(record)
+                self.assertEqual(
+                    (
+                        detail["schema"],
+                        detail["type"],
+                        detail["message"],
+                        detail["stage"],
+                    ),
+                    ("synthran/failure-detail/v1", kind, message, stage),
+                )
+
+    def test_command_boundary_reports_expected_failures_in_one_line(self) -> None:
+        def invalid() -> None:
+            raise ValueError("unknown deployment matrix row: x")
+
+        with self.assertRaises(SystemExit) as raised:
+            errors.run_command(invalid, program="synthran qualify matrix")
+        self.assertEqual(
+            raised.exception.code,
+            "synthran qualify matrix: error: unknown deployment matrix row: x",
+        )
+        self.assertIsInstance(raised.exception.__cause__, ValueError)
+        self.assertEqual(errors.run_command(lambda: 7, program="p"), 7)
+
+        def broken() -> None:
+            raise KeyError("bug")
+
+        with self.assertRaises(KeyError):
+            errors.run_command(broken, program="p")
+
+    def test_debug_diagnostics_add_the_redacted_traceback_on_stderr(self) -> None:
+        script = textwrap.dedent(
+            """
+            from synthran.core.errors import run_command
+
+            def fail():
+                raise OSError("token t0ken rejected")
+
+            run_command(fail, program="synthran workload validate")
+            """
+        )
+        for level, traceback in (("WARNING", False), ("DEBUG", True)):
+            with self.subTest(level=level):
+                completed = subprocess.run(
+                    [sys.executable, "-c", script],
+                    capture_output=True,
+                    text=True,
+                    env={
+                        **os.environ,
+                        "SYNTHRAN_LOG_LEVEL": level,
+                        "POS_TOKEN": "t0ken",
+                    },
+                    check=False,
+                )
+                self.assertEqual(completed.returncode, 1)
+                self.assertEqual(completed.stdout, "")
+                self.assertNotIn("t0ken", completed.stderr)
+                self.assertEqual(
+                    completed.stderr.splitlines()[-1],
+                    "synthran workload validate: error: token <redacted> rejected",
+                )
+                self.assertIs(
+                    "Traceback (most recent call last)" in completed.stderr, traceback
+                )
 
 
 class StructuredRedactionTests(unittest.TestCase):

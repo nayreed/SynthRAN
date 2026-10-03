@@ -16,6 +16,7 @@ from typing import Any, Callable
 from synthran.core.jsonio import dumps_document, write_text_atomic
 from synthran.core.locks import acquire_exclusive, release
 from synthran.core.timeutil import utc_now_iso
+from synthran.core.errors import SynthranError
 
 SCHEMA = "synthran/phase-timings/v1"
 ARTIFACT = "phase-timings.json"
@@ -23,7 +24,7 @@ _LOCK = ".phase-timings.lock"
 _FINAL_STATUSES = {"success", "failed", "incomplete", "skipped"}
 
 
-class PhaseTimingError(ValueError):
+class PhaseTimingError(ValueError, SynthranError):
     pass
 
 

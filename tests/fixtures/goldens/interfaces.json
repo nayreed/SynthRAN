@@ -3391,6 +3391,107 @@
       "all": null,
       "names": {}
     },
+    "synthran.core.errors": {
+      "all": null,
+      "names": {
+        "CREDENTIAL_ENVIRONMENT": {
+          "kind": "value",
+          "value": [
+            "GITHUB_TOKEN",
+            "POS_PASSWORD",
+            "POS_TOKEN",
+            "R2LAB_IDENTITY_FILE",
+            "R2LAB_PASSWORD",
+            "R2LAB_USERNAME"
+          ]
+        },
+        "EXPECTED_FAILURES": {
+          "kind": "value",
+          "value": [
+            {
+              "type": "type"
+            },
+            {
+              "type": "type"
+            },
+            {
+              "type": "type"
+            }
+          ]
+        },
+        "FAILURE_DETAIL_SCHEMA": {
+          "kind": "value",
+          "value": "synthran/failure-detail/v1"
+        },
+        "LOG_LEVEL_ENVIRONMENT": {
+          "kind": "value",
+          "value": "SYNTHRAN_LOG_LEVEL"
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
+        },
+        "annotate": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'ErrorT', *, stage: 'str', code: 'str | None' = None, evidence: 'str | None' = None) -> 'ErrorT'"
+        },
+        "configure_diagnostics": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "() -> 'logging.Logger'"
+        },
+        "environment_values": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(names: 'Iterable[str]') -> 'list[str]'"
+        },
+        "failure_detail": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'dict[str, Any]'"
+        },
+        "failure_stage": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(stage: 'str', *, code: 'str | None' = None, evidence: 'str | None' = None) -> 'Iterator[None]'"
+        },
+        "raised_in": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'str | None'"
+        },
+        "read_failure": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(record: 'Mapping[str, Any]') -> 'dict[str, Any]'"
+        },
+        "redact": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(text: 'str', secrets: 'Iterable[str]') -> 'str'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
+        "safe_text": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(text: 'str') -> 'str'"
+        },
+        "stage_of": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'str | None'"
+        }
+      }
+    },
     "synthran.core.hashing": {
       "all": null,
       "names": {
@@ -4156,9 +4257,18 @@
         },
         "SoftwareBaselineError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.qualification.baseline",
+          "kind": "class",
+          "methods": {}
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
           "kind": "class",
           "methods": {}
         },
@@ -4380,7 +4490,8 @@
         },
         "PhysicalCampaignError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.qualification.campaign.physical",
           "kind": "class",
@@ -4399,6 +4510,14 @@
           "value": {
             "path": "<root>"
           }
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
         },
         "WorkspacePolicy": {
           "bases": [
@@ -4544,9 +4663,18 @@
         },
         "SoftwareCampaignError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.qualification.campaign.software",
+          "kind": "class",
+          "methods": {}
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
           "kind": "class",
           "methods": {}
         },
@@ -5499,9 +5627,18 @@
         },
         "ArchiveError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.results.archive",
+          "kind": "class",
+          "methods": {}
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
           "kind": "class",
           "methods": {}
         },
@@ -5823,7 +5960,8 @@
         },
         "AttachmentError": {
           "bases": [
-            "builtins.ValueError"
+            "builtins.ValueError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.attachment",
           "kind": "class",
@@ -5844,6 +5982,14 @@
           "value": {
             "path": "<root>"
           }
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
         },
         "attach_active_deployment": {
           "defined_in": "synthran.testbed.attachment",
@@ -6384,7 +6530,8 @@
         },
         "ReservationError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.reservation.pos",
           "kind": "class",
@@ -6395,6 +6542,14 @@
           "value": {
             "path": ".synthran/pos-reservation.json"
           }
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
         },
         "_output": {
           "defined_in": "synthran.testbed.reservation.pos",
@@ -6522,7 +6677,8 @@
         },
         "ReservationError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.reservation.pos",
           "kind": "class",
@@ -6530,7 +6686,8 @@
         },
         "ReservationReleaseError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.reservation.release",
           "kind": "class",
@@ -6541,6 +6698,14 @@
           "value": {
             "path": ".synthran/pos-reservation.json"
           }
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
         },
         "_remote": {
           "defined_in": "synthran.testbed.reservation.release",
@@ -6837,7 +7002,8 @@
         },
         "PhaseTimingError": {
           "bases": [
-            "builtins.ValueError"
+            "builtins.ValueError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.support.phase_timing",
           "kind": "class",
@@ -6846,6 +7012,14 @@
         "SCHEMA": {
           "kind": "value",
           "value": "synthran/phase-timings/v1"
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
         },
         "acquire_exclusive": {
           "defined_in": "synthran.core.locks",
@@ -7121,7 +7295,8 @@
         },
         "ReservationReleaseError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.reservation.release",
           "kind": "class",
@@ -7133,9 +7308,18 @@
             "path": "<root>"
           }
         },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
+        },
         "TeardownControllerError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.teardown.controller",
           "kind": "class",
@@ -7143,7 +7327,8 @@
         },
         "TeardownError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.teardown.state",
           "kind": "class",
@@ -7214,7 +7399,8 @@
         },
         "AttachmentError": {
           "bases": [
-            "builtins.ValueError"
+            "builtins.ValueError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.attachment",
           "kind": "class",
@@ -7224,13 +7410,22 @@
           "kind": "value",
           "value": 2
         },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
+        },
         "TEARDOWN_SCHEMA": {
           "kind": "value",
           "value": "synthran/testbed-teardown/v1"
         },
         "TeardownError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.teardown.state",
           "kind": "class",
@@ -7480,6 +7675,45 @@
     }
   },
   "failure_records": {
+    "synthran.core.errors:failure_detail": {
+      "assigned_keys": [
+        "cause"
+      ],
+      "record_keys": [
+        [
+          "code",
+          "evidence",
+          "message",
+          "raised_in",
+          "schema",
+          "stage",
+          "type"
+        ],
+        [
+          "message",
+          "raised_in",
+          "type"
+        ]
+      ]
+    },
+    "synthran.core.errors:failure_stage": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.core.errors:read_failure": {
+      "assigned_keys": [],
+      "record_keys": [
+        [
+          "code",
+          "evidence",
+          "message",
+          "raised_in",
+          "schema",
+          "stage",
+          "type"
+        ]
+      ]
+    },
     "synthran.core.process:record_failure": {
       "assigned_keys": [],
       "record_keys": []

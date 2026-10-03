@@ -23,9 +23,10 @@ from synthran.testbed.reservation.pos import (
     run_visible,
     stamp,
 )
+from synthran.core.errors import SynthranError
 
 
-class ReservationReleaseError(RuntimeError):
+class ReservationReleaseError(RuntimeError, SynthranError):
     """A recorded reservation could not be released without widening authority."""
 
 

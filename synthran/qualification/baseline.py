@@ -27,12 +27,13 @@ from synthran.qualification.policy.software import (
 from synthran.testbed.reservation.images import resolve_scenario_pos_image
 from synthran.core.process import run_text
 from synthran.core.ssh import node_probe_options
+from synthran.core.errors import SynthranError
 
 BASELINE_SCHEMA = "synthran/software-baseline/v1"
 RECOVERY_SCHEMA = "synthran/operator-recovery/v1"
 
 
-class SoftwareBaselineError(RuntimeError):
+class SoftwareBaselineError(RuntimeError, SynthranError):
     """The protected software baseline could not be established safely."""
 
 

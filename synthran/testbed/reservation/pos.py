@@ -24,6 +24,7 @@ from synthran.testbed.reservation.host_preparation import (
     validate_preparation_mode,
 )
 from synthran.testbed.scenario import PROVIDER_MODES, RESERVATION_MODES
+from synthran.core.errors import SynthranError
 
 
 STATE_PATH = Path(".synthran/pos-reservation.json")
@@ -55,7 +56,7 @@ REFERENCE_BOOT_RAN_PARAMETERS = (
 )
 
 
-class ReservationError(RuntimeError):
+class ReservationError(RuntimeError, SynthranError):
     pass
 
 
