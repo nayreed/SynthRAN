@@ -300,7 +300,10 @@ def _assert_core_ovs_attachment(
     assert "master" not in config
 
 
-def test_oai_core_ovs_nads_render_for_split_transport(request, tmp_path):
+def test_oai_core_ovs_nads_render_for_split_transport(matrix_row, request, tmp_path):
+    if matrix_row["state"] == "unsupported" or matrix_row["core"] != "oai":
+        pytest.skip("row does not deploy the pinned OAI core charts")
+
     source = _fixture_root(request)
     _assert_pinned_checkout(source)
     helm = _helm_binary(request)
