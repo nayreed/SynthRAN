@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from synthran.core.errors import read_failure
 from synthran.execution import runner
 from synthran.testbed.state import content_hash
 from tests.fixtures.reader_path import executions, service
@@ -499,23 +500,43 @@ class OperationLifecycleTests(unittest.TestCase):
         self.assertEqual(calls[-2:], ["recover.yml", "cleanup.yml"])
         self.assertTrue((root / ".synthran/reader-service-claim.json").exists())
         self.assertFalse((run / "delivery-evidence.json").exists())
+        failure = runner.read_json(run / "failure.json")
+        self.assertEqual(failure["status"], "failed")
+        self.assertEqual(read_failure(failure)["stage"], "publish")
+        self.assertEqual(failure["detail"]["message"], failure["error"])
+        operation = runner.read_json(run / "operation.json")
+        self.assertEqual(
+            (operation["status"], operation["failed_stage"]),
+            ("recovery-required", "publish"),
+        )
 
     def test_reader_cleanup_failure_still_cleans_service_and_fences_deployment(self):
         root, run, calls = self.exercise("recover.yml")
         self.assertEqual(calls[-1], "cleanup.yml")
         self.assertTrue((root / ".synthran/reader-service-claim.json").exists())
-        self.assertTrue((run / "reader-cleanup-failure.json").exists())
+        record = runner.read_json(run / "reader-cleanup-failure.json")
+        self.assertEqual(record["status"], "recovery-required")
+        self.assertEqual(read_failure(record)["stage"], "reader-recovery")
+        operation = runner.read_json(run / "operation.json")
+        self.assertEqual(operation["status"], "recovery-required")
+        self.assertNotIn("failed_stage", operation)
 
     def test_service_cleanup_failure_retains_claim(self):
         root, run, _ = self.exercise("cleanup.yml")
         self.assertTrue((root / ".synthran/reader-service-claim.json").exists())
-        self.assertTrue((run / "cleanup-failure.json").exists())
+        record = runner.read_json(run / "cleanup-failure.json")
+        self.assertEqual(read_failure(record)["stage"], "service-cleanup")
 
     def test_failure_before_remote_acquisition_does_not_leak_claim(self):
         root, run, calls = self.exercise("model")
         self.assertEqual(calls, [])
         self.assertFalse((root / ".synthran/reader-service-claim.json").exists())
-        self.assertTrue((run / "failure.json").exists())
+        failure = runner.read_json(run / "failure.json")
+        self.assertEqual(read_failure(failure)["stage"], "model")
+        self.assertEqual(failure["error"], "injected model failure")
+        self.assertEqual(
+            runner.read_json(run / "operation.json")["failed_stage"], "model"
+        )
 
     def test_unwritable_failure_record_does_not_replace_the_failure(self):
         root, run, calls = self.exercise("model", unwritable="failure.json")

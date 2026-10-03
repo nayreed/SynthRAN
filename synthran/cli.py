@@ -4,6 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
+from .core.errors import failure_stage, run_command
+
 
 def _mqtt_auth_arguments(command) -> None:
     command.add_argument("--username")
@@ -76,6 +78,12 @@ def parser():
 
 def main(argv=None):
     args = parser().parse_args(argv)
+    return run_command(
+        lambda: _dispatch(args), program=f"synthran {args.area} {args.command}"
+    )
+
+
+def _dispatch(args):
     if (args.area, args.command) == ("reader", "run"):
         from .execution.runner import execute
 
@@ -91,7 +99,9 @@ def main(argv=None):
     elif (args.area, args.command) == ("model", "run"):
         from .workload.trace import generate
 
-        print(generate(args.config, args.output))
+        # The frozen model runs behind this call; its exceptions keep their types.
+        with failure_stage("model-run"):
+            print(generate(args.config, args.output))
     elif (args.area, args.command) == ("workload", "replay"):
         from .workload.replay import replay
 

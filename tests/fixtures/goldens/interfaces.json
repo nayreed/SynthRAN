@@ -2550,10 +2550,10 @@
           "absent"
         ],
         "returncode": 1,
-        "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: '<cwd>/absent/source-manifest.json'",
+        "stderr_last": "synthran workload validate: error: [Errno 2] No such file or directory: '<cwd>/absent/source-manifest.json'",
         "stdout_json": null,
         "stdout_last": null,
-        "traceback": true,
+        "traceback": false,
         "writes": []
       },
       {
@@ -3268,6 +3268,11 @@
     "synthran.cli": {
       "all": null,
       "names": {
+        "failure_stage": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(stage: 'str', *, code: 'str | None' = None, evidence: 'str | None' = None) -> 'Iterator[None]'"
+        },
         "main": {
           "defined_in": "synthran.cli",
           "kind": "function",
@@ -3277,6 +3282,11 @@
           "defined_in": "synthran.cli",
           "kind": "function",
           "signature": "()"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         }
       }
     },
@@ -3938,6 +3948,9 @@
           "value": [
             "__init__.py",
             "cli.py",
+            "core/__init__.py",
+            "core/errors.py",
+            "core/process.py",
             "workload/__init__.py",
             "workload/replay.py",
             "workload/bundle.py"
@@ -3947,6 +3960,11 @@
           "defined_in": "synthran.core.locks",
           "kind": "function",
           "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
+        },
+        "annotate": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'ErrorT', *, stage: 'str', code: 'str | None' = None, evidence: 'str | None' = None) -> 'ErrorT'"
         },
         "attach_active_deployment": {
           "defined_in": "synthran.testbed.attachment",
@@ -3987,6 +4005,11 @@
           "defined_in": "synthran.execution.runner",
           "kind": "function",
           "signature": "(config, output)"
+        },
+        "failure_detail": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'dict[str, Any]'"
         },
         "load_scenario": {
           "defined_in": "synthran.ambient_iot.scenario",
@@ -7763,11 +7786,13 @@
     },
     "synthran.execution.runner:_execute": {
       "assigned_keys": [
+        "failed_stage",
         "synthran_mqtt_service_intent_file",
         "synthran_replay_horizon_seconds"
       ],
       "record_keys": [
         [
+          "detail",
           "error",
           "status"
         ],

@@ -36,6 +36,7 @@ from synthran.workload.bundle import validate_bundle, read_events
 from synthran.core.jsonio import write_json_atomic
 from synthran.core.locks import acquire_exclusive
 from synthran.core.paths import PACKAGE_ROOT, SOURCE_ROOT
+from synthran.core.errors import annotate, failure_detail
 from synthran.core.process import record_failure
 
 ROOT = SOURCE_ROOT
@@ -45,6 +46,9 @@ ANSIBLE = Path(__file__).parent / "ansible"
 STAGED_RUNTIME = (
     "__init__.py",
     "cli.py",
+    "core/__init__.py",
+    "core/errors.py",
+    "core/process.py",
     "workload/__init__.py",
     "workload/replay.py",
     "workload/bundle.py",
@@ -362,15 +366,19 @@ def _execute(config, output, *, qualification=None):
         plan = None
         cleanup_ok = False
         failed = False
+        stage = "preparation"
         try:
             write_credentials(private / "reader-services" / operation)
             write_json(
                 run / "accepted-testbed.json",
                 {k: v for k, v in attachment.items() if k != "private_execution_dir"},
             )
+            # The frozen model runs here; its exceptions keep their own types.
+            stage = "model"
             generate(config, run / "model")
             manifest = validate_bundle(run / "model")
             variables["synthran_replay_horizon_seconds"] = manifest["duration_seconds"]
+            stage = "composition"
             resolution = write_resolved_readers(run, scenario, attachment)
             composition = read_json(resolution)
             live = refresh(run, private, variables, attachment)
@@ -388,6 +396,7 @@ def _execute(config, output, *, qualification=None):
             variables["synthran_mqtt_service_intent_file"] = str(
                 run / "mqtt-service-intent.json"
             )
+            stage = "service"
             stage_runtime(run / "runtime")
             service_started = True
             playbook("service.yml", run, private, variables)
@@ -396,6 +405,7 @@ def _execute(config, output, *, qualification=None):
             executions = resolve_live_reader_executions(composition, live)
             write_json(run / "resolved-reader-executions.json", executions)
             require_fresh(executions["live_evidence_observed_at"])
+            stage = "path-plan"
             plan = prepare_path_plan_files(
                 executions_path=run / "resolved-reader-executions.json",
                 service_intent_path=run / "mqtt-service-intent.json",
@@ -404,12 +414,15 @@ def _execute(config, output, *, qualification=None):
                 plan_output_path=run / "reader-path-plan.json",
             )
             if qualification == "wrong-route":
+                stage = "wrong-route"
                 report = qualify_wrong_route_paths(
                     run, private, variables, attachment, composition, plan
                 )
                 write_json(run / "wrong-route-qualification.json", report)
             else:
+                stage = "publish"
                 publish_paths(run, private, variables, attachment, composition, plan)
+                stage = "collect"
                 playbook("collect.yml", run, private, variables)
                 publishers, routes, translations, authorities = [], {}, {}, {}
                 for path in plan["paths"]:
@@ -425,6 +438,7 @@ def _execute(config, output, *, qualification=None):
                         authorities[path["path_id"]] = read_json(
                             run / f"translation-authority-{key}.json"
                         )
+                stage = "attestation"
                 report = attest_delivery(
                     plan,
                     read_events(run / "model/events.jsonl"),
@@ -446,7 +460,11 @@ def _execute(config, output, *, qualification=None):
                 exc,
                 write_json,
                 run / "failure.json",
-                {"status": "failed", "error": str(exc)},
+                {
+                    "status": "failed",
+                    "error": str(exc),
+                    "detail": failure_detail(annotate(exc, stage=stage)),
+                },
             )
             raise
         finally:
@@ -466,7 +484,13 @@ def _execute(config, output, *, qualification=None):
                         exc,
                         write_json,
                         run / "reader-cleanup-failure.json",
-                        {"status": "recovery-required", "error": str(exc)},
+                        {
+                            "status": "recovery-required",
+                            "error": str(exc),
+                            "detail": failure_detail(
+                                annotate(exc, stage="reader-recovery")
+                            ),
+                        },
                     )
             if service_started:
                 try:
@@ -477,7 +501,13 @@ def _execute(config, output, *, qualification=None):
                         exc,
                         write_json,
                         run / "cleanup-failure.json",
-                        {"status": "recovery-required", "error": str(exc)},
+                        {
+                            "status": "recovery-required",
+                            "error": str(exc),
+                            "detail": failure_detail(
+                                annotate(exc, stage="service-cleanup")
+                            ),
+                        },
                     )
             else:
                 cleanup_ok = True  # No remote resources acquired.
@@ -486,15 +516,15 @@ def _execute(config, output, *, qualification=None):
                 (private / "reader-services" / operation / "mqtt-secrets.yml").unlink(
                     missing_ok=True
                 )
-            write_json(
-                run / "operation.json",
-                {
-                    "operation_id": operation,
-                    "status": ("failed" if failed else "complete")
-                    if cleanup_ok
-                    else "recovery-required",
-                },
-            )
+            outcome = {
+                "operation_id": operation,
+                "status": ("failed" if failed else "complete")
+                if cleanup_ok
+                else "recovery-required",
+            }
+            if failed:
+                outcome["failed_stage"] = stage
+            write_json(run / "operation.json", outcome)
         if not cleanup_ok:
             raise RuntimeError("reader service cleanup failed; recovery required")
     return run / (
