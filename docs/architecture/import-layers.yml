@@ -53,9 +53,4 @@ exceptions:
   owner: testbed
   reason: load_scenario rejects coordinates the canonical matrix does not support.
   resolution: Move the pure candidate-matrix contract to a testbed-owned module with a qualification facade.
-- source: synthran.workload.trace
-  target: synthran.scenario
-  owner: workload
-  reason: Model runs redact the resolved scenario with the testbed redaction helper.
-  resolution: Decide during the testbed move whether redaction is a shared core primitive.
 dynamic_imports: []

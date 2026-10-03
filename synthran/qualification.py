@@ -5,13 +5,14 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
-from pathlib import Path
 from typing import Any
 
 import yaml
 from jsonschema import Draft202012Validator
 
-CONFIGS = Path(__file__).parent / "configs"
+from .core.paths import PACKAGE_ROOT
+
+CONFIGS = PACKAGE_ROOT / "configs"
 LEVELS = (
     "source-qualified",
     "controller-qualified",

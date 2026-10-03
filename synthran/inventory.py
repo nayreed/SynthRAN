@@ -24,7 +24,7 @@ from .deployment_state import (
 )
 from .profile_validation import validate_network_profile, validate_ue_catalog
 from .r2lab import access, ssh_options
-from .scenario import redacted
+from .core.redaction import redacted
 
 
 def resolve_network_profile(d: dict) -> tuple[dict, str]:

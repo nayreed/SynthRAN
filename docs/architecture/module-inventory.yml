@@ -174,6 +174,15 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.core.redaction:
+    layer: core
+    destination: synthran/core/redaction.py
+    path: synthran/core/redaction.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.core.ssh:
     layer: core
     destination: synthran/core/ssh.py

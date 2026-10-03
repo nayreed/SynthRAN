@@ -17,6 +17,7 @@ import yaml
 
 from .controller_qualification import fixture_for_row, validate_target_sha
 from .core.locks import acquire_exclusive, open_private_lock
+from .core.paths import SOURCE_ROOT
 from .core.timeutil import utc_now_iso
 from .live_policy import assert_source, read_record, write_record
 from .physical_evidence import (
@@ -195,7 +196,7 @@ def _prove_rejections(
                 encoding="utf-8",
             )
             try:
-                with chdir(Path(__file__).resolve().parents[1]):
+                with chdir(SOURCE_ROOT):
                     load_scenario(source, deployment_only=True)
             except ValueError as error:
                 reason = str(error)

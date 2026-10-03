@@ -22,11 +22,12 @@ from .deployment_state import resolve_scenario
 from .inventory import main as render_production_inventory
 from .qualification import load_matrix
 from .core.jsonio import write_json_atomic
-from .core.paths import SOURCE_ROOT
+from .core.paths import PACKAGE_ROOT, SOURCE_ROOT
 from .core.process import environment_values, redact, run_text
+from .core.redaction import redacted
 
 ROOT = SOURCE_ROOT
-POLICY_PATH = Path(__file__).parent / "configs" / "controller-qualification.yml"
+POLICY_PATH = PACKAGE_ROOT / "configs" / "controller-qualification.yml"
 SHA_RE = re.compile(r"[0-9a-f]{40}\Z")
 UNSUPPORTED_PHYSICAL_REASON = "UERANSIM cannot drive an R2Lab physical radio"
 
@@ -433,7 +434,7 @@ def run_preflight(
         "r2lab_access": r2lab_access,
         "failures": failures,
     }
-    _write_json(Path(output), scenario.redacted(result))
+    _write_json(Path(output), redacted(result))
     if failures:
         raise RuntimeError("controller preflight failed: " + "; ".join(failures))
     return result
@@ -520,7 +521,7 @@ def _render_supported_row(
 
         with chdir(ROOT):
             resolved = resolve_scenario(raw_scenario, resolved_private)
-        _write_yaml(row_dir / "resolved-scenario.yml", scenario.redacted(resolved))
+        _write_yaml(row_dir / "resolved-scenario.yml", redacted(resolved))
 
         private_execution = ROOT / ".synthran/execution" / staging.name
         faraday_known_hosts = temporary_root / "faraday-known-hosts"

@@ -3499,6 +3499,12 @@
     "synthran.controller_qualification": {
       "all": null,
       "names": {
+        "PACKAGE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/synthran"
+          }
+        },
         "POLICY_PATH": {
           "kind": "value",
           "value": {
@@ -3652,6 +3658,11 @@
           "defined_in": "synthran.core.process",
           "kind": "function",
           "signature": "(text: 'str', secrets: 'Iterable[str]') -> 'str'"
+        },
+        "redacted": {
+          "defined_in": "synthran.core.redaction",
+          "kind": "function",
+          "signature": "(data: 'dict[Any, Any]') -> 'dict[Any, Any]'"
         },
         "render_production_inventory": {
           "defined_in": "synthran.inventory",
@@ -3821,6 +3832,16 @@
           "defined_in": "synthran.core.process",
           "kind": "function",
           "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
+        }
+      }
+    },
+    "synthran.core.redaction": {
+      "all": null,
+      "names": {
+        "redacted": {
+          "defined_in": "synthran.core.redaction",
+          "kind": "function",
+          "signature": "(data: 'dict[Any, Any]') -> 'dict[Any, Any]'"
         }
       }
     },
@@ -4759,9 +4780,9 @@
           "signature": "(argv=None)"
         },
         "redacted": {
-          "defined_in": "synthran.scenario",
+          "defined_in": "synthran.core.redaction",
           "kind": "function",
-          "signature": "(data: 'dict') -> 'dict'"
+          "signature": "(data: 'dict[Any, Any]') -> 'dict[Any, Any]'"
         },
         "render_inventory": {
           "defined_in": "synthran.inventory",
@@ -5153,6 +5174,12 @@
         "ROW_SCHEMA": {
           "kind": "value",
           "value": "synthran/physical-row/v1"
+        },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
         },
         "_campaign_lock": {
           "defined_in": "synthran.physical_campaign",
@@ -5723,6 +5750,12 @@
             "software-qualified",
             "physical-qualified"
           ]
+        },
+        "PACKAGE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/synthran"
+          }
         },
         "deployment_row": {
           "defined_in": "synthran.qualification",
@@ -6402,9 +6435,9 @@
           "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
         },
         "redacted": {
-          "defined_in": "synthran.scenario",
+          "defined_in": "synthran.core.redaction",
           "kind": "function",
-          "signature": "(data: 'dict') -> 'dict'"
+          "signature": "(data: 'dict[Any, Any]') -> 'dict[Any, Any]'"
         },
         "validate_network_profile": {
           "defined_in": "synthran.profile_validation",
@@ -7147,9 +7180,9 @@
           "signature": "(path: 'str | Path') -> 'dict'"
         },
         "redacted": {
-          "defined_in": "synthran.scenario",
+          "defined_in": "synthran.core.redaction",
           "kind": "function",
-          "signature": "(data: 'dict') -> 'dict'"
+          "signature": "(data: 'dict[Any, Any]') -> 'dict[Any, Any]'"
         },
         "write_ambient_iot_evidence": {
           "defined_in": "synthran.ambient_iot.evidence",

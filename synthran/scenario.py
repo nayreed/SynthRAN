@@ -1,9 +1,10 @@
 from __future__ import annotations
-import copy
 import ipaddress
 import re
 from pathlib import Path
 import yaml
+
+from .core.redaction import redacted as redacted
 
 from .host_preparation import (
     BOOTSTRAP,
@@ -562,24 +563,3 @@ def load_scenario(path: str | Path, *, deployment_only: bool = False) -> dict:
 
     data["_source_directory"] = str(source.parent)
     return data
-
-
-def redacted(data: dict) -> dict:
-    clean = copy.deepcopy(data)
-    clean.pop("_source_directory", None)
-    secret = re.compile(
-        r"password|secret|token|credential|private_key|full_key|(?:^|_)opc(?:$|_)",
-        re.I,
-    )
-
-    def walk(value):
-        if isinstance(value, dict):
-            return {
-                k: ("<redacted>" if secret.search(str(k)) else walk(v))
-                for k, v in value.items()
-            }
-        if isinstance(value, list):
-            return [walk(v) for v in value]
-        return value
-
-    return walk(clean)
