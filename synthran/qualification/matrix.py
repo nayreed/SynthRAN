@@ -5,15 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from synthran.testbed.candidates import (
-    CONFIGS as CONFIGS,
-    LEVELS as LEVELS,
-    deployment_row as deployment_row,
-    deployment_row_by_id as deployment_row_by_id,
-    load_matrix,
-    require_candidate as require_candidate,
-    validate_matrix as validate_matrix,
-)
+from synthran.testbed.candidates import deployment_row_by_id, load_matrix
 
 
 def github_matrix() -> dict:

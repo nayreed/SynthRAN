@@ -130,6 +130,20 @@ class CompatibilityPathTests(unittest.TestCase):
                 parent, leaf = name.rsplit(".", 1)
                 self.assertIs(getattr(importlib.import_module(parent), leaf), target)
 
+    def test_packages_keep_the_former_module_names(self) -> None:
+        golden = json.loads(GOLDEN.read_text(encoding="utf-8"))["exports"]
+        for name, entry in self.record["packages"].items():
+            package = importlib.import_module(name)
+            self.assertTrue(module_files()[name].endswith("/__init__.py"), name)
+            recorded = entry["exports"]
+            self.assertLessEqual(set(recorded), set(golden[name]["names"]), name)
+            for attribute, owner in recorded.items():
+                with self.subTest(package=name, name=attribute):
+                    self.assertIs(
+                        getattr(package, attribute),
+                        getattr(importlib.import_module(owner), attribute),
+                    )
+
     def test_former_entrypoints_match_the_target_golden(self) -> None:
         golden = json.loads(GOLDEN.read_text(encoding="utf-8"))["commands"]
         for name, entry in sorted(self.aliases.items()):

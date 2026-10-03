@@ -769,109 +769,6 @@
         "required": true
       }
     },
-    "synthran.controller_qualification": {
-      "arguments": [],
-      "mutually_exclusive": [],
-      "prog": "synthran.controller_qualification",
-      "subcommands": {
-        "commands": {
-          "preflight": {
-            "arguments": [
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "output",
-                "nargs": null,
-                "options": [
-                  "--output"
-                ],
-                "required": true,
-                "type": "Path"
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "target_sha",
-                "nargs": null,
-                "options": [
-                  "--target-sha"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "workflow_control_sha",
-                "nargs": null,
-                "options": [
-                  "--workflow-control-sha"
-                ],
-                "required": true,
-                "type": null
-              }
-            ],
-            "mutually_exclusive": [],
-            "prog": "synthran.controller_qualification preflight",
-            "subcommands": {}
-          },
-          "qualify": {
-            "arguments": [
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "output_root",
-                "nargs": null,
-                "options": [
-                  "--output-root"
-                ],
-                "required": true,
-                "type": "Path"
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "target_sha",
-                "nargs": null,
-                "options": [
-                  "--target-sha"
-                ],
-                "required": true,
-                "type": null
-              },
-              {
-                "action": "_StoreAction",
-                "choices": null,
-                "const": null,
-                "default": null,
-                "dest": "workflow_control_sha",
-                "nargs": null,
-                "options": [
-                  "--workflow-control-sha"
-                ],
-                "required": true,
-                "type": null
-              }
-            ],
-            "mutually_exclusive": [],
-            "prog": "synthran.controller_qualification qualify",
-            "subcommands": {}
-          }
-        },
-        "dest": "command",
-        "required": true
-      }
-    },
     "synthran.deployment_evidence": {
       "arguments": [
         {
@@ -1310,7 +1207,130 @@
       "prog": "synthran.execution.wrong_route",
       "subcommands": {}
     },
-    "synthran.physical_campaign": {
+    "synthran.qualification": {
+      "arguments": [
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "const": true,
+          "default": false,
+          "dest": "github_matrix",
+          "nargs": 0,
+          "options": [
+            "--github-matrix"
+          ],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "row_id",
+          "nargs": null,
+          "options": [
+            "--row-id"
+          ],
+          "required": false,
+          "type": null
+        }
+      ],
+      "mutually_exclusive": [
+        [
+          "github_matrix",
+          "row_id"
+        ]
+      ],
+      "prog": "synthran.qualification",
+      "subcommands": {}
+    },
+    "synthran.qualification.baseline": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "source",
+          "nargs": null,
+          "options": [
+            "--source"
+          ],
+          "required": true,
+          "type": "Path"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "live_root",
+          "nargs": null,
+          "options": [
+            "--live-root"
+          ],
+          "required": true,
+          "type": "Path"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "target_sha",
+          "nargs": null,
+          "options": [
+            "--target-sha"
+          ],
+          "required": true,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "workflow_control_sha",
+          "nargs": null,
+          "options": [
+            "--workflow-control-sha"
+          ],
+          "required": true,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "minimum_remaining_minutes",
+          "nargs": null,
+          "options": [
+            "--minimum-remaining-minutes"
+          ],
+          "required": true,
+          "type": "int"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "evidence_dir",
+          "nargs": null,
+          "options": [
+            "--evidence-dir"
+          ],
+          "required": true,
+          "type": "Path"
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "python -m synthran.software_baseline",
+      "subcommands": {}
+    },
+    "synthran.qualification.campaign.physical": {
       "arguments": [
         {
           "action": "_StoreAction",
@@ -1453,130 +1473,7 @@
       "prog": "python -m synthran.physical_campaign",
       "subcommands": {}
     },
-    "synthran.qualification": {
-      "arguments": [
-        {
-          "action": "_StoreTrueAction",
-          "choices": null,
-          "const": true,
-          "default": false,
-          "dest": "github_matrix",
-          "nargs": 0,
-          "options": [
-            "--github-matrix"
-          ],
-          "required": false,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "row_id",
-          "nargs": null,
-          "options": [
-            "--row-id"
-          ],
-          "required": false,
-          "type": null
-        }
-      ],
-      "mutually_exclusive": [
-        [
-          "github_matrix",
-          "row_id"
-        ]
-      ],
-      "prog": "synthran.qualification",
-      "subcommands": {}
-    },
-    "synthran.software_baseline": {
-      "arguments": [
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "source",
-          "nargs": null,
-          "options": [
-            "--source"
-          ],
-          "required": true,
-          "type": "Path"
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "live_root",
-          "nargs": null,
-          "options": [
-            "--live-root"
-          ],
-          "required": true,
-          "type": "Path"
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "target_sha",
-          "nargs": null,
-          "options": [
-            "--target-sha"
-          ],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "workflow_control_sha",
-          "nargs": null,
-          "options": [
-            "--workflow-control-sha"
-          ],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "minimum_remaining_minutes",
-          "nargs": null,
-          "options": [
-            "--minimum-remaining-minutes"
-          ],
-          "required": true,
-          "type": "int"
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "evidence_dir",
-          "nargs": null,
-          "options": [
-            "--evidence-dir"
-          ],
-          "required": true,
-          "type": "Path"
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "python -m synthran.software_baseline",
-      "subcommands": {}
-    },
-    "synthran.software_campaign": {
+    "synthran.qualification.campaign.software": {
       "arguments": [
         {
           "action": "_StoreAction",
@@ -1702,6 +1599,109 @@
       "mutually_exclusive": [],
       "prog": "python -m synthran.software_campaign",
       "subcommands": {}
+    },
+    "synthran.qualification.controller": {
+      "arguments": [],
+      "mutually_exclusive": [],
+      "prog": "synthran.qualification.controller",
+      "subcommands": {
+        "commands": {
+          "preflight": {
+            "arguments": [
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "output",
+                "nargs": null,
+                "options": [
+                  "--output"
+                ],
+                "required": true,
+                "type": "Path"
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "target_sha",
+                "nargs": null,
+                "options": [
+                  "--target-sha"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "workflow_control_sha",
+                "nargs": null,
+                "options": [
+                  "--workflow-control-sha"
+                ],
+                "required": true,
+                "type": null
+              }
+            ],
+            "mutually_exclusive": [],
+            "prog": "synthran.qualification.controller preflight",
+            "subcommands": {}
+          },
+          "qualify": {
+            "arguments": [
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "output_root",
+                "nargs": null,
+                "options": [
+                  "--output-root"
+                ],
+                "required": true,
+                "type": "Path"
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "target_sha",
+                "nargs": null,
+                "options": [
+                  "--target-sha"
+                ],
+                "required": true,
+                "type": null
+              },
+              {
+                "action": "_StoreAction",
+                "choices": null,
+                "const": null,
+                "default": null,
+                "dest": "workflow_control_sha",
+                "nargs": null,
+                "options": [
+                  "--workflow-control-sha"
+                ],
+                "required": true,
+                "type": null
+              }
+            ],
+            "mutually_exclusive": [],
+            "prog": "synthran.qualification.controller qualify",
+            "subcommands": {}
+          }
+        },
+        "dest": "command",
+        "required": true
+      }
     },
     "synthran.testbed.acceptance": {
       "arguments": [],
@@ -2585,25 +2585,6 @@
         "writes": []
       }
     ],
-    "synthran.controller_qualification": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [],
-        "returncode": 2,
-        "stderr_last": "controller_qualification.py: error: the following arguments are required: command",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": false,
-        "writes": []
-      }
-    ],
     "synthran.deployment_evidence": [
       {
         "argv": [
@@ -2728,16 +2709,6 @@
         "writes": []
       }
     ],
-    "synthran.physical_campaign": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      }
-    ],
     "synthran.qualification": [
       {
         "argv": [
@@ -2766,7 +2737,7 @@
           "x"
         ],
         "returncode": 2,
-        "stderr_last": "qualification.py: error: argument --row-id: not allowed with argument --github-matrix",
+        "stderr_last": "__main__.py: error: argument --row-id: not allowed with argument --github-matrix",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -2850,7 +2821,7 @@
         "writes": []
       }
     ],
-    "synthran.software_baseline": [
+    "synthran.qualification.baseline": [
       {
         "argv": [
           "--help"
@@ -2860,12 +2831,41 @@
         "writes": []
       }
     ],
-    "synthran.software_campaign": [
+    "synthran.qualification.campaign.physical": [
       {
         "argv": [
           "--help"
         ],
         "returncode": 0,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.qualification.campaign.software": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.qualification.controller": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [],
+        "returncode": 2,
+        "stderr_last": "controller.py: error: the following arguments are required: command",
+        "stdout_json": null,
+        "stdout_last": null,
         "traceback": false,
         "writes": []
       }
@@ -3370,206 +3370,6 @@
           "defined_in": "synthran.composition.readers",
           "kind": "function",
           "signature": "(readers: 'list[dict[str, Any]]', bindings: 'dict[str, Any]') -> 'dict[str, str]'"
-        }
-      }
-    },
-    "synthran.controller_qualification": {
-      "all": null,
-      "names": {
-        "PACKAGE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>/synthran"
-          }
-        },
-        "POLICY_PATH": {
-          "kind": "value",
-          "value": {
-            "path": "<root>/synthran/configs/controller-qualification.yml"
-          }
-        },
-        "PUBLIC_INVENTORY_ARTIFACTS": {
-          "kind": "value",
-          "value": [
-            "inventory.yml",
-            "network-profile.yml",
-            "deployment-fingerprint.json",
-            "execution-manifest.json",
-            "deployment-vars.yml"
-          ]
-        },
-        "READ_ONLY_COMMANDS": {
-          "kind": "value",
-          "value": {
-            "ansible": {
-              "set": [
-                [
-                  "--version"
-                ]
-              ]
-            },
-            "ansible-playbook": {
-              "set": [
-                [
-                  "--version"
-                ]
-              ]
-            },
-            "git": {
-              "set": [
-                [
-                  "--version"
-                ],
-                [
-                  "rev-parse",
-                  "HEAD"
-                ]
-              ]
-            },
-            "helm": {
-              "set": [
-                [
-                  "version",
-                  "--short"
-                ]
-              ]
-            },
-            "kubectl": {
-              "set": [
-                [
-                  "version",
-                  "--client=true",
-                  "--output=json"
-                ]
-              ]
-            },
-            "python3.11": {
-              "set": [
-                [
-                  "--version"
-                ]
-              ]
-            },
-            "ssh": {
-              "set": [
-                [
-                  "-V"
-                ]
-              ]
-            }
-          }
-        },
-        "ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "SHA_RE": {
-          "kind": "value",
-          "value": {
-            "pattern": "[0-9a-f]{40}\\Z"
-          }
-        },
-        "SOURCE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "UNSUPPORTED_PHYSICAL_REASON": {
-          "kind": "value",
-          "value": "UERANSIM cannot drive an R2Lab physical radio"
-        },
-        "_render_supported_row": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(row: 'dict[str, Any]', *, row_dir: 'Path', target_sha: 'str', workflow_control_sha: 'str', policy: 'dict[str, Any]') -> 'dict[str, Any]'"
-        },
-        "_run_read_only_command": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(argv: 'list[str]', *, timeout: 'int' = 15) -> 'dict[str, Any]'"
-        },
-        "assert_read_only_command": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | tuple[str, ...]') -> 'None'"
-        },
-        "current_source_sha": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "() -> 'str'"
-        },
-        "environment_values": {
-          "defined_in": "synthran.core.process",
-          "kind": "function",
-          "signature": "(names: 'Iterable[str]') -> 'list[str]'"
-        },
-        "fixture_for_row": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(row: 'dict[str, Any]', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
-        },
-        "load_matrix": {
-          "defined_in": "synthran.testbed.candidates",
-          "kind": "function",
-          "signature": "() -> 'dict'"
-        },
-        "load_policy": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(path: 'str | Path' = PosixPath('<root>/synthran/configs/controller-qualification.yml')) -> 'dict[str, Any]'"
-        },
-        "main": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
-        },
-        "qualify_matrix": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(*, output_root: 'str | Path', target_sha: 'str', workflow_control_sha: 'str', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
-        },
-        "redact": {
-          "defined_in": "synthran.core.process",
-          "kind": "function",
-          "signature": "(text: 'str', secrets: 'Iterable[str]') -> 'str'"
-        },
-        "redacted": {
-          "defined_in": "synthran.core.redaction",
-          "kind": "function",
-          "signature": "(data: 'dict[Any, Any]') -> 'dict[Any, Any]'"
-        },
-        "render_production_inventory": {
-          "defined_in": "synthran.testbed.inventory",
-          "kind": "function",
-          "signature": "(argv=None)"
-        },
-        "resolve_scenario": {
-          "defined_in": "synthran.testbed.state",
-          "kind": "function",
-          "signature": "(source: 'str | Path', output: 'str | Path') -> 'dict'"
-        },
-        "run_preflight": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(*, output: 'str | Path', target_sha: 'str', workflow_control_sha: 'str', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
-        },
-        "run_text": {
-          "defined_in": "synthran.core.process",
-          "kind": "function",
-          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
-        },
-        "validate_target_sha": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(value: 'str', label: 'str' = 'target SHA') -> 'str'"
-        },
-        "write_json_atomic": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(path: 'Path', value: 'Any', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -4334,226 +4134,6 @@
         }
       }
     },
-    "synthran.live_evidence": {
-      "all": null,
-      "names": {
-        "CAMPAIGN_SCHEMA": {
-          "kind": "value",
-          "value": "synthran/software-campaign/v1"
-        },
-        "ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "SOURCE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
-        "build_manifest": {
-          "defined_in": "synthran.testbed.state",
-          "kind": "function",
-          "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict | None' = None) -> 'dict'"
-        },
-        "build_ue_map": {
-          "defined_in": "synthran.testbed.state",
-          "kind": "function",
-          "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
-        },
-        "canonical_deployment": {
-          "defined_in": "synthran.live_evidence",
-          "kind": "function",
-          "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
-        },
-        "content_hash": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(value: 'Any') -> 'str'"
-        },
-        "live_scenario": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
-        },
-        "load_scenario": {
-          "defined_in": "synthran.testbed.scenario",
-          "kind": "function",
-          "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
-        },
-        "parse_iso_datetime": {
-          "defined_in": "synthran.core.timeutil",
-          "kind": "function",
-          "signature": "(value: 'str') -> 'dt.datetime'"
-        },
-        "read_record": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'dict'"
-        },
-        "require": {
-          "defined_in": "synthran.core.validate",
-          "kind": "function",
-          "signature": "(condition: 'bool', message: 'str') -> 'None'"
-        },
-        "reservation_identity": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(calendar: 'dict') -> 'dict'"
-        },
-        "resolve_network_profile": {
-          "defined_in": "synthran.testbed.inventory",
-          "kind": "function",
-          "signature": "(d: 'dict') -> 'tuple[dict, str]'"
-        },
-        "resolve_topology": {
-          "defined_in": "synthran.testbed.inventory",
-          "kind": "function",
-          "signature": "(d: 'dict') -> 'dict'"
-        },
-        "resolve_user_plane_targets": {
-          "defined_in": "synthran.testbed.state",
-          "kind": "function",
-          "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
-        },
-        "software_rows": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(mode: 'str', row_id: 'str' = '') -> 'list[dict]'"
-        },
-        "timestamp": {
-          "defined_in": "synthran.live_evidence",
-          "kind": "function",
-          "signature": "(value: 'str') -> 'dt.datetime'"
-        },
-        "validate_campaign": {
-          "defined_in": "synthran.live_evidence",
-          "kind": "function",
-          "signature": "(root: 'Path') -> 'dict'"
-        },
-        "validate_current_cluster_runtime": {
-          "defined_in": "synthran.testbed.identity",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]', provenance_path: 'str | Path') -> 'dict[str, Any]'"
-        },
-        "validate_live_evidence": {
-          "defined_in": "synthran.testbed.acceptance",
-          "kind": "function",
-          "signature": "(identity_path: 'str | Path', evidence_path: 'str | Path', *, max_age_seconds: 'int | None' = 300) -> 'dict[str, Any]'"
-        },
-        "validate_prerequisite_evidence": {
-          "defined_in": "synthran.testbed.acceptance",
-          "kind": "function",
-          "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path') -> 'None'"
-        },
-        "validate_row": {
-          "defined_in": "synthran.live_evidence",
-          "kind": "function",
-          "signature": "(run: 'Path', row_id: 'str', target_sha: 'str', *, require_teardown: 'bool' = True) -> 'dict'"
-        },
-        "validate_target_sha": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(value: 'str', label: 'str' = 'target SHA') -> 'str'"
-        }
-      }
-    },
-    "synthran.live_policy": {
-      "all": null,
-      "names": {
-        "CAMPAIGN_SCHEMA": {
-          "kind": "value",
-          "value": "synthran/software-campaign/v1"
-        },
-        "acquire_exclusive": {
-          "defined_in": "synthran.core.locks",
-          "kind": "function",
-          "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
-        },
-        "assert_idle": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(root: 'Path') -> 'None'"
-        },
-        "assert_source": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(root: 'Path', target_sha: 'str') -> 'None'"
-        },
-        "campaign_lock": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(root: 'Path') -> 'Iterator[None]'"
-        },
-        "check_coverage": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(document: 'dict', previous: 'dict | None' = None) -> 'dict'"
-        },
-        "coverage_minutes": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(value: 'int') -> 'int'"
-        },
-        "fixture_for_row": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(row: 'dict[str, Any]', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
-        },
-        "live_scenario": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
-        },
-        "load_matrix": {
-          "defined_in": "synthran.testbed.candidates",
-          "kind": "function",
-          "signature": "() -> 'dict'"
-        },
-        "open_private_lock": {
-          "defined_in": "synthran.core.locks",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'IO[str]'"
-        },
-        "read_record": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'dict'"
-        },
-        "reservation_identity": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(calendar: 'dict') -> 'dict'"
-        },
-        "software_rows": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(mode: 'str', row_id: 'str' = '') -> 'list[dict]'"
-        },
-        "validate_target_sha": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(value: 'str', label: 'str' = 'target SHA') -> 'str'"
-        },
-        "workspace_lock": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(root: 'Path') -> 'Iterator[None]'"
-        },
-        "write_json_atomic": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(path: 'Path', value: 'Any', *, parents: 'bool' = True) -> 'None'"
-        },
-        "write_record": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(path: 'Path', value: 'dict') -> 'None'"
-        }
-      }
-    },
     "synthran.mqtt_auth": {
       "all": null,
       "names": {
@@ -4576,7 +4156,191 @@
         }
       }
     },
-    "synthran.physical_campaign": {
+    "synthran.qualification": {
+      "all": null,
+      "names": {
+        "CONFIGS": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/synthran/configs"
+          }
+        },
+        "LEVELS": {
+          "kind": "value",
+          "value": [
+            "source-qualified",
+            "controller-qualified",
+            "software-qualified",
+            "physical-qualified"
+          ]
+        },
+        "deployment_row": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "(core: 'str', ran: 'str', platform: 'str', radio: 'str | None' = None) -> 'dict'"
+        },
+        "deployment_row_by_id": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "(row_id: 'str') -> 'dict'"
+        },
+        "github_matrix": {
+          "defined_in": "synthran.qualification.matrix",
+          "kind": "function",
+          "signature": "() -> 'dict'"
+        },
+        "load_matrix": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "() -> 'dict'"
+        },
+        "main": {
+          "defined_in": "synthran.qualification.matrix",
+          "kind": "function",
+          "signature": "() -> 'None'"
+        },
+        "require_candidate": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "(core: 'str', ran: 'str', platform: 'str', radio: 'str | None' = None) -> 'dict'"
+        },
+        "validate_matrix": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "(document: 'Any') -> 'dict'"
+        }
+      }
+    },
+    "synthran.qualification.__main__": {
+      "all": null,
+      "names": {
+        "main": {
+          "defined_in": "synthran.qualification.matrix",
+          "kind": "function",
+          "signature": "() -> 'None'"
+        }
+      }
+    },
+    "synthran.qualification.baseline": {
+      "all": null,
+      "names": {
+        "BASELINE_SCHEMA": {
+          "kind": "value",
+          "value": "synthran/software-baseline/v1"
+        },
+        "CAMPAIGN_SCHEMA": {
+          "kind": "value",
+          "value": "synthran/software-campaign/v1"
+        },
+        "RECOVERY_SCHEMA": {
+          "kind": "value",
+          "value": "synthran/operator-recovery/v1"
+        },
+        "SoftwareBaselineError": {
+          "bases": [
+            "builtins.RuntimeError"
+          ],
+          "defined_in": "synthran.qualification.baseline",
+          "kind": "class",
+          "methods": {}
+        },
+        "_allocation_ready": {
+          "defined_in": "synthran.qualification.baseline",
+          "kind": "function",
+          "signature": "(node: 'str', owner: 'str', evidence_dir: 'Path', prefix: 'str') -> 'bool'"
+        },
+        "_archive_failed_campaign": {
+          "defined_in": "synthran.qualification.baseline",
+          "kind": "function",
+          "signature": "(live_root: 'Path', campaign_id: 'str', evidence_dir: 'Path', *, target_sha: 'str', workflow_control_sha: 'str') -> 'Path'"
+        },
+        "_recovery_campaign": {
+          "defined_in": "synthran.qualification.baseline",
+          "kind": "function",
+          "signature": "(live_root: 'Path') -> 'str | None'"
+        },
+        "_run_fresh": {
+          "defined_in": "synthran.qualification.baseline",
+          "kind": "function",
+          "signature": "(source: 'Path', scenario_document: 'dict[str, Any]', evidence_dir: 'Path') -> 'None'"
+        },
+        "_ssh_jammy_ready": {
+          "defined_in": "synthran.qualification.baseline",
+          "kind": "function",
+          "signature": "(node: 'str') -> 'bool'"
+        },
+        "assert_idle": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(root: 'Path') -> 'None'"
+        },
+        "assert_source": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(root: 'Path', target_sha: 'str') -> 'None'"
+        },
+        "check_coverage": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(document: 'dict', previous: 'dict | None' = None) -> 'dict'"
+        },
+        "execute": {
+          "defined_in": "synthran.qualification.baseline",
+          "kind": "function",
+          "signature": "(*, source: 'Path', live_root: 'Path', target_sha: 'str', workflow_control_sha: 'str', minimum_remaining_minutes: 'int', evidence_dir: 'Path') -> 'dict[str, Any]'"
+        },
+        "live_scenario": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
+        },
+        "main": {
+          "defined_in": "synthran.qualification.baseline",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str] | None' = None) -> 'int'"
+        },
+        "node_probe_options": {
+          "defined_in": "synthran.core.ssh",
+          "kind": "function",
+          "signature": "(*, connect_timeout: 'int' = 5) -> 'list[str]'"
+        },
+        "read_record": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'dict'"
+        },
+        "resolve_scenario_pos_image": {
+          "defined_in": "synthran.testbed.reservation.images",
+          "kind": "function",
+          "signature": "(path: 'str | Path') -> 'tuple[str, str]'"
+        },
+        "run_text": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
+        },
+        "software_rows": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(mode: 'str', row_id: 'str' = '') -> 'list[dict]'"
+        },
+        "workspace_lock": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(root: 'Path') -> 'Iterator[None]'"
+        },
+        "write_record": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(path: 'Path', value: 'dict') -> 'None'"
+        }
+      }
+    },
+    "synthran.qualification.campaign": {
+      "all": null,
+      "names": {}
+    },
+    "synthran.qualification.campaign.physical": {
       "all": null,
       "names": {
         "CAMPAIGN_SCHEMA": {
@@ -4595,7 +4359,7 @@
           "bases": [
             "builtins.RuntimeError"
           ],
-          "defined_in": "synthran.physical_campaign",
+          "defined_in": "synthran.qualification.campaign.physical",
           "kind": "class",
           "methods": {}
         },
@@ -4614,32 +4378,32 @@
           }
         },
         "_campaign_lock": {
-          "defined_in": "synthran.physical_campaign",
+          "defined_in": "synthran.qualification.campaign.physical",
           "kind": "function",
           "signature": "(root: 'Path') -> 'Iterator[None]'"
         },
         "_clone_source": {
-          "defined_in": "synthran.physical_campaign",
+          "defined_in": "synthran.qualification.campaign.physical",
           "kind": "function",
           "signature": "(source: 'Path', target_sha: 'str', destination: 'Path') -> 'None'"
         },
         "_invoke_deploy": {
-          "defined_in": "synthran.physical_campaign",
+          "defined_in": "synthran.qualification.campaign.physical",
           "kind": "function",
           "signature": "(source: 'Path', scenario: 'Path') -> 'tuple[int, Path]'"
         },
         "_invoke_teardown": {
-          "defined_in": "synthran.physical_campaign",
+          "defined_in": "synthran.qualification.campaign.physical",
           "kind": "function",
           "signature": "(source: 'Path') -> 'int'"
         },
         "_prove_rejections": {
-          "defined_in": "synthran.physical_campaign",
+          "defined_in": "synthran.qualification.campaign.physical",
           "kind": "function",
           "signature": "(*, campaign_dir: 'Path', radio_unit: 'str', target_sha: 'str', workflow_control_sha: 'str') -> 'list[str]'"
         },
         "_result_directories": {
-          "defined_in": "synthran.physical_campaign",
+          "defined_in": "synthran.qualification.campaign.physical",
           "kind": "function",
           "signature": "(source: 'Path') -> 'set[str]'"
         },
@@ -4649,22 +4413,22 @@
           "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
         },
         "assert_source": {
-          "defined_in": "synthran.live_policy",
+          "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
           "signature": "(root: 'Path', target_sha: 'str') -> 'None'"
         },
         "authority_snapshot": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(document: 'dict[str, Any]', minimum_remaining_minutes: 'int', preflight_dir: 'str | Path', *, previous: 'dict[str, Any] | None' = None, r2lab_runner: 'Callable[..., subprocess.CompletedProcess[str]]' = <function run>, now: 'dt.datetime | None' = None) -> 'dict[str, Any]'"
         },
         "discover_resources": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(policy: 'dict[str, Any] | None' = None, *, runner: 'Callable[..., subprocess.CompletedProcess[str]]' = <function run>) -> 'dict[str, Any]'"
         },
         "fixture_for_row": {
-          "defined_in": "synthran.controller_qualification",
+          "defined_in": "synthran.qualification.controller",
           "kind": "function",
           "signature": "(row: 'dict[str, Any]', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
         },
@@ -4674,7 +4438,7 @@
           "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
         },
         "main": {
-          "defined_in": "synthran.physical_campaign",
+          "defined_in": "synthran.qualification.campaign.physical",
           "kind": "function",
           "signature": "(argv: 'list[str] | None' = None) -> 'int'"
         },
@@ -4684,27 +4448,27 @@
           "signature": "(path: 'Path') -> 'IO[str]'"
         },
         "physical_rows": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(radio_unit: 'str', mode: 'str', row_id: 'str' = '') -> 'list[dict[str, Any]]'"
         },
         "physical_scenario": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(row: 'dict[str, Any]', minimum_remaining_minutes: 'int', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
         },
         "read_record": {
-          "defined_in": "synthran.live_policy",
+          "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
           "signature": "(path: 'Path') -> 'dict'"
         },
         "run_campaign": {
-          "defined_in": "synthran.physical_campaign",
+          "defined_in": "synthran.qualification.campaign.physical",
           "kind": "function",
           "signature": "(*, source: 'Path', live_root: 'Path', target_sha: 'str', radio_unit: 'str', mode: 'str', row_id: 'str', minimum_remaining_minutes: 'int', workflow_control_sha: 'str', hosted_ci_run_url: 'str', export_dir: 'Path | None' = None) -> 'dict[str, Any]'"
         },
         "unsupported_rows": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(radio_unit: 'str') -> 'list[dict[str, Any]]'"
         },
@@ -4714,28 +4478,347 @@
           "signature": "() -> 'str'"
         },
         "validate_radio_campaign": {
-          "defined_in": "synthran.physical_evidence",
+          "defined_in": "synthran.qualification.evidence.physical",
           "kind": "function",
           "signature": "(root: 'Path') -> 'dict[str, Any]'"
         },
         "validate_row": {
-          "defined_in": "synthran.physical_evidence",
+          "defined_in": "synthran.qualification.evidence.physical",
           "kind": "function",
           "signature": "(run: 'Path', row_id: 'str', target_sha: 'str', *, require_teardown: 'bool' = True) -> 'dict[str, Any]'"
         },
         "validate_target_sha": {
-          "defined_in": "synthran.controller_qualification",
+          "defined_in": "synthran.qualification.controller",
           "kind": "function",
           "signature": "(value: 'str', label: 'str' = 'target SHA') -> 'str'"
         },
         "write_record": {
-          "defined_in": "synthran.live_policy",
+          "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
           "signature": "(path: 'Path', value: 'dict') -> 'None'"
         }
       }
     },
-    "synthran.physical_evidence": {
+    "synthran.qualification.campaign.software": {
+      "all": null,
+      "names": {
+        "CAMPAIGN_SCHEMA": {
+          "kind": "value",
+          "value": "synthran/software-campaign/v1"
+        },
+        "DEBUG_VALIDATION_SCHEMA": {
+          "kind": "value",
+          "value": "synthran/software-debug-validation/v1"
+        },
+        "ROW_SCHEMA": {
+          "kind": "value",
+          "value": "synthran/software-row/v1"
+        },
+        "SoftwareCampaignError": {
+          "bases": [
+            "builtins.RuntimeError"
+          ],
+          "defined_in": "synthran.qualification.campaign.software",
+          "kind": "class",
+          "methods": {}
+        },
+        "_clone_source": {
+          "defined_in": "synthran.qualification.campaign.software",
+          "kind": "function",
+          "signature": "(source: 'Path', target_sha: 'str', destination: 'Path') -> 'None'"
+        },
+        "_invoke_deploy": {
+          "defined_in": "synthran.qualification.campaign.software",
+          "kind": "function",
+          "signature": "(source: 'Path', scenario: 'Path') -> 'tuple[int, Path]'"
+        },
+        "_invoke_teardown": {
+          "defined_in": "synthran.qualification.campaign.software",
+          "kind": "function",
+          "signature": "(source: 'Path') -> 'int'"
+        },
+        "assert_source": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(root: 'Path', target_sha: 'str') -> 'None'"
+        },
+        "campaign_lock": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(root: 'Path') -> 'Iterator[None]'"
+        },
+        "check_coverage": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(document: 'dict', previous: 'dict | None' = None) -> 'dict'"
+        },
+        "coverage_minutes": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(value: 'int') -> 'int'"
+        },
+        "live_scenario": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
+        },
+        "main": {
+          "defined_in": "synthran.qualification.campaign.software",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'int'"
+        },
+        "read_record": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'dict'"
+        },
+        "reservation_identity": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(calendar: 'dict') -> 'dict'"
+        },
+        "run_campaign": {
+          "defined_in": "synthran.qualification.campaign.software",
+          "kind": "function",
+          "signature": "(*, source: 'Path', live_root: 'Path', target_sha: 'str', mode: 'str', row_id: 'str', minimum_remaining_minutes: 'int', workflow_control_sha: 'str', hosted_ci_run_url: 'str', export_dir: 'Path | None' = None) -> 'dict[str, Any]'"
+        },
+        "software_rows": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(mode: 'str', row_id: 'str' = '') -> 'list[dict]'"
+        },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
+        "validate_campaign": {
+          "defined_in": "synthran.qualification.evidence.software",
+          "kind": "function",
+          "signature": "(root: 'Path') -> 'dict'"
+        },
+        "validate_row": {
+          "defined_in": "synthran.qualification.evidence.software",
+          "kind": "function",
+          "signature": "(run: 'Path', row_id: 'str', target_sha: 'str', *, require_teardown: 'bool' = True) -> 'dict'"
+        },
+        "validate_target_sha": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(value: 'str', label: 'str' = 'target SHA') -> 'str'"
+        },
+        "write_record": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(path: 'Path', value: 'dict') -> 'None'"
+        }
+      }
+    },
+    "synthran.qualification.controller": {
+      "all": null,
+      "names": {
+        "PACKAGE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/synthran"
+          }
+        },
+        "POLICY_PATH": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/synthran/configs/controller-qualification.yml"
+          }
+        },
+        "PUBLIC_INVENTORY_ARTIFACTS": {
+          "kind": "value",
+          "value": [
+            "inventory.yml",
+            "network-profile.yml",
+            "deployment-fingerprint.json",
+            "execution-manifest.json",
+            "deployment-vars.yml"
+          ]
+        },
+        "READ_ONLY_COMMANDS": {
+          "kind": "value",
+          "value": {
+            "ansible": {
+              "set": [
+                [
+                  "--version"
+                ]
+              ]
+            },
+            "ansible-playbook": {
+              "set": [
+                [
+                  "--version"
+                ]
+              ]
+            },
+            "git": {
+              "set": [
+                [
+                  "--version"
+                ],
+                [
+                  "rev-parse",
+                  "HEAD"
+                ]
+              ]
+            },
+            "helm": {
+              "set": [
+                [
+                  "version",
+                  "--short"
+                ]
+              ]
+            },
+            "kubectl": {
+              "set": [
+                [
+                  "version",
+                  "--client=true",
+                  "--output=json"
+                ]
+              ]
+            },
+            "python3.11": {
+              "set": [
+                [
+                  "--version"
+                ]
+              ]
+            },
+            "ssh": {
+              "set": [
+                [
+                  "-V"
+                ]
+              ]
+            }
+          }
+        },
+        "ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "SHA_RE": {
+          "kind": "value",
+          "value": {
+            "pattern": "[0-9a-f]{40}\\Z"
+          }
+        },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "UNSUPPORTED_PHYSICAL_REASON": {
+          "kind": "value",
+          "value": "UERANSIM cannot drive an R2Lab physical radio"
+        },
+        "_render_supported_row": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(row: 'dict[str, Any]', *, row_dir: 'Path', target_sha: 'str', workflow_control_sha: 'str', policy: 'dict[str, Any]') -> 'dict[str, Any]'"
+        },
+        "_run_read_only_command": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(argv: 'list[str]', *, timeout: 'int' = 15) -> 'dict[str, Any]'"
+        },
+        "assert_read_only_command": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | tuple[str, ...]') -> 'None'"
+        },
+        "current_source_sha": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
+        "environment_values": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(names: 'Iterable[str]') -> 'list[str]'"
+        },
+        "fixture_for_row": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(row: 'dict[str, Any]', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
+        },
+        "load_matrix": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "() -> 'dict'"
+        },
+        "load_policy": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(path: 'str | Path' = PosixPath('<root>/synthran/configs/controller-qualification.yml')) -> 'dict[str, Any]'"
+        },
+        "main": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "qualify_matrix": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(*, output_root: 'str | Path', target_sha: 'str', workflow_control_sha: 'str', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
+        },
+        "redact": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(text: 'str', secrets: 'Iterable[str]') -> 'str'"
+        },
+        "redacted": {
+          "defined_in": "synthran.core.redaction",
+          "kind": "function",
+          "signature": "(data: 'dict[Any, Any]') -> 'dict[Any, Any]'"
+        },
+        "render_production_inventory": {
+          "defined_in": "synthran.testbed.inventory",
+          "kind": "function",
+          "signature": "(argv=None)"
+        },
+        "resolve_scenario": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(source: 'str | Path', output: 'str | Path') -> 'dict'"
+        },
+        "run_preflight": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(*, output: 'str | Path', target_sha: 'str', workflow_control_sha: 'str', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
+        },
+        "run_text": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
+        },
+        "validate_target_sha": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(value: 'str', label: 'str' = 'target SHA') -> 'str'"
+        },
+        "write_json_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', value: 'Any', *, parents: 'bool' = True) -> 'None'"
+        }
+      }
+    },
+    "synthran.qualification.evidence": {
+      "all": null,
+      "names": {}
+    },
+    "synthran.qualification.evidence.physical": {
       "all": null,
       "names": {
         "AUTHORITY_SNAPSHOT_SCHEMA": {
@@ -4783,7 +4866,7 @@
           }
         },
         "_sha256": {
-          "defined_in": "synthran.physical_evidence",
+          "defined_in": "synthran.qualification.evidence.physical",
           "kind": "function",
           "signature": "(path: 'Path') -> 'str'"
         },
@@ -4803,7 +4886,7 @@
           "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
         },
         "canonical_deployment": {
-          "defined_in": "synthran.physical_evidence",
+          "defined_in": "synthran.qualification.evidence.physical",
           "kind": "function",
           "signature": "(row: 'dict[str, Any]', minimum_minutes: 'int') -> 'dict[str, Any]'"
         },
@@ -4828,22 +4911,22 @@
           "signature": "(value: 'str') -> 'dt.datetime'"
         },
         "physical_rows": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(radio_unit: 'str', mode: 'str', row_id: 'str' = '') -> 'list[dict[str, Any]]'"
         },
         "physical_scenario": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(row: 'dict[str, Any]', minimum_remaining_minutes: 'int', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
         },
         "r2lab_identity": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(record: 'dict[str, Any]') -> 'dict[str, Any]'"
         },
         "read_record": {
-          "defined_in": "synthran.live_policy",
+          "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
           "signature": "(path: 'Path') -> 'dict'"
         },
@@ -4853,7 +4936,7 @@
           "signature": "(condition: 'bool', message: 'str') -> 'None'"
         },
         "reservation_identity": {
-          "defined_in": "synthran.live_policy",
+          "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
           "signature": "(calendar: 'dict') -> 'dict'"
         },
@@ -4873,12 +4956,12 @@
           "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
         },
         "timestamp": {
-          "defined_in": "synthran.physical_evidence",
+          "defined_in": "synthran.qualification.evidence.physical",
           "kind": "function",
           "signature": "(value: 'object') -> 'dt.datetime'"
         },
         "unsupported_rows": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(radio_unit: 'str') -> 'list[dict[str, Any]]'"
         },
@@ -4888,7 +4971,7 @@
           "signature": "(identity: 'dict[str, Any]', provenance_path: 'str | Path') -> 'dict[str, Any]'"
         },
         "validate_gate": {
-          "defined_in": "synthran.physical_evidence",
+          "defined_in": "synthran.qualification.evidence.physical",
           "kind": "function",
           "signature": "(campaign_roots: 'list[Path]') -> 'dict[str, Any]'"
         },
@@ -4903,28 +4986,183 @@
           "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path') -> 'None'"
         },
         "validate_radio_campaign": {
-          "defined_in": "synthran.physical_evidence",
+          "defined_in": "synthran.qualification.evidence.physical",
           "kind": "function",
           "signature": "(root: 'Path') -> 'dict[str, Any]'"
         },
         "validate_rejection": {
-          "defined_in": "synthran.physical_evidence",
+          "defined_in": "synthran.qualification.evidence.physical",
           "kind": "function",
           "signature": "(path: 'Path', row: 'dict[str, Any]', target_sha: 'str', radio_unit: 'str') -> 'dict[str, Any]'"
         },
         "validate_row": {
-          "defined_in": "synthran.physical_evidence",
+          "defined_in": "synthran.qualification.evidence.physical",
           "kind": "function",
           "signature": "(run: 'Path', row_id: 'str', target_sha: 'str', *, require_teardown: 'bool' = True) -> 'dict[str, Any]'"
         },
         "validate_target_sha": {
-          "defined_in": "synthran.controller_qualification",
+          "defined_in": "synthran.qualification.controller",
           "kind": "function",
           "signature": "(value: 'str', label: 'str' = 'target SHA') -> 'str'"
         }
       }
     },
-    "synthran.physical_policy": {
+    "synthran.qualification.evidence.software": {
+      "all": null,
+      "names": {
+        "CAMPAIGN_SCHEMA": {
+          "kind": "value",
+          "value": "synthran/software-campaign/v1"
+        },
+        "ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "SOURCE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>"
+          }
+        },
+        "build_manifest": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict | None' = None) -> 'dict'"
+        },
+        "build_ue_map": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
+        },
+        "canonical_deployment": {
+          "defined_in": "synthran.qualification.evidence.software",
+          "kind": "function",
+          "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
+        },
+        "content_hash": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "live_scenario": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
+        },
+        "load_scenario": {
+          "defined_in": "synthran.testbed.scenario",
+          "kind": "function",
+          "signature": "(path: 'str | Path', *, deployment_only: 'bool' = False) -> 'dict'"
+        },
+        "parse_iso_datetime": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
+        },
+        "read_record": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'dict'"
+        },
+        "require": {
+          "defined_in": "synthran.core.validate",
+          "kind": "function",
+          "signature": "(condition: 'bool', message: 'str') -> 'None'"
+        },
+        "reservation_identity": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(calendar: 'dict') -> 'dict'"
+        },
+        "resolve_network_profile": {
+          "defined_in": "synthran.testbed.inventory",
+          "kind": "function",
+          "signature": "(d: 'dict') -> 'tuple[dict, str]'"
+        },
+        "resolve_topology": {
+          "defined_in": "synthran.testbed.inventory",
+          "kind": "function",
+          "signature": "(d: 'dict') -> 'dict'"
+        },
+        "resolve_user_plane_targets": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
+        },
+        "software_rows": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(mode: 'str', row_id: 'str' = '') -> 'list[dict]'"
+        },
+        "timestamp": {
+          "defined_in": "synthran.qualification.evidence.software",
+          "kind": "function",
+          "signature": "(value: 'str') -> 'dt.datetime'"
+        },
+        "validate_campaign": {
+          "defined_in": "synthran.qualification.evidence.software",
+          "kind": "function",
+          "signature": "(root: 'Path') -> 'dict'"
+        },
+        "validate_current_cluster_runtime": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]', provenance_path: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "validate_live_evidence": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(identity_path: 'str | Path', evidence_path: 'str | Path', *, max_age_seconds: 'int | None' = 300) -> 'dict[str, Any]'"
+        },
+        "validate_prerequisite_evidence": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]', run_dir: 'str | Path') -> 'None'"
+        },
+        "validate_row": {
+          "defined_in": "synthran.qualification.evidence.software",
+          "kind": "function",
+          "signature": "(run: 'Path', row_id: 'str', target_sha: 'str', *, require_teardown: 'bool' = True) -> 'dict'"
+        },
+        "validate_target_sha": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(value: 'str', label: 'str' = 'target SHA') -> 'str'"
+        }
+      }
+    },
+    "synthran.qualification.matrix": {
+      "all": null,
+      "names": {
+        "deployment_row_by_id": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "(row_id: 'str') -> 'dict'"
+        },
+        "github_matrix": {
+          "defined_in": "synthran.qualification.matrix",
+          "kind": "function",
+          "signature": "() -> 'dict'"
+        },
+        "load_matrix": {
+          "defined_in": "synthran.testbed.candidates",
+          "kind": "function",
+          "signature": "() -> 'dict'"
+        },
+        "main": {
+          "defined_in": "synthran.qualification.matrix",
+          "kind": "function",
+          "signature": "() -> 'None'"
+        }
+      }
+    },
+    "synthran.qualification.policy": {
+      "all": null,
+      "names": {}
+    },
+    "synthran.qualification.policy.physical": {
       "all": null,
       "names": {
         "AUTHORITY_SNAPSHOT_SCHEMA": {
@@ -4985,27 +5223,27 @@
           }
         },
         "authority_snapshot": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(document: 'dict[str, Any]', minimum_remaining_minutes: 'int', preflight_dir: 'str | Path', *, previous: 'dict[str, Any] | None' = None, r2lab_runner: 'Callable[..., subprocess.CompletedProcess[str]]' = <function run>, now: 'dt.datetime | None' = None) -> 'dict[str, Any]'"
         },
         "check_coverage": {
-          "defined_in": "synthran.live_policy",
+          "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
           "signature": "(document: 'dict', previous: 'dict | None' = None) -> 'dict'"
         },
         "check_r2lab_coverage": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(document: 'dict[str, Any]', minimum_remaining_minutes: 'int', preflight_dir: 'str | Path', *, previous: 'dict[str, Any] | None' = None, runner: 'Callable[..., subprocess.CompletedProcess[str]]' = <function run>, now: 'dt.datetime | None' = None) -> 'dict[str, Any]'"
         },
         "discover_resources": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(policy: 'dict[str, Any] | None' = None, *, runner: 'Callable[..., subprocess.CompletedProcess[str]]' = <function run>) -> 'dict[str, Any]'"
         },
         "fixture_for_row": {
-          "defined_in": "synthran.controller_qualification",
+          "defined_in": "synthran.qualification.controller",
           "kind": "function",
           "signature": "(row: 'dict[str, Any]', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
         },
@@ -5015,7 +5253,7 @@
           "signature": "() -> 'dict'"
         },
         "load_policy": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(path: 'str | Path' = PosixPath('<root>/synthran/configs/physical-qualification.yml')) -> 'dict[str, Any]'"
         },
@@ -5025,17 +5263,17 @@
           "signature": "(value: 'str') -> 'dt.datetime'"
         },
         "physical_rows": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(radio_unit: 'str', mode: 'str', row_id: 'str' = '') -> 'list[dict[str, Any]]'"
         },
         "physical_scenario": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(row: 'dict[str, Any]', minimum_remaining_minutes: 'int', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
         },
         "r2lab_identity": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(record: 'dict[str, Any]') -> 'dict[str, Any]'"
         },
@@ -5045,84 +5283,123 @@
           "signature": "(condition: 'bool', message: 'str') -> 'None'"
         },
         "required_resources": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(policy: 'dict[str, Any] | None' = None) -> 'list[str]'"
         },
         "reservation_identity": {
-          "defined_in": "synthran.live_policy",
+          "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
           "signature": "(calendar: 'dict') -> 'dict'"
         },
         "selected_transport_modes": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(row: 'dict[str, Any]', policy: 'dict[str, Any] | None' = None) -> 'dict[str, str]'"
         },
         "selected_ues": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(row: 'dict[str, Any]', policy: 'dict[str, Any] | None' = None) -> 'list[str]'"
         },
         "unsupported_rows": {
-          "defined_in": "synthran.physical_policy",
+          "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(radio_unit: 'str') -> 'list[dict[str, Any]]'"
         }
       }
     },
-    "synthran.qualification": {
+    "synthran.qualification.policy.software": {
       "all": null,
       "names": {
-        "CONFIGS": {
+        "CAMPAIGN_SCHEMA": {
           "kind": "value",
-          "value": {
-            "path": "<root>/synthran/configs"
-          }
+          "value": "synthran/software-campaign/v1"
         },
-        "LEVELS": {
-          "kind": "value",
-          "value": [
-            "source-qualified",
-            "controller-qualified",
-            "software-qualified",
-            "physical-qualified"
-          ]
-        },
-        "deployment_row": {
-          "defined_in": "synthran.testbed.candidates",
+        "acquire_exclusive": {
+          "defined_in": "synthran.core.locks",
           "kind": "function",
-          "signature": "(core: 'str', ran: 'str', platform: 'str', radio: 'str | None' = None) -> 'dict'"
+          "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
         },
-        "deployment_row_by_id": {
-          "defined_in": "synthran.testbed.candidates",
+        "assert_idle": {
+          "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
-          "signature": "(row_id: 'str') -> 'dict'"
+          "signature": "(root: 'Path') -> 'None'"
         },
-        "github_matrix": {
-          "defined_in": "synthran.qualification",
+        "assert_source": {
+          "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
-          "signature": "() -> 'dict'"
+          "signature": "(root: 'Path', target_sha: 'str') -> 'None'"
+        },
+        "campaign_lock": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(root: 'Path') -> 'Iterator[None]'"
+        },
+        "check_coverage": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(document: 'dict', previous: 'dict | None' = None) -> 'dict'"
+        },
+        "coverage_minutes": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(value: 'int') -> 'int'"
+        },
+        "fixture_for_row": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(row: 'dict[str, Any]', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
+        },
+        "live_scenario": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
         },
         "load_matrix": {
           "defined_in": "synthran.testbed.candidates",
           "kind": "function",
           "signature": "() -> 'dict'"
         },
-        "main": {
-          "defined_in": "synthran.qualification",
+        "open_private_lock": {
+          "defined_in": "synthran.core.locks",
           "kind": "function",
-          "signature": "() -> 'None'"
+          "signature": "(path: 'Path') -> 'IO[str]'"
         },
-        "require_candidate": {
-          "defined_in": "synthran.testbed.candidates",
+        "read_record": {
+          "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
-          "signature": "(core: 'str', ran: 'str', platform: 'str', radio: 'str | None' = None) -> 'dict'"
+          "signature": "(path: 'Path') -> 'dict'"
         },
-        "validate_matrix": {
-          "defined_in": "synthran.testbed.candidates",
+        "reservation_identity": {
+          "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
-          "signature": "(document: 'Any') -> 'dict'"
+          "signature": "(calendar: 'dict') -> 'dict'"
+        },
+        "software_rows": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(mode: 'str', row_id: 'str' = '') -> 'list[dict]'"
+        },
+        "validate_target_sha": {
+          "defined_in": "synthran.qualification.controller",
+          "kind": "function",
+          "signature": "(value: 'str', label: 'str' = 'target SHA') -> 'str'"
+        },
+        "workspace_lock": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(root: 'Path') -> 'Iterator[None]'"
+        },
+        "write_json_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', value: 'Any', *, parents: 'bool' = True) -> 'None'"
+        },
+        "write_record": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(path: 'Path', value: 'dict') -> 'None'"
         }
       }
     },
@@ -5247,236 +5524,6 @@
           "defined_in": "synthran.services.mqtt",
           "kind": "function",
           "signature": "(intent: 'dict[str, Any]', *, resolved_address: 'str', local_addresses: 'list[str]') -> 'dict[str, Any]'"
-        }
-      }
-    },
-    "synthran.software_baseline": {
-      "all": null,
-      "names": {
-        "BASELINE_SCHEMA": {
-          "kind": "value",
-          "value": "synthran/software-baseline/v1"
-        },
-        "CAMPAIGN_SCHEMA": {
-          "kind": "value",
-          "value": "synthran/software-campaign/v1"
-        },
-        "RECOVERY_SCHEMA": {
-          "kind": "value",
-          "value": "synthran/operator-recovery/v1"
-        },
-        "SoftwareBaselineError": {
-          "bases": [
-            "builtins.RuntimeError"
-          ],
-          "defined_in": "synthran.software_baseline",
-          "kind": "class",
-          "methods": {}
-        },
-        "_allocation_ready": {
-          "defined_in": "synthran.software_baseline",
-          "kind": "function",
-          "signature": "(node: 'str', owner: 'str', evidence_dir: 'Path', prefix: 'str') -> 'bool'"
-        },
-        "_archive_failed_campaign": {
-          "defined_in": "synthran.software_baseline",
-          "kind": "function",
-          "signature": "(live_root: 'Path', campaign_id: 'str', evidence_dir: 'Path', *, target_sha: 'str', workflow_control_sha: 'str') -> 'Path'"
-        },
-        "_recovery_campaign": {
-          "defined_in": "synthran.software_baseline",
-          "kind": "function",
-          "signature": "(live_root: 'Path') -> 'str | None'"
-        },
-        "_run_fresh": {
-          "defined_in": "synthran.software_baseline",
-          "kind": "function",
-          "signature": "(source: 'Path', scenario_document: 'dict[str, Any]', evidence_dir: 'Path') -> 'None'"
-        },
-        "_ssh_jammy_ready": {
-          "defined_in": "synthran.software_baseline",
-          "kind": "function",
-          "signature": "(node: 'str') -> 'bool'"
-        },
-        "assert_idle": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(root: 'Path') -> 'None'"
-        },
-        "assert_source": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(root: 'Path', target_sha: 'str') -> 'None'"
-        },
-        "check_coverage": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(document: 'dict', previous: 'dict | None' = None) -> 'dict'"
-        },
-        "execute": {
-          "defined_in": "synthran.software_baseline",
-          "kind": "function",
-          "signature": "(*, source: 'Path', live_root: 'Path', target_sha: 'str', workflow_control_sha: 'str', minimum_remaining_minutes: 'int', evidence_dir: 'Path') -> 'dict[str, Any]'"
-        },
-        "live_scenario": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
-        },
-        "main": {
-          "defined_in": "synthran.software_baseline",
-          "kind": "function",
-          "signature": "(argv: 'Sequence[str] | None' = None) -> 'int'"
-        },
-        "node_probe_options": {
-          "defined_in": "synthran.core.ssh",
-          "kind": "function",
-          "signature": "(*, connect_timeout: 'int' = 5) -> 'list[str]'"
-        },
-        "read_record": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'dict'"
-        },
-        "resolve_scenario_pos_image": {
-          "defined_in": "synthran.testbed.reservation.images",
-          "kind": "function",
-          "signature": "(path: 'str | Path') -> 'tuple[str, str]'"
-        },
-        "run_text": {
-          "defined_in": "synthran.core.process",
-          "kind": "function",
-          "signature": "(argv: 'Sequence[str]', *, cwd: 'str | Path | None' = None, env: 'Mapping[str, str] | None' = None, stdin: 'int | None' = None, input: 'str | None' = None, timeout: 'float | None' = None) -> 'subprocess.CompletedProcess[str]'"
-        },
-        "software_rows": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(mode: 'str', row_id: 'str' = '') -> 'list[dict]'"
-        },
-        "workspace_lock": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(root: 'Path') -> 'Iterator[None]'"
-        },
-        "write_record": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(path: 'Path', value: 'dict') -> 'None'"
-        }
-      }
-    },
-    "synthran.software_campaign": {
-      "all": null,
-      "names": {
-        "CAMPAIGN_SCHEMA": {
-          "kind": "value",
-          "value": "synthran/software-campaign/v1"
-        },
-        "DEBUG_VALIDATION_SCHEMA": {
-          "kind": "value",
-          "value": "synthran/software-debug-validation/v1"
-        },
-        "ROW_SCHEMA": {
-          "kind": "value",
-          "value": "synthran/software-row/v1"
-        },
-        "SoftwareCampaignError": {
-          "bases": [
-            "builtins.RuntimeError"
-          ],
-          "defined_in": "synthran.software_campaign",
-          "kind": "class",
-          "methods": {}
-        },
-        "_clone_source": {
-          "defined_in": "synthran.software_campaign",
-          "kind": "function",
-          "signature": "(source: 'Path', target_sha: 'str', destination: 'Path') -> 'None'"
-        },
-        "_invoke_deploy": {
-          "defined_in": "synthran.software_campaign",
-          "kind": "function",
-          "signature": "(source: 'Path', scenario: 'Path') -> 'tuple[int, Path]'"
-        },
-        "_invoke_teardown": {
-          "defined_in": "synthran.software_campaign",
-          "kind": "function",
-          "signature": "(source: 'Path') -> 'int'"
-        },
-        "assert_source": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(root: 'Path', target_sha: 'str') -> 'None'"
-        },
-        "campaign_lock": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(root: 'Path') -> 'Iterator[None]'"
-        },
-        "check_coverage": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(document: 'dict', previous: 'dict | None' = None) -> 'dict'"
-        },
-        "coverage_minutes": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(value: 'int') -> 'int'"
-        },
-        "live_scenario": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(row: 'dict', minimum_minutes: 'int') -> 'dict'"
-        },
-        "main": {
-          "defined_in": "synthran.software_campaign",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | None' = None) -> 'int'"
-        },
-        "read_record": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'dict'"
-        },
-        "reservation_identity": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(calendar: 'dict') -> 'dict'"
-        },
-        "run_campaign": {
-          "defined_in": "synthran.software_campaign",
-          "kind": "function",
-          "signature": "(*, source: 'Path', live_root: 'Path', target_sha: 'str', mode: 'str', row_id: 'str', minimum_remaining_minutes: 'int', workflow_control_sha: 'str', hosted_ci_run_url: 'str', export_dir: 'Path | None' = None) -> 'dict[str, Any]'"
-        },
-        "software_rows": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(mode: 'str', row_id: 'str' = '') -> 'list[dict]'"
-        },
-        "utc_now_iso": {
-          "defined_in": "synthran.core.timeutil",
-          "kind": "function",
-          "signature": "() -> 'str'"
-        },
-        "validate_campaign": {
-          "defined_in": "synthran.live_evidence",
-          "kind": "function",
-          "signature": "(root: 'Path') -> 'dict'"
-        },
-        "validate_row": {
-          "defined_in": "synthran.live_evidence",
-          "kind": "function",
-          "signature": "(run: 'Path', row_id: 'str', target_sha: 'str', *, require_teardown: 'bool' = True) -> 'dict'"
-        },
-        "validate_target_sha": {
-          "defined_in": "synthran.controller_qualification",
-          "kind": "function",
-          "signature": "(value: 'str', label: 'str' = 'target SHA') -> 'str'"
-        },
-        "write_record": {
-          "defined_in": "synthran.live_policy",
-          "kind": "function",
-          "signature": "(path: 'Path', value: 'dict') -> 'None'"
         }
       }
     },
@@ -7341,33 +7388,7 @@
       "assigned_keys": [],
       "record_keys": []
     },
-    "synthran.physical_campaign:_export_campaign": {
-      "assigned_keys": [],
-      "record_keys": []
-    },
-    "synthran.physical_campaign:_fail_campaign": {
-      "assigned_keys": [
-        "failed_at",
-        "failure",
-        "row_id",
-        "status"
-      ],
-      "record_keys": [
-        [
-          "campaign_id",
-          "failure",
-          "radio_unit",
-          "schema",
-          "status",
-          "target_source_sha"
-        ],
-        [
-          "phase",
-          "reason"
-        ]
-      ]
-    },
-    "synthran.software_baseline:_archive_failed_campaign": {
+    "synthran.qualification.baseline:_archive_failed_campaign": {
       "assigned_keys": [],
       "record_keys": [
         [
@@ -7389,19 +7410,45 @@
         ]
       ]
     },
-    "synthran.software_baseline:_recovery_campaign": {
+    "synthran.qualification.baseline:_recovery_campaign": {
       "assigned_keys": [],
       "record_keys": []
     },
-    "synthran.software_baseline:_run_fresh": {
+    "synthran.qualification.baseline:_run_fresh": {
       "assigned_keys": [],
       "record_keys": []
     },
-    "synthran.software_campaign:_export_campaign": {
+    "synthran.qualification.campaign.physical:_export_campaign": {
       "assigned_keys": [],
       "record_keys": []
     },
-    "synthran.software_campaign:_fail_campaign": {
+    "synthran.qualification.campaign.physical:_fail_campaign": {
+      "assigned_keys": [
+        "failed_at",
+        "failure",
+        "row_id",
+        "status"
+      ],
+      "record_keys": [
+        [
+          "campaign_id",
+          "failure",
+          "radio_unit",
+          "schema",
+          "status",
+          "target_source_sha"
+        ],
+        [
+          "phase",
+          "reason"
+        ]
+      ]
+    },
+    "synthran.qualification.campaign.software:_export_campaign": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.qualification.campaign.software:_fail_campaign": {
       "assigned_keys": [
         "failed_at",
         "failure",

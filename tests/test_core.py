@@ -17,7 +17,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from synthran import live_policy, physical_campaign
+from synthran.qualification.policy import software as live_policy
+from synthran.qualification.campaign import physical as physical_campaign
 from synthran.core import (
     hashing,
     jsonio,

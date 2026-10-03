@@ -8,7 +8,7 @@ import subprocess
 import pytest
 import yaml
 
-from synthran import physical_policy
+from synthran.qualification.policy import physical as physical_policy
 from synthran.testbed import scenario
 
 

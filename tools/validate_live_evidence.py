@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from synthran.live_evidence import validate_campaign  # noqa: E402
+from synthran.qualification.evidence.software import validate_campaign  # noqa: E402
 
 
 def main() -> None:

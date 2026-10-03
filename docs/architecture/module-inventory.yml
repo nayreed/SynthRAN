@@ -102,7 +102,7 @@ modules:
     test_private_names: []
     notes: Imported by frozen Ambient-IoT modules; path and exported names are permanent.
   synthran.controller_qualification:
-    layer: qualification
+    layer: compatibility
     destination: synthran/qualification/controller.py
     path: synthran/controller_qualification.py
     entrypoint: true
@@ -110,11 +110,8 @@ modules:
     callers:
     - .github/workflows/_qualification.yml
     - docs/ci/qualification.md
-    state_paths:
-    - .synthran/execution
-    test_private_names:
-    - _render_supported_row
-    - _run_read_only_command
+    state_paths: []
+    test_private_names: []
   synthran.core:
     layer: core
     destination: synthran/core/__init__.py
@@ -381,29 +378,23 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.live_evidence:
-    layer: qualification
+    layer: compatibility
     destination: synthran/qualification/evidence/software.py
     path: synthran/live_evidence.py
     entrypoint: false
     host_executed: false
-    callers:
-    - tools/validate_live_evidence.py
+    callers: []
     state_paths: []
     test_private_names: []
-    notes: Common evidence helpers are extracted to qualification/evidence/common.py.
   synthran.live_policy:
-    layer: qualification
+    layer: compatibility
     destination: synthran/qualification/policy/software.py
     path: synthran/live_policy.py
     entrypoint: false
     host_executed: false
     callers: []
-    state_paths:
-    - campaign.lock
-    - source/.synthran/active-deployment.json
-    - source/.synthran/reader-service-claim.json
+    state_paths: []
     test_private_names: []
-    notes: Common software/physical policy is extracted to qualification/policy/common.py.
   synthran.mqtt_auth:
     layer: services
     destination: synthran/services/mqtt_auth.py
@@ -423,7 +414,7 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.physical_campaign:
-    layer: qualification
+    layer: compatibility
     destination: synthran/qualification/campaign/physical.py
     path: synthran/physical_campaign.py
     entrypoint: true
@@ -431,40 +422,24 @@ modules:
     callers:
     - .github/workflows/_qualification.yml
     - docs/ci/qualification.md
-    state_paths:
-    - .synthran/active-deployment.json
-    - .synthran/qualification/physical-scenarios
-    - .synthran/reader-service-claim.json
-    - physical.lock
-    - source/.synthran/active-deployment.json
-    - source/.synthran/reader-service-claim.json
-    test_private_names:
-    - _campaign_lock
-    - _clone_source
-    - _invoke_deploy
-    - _invoke_teardown
-    - _prove_rejections
-    - _result_directories
+    state_paths: []
+    test_private_names: []
   synthran.physical_evidence:
-    layer: qualification
+    layer: compatibility
     destination: synthran/qualification/evidence/physical.py
     path: synthran/physical_evidence.py
     entrypoint: false
     host_executed: false
-    callers:
-    - docs/ci/qualification.md
-    - tools/validate_physical_qualification.py
+    callers: []
     state_paths: []
-    test_private_names:
-    - _sha256
+    test_private_names: []
   synthran.physical_policy:
-    layer: qualification
+    layer: compatibility
     destination: synthran/qualification/policy/physical.py
     path: synthran/physical_policy.py
     entrypoint: false
     host_executed: false
-    callers:
-    - docs/ci/qualification.md
+    callers: []
     state_paths: []
     test_private_names: []
   synthran.pos_images:
@@ -496,9 +471,9 @@ modules:
     test_private_names: []
   synthran.qualification:
     layer: qualification
-    destination: synthran/qualification/matrix.py
-    path: synthran/qualification.py
-    entrypoint: true
+    destination: synthran/qualification/__init__.py
+    path: synthran/qualification/__init__.py
+    entrypoint: false
     host_executed: false
     callers:
     - .github/workflows/_deployment.yml
@@ -507,7 +482,167 @@ modules:
     test_private_names: []
     stdout_consumers:
     - .github/workflows/_deployment.yml
-    notes: 'Becomes a package: __init__ keeps exports and __main__ keeps python -m synthran.qualification.'
+    notes: Package keeping the former module's names; python -m synthran.qualification runs __main__.
+  synthran.qualification.__main__:
+    layer: qualification
+    destination: synthran/qualification/__main__.py
+    path: synthran/qualification/__main__.py
+    entrypoint: true
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.qualification.baseline:
+    layer: qualification
+    destination: synthran/qualification/baseline.py
+    path: synthran/qualification/baseline.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - docs/ci/qualification.md
+    state_paths:
+    - campaign.lock
+    - source/.synthran
+    - source/.synthran/active-deployment.json
+    test_private_names:
+    - _allocation_ready
+    - _archive_failed_campaign
+    - _recovery_campaign
+    - _run_fresh
+    - _ssh_jammy_ready
+  synthran.qualification.campaign:
+    layer: qualification
+    destination: synthran/qualification/campaign/__init__.py
+    path: synthran/qualification/campaign/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.qualification.campaign.physical:
+    layer: qualification
+    destination: synthran/qualification/campaign/physical.py
+    path: synthran/qualification/campaign/physical.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - docs/ci/qualification.md
+    state_paths:
+    - .synthran/active-deployment.json
+    - .synthran/qualification/physical-scenarios
+    - .synthran/reader-service-claim.json
+    - physical.lock
+    - source/.synthran/active-deployment.json
+    - source/.synthran/reader-service-claim.json
+    test_private_names:
+    - _campaign_lock
+    - _clone_source
+    - _invoke_deploy
+    - _invoke_teardown
+    - _prove_rejections
+    - _result_directories
+  synthran.qualification.campaign.software:
+    layer: qualification
+    destination: synthran/qualification/campaign/software.py
+    path: synthran/qualification/campaign/software.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - docs/ci/qualification.md
+    state_paths:
+    - .synthran/active-deployment.json
+    - .synthran/qualification/scenarios
+    - .synthran/reader-service-claim.json
+    test_private_names:
+    - _clone_source
+    - _invoke_deploy
+    - _invoke_teardown
+  synthran.qualification.controller:
+    layer: qualification
+    destination: synthran/qualification/controller.py
+    path: synthran/qualification/controller.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - docs/ci/qualification.md
+    state_paths:
+    - .synthran/execution
+    test_private_names:
+    - _render_supported_row
+    - _run_read_only_command
+  synthran.qualification.evidence:
+    layer: qualification
+    destination: synthran/qualification/evidence/__init__.py
+    path: synthran/qualification/evidence/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.qualification.evidence.physical:
+    layer: qualification
+    destination: synthran/qualification/evidence/physical.py
+    path: synthran/qualification/evidence/physical.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - docs/ci/qualification.md
+    - tools/validate_physical_qualification.py
+    state_paths: []
+    test_private_names:
+    - _sha256
+  synthran.qualification.evidence.software:
+    layer: qualification
+    destination: synthran/qualification/evidence/software.py
+    path: synthran/qualification/evidence/software.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - tools/validate_live_evidence.py
+    state_paths: []
+    test_private_names: []
+    notes: Common evidence helpers are extracted to qualification/evidence/common.py.
+  synthran.qualification.matrix:
+    layer: qualification
+    destination: synthran/qualification/matrix.py
+    path: synthran/qualification/matrix.py
+    entrypoint: true
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.qualification.policy:
+    layer: qualification
+    destination: synthran/qualification/policy/__init__.py
+    path: synthran/qualification/policy/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.qualification.policy.physical:
+    layer: qualification
+    destination: synthran/qualification/policy/physical.py
+    path: synthran/qualification/policy/physical.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - docs/ci/qualification.md
+    state_paths: []
+    test_private_names: []
+  synthran.qualification.policy.software:
+    layer: qualification
+    destination: synthran/qualification/policy/software.py
+    path: synthran/qualification/policy/software.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths:
+    - campaign.lock
+    - source/.synthran/active-deployment.json
+    - source/.synthran/reader-service-claim.json
+    test_private_names: []
+    notes: Common software/physical policy is extracted to qualification/policy/common.py.
   synthran.r2lab:
     layer: compatibility
     destination: synthran/testbed/reservation/r2lab.py
@@ -618,7 +753,7 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.software_baseline:
-    layer: qualification
+    layer: compatibility
     destination: synthran/qualification/baseline.py
     path: synthran/software_baseline.py
     entrypoint: true
@@ -626,18 +761,10 @@ modules:
     callers:
     - .github/workflows/_qualification.yml
     - docs/ci/qualification.md
-    state_paths:
-    - campaign.lock
-    - source/.synthran
-    - source/.synthran/active-deployment.json
-    test_private_names:
-    - _allocation_ready
-    - _archive_failed_campaign
-    - _recovery_campaign
-    - _run_fresh
-    - _ssh_jammy_ready
+    state_paths: []
+    test_private_names: []
   synthran.software_campaign:
-    layer: qualification
+    layer: compatibility
     destination: synthran/qualification/campaign/software.py
     path: synthran/software_campaign.py
     entrypoint: true
@@ -645,14 +772,8 @@ modules:
     callers:
     - .github/workflows/_qualification.yml
     - docs/ci/qualification.md
-    state_paths:
-    - .synthran/active-deployment.json
-    - .synthran/qualification/scenarios
-    - .synthran/reader-service-claim.json
-    test_private_names:
-    - _clone_source
-    - _invoke_deploy
-    - _invoke_teardown
+    state_paths: []
+    test_private_names: []
   synthran.teardown:
     layer: compatibility
     destination: synthran/testbed/teardown/state.py

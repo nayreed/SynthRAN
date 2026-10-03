@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 
 from synthran.testbed import acceptance, cluster_identity
-from synthran import live_evidence, live_policy
+from synthran.qualification.evidence import software as live_evidence
+from synthran.qualification.policy import software as live_policy
 from synthran.testbed.state import content_hash
 from tests.platform.test_acceptance_contract import pod
 

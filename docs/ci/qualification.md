@@ -66,7 +66,7 @@ The durable implementation is split by ownership:
 - `synthran/configs/controller-qualification.yml` owns only deterministic
   non-matrix fixture policy, native-controller capability requirements, and
   read-only observations. It does not duplicate the deployment support matrix.
-- `synthran.controller_qualification` reuses the production
+- `synthran.qualification.controller` reuses the production
   `deployment-matrix.yml -> scenario -> deployment_state -> inventory` path,
   emits redacted evidence, and owns the exact read-only command allowlist.
 - `.github/workflows/controller-qualification.yml` owns orchestration only. It
@@ -85,6 +85,14 @@ dispatch inputs, their concurrency group and the literal `layer` they pass:
 | `controller-qualification.yml` | `controller` | native preflight, Duckburg source CI, pinned external sources, `synthran.controller_qualification qualify` |
 | `integration-rfsim.yml` | `software` | `synthran.software_baseline`, then `synthran.software_campaign` |
 | `hil-r2lab.yml` | `physical` | `synthran.physical_campaign` |
+
+The pipeline installs the target checkout and runs these commands from the
+workflow-control revision, which can differ from the target. It therefore
+keeps the stable module paths that every target provides; they are
+compatibility aliases of `synthran.qualification.controller`,
+`synthran.qualification.baseline`, `synthran.qualification.campaign.software`
+and `synthran.qualification.campaign.physical`
+(`docs/architecture/compatibility.yml`).
 
 Every layer runs the same sequence: hosted `Authorize exact source`, exact
 clean target checkout on Duckburg, native Python 3.11 bootstrap, the
@@ -246,7 +254,7 @@ execution bound and does not define reservation guidance. After a real
 campaign, measured phase and cleanup timings can be used to version practical
 reservation guidance with a documented safety margin.
 
-The versioned `synthran.software_campaign` controller clones one isolated
+The versioned `synthran.qualification.campaign.software` controller clones one isolated
 campaign source at the exact target SHA and revalidates a clean source before
 every row. Each row materializes only its canonical scenario and executes the
 real `deploy.sh --config ... --no-input` production controller through
@@ -264,7 +272,7 @@ deployment fails before acceptance, the campaign stops immediately and retains a
 failed journal for explicit recovery. If post-acceptance artifact validation
 fails, cleanup is still attempted before the campaign is failed.
 
-Before the counted campaign, `synthran.software_baseline` proves that the selected
+Before the counted campaign, `synthran.qualification.baseline` proves that the selected
 SOP nodes are actually allocated to the calendar owner and provide root SSH on
 Ubuntu Jammy. A calendar reservation alone is insufficient. Healthy allocations
 are reused; otherwise the existing `require-existing + fresh` preparation path
@@ -309,7 +317,7 @@ successful normal hosted `CI` run for that exact source revision before the
 Duckburg live job can become eligible.
 
 The physical support cross-product is not duplicated in the workflow.
-`synthran.physical_policy` derives the six supported rows and three
+`synthran.qualification.policy.physical` derives the six supported rows and three
 UERANSIM rejection cells for each selected radio directly from
 `deployment-matrix.yml`. Qualification mode accepts only
 `radio_unit=n300|n320` and runs all six same-radio supported rows in canonical
@@ -383,7 +391,7 @@ runs belongs to the later recovery gate; Gate 14 deliberately fails closed.
 
 ### Physical evidence contract
 
-`synthran.physical_evidence` is artifact-only: it does not contact POS, SOP,
+`synthran.qualification.evidence.physical` is artifact-only: it does not contact POS, SOP,
 Faraday, R2Lab, Kubernetes, or the radio. The operator-facing
 `tools/validate_physical_qualification.py` validates either one completed
 radio campaign or the final pair.

@@ -9,9 +9,9 @@ from unittest.mock import patch
 import pytest
 import yaml
 
-from synthran import live_policy
+from synthran.qualification.policy import software as live_policy
 from synthran.testbed import scenario
-from synthran import software_campaign
+from synthran.qualification.campaign import software as software_campaign
 
 
 def test_all_live_fixtures_resolve_through_production(tmp_path):

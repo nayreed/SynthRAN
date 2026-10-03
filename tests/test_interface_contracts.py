@@ -39,7 +39,7 @@ CLI_ENTRYPOINTS = {
     "synthran.testbed.acceptance": "main",
     "synthran.archive_cli": "main",
     "synthran.cli": "main",
-    "synthran.controller_qualification": "main",
+    "synthran.qualification.controller": "main",
     "synthran.deployment_evidence": "main",
     "synthran.testbed.state": "main",
     "synthran.execution.path": "main",
@@ -50,14 +50,14 @@ CLI_ENTRYPOINTS = {
     "synthran.testbed.support.image_digest": "main",
     "synthran.testbed.inventory": "main",
     "synthran.testbed.support.phase_timing": "main",
-    "synthran.physical_campaign": "main",
+    "synthran.qualification.campaign.physical": "main",
     "synthran.testbed.support.provenance": "main",
     "synthran.qualification": "main",
     "synthran.testbed.reservation.pos": "main",
     "synthran.testbed.support.result_safety": "main",
     "synthran.testbed.support.runtime": "main",
-    "synthran.software_baseline": "main",
-    "synthran.software_campaign": "main",
+    "synthran.qualification.baseline": "main",
+    "synthran.qualification.campaign.software": "main",
     "synthran.testbed.teardown.controller": "main",
     "synthran.workload.cleanup": "main",
 }
@@ -99,7 +99,7 @@ COMMAND_CASES = {
         ],
     ],
     "synthran.cli": [[], ["workload", "validate", "--source", "absent"], ["results"]],
-    "synthran.controller_qualification": [[]],
+    "synthran.qualification.controller": [[]],
     "synthran.deployment_evidence": [
         ["--candidate", "absent.json", "--evidence", "absent.json"]
     ],
@@ -516,7 +516,7 @@ def _ssh() -> dict:
         pos as reservation,
         release as reservation_release,
     )
-    from synthran import software_baseline
+    from synthran.qualification import baseline as software_baseline
 
     known = Path("/fixture/known_hosts")
     result = {
