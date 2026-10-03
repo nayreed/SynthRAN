@@ -37,6 +37,29 @@ class PathTests(unittest.TestCase):
         self.assertEqual(paths.SOURCE_ROOT, paths.PACKAGE_ROOT.parent)
         self.assertTrue((paths.PACKAGE_ROOT / "__init__.py").is_file())
 
+    def test_checkout_requirement_names_the_operation_and_missing_path(self) -> None:
+        self.assertEqual(
+            paths.require_checkout("pyproject.toml", purpose="fixture"),
+            paths.SOURCE_ROOT,
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "deployment").mkdir()
+            self.assertEqual(
+                paths.require_checkout("deployment", purpose="fixture", root=root), root
+            )
+            with self.assertRaisesRegex(
+                FileNotFoundError,
+                "^deployment rendering requires a SynthRAN source checkout; "
+                f"missing {root / 'third_party'}$",
+            ):
+                paths.require_checkout(
+                    "deployment",
+                    "third_party",
+                    purpose="deployment rendering",
+                    root=root,
+                )
+
 
 class HashingTests(unittest.TestCase):
     def test_canonical_json_is_sorted_compact_and_ascii(self) -> None:

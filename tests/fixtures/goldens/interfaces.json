@@ -3726,6 +3726,11 @@
           "value": {
             "path": "<root>"
           }
+        },
+        "require_checkout": {
+          "defined_in": "synthran.core.paths",
+          "kind": "function",
+          "signature": "(*relative: 'str', purpose: 'str', root: 'Path' = PosixPath('<root>')) -> 'Path'"
         }
       }
     },
@@ -4243,6 +4248,12 @@
           "kind": "value",
           "value": {
             "path": "<root>/synthran/execution/ansible"
+          }
+        },
+        "PACKAGE_ROOT": {
+          "kind": "value",
+          "value": {
+            "path": "<root>/synthran"
           }
         },
         "ROOT": {

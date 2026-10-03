@@ -35,7 +35,7 @@ from synthran.testbed_attachment import (
 from synthran.workload.bundle import validate_bundle, read_events
 from synthran.core.jsonio import write_json_atomic
 from synthran.core.locks import acquire_exclusive
-from synthran.core.paths import SOURCE_ROOT
+from synthran.core.paths import PACKAGE_ROOT, SOURCE_ROOT
 from synthran.core.process import record_failure
 
 ROOT = SOURCE_ROOT
@@ -74,7 +74,7 @@ def stage_runtime(destination):
     for relative in STAGED_RUNTIME:
         target = Path(destination) / "synthran" / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / "synthran" / relative, target)
+        shutil.copyfile(PACKAGE_ROOT / relative, target)
         copied.append(target)
     return copied
 
@@ -90,7 +90,7 @@ def playbook(name, run, private, variables, *, inventory=None):
         ANSIBLE_ROLES_PATH=os.pathsep.join(
             (
                 str(ANSIBLE / "roles"),
-                str(ROOT / "synthran/services/ansible/roles"),
+                str(PACKAGE_ROOT / "services/ansible/roles"),
                 str(private / "ansible/roles"),
             )
         ),
