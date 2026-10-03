@@ -15,7 +15,8 @@ import yaml
 
 from synthran.testbed.reservation import r2lab
 from synthran.qualification.controller import fixture_for_row
-from synthran.qualification.policy.software import check_coverage, reservation_identity
+from synthran.qualification.policy.common import reservation_identity
+from synthran.qualification.policy.software import check_coverage
 from synthran.testbed.candidates import load_matrix
 from synthran.core.paths import PACKAGE_ROOT, SOURCE_ROOT
 from synthran.core.timeutil import parse_iso_datetime

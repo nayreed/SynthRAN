@@ -16,11 +16,13 @@ from typing import Any, Iterator
 import yaml
 
 from synthran.qualification.controller import fixture_for_row, validate_target_sha
-from synthran.core.locks import acquire_exclusive, open_private_lock
 from synthran.core.paths import SOURCE_ROOT
 from synthran.core.timeutil import utc_now_iso
-from synthran.qualification.policy.software import (
+from synthran.qualification.policy.common import (
+    WorkspacePolicy,
+    assert_idle,
     assert_source,
+    campaign_lock,
     read_record,
     write_record,
 )
@@ -126,58 +128,29 @@ def _require_previous_torn_down(source: Path) -> None:
         )
 
 
+PHYSICAL_WORKSPACE = WorkspacePolicy(
+    lock_name="physical.lock",
+    campaign_schema=CAMPAIGN_SCHEMA,
+    error=PhysicalCampaignError,
+    root_symlink="physical live root cannot be a symlink",
+    unreconciled="unreconciled physical campaign requires explicit recovery",
+    unknown_state="unrecognized physical live workspace state requires reconciliation",
+    storage_symlink="physical campaign storage cannot be a symlink",
+    retained_state="unrecognized retained physical campaign state",
+    unfinished="unfinished physical campaign requires explicit recovery",
+    not_torn_down="prior physical deployment is not torn-down",
+    reader_claim="prior physical reader ownership requires explicit recovery",
+    lock_held="another physical campaign holds the workspace lock",
+)
+
+
 def _assert_idle(root: Path) -> None:
-    if root.is_symlink():
-        raise PhysicalCampaignError("physical live root cannot be a symlink")
-    if (root / "active.json").exists() or (root / "active.json").is_symlink():
-        raise PhysicalCampaignError(
-            "unreconciled physical campaign requires explicit recovery"
-        )
-    if not root.exists():
-        return
-    unknown = {path.name for path in root.iterdir()} - {"physical.lock", "campaigns"}
-    if unknown:
-        raise PhysicalCampaignError(
-            "unrecognized physical live workspace state requires reconciliation"
-        )
-    campaigns = root / "campaigns"
-    if campaigns.is_symlink():
-        raise PhysicalCampaignError("physical campaign storage cannot be a symlink")
-    if not campaigns.exists():
-        return
-    for directory in campaigns.iterdir():
-        if directory.is_symlink() or not directory.is_dir():
-            raise PhysicalCampaignError("unrecognized retained physical campaign state")
-        record = read_record(directory / "campaign.json")
-        if (
-            record.get("schema") != CAMPAIGN_SCHEMA
-            or record.get("status") != "completed"
-        ):
-            raise PhysicalCampaignError(
-                "unfinished physical campaign requires explicit recovery"
-            )
-        endpoint = read_record(directory / "source/.synthran/active-deployment.json")
-        if endpoint.get("status") != "torn-down":
-            raise PhysicalCampaignError("prior physical deployment is not torn-down")
-        if (directory / "source/.synthran/reader-service-claim.json").exists():
-            raise PhysicalCampaignError(
-                "prior physical reader ownership requires explicit recovery"
-            )
+    assert_idle(root, PHYSICAL_WORKSPACE)
 
 
 @contextmanager
 def _campaign_lock(root: Path) -> Iterator[None]:
-    if root.is_symlink():
-        raise PhysicalCampaignError("physical live root cannot be a symlink")
-    root.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with open_private_lock(root / "physical.lock") as lock:
-        try:
-            acquire_exclusive(lock)
-        except BlockingIOError as error:
-            raise PhysicalCampaignError(
-                "another physical campaign holds the workspace lock"
-            ) from error
-        _assert_idle(root)
+    with campaign_lock(root, PHYSICAL_WORKSPACE):
         yield
 
 

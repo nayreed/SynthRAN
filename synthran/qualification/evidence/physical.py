@@ -26,7 +26,7 @@ from synthran.testbed.state import (
     resolve_user_plane_targets,
 )
 from synthran.testbed.inventory import resolve_network_profile, resolve_topology
-from synthran.qualification.policy.software import read_record, reservation_identity
+from synthran.qualification.policy.common import read_record, reservation_identity
 from synthran.qualification.policy.physical import (
     AUTHORITY_SNAPSHOT_SCHEMA,
     CANONICAL_REJECTION,

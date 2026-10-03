@@ -565,8 +565,6 @@ modules:
     - .synthran/qualification/physical-scenarios
     - .synthran/reader-service-claim.json
     - physical.lock
-    - source/.synthran/active-deployment.json
-    - source/.synthran/reader-service-claim.json
     test_private_names:
     - _campaign_lock
     - _clone_source
@@ -653,6 +651,17 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.qualification.policy.common:
+    layer: qualification
+    destination: synthran/qualification/policy/common.py
+    path: synthran/qualification/policy/common.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths:
+    - source/.synthran/active-deployment.json
+    - source/.synthran/reader-service-claim.json
+    test_private_names: []
   synthran.qualification.policy.physical:
     layer: qualification
     destination: synthran/qualification/policy/physical.py
@@ -672,10 +681,9 @@ modules:
     callers: []
     state_paths:
     - campaign.lock
-    - source/.synthran/active-deployment.json
-    - source/.synthran/reader-service-claim.json
     test_private_names: []
-    notes: Common software/physical policy is extracted to qualification/policy/common.py.
+    notes: Software rows, POS coverage and the software workspace policy; the shared fencing mechanism
+      is policy.common.
   synthran.r2lab:
     layer: compatibility
     destination: synthran/testbed/reservation/r2lab.py
