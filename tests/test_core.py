@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import errno
 import hashlib
+import json
 import math
+import os
 from pathlib import Path
+import stat
 import tempfile
 import unittest
 from unittest import mock
 
 from synthran.core import hashing, jsonio, paths
+from synthran.execution import route, wrong_route
 
 
 class PathTests(unittest.TestCase):
@@ -108,14 +113,106 @@ class JsonDocumentTests(unittest.TestCase):
             [path.name for path in target.parent.iterdir()], ["record.json"]
         )
 
-    def test_durable_write_flushes_the_file_before_replacing(self) -> None:
+    def test_every_replacement_flushes_the_file_and_its_directory(self) -> None:
         target = self.root / "state.json"
-        with mock.patch.object(jsonio.os, "fsync", wraps=jsonio.os.fsync) as fsync:
-            jsonio.write_json_atomic(target, {"status": "ok"}, durable=True)
-        self.assertGreaterEqual(fsync.call_count, 1)
+        synced = []
+
+        def fsync(descriptor: int) -> None:
+            synced.append(stat.S_ISDIR(os.fstat(descriptor).st_mode))
+
+        with mock.patch.object(jsonio.os, "fsync", side_effect=fsync):
+            jsonio.write_json_atomic(target, {"status": "ok"})
+        self.assertEqual(synced, [False, True])
         self.assertEqual(
             target.read_text(encoding="utf-8"), jsonio.dumps_document({"status": "ok"})
         )
+
+    def test_unsupported_directory_flush_is_tolerated_and_other_errors_are_not(
+        self,
+    ) -> None:
+        target = self.root / "state.json"
+        real = os.fsync
+
+        def fsync(code: int):
+            def run(descriptor: int) -> None:
+                if stat.S_ISDIR(os.fstat(descriptor).st_mode):
+                    raise OSError(code, os.strerror(code))
+                real(descriptor)
+
+            return run
+
+        with mock.patch.object(jsonio.os, "fsync", side_effect=fsync(errno.EINVAL)):
+            jsonio.write_json_atomic(target, {"a": 1})
+        with mock.patch.object(jsonio.os, "fsync", side_effect=fsync(errno.EIO)):
+            with self.assertRaises(OSError):
+                jsonio.write_json_atomic(target, {"a": 2})
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"a": 2})
+
+    def test_failed_replacement_keeps_the_previous_file_and_no_temporary(
+        self,
+    ) -> None:
+        target = self.root / "state.json"
+        jsonio.write_json_atomic(target, {"version": 1})
+        with mock.patch.object(jsonio.os, "replace", side_effect=OSError("boom")):
+            with self.assertRaises(OSError):
+                jsonio.write_json_atomic(target, {"version": 2})
+        self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"version": 1})
+        self.assertEqual([path.name for path in self.root.iterdir()], ["state.json"])
+
+    def test_temporary_names_never_reuse_an_existing_file(self) -> None:
+        target = self.root / "state.json"
+        taken = self.root / "state.json.0000000000000000.tmp"
+        taken.write_text("someone else's", encoding="utf-8")
+        tokens = iter(["0000000000000000", "1111111111111111"])
+        with mock.patch.object(jsonio.secrets, "token_hex", lambda _: next(tokens)):
+            jsonio.write_json_atomic(target, {"a": 1})
+        self.assertEqual(taken.read_text(encoding="utf-8"), "someone else's")
+        self.assertEqual(
+            sorted(path.name for path in self.root.iterdir()),
+            ["state.json", taken.name],
+        )
+
+    def test_new_files_follow_the_process_umask(self) -> None:
+        target = self.root / "state.json"
+        previous = os.umask(0o027)
+        try:
+            jsonio.write_json_atomic(target, {})
+        finally:
+            os.umask(previous)
+        self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o640)
+
+    def test_parent_creation_can_be_declined(self) -> None:
+        target = self.root / "absent/state.json"
+        with self.assertRaises(FileNotFoundError):
+            jsonio.write_json_atomic(target, {}, parents=False)
+        self.assertFalse(target.parent.exists())
+
+
+class HostJournalTests(unittest.TestCase):
+    def test_route_journals_are_durable_and_keep_their_format(self) -> None:
+        for module, expected in (
+            (route, json.dumps({"b": 1, "a": 2}, indent=2) + "\n"),
+            (wrong_route, json.dumps({"a": 2, "b": 1}, indent=2) + "\n"),
+        ):
+            with self.subTest(module=module.__name__):
+                with tempfile.TemporaryDirectory() as directory:
+                    journal = Path(directory) / "route.json"
+                    with mock.patch.object(
+                        module.os, "fsync", wraps=module.os.fsync
+                    ) as fsync:
+                        module.write_json(journal, {"b": 1, "a": 2})
+                    self.assertEqual(fsync.call_count, 2)
+                    self.assertEqual(journal.read_text(encoding="utf-8"), expected)
+                    with mock.patch.object(
+                        module.os, "replace", side_effect=OSError("boom")
+                    ):
+                        with self.assertRaises(OSError):
+                            module.write_json(journal, {"c": 3})
+                    self.assertEqual(journal.read_text(encoding="utf-8"), expected)
+                    self.assertEqual(
+                        [path.name for path in Path(directory).iterdir()],
+                        ["route.json"],
+                    )
 
 
 if __name__ == "__main__":

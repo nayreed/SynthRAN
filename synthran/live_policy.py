@@ -94,7 +94,7 @@ def check_coverage(document: dict, previous: dict | None = None) -> dict:
 
 
 def write_record(path: Path, value: dict) -> None:
-    write_json_atomic(path, value, durable=True)
+    write_json_atomic(path, value)
 
 
 def read_record(path: Path) -> dict:

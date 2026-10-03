@@ -3023,7 +3023,7 @@
         "write_text_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
-          "signature": "(path: 'Path', text: 'str') -> 'None'"
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -3086,7 +3086,7 @@
         "write_bytes_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
-          "signature": "(path: 'Path', data: 'bytes') -> 'None'"
+          "signature": "(path: 'Path', data: 'bytes', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -3408,6 +3408,11 @@
           "defined_in": "synthran.controller_qualification",
           "kind": "function",
           "signature": "(value: 'str', label: 'str' = 'target SHA') -> 'str'"
+        },
+        "write_json_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', value: 'Any', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -3457,20 +3462,25 @@
           "kind": "function",
           "signature": "(path: 'str | Path', label: 'str', *, error: 'type[Exception]' = <class 'ValueError'>) -> 'dict[str, Any]'"
         },
+        "sync_directory": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(directory: 'Path') -> 'None'"
+        },
         "write_bytes_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
-          "signature": "(path: 'Path', data: 'bytes') -> 'None'"
+          "signature": "(path: 'Path', data: 'bytes', *, parents: 'bool' = True) -> 'None'"
         },
         "write_json_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
-          "signature": "(path: 'Path', value: 'Any', *, durable: 'bool' = False) -> 'None'"
+          "signature": "(path: 'Path', value: 'Any', *, parents: 'bool' = True) -> 'None'"
         },
         "write_text_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
-          "signature": "(path: 'Path', text: 'str') -> 'None'"
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -3677,7 +3687,7 @@
         "write_text_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
-          "signature": "(path: 'Path', text: 'str') -> 'None'"
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -3754,6 +3764,11 @@
           "kind": "function",
           "signature": "(readers: 'list[dict[str, Any]]', scenario: 'dict[str, Any]', deployment: 'dict[str, Any]', *, deployment_hash: 'str') -> 'dict[str, Any] | None'"
         },
+        "write_json_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', value: 'Any', *, parents: 'bool' = True) -> 'None'"
+        },
         "write_resolved_readers": {
           "defined_in": "synthran.execution.composition",
           "kind": "function",
@@ -3826,7 +3841,7 @@
         "write_text_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
-          "signature": "(path: 'Path', text: 'str') -> 'None'"
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -4081,6 +4096,11 @@
           "defined_in": "synthran.execution.runner",
           "kind": "function",
           "signature": "(path, value)"
+        },
+        "write_json_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', value: 'Any', *, parents: 'bool' = True) -> 'None'"
         },
         "write_resolved_readers": {
           "defined_in": "synthran.execution.composition",
@@ -4570,7 +4590,7 @@
         "write_json_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
-          "signature": "(path: 'Path', value: 'Any', *, durable: 'bool' = False) -> 'None'"
+          "signature": "(path: 'Path', value: 'Any', *, parents: 'bool' = True) -> 'None'"
         },
         "write_record": {
           "defined_in": "synthran.live_policy",
@@ -4658,7 +4678,7 @@
         "write_text_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
-          "signature": "(path: 'Path', text: 'str') -> 'None'"
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -5500,7 +5520,7 @@
         "write_text_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
-          "signature": "(path: 'Path', text: 'str') -> 'None'"
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -6212,7 +6232,7 @@
         "write_text_atomic": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
-          "signature": "(path: 'Path', text: 'str') -> 'None'"
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },

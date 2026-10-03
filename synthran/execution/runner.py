@@ -34,6 +34,7 @@ from synthran.testbed_attachment import (
     requirements_from_deployment,
 )
 from synthran.workload.bundle import validate_bundle, read_events
+from synthran.core.jsonio import write_json_atomic
 from synthran.core.paths import SOURCE_ROOT
 
 ROOT = SOURCE_ROOT
@@ -61,7 +62,7 @@ def read_jsonl(path):
 
 
 def write_json(path, value):
-    Path(path).write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
+    write_json_atomic(Path(path), value, parents=False)
 
 
 def stage_runtime(destination):

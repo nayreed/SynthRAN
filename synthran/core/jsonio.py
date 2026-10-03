@@ -1,11 +1,16 @@
-"""JSON documents: one text format, label-based object reads, atomic writes."""
+"""JSON documents: one text format, label-based object reads, durable writes."""
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 from pathlib import Path
+import secrets
 from typing import Any
+
+# Filesystems that cannot flush a directory report one of these.
+_UNSUPPORTED_SYNC = {errno.EINVAL, errno.ENOTSUP, errno.EBADF}
 
 
 def dumps_document(value: Any) -> str:
@@ -31,38 +36,62 @@ def read_json_object(
     return value
 
 
-def _temporary(path: Path) -> Path:
-    return path.with_name(path.name + ".tmp")
+def sync_directory(directory: Path) -> None:
+    """Flush a directory entry change; skipped where the filesystem cannot."""
+
+    descriptor = os.open(directory, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    try:
+        os.fsync(descriptor)
+    except OSError as exc:
+        if exc.errno not in _UNSUPPORTED_SYNC:
+            raise
+    finally:
+        os.close(descriptor)
 
 
-def write_bytes_atomic(path: Path, data: bytes) -> None:
-    """Replace ``path`` with ``data`` through a sibling temporary file."""
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = _temporary(path)
-    temporary.write_bytes(data)
-    os.replace(temporary, path)
-
-
-def write_text_atomic(path: Path, text: str) -> None:
-    """Replace ``path`` with UTF-8 ``text`` through a sibling temporary file."""
-
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = _temporary(path)
-    temporary.write_text(text, encoding="utf-8")
-    os.replace(temporary, path)
+def _create_temporary(path: Path) -> tuple[int, Path]:
+    for _ in range(100):
+        temporary = path.with_name(f"{path.name}.{secrets.token_hex(8)}.tmp")
+        try:
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+            return os.open(temporary, flags, 0o666), temporary
+        except FileExistsError:
+            continue
+    raise FileExistsError(f"no unused temporary name next to {path}")
 
 
-def write_json_atomic(path: Path, value: Any, *, durable: bool = False) -> None:
-    """Atomically write ``dumps_document(value)``; flush to disk if ``durable``."""
+def write_bytes_atomic(path: Path, data: bytes, *, parents: bool = True) -> None:
+    """Durably replace ``path`` with ``data``.
 
-    if not durable:
-        write_text_atomic(path, dumps_document(value))
-        return
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = _temporary(path)
-    with temporary.open("w", encoding="utf-8") as stream:
-        stream.write(dumps_document(value))
-        stream.flush()
-        os.fsync(stream.fileno())
-    os.replace(temporary, path)
+    The bytes go to a new, uniquely named file in the same directory, which is
+    flushed to disk and then renamed over ``path``; the directory entry is
+    flushed afterwards. A failed write removes its temporary file and leaves
+    any previous ``path`` untouched. New files get the process umask, like
+    ordinary file creation.
+    """
+
+    if parents:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary = _create_temporary(path)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+    sync_directory(path.parent)
+
+
+def write_text_atomic(path: Path, text: str, *, parents: bool = True) -> None:
+    """Durably replace ``path`` with UTF-8 ``text``."""
+
+    write_bytes_atomic(path, text.encode("utf-8"), parents=parents)
+
+
+def write_json_atomic(path: Path, value: Any, *, parents: bool = True) -> None:
+    """Durably replace ``path`` with ``dumps_document(value)``."""
+
+    write_text_atomic(path, dumps_document(value), parents=parents)

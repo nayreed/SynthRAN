@@ -21,6 +21,7 @@ from . import scenario
 from .deployment_state import resolve_scenario
 from .inventory import main as render_production_inventory
 from .qualification import load_matrix
+from .core.jsonio import write_json_atomic
 from .core.paths import SOURCE_ROOT
 
 ROOT = SOURCE_ROOT
@@ -50,10 +51,7 @@ PUBLIC_INVENTORY_ARTIFACTS = (
 
 
 def _write_json(path: Path, value: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    write_json_atomic(path, value)
 
 
 def _write_yaml(path: Path, value: Any) -> None:

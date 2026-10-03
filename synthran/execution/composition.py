@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from synthran.core.jsonio import write_json_atomic
 from synthran.composition.readers import (
     cellular_reader_intent,
     resolve_cellular_readers_for_deployment,
@@ -52,8 +53,5 @@ def write_resolved_readers(
         )
 
     path = run / "resolved-cellular-readers.json"
-    path.write_text(
-        json.dumps(resolved, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
+    write_json_atomic(path, resolved, parents=False)
     return path
