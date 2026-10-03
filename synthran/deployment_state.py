@@ -2,16 +2,16 @@ from __future__ import annotations
 
 import argparse
 import copy
-import hashlib
 import ipaddress
 import json
-import os
 import re
 from pathlib import Path
 from typing import Any
 
 import yaml
 
+from .core.hashing import canonical_json, content_hash
+from .core.jsonio import write_text_atomic
 from .scenario import load_scenario
 
 
@@ -19,20 +19,11 @@ SCHEMA_VERSION = 2
 
 
 def _canonical(value: Any) -> bytes:
-    return json.dumps(
-        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True
-    ).encode()
-
-
-def content_hash(value: Any) -> str:
-    return "sha256:" + hashlib.sha256(_canonical(value)).hexdigest()
+    return canonical_json(value, allow_nan=True)
 
 
 def _atomic_text(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(text, encoding="utf-8")
-    os.replace(temporary, path)
+    write_text_atomic(path, text)
 
 
 def read_json(path: str | Path) -> dict:

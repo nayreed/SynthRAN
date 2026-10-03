@@ -182,7 +182,7 @@ class TranslationContextTests(unittest.TestCase):
 
 
 class OperationLifecycleTests(unittest.TestCase):
-    def exercise(self, failure=None, qualification=None):
+    def exercise(self, failure=None, qualification=None, unwritable=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
@@ -263,6 +263,13 @@ class OperationLifecycleTests(unittest.TestCase):
             if failure == "model":
                 raise RuntimeError("injected model failure")
 
+        write_json = runner.write_json
+
+        def write(path, value):
+            if Path(path).name == unwritable:
+                raise OSError("injected evidence write failure")
+            write_json(path, value)
+
         replacements = {
             "ROOT": root,
             "load_scenario": lambda _: {"deployment": {}, "mqtt": {}},
@@ -282,6 +289,7 @@ class OperationLifecycleTests(unittest.TestCase):
             "publish_paths": publish,
             "qualify_wrong_route_paths": qualify,
             "read_events": lambda _: events,
+            "write_json": write,
         }
         with ExitStack() as stack:
             for name, value in replacements.items():
@@ -296,8 +304,9 @@ class OperationLifecycleTests(unittest.TestCase):
                 else runner.execute
             )
             if failure:
-                with self.assertRaises(RuntimeError):
+                with self.assertRaises(RuntimeError) as raised:
                     action("unused.yml", run)
+                self.raised = raised.exception
             else:
                 action("unused.yml", run)
         return root, run, calls
@@ -348,6 +357,30 @@ class OperationLifecycleTests(unittest.TestCase):
         self.assertEqual(calls, [])
         self.assertFalse((root / ".synthran/reader-service-claim.json").exists())
         self.assertTrue((run / "failure.json").exists())
+
+    def test_unwritable_failure_record_does_not_replace_the_failure(self):
+        root, run, calls = self.exercise("model", unwritable="failure.json")
+        self.assertEqual(str(self.raised), "injected model failure")
+        self.assertIn(
+            "failure evidence could not be written: injected evidence write failure",
+            self.raised.__notes__,
+        )
+        self.assertFalse((run / "failure.json").exists())
+        self.assertEqual(runner.read_json(run / "operation.json")["status"], "failed")
+        self.assertFalse((root / ".synthran/reader-service-claim.json").exists())
+
+    def test_unwritable_cleanup_record_still_cleans_the_service(self):
+        root, run, calls = self.exercise(
+            "recover.yml", unwritable="reader-cleanup-failure.json"
+        )
+        self.assertEqual(calls[-1], "cleanup.yml")
+        self.assertEqual(
+            str(self.raised), "reader service cleanup failed; recovery required"
+        )
+        self.assertTrue((root / ".synthran/reader-service-claim.json").exists())
+        self.assertEqual(
+            runner.read_json(run / "operation.json")["status"], "recovery-required"
+        )
 
 
 if __name__ == "__main__":

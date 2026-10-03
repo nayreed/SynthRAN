@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,8 @@ from typing import Any, Mapping
 
 import yaml
 
+from .core.jsonio import read_json_object
+from .core.process import run_text
 from .r2lab import access, ssh_options
 from .reservation import (
     ReservationError,
@@ -101,15 +104,7 @@ print(json.dumps({
 
 
 def _read_object(path: Path, label: str) -> dict[str, Any]:
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError as exc:
-        raise ReservationReleaseError(f"{label} is missing: {path}") from exc
-    except (OSError, json.JSONDecodeError) as exc:
-        raise ReservationReleaseError(f"{label} is unreadable: {path}: {exc}") from exc
-    if not isinstance(value, dict):
-        raise ReservationReleaseError(f"{label} must be a JSON object: {path}")
-    return value
+    return read_json_object(path, label, error=ReservationReleaseError)
 
 
 def _read_r2lab_password() -> str:
@@ -245,10 +240,7 @@ def release_pos_calendar(authority_path: str | Path) -> dict[str, Any]:
             "POS provider event nodes differ from recorded created set"
         )
     try:
-        ended = (
-            stamp(str(live["end_date"]))
-            <= __import__("datetime").datetime.now().astimezone()
-        )
+        ended = stamp(str(live["end_date"])) <= dt.datetime.now(dt.timezone.utc)
     except (KeyError, TypeError, ValueError) as exc:
         raise ReservationReleaseError(
             "POS provider event has invalid end timestamp"
@@ -309,13 +301,7 @@ def _remote(
         target,
         shlex.join(argv),
     ]
-    return subprocess.run(
-        command,
-        text=True,
-        input=stdin,
-        capture_output=True,
-        check=False,
-    )
+    return run_text(command, input=stdin)
 
 
 def release_r2lab_lease(

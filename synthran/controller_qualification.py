@@ -21,8 +21,11 @@ from . import scenario
 from .deployment_state import resolve_scenario
 from .inventory import main as render_production_inventory
 from .qualification import load_matrix
+from .core.jsonio import write_json_atomic
+from .core.paths import SOURCE_ROOT
+from .core.process import environment_values, redact, run_text
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT
 POLICY_PATH = Path(__file__).parent / "configs" / "controller-qualification.yml"
 SHA_RE = re.compile(r"[0-9a-f]{40}\Z")
 UNSUPPORTED_PHYSICAL_REASON = "UERANSIM cannot drive an R2Lab physical radio"
@@ -49,10 +52,7 @@ PUBLIC_INVENTORY_ARTIFACTS = (
 
 
 def _write_json(path: Path, value: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    write_json_atomic(path, value)
 
 
 def _write_yaml(path: Path, value: Any) -> None:
@@ -62,33 +62,33 @@ def _write_yaml(path: Path, value: Any) -> None:
 
 def _redact_controller_text(value: str) -> str:
     """Remove controller-local credential values from shareable text artifacts."""
-    clean = value
-    for name in (
-        "R2LAB_IDENTITY_FILE",
-        "R2LAB_USERNAME",
-        "POS_PASSWORD",
-        "POS_TOKEN",
-        "GITHUB_TOKEN",
-    ):
-        secret = os.environ.get(name)
-        if secret:
-            clean = clean.replace(secret, "<redacted>")
-    return clean
+    return redact(
+        value,
+        environment_values(
+            (
+                "R2LAB_IDENTITY_FILE",
+                "R2LAB_USERNAME",
+                "POS_PASSWORD",
+                "POS_TOKEN",
+                "GITHUB_TOKEN",
+            )
+        ),
+    )
 
 
 def _safe_message(error: BaseException | str) -> str:
-    message = str(error)
-    for name in (
-        "GITHUB_TOKEN",
-        "R2LAB_IDENTITY_FILE",
-        "R2LAB_USERNAME",
-        "POS_PASSWORD",
-        "POS_TOKEN",
-    ):
-        value = os.environ.get(name)
-        if value:
-            message = message.replace(value, "<redacted>")
-    return message
+    return redact(
+        str(error),
+        environment_values(
+            (
+                "GITHUB_TOKEN",
+                "R2LAB_IDENTITY_FILE",
+                "R2LAB_USERNAME",
+                "POS_PASSWORD",
+                "POS_TOKEN",
+            )
+        ),
+    )
 
 
 def validate_target_sha(value: str, label: str = "target SHA") -> str:
@@ -274,15 +274,8 @@ def assert_read_only_command(argv: list[str] | tuple[str, ...]) -> None:
 
 def _run_read_only_command(argv: list[str], *, timeout: int = 15) -> dict[str, Any]:
     assert_read_only_command(argv)
-    completed = subprocess.run(
-        argv,
-        cwd=ROOT,
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-    )
-    output = (completed.stdout + completed.stderr).strip()
+    completed = run_text(argv, cwd=ROOT, timeout=timeout)
+    output = _redact_controller_text((completed.stdout + completed.stderr).strip())
     return {
         "returncode": completed.returncode,
         "output": output[:4000],

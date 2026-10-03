@@ -466,3 +466,18 @@ def test_controller_preflight_retains_capability_without_secret_values(
     assert "qualification-user" not in retained
     assert str(identity) not in retained
     assert identity.name in retained
+
+
+def test_read_only_probe_output_is_redacted_before_it_is_recorded(monkeypatch):
+    monkeypatch.setenv("POS_TOKEN", "TOP-SECRET-PROBE-TOKEN")
+    monkeypatch.setattr(
+        controller_qualification,
+        "run_text",
+        lambda argv, **kwargs: controller_qualification.subprocess.CompletedProcess(
+            argv, 0, "version 1 TOP-SECRET-PROBE-TOKEN\n", ""
+        ),
+    )
+    result = controller_qualification._run_read_only_command(
+        ["git", "rev-parse", "HEAD"]
+    )
+    assert result == {"returncode": 0, "output": "version 1 <redacted>"}

@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import math
 import statistics
-from datetime import datetime
+
+from synthran.core.timeutil import parse_iso_datetime
 
 
 def epoch(value):
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    parsed = parse_iso_datetime(value)
     if parsed.tzinfo is None:
         raise ValueError("measurement timestamps require timezones")
     return parsed.timestamp()

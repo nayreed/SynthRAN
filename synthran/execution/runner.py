@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
-import fcntl
 import hashlib
 import json
 import os
@@ -34,35 +33,64 @@ from synthran.testbed_attachment import (
     requirements_from_deployment,
 )
 from synthran.workload.bundle import validate_bundle, read_events
+from synthran.core.jsonio import write_json_atomic
+from synthran.core.locks import acquire_exclusive
+from synthran.core.paths import PACKAGE_ROOT, SOURCE_ROOT
+from synthran.core.process import record_failure
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = SOURCE_ROOT
 ANSIBLE = Path(__file__).parent / "ansible"
+# Package files copied to reader and MQTT hosts for `synthran.cli workload
+# replay|collect`. They carry only generic publisher/collector dependencies.
+STAGED_RUNTIME = (
+    "__init__.py",
+    "cli.py",
+    "workload/__init__.py",
+    "workload/replay.py",
+    "workload/bundle.py",
+    "workload/cleanup.py",
+)
 
 
 def read_json(path):
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def read_jsonl(path):
     return [
-        json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()
+        json.loads(line)
+        for line in Path(path).read_text(encoding="utf-8").splitlines()
+        if line.strip()
     ]
 
 
 def write_json(path, value):
-    Path(path).write_text(json.dumps(value, indent=2, sort_keys=True) + "\n")
+    write_json_atomic(Path(path), value, parents=False)
+
+
+def stage_runtime(destination):
+    """Copy the staged publisher/collector package below ``destination``."""
+    copied = []
+    for relative in STAGED_RUNTIME:
+        target = Path(destination) / "synthran" / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(PACKAGE_ROOT / relative, target)
+        copied.append(target)
+    return copied
 
 
 def playbook(name, run, private, variables, *, inventory=None):
     variables_file = run / "service-vars.yml"
-    variables_file.write_text(yaml.safe_dump(variables, sort_keys=False))
+    variables_file.write_text(
+        yaml.safe_dump(variables, sort_keys=False), encoding="utf-8"
+    )
     environment = dict(os.environ)
     environment.update(
         ANSIBLE_CONFIG=str(private / "ansible/ansible.cfg"),
         ANSIBLE_ROLES_PATH=os.pathsep.join(
             (
                 str(ANSIBLE / "roles"),
-                str(ROOT / "synthran/services/ansible/roles"),
+                str(PACKAGE_ROOT / "services/ansible/roles"),
                 str(private / "ansible/roles"),
             )
         ),
@@ -87,7 +115,7 @@ def playbook(name, run, private, variables, *, inventory=None):
 
 
 def publisher_inventory(private, run, plan, deployment, *, paths=None):
-    inventory = yaml.safe_load((private / "inventory.yml").read_text())
+    inventory = yaml.safe_load((private / "inventory.yml").read_text(encoding="utf-8"))
     hosts = {}
     for path in plan["paths"] if paths is None else paths:
         location = path["source"]["execution"]
@@ -103,7 +131,7 @@ def publisher_inventory(private, run, plan, deployment, *, paths=None):
         "hosts": hosts
     }
     destination = run / "reader-inventory.yml"
-    destination.write_text(yaml.safe_dump(inventory, sort_keys=False))
+    destination.write_text(yaml.safe_dump(inventory, sort_keys=False), encoding="utf-8")
     destination.chmod(0o600)
     return destination
 
@@ -290,8 +318,8 @@ def _execute(config, output, *, qualification=None):
     run.mkdir(parents=True, exist_ok=False, mode=0o700)
     operation = uuid.uuid4().hex[:16]
     claim = ROOT / ".synthran/reader-service-claim.json"
-    with (private / "reader-service.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with (private / "reader-service.lock").open("a", encoding="utf-8") as lock:
+        acquire_exclusive(lock)
         if claim.exists():
             raise ValueError(
                 "a prior reader service requires cleanup/recovery: " + str(claim)
@@ -311,6 +339,7 @@ def _execute(config, output, *, qualification=None):
         service_started = False
         plan = None
         cleanup_ok = False
+        failed = False
         try:
             write_credentials(private / "reader-services" / operation)
             write_json(
@@ -337,18 +366,7 @@ def _execute(config, output, *, qualification=None):
             variables["synthran_mqtt_service_intent_file"] = str(
                 run / "mqtt-service-intent.json"
             )
-            # Staging contains only generic publisher/collector dependencies.
-            for relative in (
-                "__init__.py",
-                "cli.py",
-                "workload/__init__.py",
-                "workload/replay.py",
-                "workload/bundle.py",
-                "workload/cleanup.py",
-            ):
-                destination = run / "runtime/synthran" / relative
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(ROOT / "synthran" / relative, destination)
+            stage_runtime(run / "runtime")
             service_started = True
             playbook("service.yml", run, private, variables)
             # Service installation may take minutes. Re-prove UE placement afterwards.
@@ -390,7 +408,7 @@ def _execute(config, output, *, qualification=None):
                     read_events(run / "model/events.jsonl"),
                     publishers,
                     read_jsonl(run / "broker.jsonl"),
-                    (run / "mqtt-connections.log").read_text(),
+                    (run / "mqtt-connections.log").read_text(encoding="utf-8"),
                     routes,
                     translations,
                     translation_authorities=authorities,
@@ -401,7 +419,13 @@ def _execute(config, output, *, qualification=None):
                 write_json(run / "delivery-evidence.json", report)
             cleanup_ok = True
         except BaseException as exc:
-            write_json(run / "failure.json", {"status": "failed", "error": str(exc)})
+            failed = True
+            record_failure(
+                exc,
+                write_json,
+                run / "failure.json",
+                {"status": "failed", "error": str(exc)},
+            )
             raise
         finally:
             # Recover partially prepared runtimes as well as started publishers.
@@ -416,7 +440,9 @@ def _execute(config, output, *, qualification=None):
                     )
                 except BaseException as exc:
                     cleanup_ok = False
-                    write_json(
+                    record_failure(
+                        exc,
+                        write_json,
                         run / "reader-cleanup-failure.json",
                         {"status": "recovery-required", "error": str(exc)},
                     )
@@ -425,7 +451,9 @@ def _execute(config, output, *, qualification=None):
                     playbook("cleanup.yml", run, private, variables)
                 except BaseException as exc:
                     cleanup_ok = False
-                    write_json(
+                    record_failure(
+                        exc,
+                        write_json,
                         run / "cleanup-failure.json",
                         {"status": "recovery-required", "error": str(exc)},
                     )
@@ -440,9 +468,7 @@ def _execute(config, output, *, qualification=None):
                 run / "operation.json",
                 {
                     "operation_id": operation,
-                    "status": (
-                        "failed" if (run / "failure.json").exists() else "complete"
-                    )
+                    "status": ("failed" if failed else "complete")
                     if cleanup_ok
                     else "recovery-required",
                 },
@@ -463,15 +489,17 @@ def _recover(output):
         {"deployment_hash": snapshot["deployment_hash"]}
     )
     private = Path(attachment["private_execution_dir"])
-    with (private / "reader-service.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with (private / "reader-service.lock").open("a", encoding="utf-8") as lock:
+        acquire_exclusive(lock)
         claim = ROOT / ".synthran/reader-service-claim.json"
         owner = read_json(claim)
         if owner.get("output") != str(run):
             raise ValueError(
                 "recovery output does not own the retained deployment claim"
             )
-        variables = yaml.safe_load((run / "service-vars.yml").read_text())
+        variables = yaml.safe_load(
+            (run / "service-vars.yml").read_text(encoding="utf-8")
+        )
         if variables.get("synthran_operation_id") != owner.get("operation_id"):
             raise ValueError("recovery variables differ from the retained operation")
         plan_file = run / "reader-path-plan.json"
@@ -500,8 +528,8 @@ def _recover(output):
 def deployment_lock():
     directory = ROOT / ".synthran"
     directory.mkdir(exist_ok=True)
-    with (directory / "deploy.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    with (directory / "deploy.lock").open("a", encoding="utf-8") as lock:
+        acquire_exclusive(lock)
         yield
 
 

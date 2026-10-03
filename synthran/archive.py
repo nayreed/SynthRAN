@@ -10,11 +10,13 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import hashlib
-import json
 from pathlib import Path
 import shutil
 import subprocess
 from typing import Any, Iterable
+
+from .core.hashing import canonical_json, file_sha256
+from .core.jsonio import write_bytes_atomic
 
 
 ARCHIVE_FILES = {"archive-manifest.json", "archive-status.json", "_ARCHIVED.json"}
@@ -25,24 +27,14 @@ class ArchiveError(RuntimeError):
 
 
 def _canonical(value: Any) -> bytes:
-    return (
-        json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
-    ).encode("utf-8")
+    return canonical_json(value, allow_nan=False) + b"\n"
 
 
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+_sha256 = file_sha256
 
 
 def _write_json(path: Path, value: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_bytes(_canonical(value))
-    temporary.replace(path)
+    write_bytes_atomic(path, _canonical(value))
 
 
 def _mc_binary() -> str:

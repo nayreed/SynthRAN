@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from contextlib import chdir
 import datetime as dt
-import hashlib
 import math
 from pathlib import Path
 import re
@@ -38,8 +37,12 @@ from .physical_policy import (
     unsupported_rows,
 )
 from .scenario import load_scenario
+from .core.hashing import file_sha256
+from .core.timeutil import parse_iso_datetime
+from .core.validate import require
+from .core.paths import SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT
 ROW_SCHEMA = "synthran/physical-row/v1"
 REJECTION_SCHEMA = "synthran/physical-row-rejection/v1"
 CAMPAIGN_SCHEMA = "synthran/physical-campaign/v1"
@@ -47,20 +50,15 @@ RADIO_VALIDATION_SCHEMA = "synthran/physical-radio-validation/v1"
 FINAL_VALIDATION_SCHEMA = "synthran/physical-validation/v1"
 
 
-def require(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValueError(message)
-
-
 def timestamp(value: object) -> dt.datetime:
     require(isinstance(value, str) and bool(value), "evidence timestamp is missing")
-    result = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    result = parse_iso_datetime(value)
     require(result.tzinfo is not None, "evidence timestamp must include timezone")
     return result.astimezone(dt.timezone.utc)
 
 
 def _sha256(path: Path) -> str:
-    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+    return "sha256:" + file_sha256(path)
 
 
 def canonical_deployment(row: dict[str, Any], minimum_minutes: int) -> dict[str, Any]:

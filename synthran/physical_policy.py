@@ -17,9 +17,12 @@ from . import r2lab
 from .controller_qualification import fixture_for_row
 from .live_policy import check_coverage, reservation_identity
 from .qualification import load_matrix
+from .core.paths import PACKAGE_ROOT, SOURCE_ROOT
+from .core.timeutil import parse_iso_datetime
+from .core.validate import require
 
-ROOT = Path(__file__).resolve().parents[1]
-POLICY_PATH = ROOT / "synthran/configs/physical-qualification.yml"
+ROOT = SOURCE_ROOT
+POLICY_PATH = PACKAGE_ROOT / "configs/physical-qualification.yml"
 CATALOG_PATH = ROOT / "deployment/group_vars/all/ue_catalog.yaml"
 CANONICAL_REJECTION = "UERANSIM cannot drive an R2Lab physical radio"
 RADIO_UNITS = ("n300", "n320")
@@ -28,9 +31,7 @@ RESOURCE_DISCOVERY_SCHEMA = "synthran/physical-resource-discovery/v1"
 AUTHORITY_SNAPSHOT_SCHEMA = "synthran/physical-authority-snapshot/v1"
 
 
-def _require(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValueError(message)
+_require = require
 
 
 def _positive_minutes(value: int) -> int:
@@ -477,7 +478,7 @@ def check_r2lab_coverage(
 def _parse_timestamp(value: object) -> dt.datetime:
     if not isinstance(value, str) or not value:
         raise ValueError("reservation timestamp is missing")
-    parsed = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    parsed = parse_iso_datetime(value)
     if parsed.tzinfo is None:
         raise ValueError("reservation timestamp must be timezone-aware")
     return parsed.astimezone(dt.timezone.utc)

@@ -8,10 +8,13 @@ import json
 import platform
 from pathlib import Path
 import re
-import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+from .core.hashing import file_sha256
+from .core.paths import SOURCE_ROOT
+from .core.process import run_text
+
+ROOT = SOURCE_ROOT
 HOME = Path.home()
 
 
@@ -35,13 +38,7 @@ def _sanitize(value):
 
 
 def _command(argv: list[str]) -> dict:
-    result = subprocess.run(
-        argv,
-        cwd=ROOT,
-        text=True,
-        capture_output=True,
-        check=False,
-    )
+    result = run_text(argv, cwd=ROOT)
     return {
         "returncode": result.returncode,
         "stdout": _sanitize_text(result.stdout.strip()),
@@ -52,11 +49,7 @@ def _command(argv: list[str]) -> dict:
 def _sha256(path: Path) -> str | None:
     if not path.is_file():
         return None
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+    return file_sha256(path)
 
 
 def collect(run_dir: Path) -> Path:

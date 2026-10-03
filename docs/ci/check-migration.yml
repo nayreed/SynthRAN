@@ -6,8 +6,8 @@ entry_state:
 baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
-  unit-behavior: 3
-  platform-contract: 48
+  unit-behavior: 4
+  platform-contract: 55
   deployment-source-render-contract: 20
   external-reference-contract: 8
   retained-live-artifact-validator: 3
@@ -1240,3 +1240,60 @@ entries:
   destination: .github/workflows/hil-r2lab.yml
   disposition: retain
   execution_layer: protected-duckburg-live
+
+- path: tests/test_frozen_snapshot.py
+  category: platform-contract
+  purpose: Byte-exact file set and content of the integrated Amber model and Ambient-IoT snapshot.
+  owner: tests
+  destination: tests/test_frozen_snapshot.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_hash_contracts.py
+  category: platform-contract
+  purpose: Canonical-byte and digest goldens for sealed deployment, composition, path, service, workload and archive identities.
+  owner: tests
+  destination: tests/test_hash_contracts.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_interface_contracts.py
+  category: platform-contract
+  purpose: Public export, signature, command-line parser, command outcome, SSH option and canonical matrix decision goldens.
+  owner: tests
+  destination: tests/test_interface_contracts.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_module_inventory.py
+  category: platform-contract
+  purpose: Module owner, destination, caller, state-path and package-data inventory checked against the source.
+  owner: tests
+  destination: tests/test_module_inventory.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_import_layers.py
+  category: platform-contract
+  purpose: Package import direction with recorded exceptions, frozen edges and dynamic imports.
+  owner: tests
+  destination: tests/test_import_layers.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_remote_runtime.py
+  category: platform-contract
+  purpose: Staged publisher/collector import closure and isolated replay, collect and host-script execution without the checkout.
+  owner: tests
+  destination: tests/test_remote_runtime.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_core.py
+  category: unit-behavior
+  purpose: Behavior of the standard-library primitives shared through synthran.core.
+  owner: tests
+  destination: tests/test_core.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_source_conventions.py
+  category: platform-contract
+  purpose: Explicit text encodings in package I/O, a non-UTF-8 locale round trip, and single ownership of reservation modes.
+  owner: tests
+  destination: tests/test_source_conventions.py
+  disposition: retain
+  execution_layer: local-and-github-hosted

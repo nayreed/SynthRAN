@@ -9,7 +9,9 @@ import shutil
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
+from .core.paths import SOURCE_ROOT
+
+ROOT = SOURCE_ROOT
 CONTRACT = ROOT / "third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json"
 CACHE_ROOT = ROOT / ".synthran/reference/sopnode-5g-ansible"
 

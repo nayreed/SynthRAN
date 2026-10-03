@@ -15,7 +15,12 @@ from typing import Any, Mapping, Sequence
 import yaml
 
 from . import phase_timing
+from .core.jsonio import dumps_document, write_text_atomic
+from .core.process import run_text
+from .core.ssh import node_probe_options
+from .core.timeutil import parse_iso_datetime
 from .host_preparation import BOOTSTRAP, validate_preparation_mode
+from .scenario import PROVIDER_MODES, RESERVATION_MODES
 
 
 STATE_PATH = Path(".synthran/pos-reservation.json")
@@ -25,8 +30,8 @@ PROVIDER_PREFIX_INTERVAL_SECONDS = 5.0
 POS_READY_ATTEMPTS = 60
 POS_READY_INTERVAL_SECONDS = 5.0
 
-ACQUISITION_MODES = {"create", "require-existing", "disabled"}
-PROVIDER_MODES = {"create", "require-existing", "disabled"}
+# Validation (scenario) and execution accept exactly the same modes.
+ACQUISITION_MODES = RESERVATION_MODES
 R2LAB_MODES = {"book", "require-existing", "disabled"}
 _SAFE_CONTEXT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 
@@ -104,16 +109,11 @@ def run(
 ) -> subprocess.CompletedProcess[str]:
     """Run a reservation command while keeping machine responses quiet by default."""
 
-    options: dict[str, Any] = {
-        "text": True,
-        "capture_output": True,
-        "check": False,
-    }
-    if stdin is None:
-        options["stdin"] = subprocess.DEVNULL
-    else:
-        options["input"] = stdin
-    result = subprocess.run(list(argv), **options)
+    result = run_text(
+        argv,
+        stdin=subprocess.DEVNULL if stdin is None else None,
+        input=stdin,
+    )
     if echo and result.stdout:
         print(
             result.stdout, end="" if result.stdout.endswith("\n") else "\n", flush=True
@@ -149,19 +149,14 @@ def run_visible(
 
 
 def stamp(value: str) -> dt.datetime:
-    parsed = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    parsed = parse_iso_datetime(str(value))
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=dt.datetime.now().astimezone().tzinfo)
     return parsed
 
 
 def _write_json(path: Path, value: Mapping[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(
-        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    os.replace(temporary, path)
+    write_text_atomic(path, dumps_document(value))
 
 
 def _safe_mapping(value: Any, label: str) -> dict[str, Any]:
@@ -643,17 +638,7 @@ def _wait_for_ssh(node: str) -> int:
     last = "no response"
     for attempt in range(1, attempts + 1):
         result = run(
-            [
-                "ssh",
-                "-o",
-                "BatchMode=yes",
-                "-o",
-                "ConnectTimeout=5",
-                "-o",
-                "StrictHostKeyChecking=accept-new",
-                f"root@{node}",
-                "true",
-            ],
+            ["ssh", *node_probe_options(), f"root@{node}", "true"],
             check=False,
         )
         if result.returncode == 0:

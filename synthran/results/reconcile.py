@@ -199,7 +199,9 @@ def reconcile(
         Path(scenario) if scenario else Path(expected).parent / "resolved-scenario.yml"
     )
     configuration = (
-        (yaml.safe_load(config_path.read_text()) or {}) if config_path.exists() else {}
+        (yaml.safe_load(config_path.read_text(encoding="utf-8")) or {})
+        if config_path.exists()
+        else {}
     )
     summary = {
         "deployment_identity": _deployment_evidence(expected),

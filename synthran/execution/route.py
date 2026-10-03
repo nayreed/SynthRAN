@@ -8,20 +8,40 @@ No route is replaced and no routing table is flushed.
 from __future__ import annotations
 
 import argparse
+import errno
 import fcntl
 import hashlib
 import ipaddress
 import json
+import os
 from pathlib import Path
 import re
+import secrets
 import subprocess
 from datetime import datetime, timezone
 
 
 def write_json(path, value):
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(value, indent=2) + "\n")
-    temporary.replace(path)
+    """Durably replace the journal; an interrupted write keeps the previous one."""
+    temporary = path.with_name(f"{path.name}.{secrets.token_hex(8)}.tmp")
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            stream.write(json.dumps(value, indent=2) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+    directory = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    except OSError as exc:
+        if exc.errno not in (errno.EINVAL, errno.ENOTSUP, errno.EBADF):
+            raise
+    finally:
+        os.close(directory)
 
 
 def validate_path(path):
@@ -211,7 +231,7 @@ class RouteBinding:
         return state
 
     def cleanup(self):
-        state = json.loads(self.journal.read_text())
+        state = json.loads(self.journal.read_text(encoding="utf-8"))
         if state.get("path") != self.path:
             raise ValueError("routing journal belongs to another path")
         if state.get("pending"):
@@ -267,11 +287,13 @@ def main():
     parser.add_argument("--kubectl", default="/usr/bin/kubectl")
     parser.add_argument("--binding-observed-at")
     args = parser.parse_args()
-    path = json.loads(Path(args.path).read_text())
+    path = json.loads(Path(args.path).read_text(encoding="utf-8"))
     journal = Path(args.journal)
     journal.parent.mkdir(parents=True, exist_ok=True)
     # Serialize all SynthRAN routing changes on this host, including pod namespaces.
-    with Path("/run/lock/synthran-reader-routing.lock").open("a") as lock:
+    with Path("/run/lock/synthran-reader-routing.lock").open(
+        "a", encoding="utf-8"
+    ) as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         identity = {"source": path["source"], "destination": path["destination"]}
         digest = hashlib.sha256(
@@ -282,7 +304,7 @@ def main():
         binding = RouteBinding(path, journal, kubectl=args.kubectl)
         if args.action == "activate":
             require_fresh_binding(args.binding_observed_at)
-            with claim.open("x") as stream:
+            with claim.open("x", encoding="utf-8") as stream:
                 json.dump(owner, stream)
             try:
                 result = binding.activate()
@@ -293,11 +315,12 @@ def main():
                 raise
         else:
             if claim.exists():
-                if json.loads(claim.read_text()) != owner:
+                if json.loads(claim.read_text(encoding="utf-8")) != owner:
                     raise ValueError("selected path is claimed by another operation")
             elif (
                 args.action != "cleanup"
-                or json.loads(journal.read_text()).get("status") != "cleaned"
+                or json.loads(journal.read_text(encoding="utf-8")).get("status")
+                != "cleaned"
             ):
                 raise ValueError("selected path has no retained ownership claim")
             if args.action == "inspect":

@@ -11,6 +11,8 @@ import tempfile
 import yaml
 
 from .acceptance import validate_live_evidence, validate_prerequisite_evidence
+from .core.timeutil import parse_iso_datetime
+from .core.validate import require
 from .deployment_identity import validate_current_cluster_runtime
 from .deployment_state import (
     build_manifest,
@@ -28,17 +30,13 @@ from .live_policy import (
 )
 from .controller_qualification import validate_target_sha
 from .scenario import load_scenario
+from .core.paths import SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
-
-
-def require(condition: bool, message: str) -> None:
-    if not condition:
-        raise ValueError(message)
+ROOT = SOURCE_ROOT
 
 
 def timestamp(value: str) -> dt.datetime:
-    result = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    result = parse_iso_datetime(value)
     require(result.tzinfo is not None, "evidence timestamp must include timezone")
     return result
 
@@ -49,7 +47,9 @@ def canonical_deployment(row: dict, minimum_minutes: int) -> dict:
         chdir(ROOT),
     ):
         path = Path(tmp) / "scenario.yml"
-        path.write_text(yaml.safe_dump(live_scenario(row, minimum_minutes)))
+        path.write_text(
+            yaml.safe_dump(live_scenario(row, minimum_minutes)), encoding="utf-8"
+        )
         document = load_scenario(path, deployment_only=True)
         deployment = document["deployment"]
         profile, _ = resolve_network_profile(deployment)
@@ -81,11 +81,11 @@ def validate_row(
     deployed = timestamp(record["deploy_completed_at"])
     require(started <= deployed, "invalid deployment observation window")
     require(
-        (run / "controller-exit-code").read_text().strip() == "0",
+        (run / "controller-exit-code").read_text(encoding="utf-8").strip() == "0",
         "deployment controller failed",
     )
     require(
-        (run / "source-revision.txt").read_text().strip() == target_sha,
+        (run / "source-revision.txt").read_text(encoding="utf-8").strip() == target_sha,
         "deployment source revision differs",
     )
     provenance = read_record(run / "provenance/controller.json")["source"]

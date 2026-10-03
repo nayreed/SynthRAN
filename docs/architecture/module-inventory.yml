@@ -1,0 +1,805 @@
+schema_version: 1
+baseline_commit: adffadaac9616e452fff3a4dfb21435d961fe288
+description: Owner layer, destination and every external caller of each non-frozen synthran module. Computed
+  fields (path, entrypoint, host_executed, callers, state_paths, test_private_names) are checked against
+  the source by tests/test_module_inventory.py.
+package_data:
+  synthran:
+  - data/*.csv
+  - configs/*.yml
+  - configs/*.json
+  - execution/ansible/**/*.yml
+  - services/ansible/**/*.yml
+  - services/ansible/**/*.j2
+  synthran.ambient_iot:
+  - examples/*.yml
+  - examples/README.md
+package_data_without_files:
+- synthran:services/ansible/**/*.j2
+modules:
+  synthran:
+    layer: package
+    destination: synthran/__init__.py
+    path: synthran/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.acceptance:
+    layer: testbed
+    destination: synthran/testbed/acceptance.py
+    path: synthran/acceptance.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/scripts/run_deployment.sh
+    state_paths: []
+    test_private_names:
+    - _file_sha256
+  synthran.archive:
+    layer: results
+    destination: synthran/results/archive.py
+    path: synthran/archive.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names:
+    - _canonical
+    - _mc_binary
+    - _put_immutable
+    - _sha256
+    notes: Immutable evidence archival retained by the experiment retirement decision.
+  synthran.archive_cli:
+    layer: results
+    destination: synthran/results/archive.py
+    path: synthran/archive_cli.py
+    entrypoint: true
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.cli:
+    layer: package
+    destination: synthran/cli.py
+    path: synthran/cli.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - docs/reader-services.md
+    - noxfile.py
+    - pyproject.toml
+    - synthran/execution/ansible/roles/reader_service/tasks/main.yml
+    - synthran/services/ansible/roles/mqtt_service/tasks/main.yml
+    state_paths: []
+    test_private_names: []
+    notes: Staged to reader and MQTT hosts as part of the publisher/collector runtime.
+  synthran.cluster_identity:
+    layer: testbed
+    destination: synthran/testbed/identity.py
+    path: synthran/cluster_identity.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - noxfile.py
+    state_paths: []
+    test_private_names: []
+    notes: Shares the testbed identity responsibility with deployment_identity; strict mypy target.
+  synthran.composition:
+    layer: composition
+    destination: synthran/composition/__init__.py
+    path: synthran/composition/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.composition.readers:
+    layer: composition
+    destination: synthran/composition/readers.py
+    path: synthran/composition/readers.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+    notes: Imported by frozen Ambient-IoT modules; path and exported names are permanent.
+  synthran.controller_qualification:
+    layer: qualification
+    destination: synthran/qualification/controller.py
+    path: synthran/controller_qualification.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - .github/workflows/_qualification.yml
+    - docs/ci/qualification.md
+    state_paths:
+    - .synthran/execution
+    test_private_names:
+    - _render_supported_row
+    - _run_read_only_command
+  synthran.core:
+    layer: core
+    destination: synthran/core/__init__.py
+    path: synthran/core/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - docs/ci/check-migration.yml
+    state_paths: []
+    test_private_names: []
+  synthran.core.hashing:
+    layer: core
+    destination: synthran/core/hashing.py
+    path: synthran/core/hashing.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.core.jsonio:
+    layer: core
+    destination: synthran/core/jsonio.py
+    path: synthran/core/jsonio.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.core.locks:
+    layer: core
+    destination: synthran/core/locks.py
+    path: synthran/core/locks.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.core.paths:
+    layer: core
+    destination: synthran/core/paths.py
+    path: synthran/core/paths.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.core.process:
+    layer: core
+    destination: synthran/core/process.py
+    path: synthran/core/process.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.core.ssh:
+    layer: core
+    destination: synthran/core/ssh.py
+    path: synthran/core/ssh.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.core.timeutil:
+    layer: core
+    destination: synthran/core/timeutil.py
+    path: synthran/core/timeutil.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.core.validate:
+    layer: core
+    destination: synthran/core/validate.py
+    path: synthran/core/validate.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.data:
+    layer: package
+    destination: synthran/data/__init__.py
+    path: synthran/data/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.deployment_evidence:
+    layer: testbed
+    destination: synthran/testbed/acceptance.py
+    path: synthran/deployment_evidence.py
+    entrypoint: true
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+    notes: Executable module API with no in-tree caller; keep a compatible entrypoint.
+  synthran.deployment_identity:
+    layer: testbed
+    destination: synthran/testbed/identity.py
+    path: synthran/deployment_identity.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names:
+    - _sha256_file
+    notes: Shares the testbed identity responsibility with cluster_identity.
+  synthran.deployment_state:
+    layer: testbed
+    destination: synthran/testbed/state.py
+    path: synthran/deployment_state.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deploy.sh
+    - docs/ci/baseline-inventory.yml
+    state_paths: []
+    test_private_names:
+    - _canonical
+  synthran.execution:
+    layer: execution
+    destination: synthran/execution/__init__.py
+    path: synthran/execution/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.execution.authority:
+    layer: execution
+    destination: synthran/execution/authority.py
+    path: synthran/execution/authority.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.execution.composition:
+    layer: execution
+    destination: synthran/execution/composition.py
+    path: synthran/execution/composition.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.execution.evidence:
+    layer: execution
+    destination: synthran/execution/evidence.py
+    path: synthran/execution/evidence.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.execution.path:
+    layer: execution
+    destination: synthran/execution/path.py
+    path: synthran/execution/path.py
+    entrypoint: true
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.execution.readers:
+    layer: execution
+    destination: synthran/execution/readers.py
+    path: synthran/execution/readers.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.execution.route:
+    layer: agents
+    destination: synthran/agents/route.py
+    path: synthran/execution/route.py
+    entrypoint: true
+    host_executed: true
+    callers:
+    - synthran/execution/ansible/roles/reader_service/tasks/prepare.yml
+    state_paths:
+    - /run/lock
+    - /run/lock/synthran-reader-routing.lock
+    test_private_names: []
+    stdout_consumers:
+    - synthran/execution/ansible/roles/reader_service/tasks/prepare.yml
+    notes: Standalone host script; execution.path imports validate_path on the controller.
+  synthran.execution.runner:
+    layer: execution
+    destination: synthran/execution/runner.py
+    path: synthran/execution/runner.py
+    entrypoint: true
+    host_executed: false
+    callers: []
+    state_paths:
+    - .synthran
+    - .synthran/reader-service-claim.json
+    - deploy.lock
+    - reader-service.lock
+    test_private_names: []
+  synthran.execution.translation:
+    layer: agents
+    destination: synthran/execution/translation.py
+    path: synthran/execution/translation.py
+    entrypoint: true
+    host_executed: true
+    callers:
+    - synthran/execution/ansible/roles/reader_service/tasks/main.yml
+    state_paths: []
+    test_private_names:
+    - _json
+    - _run
+    notes: Standalone script run on the core node by ansible.builtin.script; execution.evidence imports
+      validate_translation.
+  synthran.execution.wrong_route:
+    layer: agents
+    destination: synthran/agents/wrong_route.py
+    path: synthran/execution/wrong_route.py
+    entrypoint: true
+    host_executed: true
+    callers:
+    - synthran/execution/ansible/roles/reader_service/tasks/prepare.yml
+    state_paths:
+    - /run/lock/synthran-reader-wrong-route.lock
+    test_private_names: []
+    notes: Standalone host script for wrong-route qualification.
+  synthran.host_preparation:
+    layer: testbed
+    destination: synthran/testbed/reservation/host_preparation.py
+    path: synthran/host_preparation.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - docs/host-preparation.md
+    - docs/reservation-authority.md
+    state_paths: []
+    test_private_names: []
+  synthran.image_digest:
+    layer: testbed
+    destination: synthran/testbed/support/image_digest.py
+    path: synthran/image_digest.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/roles/5g/srsRAN/config/tasks/harden_runtime.yml
+    - deployment/roles/5g/srsRAN/config/tasks/main.yml
+    - docs/ci/baseline-inventory.yml
+    - noxfile.py
+    state_paths: []
+    test_private_names: []
+    stdout_consumers:
+    - deployment/roles/5g/srsRAN/config/tasks/main.yml
+    - deployment/roles/5g/srsRAN/config/tasks/harden_runtime.yml
+  synthran.inventory:
+    layer: testbed
+    destination: synthran/testbed/inventory.py
+    path: synthran/inventory.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deploy.sh
+    - docs/ci/baseline-inventory.yml
+    state_paths:
+    - .synthran/execution
+    - .synthran/r2lab/faraday_known_hosts
+    test_private_names:
+    - _ssh_common_args
+  synthran.live_evidence:
+    layer: qualification
+    destination: synthran/qualification/evidence/software.py
+    path: synthran/live_evidence.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - tools/validate_live_evidence.py
+    state_paths: []
+    test_private_names: []
+    notes: Common evidence helpers are extracted to qualification/evidence/common.py.
+  synthran.live_policy:
+    layer: qualification
+    destination: synthran/qualification/policy/software.py
+    path: synthran/live_policy.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths:
+    - campaign.lock
+    - source/.synthran/active-deployment.json
+    - source/.synthran/reader-service-claim.json
+    test_private_names: []
+    notes: Common software/physical policy is extracted to qualification/policy/common.py.
+  synthran.mqtt_auth:
+    layer: services
+    destination: synthran/services/mqtt_auth.py
+    path: synthran/mqtt_auth.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.phase_timing:
+    layer: testbed
+    destination: synthran/testbed/support/phase_timing.py
+    path: synthran/phase_timing.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deploy.sh
+    - deployment/playbooks/bootstrap_classify.yml
+    - deployment/playbooks/bootstrap_nodes.yml
+    - deployment/playbooks/network.yml
+    - deployment/playbooks/provision_r2lab.yml
+    - deployment/scripts/run_deployment.sh
+    - docs/ci/baseline-inventory.yml
+    state_paths:
+    - .phase-timings.lock
+    test_private_names: []
+  synthran.physical_campaign:
+    layer: qualification
+    destination: synthran/qualification/campaign/physical.py
+    path: synthran/physical_campaign.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - .github/workflows/_qualification.yml
+    - docs/ci/qualification.md
+    state_paths:
+    - .synthran/active-deployment.json
+    - .synthran/qualification/physical-scenarios
+    - .synthran/reader-service-claim.json
+    - physical.lock
+    - source/.synthran/active-deployment.json
+    - source/.synthran/reader-service-claim.json
+    test_private_names:
+    - _campaign_lock
+    - _clone_source
+    - _invoke_deploy
+    - _invoke_teardown
+    - _prove_rejections
+    - _result_directories
+  synthran.physical_evidence:
+    layer: qualification
+    destination: synthran/qualification/evidence/physical.py
+    path: synthran/physical_evidence.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - docs/ci/qualification.md
+    - tools/validate_physical_qualification.py
+    state_paths: []
+    test_private_names:
+    - _sha256
+  synthran.physical_policy:
+    layer: qualification
+    destination: synthran/qualification/policy/physical.py
+    path: synthran/physical_policy.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - docs/ci/qualification.md
+    state_paths: []
+    test_private_names: []
+  synthran.pos_images:
+    layer: testbed
+    destination: synthran/testbed/reservation/images.py
+    path: synthran/pos_images.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - deployment/scripts/reserve_sop.py
+    - docs/ci/baseline-inventory.yml
+    state_paths: []
+    test_private_names: []
+  synthran.profile_validation:
+    layer: testbed
+    destination: synthran/testbed/profile_validation.py
+    path: synthran/profile_validation.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - docs/ci/baseline-inventory.yml
+    state_paths: []
+    test_private_names: []
+  synthran.provenance:
+    layer: testbed
+    destination: synthran/testbed/support/provenance.py
+    path: synthran/provenance.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/scripts/run_deployment.sh
+    state_paths: []
+    test_private_names:
+    - _sha256
+  synthran.qualification:
+    layer: qualification
+    destination: synthran/qualification/matrix.py
+    path: synthran/qualification.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - .github/workflows/_deployment.yml
+    - docs/ci/qualification.md
+    state_paths: []
+    test_private_names: []
+    stdout_consumers:
+    - .github/workflows/_deployment.yml
+    notes: 'Becomes a package: __init__ keeps exports and __main__ keeps python -m synthran.qualification.'
+  synthran.r2lab:
+    layer: testbed
+    destination: synthran/testbed/reservation/r2lab.py
+    path: synthran/r2lab.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - deploy.sh
+    - docs/ci/baseline-inventory.yml
+    state_paths: []
+    test_private_names: []
+  synthran.reference_checkout:
+    layer: testbed
+    destination: synthran/testbed/support/reference_checkout.py
+    path: synthran/reference_checkout.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/roles/5g/oai/core/tasks/materialize_reference.yml
+    - deployment/roles/5g/srsRAN/deploy/tasks/materialize_reference.yml
+    - docs/5g-ansible-execution-contract.md
+    - docs/ci/baseline-inventory.yml
+    - noxfile.py
+    state_paths:
+    - .synthran/reference/sopnode-5g-ansible
+    test_private_names: []
+    stdout_consumers:
+    - noxfile.py
+    - deployment/roles/5g/oai/core/tasks/materialize_reference.yml
+    - deployment/roles/5g/srsRAN/deploy/tasks/materialize_reference.yml
+  synthran.reservation:
+    layer: testbed
+    destination: synthran/testbed/reservation/pos.py
+    path: synthran/reservation.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/group_vars/all/all.yml
+    - deployment/scripts/reserve_sop.py
+    - docs/ci/baseline-inventory.yml
+    - docs/reservation-authority.md
+    state_paths:
+    - .synthran/pos-reservation.json
+    test_private_names:
+    - _output
+    - _probe_allocation_for_fresh
+    - _save_state
+    - _wait_for_ssh
+    - _write_json
+  synthran.reservation_release:
+    layer: testbed
+    destination: synthran/testbed/reservation/release.py
+    path: synthran/reservation_release.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - docs/ci/baseline-inventory.yml
+    state_paths:
+    - .synthran/r2lab/faraday_known_hosts
+    test_private_names:
+    - _remote
+  synthran.result_safety:
+    layer: testbed
+    destination: synthran/testbed/support/result_safety.py
+    path: synthran/result_safety.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deployment/scripts/run_deployment.sh
+    state_paths: []
+    test_private_names: []
+  synthran.results:
+    layer: results
+    destination: synthran/results/__init__.py
+    path: synthran/results/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.results.metrics:
+    layer: results
+    destination: synthran/results/metrics.py
+    path: synthran/results/metrics.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.results.reconcile:
+    layer: results
+    destination: synthran/results/reconcile.py
+    path: synthran/results/reconcile.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.runtime:
+    layer: testbed
+    destination: synthran/testbed/support/runtime.py
+    path: synthran/runtime.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - deploy.sh
+    - teardown.sh
+    state_paths:
+    - .synthran/runtime
+    test_private_names: []
+    stdout_consumers:
+    - deploy.sh
+    - teardown.sh
+  synthran.scenario:
+    layer: testbed
+    destination: synthran/testbed/scenario.py
+    path: synthran/scenario.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - deploy.sh
+    - docs/ci/baseline-inventory.yml
+    - docs/reservation-authority.md
+    state_paths: []
+    test_private_names:
+    - _PROVIDER_MODES
+    - _RESERVATION_MODES
+    - _normalize_reservation_policy
+    - _validate_selected_topology
+    notes: Imported by frozen synthran.ambient_iot.scenario; synthran/scenario.py stays as a permanent
+      facade after the move.
+  synthran.services:
+    layer: services
+    destination: synthran/services/__init__.py
+    path: synthran/services/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.services.mqtt:
+    layer: services
+    destination: synthran/services/mqtt.py
+    path: synthran/services/mqtt.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.software_baseline:
+    layer: qualification
+    destination: synthran/qualification/baseline.py
+    path: synthran/software_baseline.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - .github/workflows/_qualification.yml
+    - docs/ci/qualification.md
+    state_paths:
+    - campaign.lock
+    - source/.synthran
+    - source/.synthran/active-deployment.json
+    test_private_names:
+    - _allocation_ready
+    - _archive_failed_campaign
+    - _recovery_campaign
+    - _run_fresh
+    - _ssh_jammy_ready
+  synthran.software_campaign:
+    layer: qualification
+    destination: synthran/qualification/campaign/software.py
+    path: synthran/software_campaign.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - .github/workflows/_qualification.yml
+    - docs/ci/qualification.md
+    state_paths:
+    - .synthran/active-deployment.json
+    - .synthran/qualification/scenarios
+    - .synthran/reader-service-claim.json
+    test_private_names:
+    - _clone_source
+    - _invoke_deploy
+    - _invoke_teardown
+  synthran.teardown:
+    layer: testbed
+    destination: synthran/testbed/teardown/state.py
+    path: synthran/teardown.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - docs/ci/baseline-inventory.yml
+    state_paths: []
+    test_private_names: []
+  synthran.teardown_controller:
+    layer: testbed
+    destination: synthran/testbed/teardown/controller.py
+    path: synthran/teardown_controller.py
+    entrypoint: true
+    host_executed: false
+    callers:
+    - docs/ci/baseline-inventory.yml
+    - teardown.sh
+    state_paths:
+    - .synthran/active-deployment.json
+    - .synthran/deploy.lock
+    - .synthran/reader-service-claim.json
+    - .synthran/reader-service.lock
+    test_private_names: []
+  synthran.testbed_attachment:
+    layer: testbed
+    destination: synthran/testbed/attachment.py
+    path: synthran/testbed_attachment.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths:
+    - .synthran/active-deployment.json
+    test_private_names: []
+  synthran.workload:
+    layer: workload
+    destination: synthran/workload/__init__.py
+    path: synthran/workload/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.workload.bundle:
+    layer: workload
+    destination: synthran/workload/bundle.py
+    path: synthran/workload/bundle.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+    notes: Staged to reader hosts; validate_bundle and import_bundle run on the controller only.
+  synthran.workload.cleanup:
+    layer: agents
+    destination: synthran/agents/publisher_cleanup.py
+    path: synthran/workload/cleanup.py
+    entrypoint: true
+    host_executed: true
+    callers:
+    - synthran/execution/ansible/roles/reader_service/tasks/prepare.yml
+    state_paths: []
+    test_private_names: []
+    notes: Copied standalone by prepare.yml and also present in the staged runtime package.
+  synthran.workload.replay:
+    layer: workload
+    destination: synthran/workload/replay.py
+    path: synthran/workload/replay.py
+    entrypoint: false
+    host_executed: false
+    callers:
+    - synthran/services/ansible/roles/mqtt_service/tasks/main.yml
+    state_paths: []
+    test_private_names: []
+    notes: Staged to reader and MQTT hosts; paho-mqtt is imported lazily.
+  synthran.workload.trace:
+    layer: workload
+    destination: synthran/workload/trace.py
+    path: synthran/workload/trace.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []

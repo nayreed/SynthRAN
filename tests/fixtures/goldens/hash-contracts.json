@@ -1,0 +1,206 @@
+{
+  "archive": {
+    "manifest_file_sha256": "a2543c90369ef98887028b7a73dd07df58463608bad894621ef5bf3c1e4899e8",
+    "manifest_sha256": "a2543c90369ef98887028b7a73dd07df58463608bad894621ef5bf3c1e4899e8",
+    "uploaded": {
+      "archive-manifest.json": "a2543c90369ef98887028b7a73dd07df58463608bad894621ef5bf3c1e4899e8",
+      "data.json": "e8c628edc9968ef0c668f54e0ba2636b35503357eb1aca0ddc828aeace432f67",
+      "result.txt": "518679e15d4cf4fbe3ccc40acaaa78b8c7f9391746e57384ababd8304a9a78fa"
+    }
+  },
+  "canonical": {
+    "archive._canonical": {
+      "bytes": "{\"alpha\":{\"nested\":\"value\",\"\\u00fcn\\u00efcode\":\"na\\u00efve \\u20ac\"},\"beta\":\"line\\nbreak\\t\\\"quoted\\\"\",\"count\":12345678901234567890,\"zeta\":[3,2.5,-0.0,1e+100,true,false,null]}\n"
+    },
+    "archive._canonical.non_finite": {
+      "message": "Out of range float values are not JSON compliant",
+      "raises": "ValueError"
+    },
+    "bundle.canonical": {
+      "bytes": "{\"alpha\":{\"nested\":\"value\",\"\\u00fcn\\u00efcode\":\"na\\u00efve \\u20ac\"},\"beta\":\"line\\nbreak\\t\\\"quoted\\\"\",\"count\":12345678901234567890,\"zeta\":[3,2.5,-0.0,1e+100,true,false,null]}"
+    },
+    "bundle.canonical.non_finite": {
+      "message": "Out of range float values are not JSON compliant",
+      "raises": "ValueError"
+    },
+    "deployment_state._canonical": {
+      "bytes": "{\"alpha\":{\"nested\":\"value\",\"\\u00fcn\\u00efcode\":\"na\\u00efve \\u20ac\"},\"beta\":\"line\\nbreak\\t\\\"quoted\\\"\",\"count\":12345678901234567890,\"zeta\":[3,2.5,-0.0,1e+100,true,false,null]}"
+    },
+    "deployment_state._canonical.non_finite": {
+      "bytes": "{\"inf\":Infinity,\"nan\":NaN,\"ninf\":-Infinity}"
+    },
+    "deployment_state.content_hash": {
+      "value": "sha256:990f8133038c68d410f009977de587622213d1634d818e3fbdfe1c325e8bfb45"
+    },
+    "deployment_state.content_hash.non_finite": {
+      "value": "sha256:5d0cdb4834c209d2b4b5b9736f9bf55a6213c0d494fa89853b3091ab849a7390"
+    },
+    "deployment_state.content_hash.reordered": {
+      "value": "sha256:990f8133038c68d410f009977de587622213d1634d818e3fbdfe1c325e8bfb45"
+    },
+    "deployment_state.content_hash.unserializable": {
+      "message": "Object of type set is not JSON serializable",
+      "raises": "TypeError"
+    }
+  },
+  "composition": {
+    "check_hash.tampered": {
+      "message": "path_plan_hash integrity check failed",
+      "raises": "ValueError"
+    },
+    "check_hash.valid": {
+      "value": null
+    },
+    "composition_hash": "sha256:a88f8c4a44a228e02aa12c0b98b25d80c9557838748887f6864d9681b6af3bf8",
+    "execution_hash": "sha256:5dcfc9d4994037a6a2c89aa6d8b94a77d7ffdd6d89c6a0ee0c779e7e5cd4ca0a",
+    "intent_hash": "sha256:52e4944ff3d2f2a17a441c1daeb586efdf752060a18eb495bc7e683a47892a1b",
+    "path_ids": [
+      "sha256:595c619ca6892338be842cca71f531a98853f38fea3b4d8d568ba3ad09db4ce9",
+      "sha256:dcbe99c501e4ab3da21912886112548a724e0a860767b9206c6533c2defe1b02"
+    ],
+    "path_plan_hash": "sha256:55423db3a1cb95f0a6761450ad23a70ec17fba48220c430512a5b8ced1ce0223",
+    "service_hash": "sha256:be2f668c5a5f4d6bf9767d954fc127481ddbb6afdb02f710bf4718477291cbeb"
+  },
+  "deployment": {
+    "acceptance.accepted_deployment_hash": "sha256:6ea49cbf2dfae3acebaec155b0429d9eab3083b28da49b83002f7b68349429f7",
+    "build_manifest.r2lab-oai-free5gc": {
+      "deployment_hash": "sha256:278f15acfbc0e5d37a6159bcbb3dab1944374e439899dab4870050bcf22841b8",
+      "document": "sha256:c0fe511b0ab4a2760c177da3060132f3adb2268b1e00d732f5896d510a9d83e7",
+      "scenario_hash": "sha256:d6e6453a95510b4eb052f4e04db8b89f5bbb92474076b39e2c45cc028e7ed290"
+    },
+    "build_manifest.rfsim-oai-oai": {
+      "deployment_hash": "sha256:7342e6b49bd397c3630a97aee19f81827d01097ddd23b37e3dd4a3de216b0acd",
+      "document": "sha256:bfad2efb76ee2c973fe1934e2e57df57c7ea80190493259ccd98d3ef48e4de3b",
+      "scenario_hash": "sha256:34413089b3530acfd63c0c5a30e43532f130d3c6a48e1a7ef951f0f07db014ca"
+    },
+    "build_manifest.rfsim-srsran-open5gs": {
+      "deployment_hash": "sha256:d640b5b4dcfa776531727dc224c36b343679c1201712c6d6d7cea1b5b42c4647",
+      "document": "sha256:c91f81e8ed32027389aeeac1796cfffd2ab9c13d628f6aa6f82a3bc9799d5800",
+      "scenario_hash": "sha256:88626768c3fc34ba42090610be7943c4f07189909d3389e1283a62e5e747c2ff"
+    }
+  },
+  "execution_manifest": {
+    "file_count": 7,
+    "files": [
+      {
+        "path": "deployment/ansible.cfg",
+        "sha256": "6c76c8a9f1cda0ce244533cd4f58ad82e5162784da8915544713fd4a0389f0d3"
+      },
+      {
+        "path": "deployment/group_vars/all/all.yml",
+        "sha256": "76f5664c85b1d016e953c1aa05460763c3269b225ca34f889afb6f71e6721ec1"
+      },
+      {
+        "path": "deployment/playbooks/site.yml",
+        "sha256": "3fd1a5a267ecddf2cbf061ad28f3b3c23d81eb5ecf4168062fbe223e522a771d"
+      },
+      {
+        "path": "third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json",
+        "sha256": "5f0bc5af39101fe0abb8c3bb8f0bd13632ac9d564f47b2f2f8fdf1f72da1e4fd"
+      },
+      {
+        "path": "deployment/roles/5g/oai/tasks/main.yml",
+        "sha256": "f52d711103d50a437830c6fbcd04fb4bab49a0f82f6d26d1c791c6e8488dd090"
+      },
+      {
+        "path": "deployment/scripts/probe_software_ues.py",
+        "sha256": "a7945afae37ceb04dae6a8cc0d6f648cb095e6c38a3e3621754d91859f2e5644"
+      },
+      {
+        "path": "deployment/scripts/run_deployment.sh",
+        "sha256": "1d95fc04a80c952f49ce4188627c53b0fbe8c44041b952d592acd1de99861466"
+      }
+    ],
+    "schema_version": 1,
+    "sha256": "sha256:7ff7c9410170508c593e1d9dcc445993b06a44f75b68d7b30cc429a232cbb536"
+  },
+  "files": {
+    "acceptance._file_sha256.empty.bin": {
+      "value": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "acceptance._file_sha256.large.bin": {
+      "value": "sha256:62bf4dac314280c65bfec2a49872d67974db10af14c8a4b84c70166fb11252b9"
+    },
+    "acceptance._file_sha256.missing.bin": {
+      "message": "[Errno 2] No such file or directory: '<tmp>/missing.bin'",
+      "raises": "FileNotFoundError"
+    },
+    "acceptance._file_sha256.text.txt": {
+      "value": "sha256:354393b2ff8e137399b28c3bf89465014ec0999cf0ec4c96b37f1eb5d744bc67"
+    },
+    "archive._sha256.empty.bin": {
+      "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "archive._sha256.large.bin": {
+      "value": "62bf4dac314280c65bfec2a49872d67974db10af14c8a4b84c70166fb11252b9"
+    },
+    "archive._sha256.missing.bin": {
+      "message": "[Errno 2] No such file or directory: '<tmp>/missing.bin'",
+      "raises": "FileNotFoundError"
+    },
+    "archive._sha256.text.txt": {
+      "value": "354393b2ff8e137399b28c3bf89465014ec0999cf0ec4c96b37f1eb5d744bc67"
+    },
+    "bundle.digest.empty.bin": {
+      "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "bundle.digest.large.bin": {
+      "value": "62bf4dac314280c65bfec2a49872d67974db10af14c8a4b84c70166fb11252b9"
+    },
+    "bundle.digest.missing.bin": {
+      "message": "[Errno 2] No such file or directory: '<tmp>/missing.bin'",
+      "raises": "FileNotFoundError"
+    },
+    "bundle.digest.text.txt": {
+      "value": "354393b2ff8e137399b28c3bf89465014ec0999cf0ec4c96b37f1eb5d744bc67"
+    },
+    "deployment_identity._sha256_file.empty.bin": {
+      "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "deployment_identity._sha256_file.large.bin": {
+      "value": "62bf4dac314280c65bfec2a49872d67974db10af14c8a4b84c70166fb11252b9"
+    },
+    "deployment_identity._sha256_file.missing.bin": {
+      "message": "[Errno 2] No such file or directory: '<tmp>/missing.bin'",
+      "raises": "FileNotFoundError"
+    },
+    "deployment_identity._sha256_file.text.txt": {
+      "value": "354393b2ff8e137399b28c3bf89465014ec0999cf0ec4c96b37f1eb5d744bc67"
+    },
+    "physical_evidence._sha256.empty.bin": {
+      "value": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "physical_evidence._sha256.large.bin": {
+      "value": "sha256:62bf4dac314280c65bfec2a49872d67974db10af14c8a4b84c70166fb11252b9"
+    },
+    "physical_evidence._sha256.missing.bin": {
+      "message": "[Errno 2] No such file or directory: '<tmp>/missing.bin'",
+      "raises": "FileNotFoundError"
+    },
+    "physical_evidence._sha256.text.txt": {
+      "value": "sha256:354393b2ff8e137399b28c3bf89465014ec0999cf0ec4c96b37f1eb5d744bc67"
+    },
+    "provenance._sha256.empty.bin": {
+      "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "provenance._sha256.large.bin": {
+      "value": "62bf4dac314280c65bfec2a49872d67974db10af14c8a4b84c70166fb11252b9"
+    },
+    "provenance._sha256.missing.bin": {
+      "value": null
+    },
+    "provenance._sha256.text.txt": {
+      "value": "354393b2ff8e137399b28c3bf89465014ec0999cf0ec4c96b37f1eb5d744bc67"
+    }
+  },
+  "workload_bundle_v1": {
+    "bundle_sha256": "34c746b346b8e814f4a97939fdfc74b616cd78ff64c87a8aefbd6bc631e3cc00",
+    "manifest_file_sha256": "90e7588761e35a0a173bb48b76a5a17100e948e17c41ad5d93acaedfbc9b463a",
+    "validated": true
+  },
+  "workload_bundle_v2": {
+    "bundle_sha256": "26dd8647b197ab4a9c07710c6bf3cda01a1a79401e15ad52d3127db89e59ef50",
+    "manifest_file_sha256": "48d5c94226584b817aca4544fe6bda5835776556db2b971afd6d2e4c89d36a14",
+    "validated": true
+  }
+}

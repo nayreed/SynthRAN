@@ -10,7 +10,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from synthran.deployment_state import content_hash
+from synthran.core.hashing import content_hash
+from synthran.core.jsonio import dumps_document, write_text_atomic
 from synthran.execution.route import validate_path
 from synthran.services.mqtt import seal_mqtt_service_endpoint
 
@@ -30,12 +31,7 @@ def _read_object(path: str | Path, label: str) -> dict[str, Any]:
 
 def _write_object(path: str | Path, value: dict[str, Any]) -> Path:
     destination = Path(path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    temporary = destination.with_name(destination.name + ".tmp")
-    temporary.write_text(
-        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    temporary.replace(destination)
+    write_text_atomic(destination, dumps_document(value))
     return destination
 
 

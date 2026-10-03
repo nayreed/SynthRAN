@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from pathlib import Path
@@ -9,9 +8,11 @@ from typing import Any, Iterable
 import yaml
 
 from .cluster_identity import selected_cluster_runtime, validate_current_cluster
-from .deployment_state import content_hash
+from .core.hashing import content_hash, file_sha256
+from .core.jsonio import read_json_object
+from .core.paths import SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT
 _GIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 _EXECUTION_MANIFEST_SCHEMA = 1
 _REFERENCE_REPO_PATH = "third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json"
@@ -24,16 +25,7 @@ _PRIVATE_INPUT_FILES = (
 
 
 def _json_object(path: str | Path, label: str) -> dict[str, Any]:
-    path = Path(path)
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError as exc:
-        raise ValueError(f"{label} is missing: {path}") from exc
-    except (OSError, json.JSONDecodeError) as exc:
-        raise ValueError(f"{label} is unreadable: {path}: {exc}") from exc
-    if not isinstance(value, dict):
-        raise ValueError(f"{label} must be a JSON object: {path}")
-    return value
+    return read_json_object(path, label)
 
 
 def _yaml_object(path: Path, label: str) -> dict[str, Any]:
@@ -46,12 +38,7 @@ def _yaml_object(path: Path, label: str) -> dict[str, Any]:
     return value
 
 
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+_sha256_file = file_sha256
 
 
 def _files(entries: Iterable[Path]) -> list[Path]:

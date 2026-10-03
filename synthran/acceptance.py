@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import hashlib
-import json
-import os
 from pathlib import Path
 from typing import Any
 
+from .core.hashing import file_sha256
+from .core.jsonio import dumps_document, write_text_atomic
+from .core.timeutil import parse_iso_datetime
 from .deployment_identity import (
     build_implementation_identity,
     validate_current_cluster_runtime,
@@ -23,21 +23,11 @@ _PREREQUISITE_EVIDENCE = ("bootstrap-evidence.json", "transport-evidence.json")
 
 
 def _atomic_json(path: str | Path, value: dict[str, Any]) -> None:
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(
-        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    os.replace(temporary, path)
+    write_text_atomic(Path(path), dumps_document(value))
 
 
 def _file_sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
-    return "sha256:" + digest.hexdigest()
+    return "sha256:" + file_sha256(path)
 
 
 def _configuration_hash(candidate: dict[str, Any]) -> str:
@@ -150,7 +140,7 @@ def _parse_observed_at(
     if not isinstance(value, str) or not value:
         raise ValueError(f"{label} has no observation timestamp")
     try:
-        parsed = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = parse_iso_datetime(value)
     except ValueError as exc:
         raise ValueError(f"{label} has an invalid observation timestamp") from exc
     if parsed.tzinfo is None:

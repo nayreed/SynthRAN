@@ -43,6 +43,7 @@ ANSIBLE_PLAYBOOKS = (
     "synthran/execution/ansible/playbooks/recover.yml",
 )
 TYPECHECK_TARGETS = (
+    "synthran/core",
     "synthran/reference_checkout.py",
     "synthran/cluster_identity.py",
     "synthran/image_digest.py",

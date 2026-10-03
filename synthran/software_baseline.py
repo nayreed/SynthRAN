@@ -25,6 +25,8 @@ from .live_policy import (
     write_record,
 )
 from .pos_images import resolve_scenario_pos_image
+from .core.process import run_text
+from .core.ssh import node_probe_options
 
 BASELINE_SCHEMA = "synthran/software-baseline/v1"
 RECOVERY_SCHEMA = "synthran/operator-recovery/v1"
@@ -57,12 +59,7 @@ def _record_command(path: Path, result: subprocess.CompletedProcess[str]) -> Non
 
 
 def _allocation_ready(node: str, owner: str, evidence_dir: Path, prefix: str) -> bool:
-    result = subprocess.run(
-        ["pos", "allocations", "show", node],
-        text=True,
-        capture_output=True,
-        check=False,
-    )
+    result = run_text(["pos", "allocations", "show", node])
     record = evidence_dir / f"{prefix}-{node}-allocation.json"
     _record_command(record, result)
     if result.returncode:
@@ -80,22 +77,14 @@ def _allocation_ready(node: str, owner: str, evidence_dir: Path, prefix: str) ->
 
 
 def _ssh_jammy_ready(node: str) -> bool:
-    result = subprocess.run(
+    result = run_text(
         [
             "ssh",
-            "-o",
-            "BatchMode=yes",
-            "-o",
-            "ConnectTimeout=5",
-            "-o",
-            "StrictHostKeyChecking=accept-new",
+            *node_probe_options(),
             f"root@{node}",
             'set -eu; . /etc/os-release; test "${VERSION_CODENAME:-}" = jammy',
         ],
         stdin=subprocess.DEVNULL,
-        text=True,
-        capture_output=True,
-        check=False,
     )
     return result.returncode == 0
 

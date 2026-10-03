@@ -8,13 +8,14 @@ elapsed durations that are not distorted by wall-clock corrections.
 from __future__ import annotations
 
 import argparse
-import datetime as dt
-import fcntl
 import json
-import os
 import time
 from pathlib import Path
 from typing import Any, Callable
+
+from .core.jsonio import dumps_document, write_text_atomic
+from .core.locks import acquire_exclusive, release
+from .core.timeutil import utc_now_iso
 
 SCHEMA = "synthran/phase-timings/v1"
 ARTIFACT = "phase-timings.json"
@@ -26,8 +27,7 @@ class PhaseTimingError(ValueError):
     pass
 
 
-def _utc_now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat()
+_utc_now = utc_now_iso
 
 
 def capture_start() -> dict[str, Any]:
@@ -57,12 +57,7 @@ def _read(path: Path) -> dict[str, Any]:
 
 
 def _write(path: Path, value: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(
-        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    os.replace(temporary, path)
+    write_text_atomic(path, dumps_document(value))
 
 
 def _mutate(run_dir: str | Path, action: Callable[[dict[str, Any]], Any]) -> Any:
@@ -71,12 +66,12 @@ def _mutate(run_dir: str | Path, action: Callable[[dict[str, Any]], Any]) -> Any
     artifact = root / ARTIFACT
     lock_path = root / _LOCK
     with lock_path.open("a+", encoding="utf-8") as lock:
-        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        acquire_exclusive(lock, blocking=True)
         value = _read(artifact)
         result = action(value)
         value["updated_at"] = _utc_now()
         _write(artifact, value)
-        fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+        release(lock)
     return result
 
 

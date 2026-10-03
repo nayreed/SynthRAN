@@ -10,8 +10,9 @@ import subprocess
 import sys
 
 from .reference_checkout import ensure_execution_reference
+from .core.paths import SOURCE_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT
 VENV = ROOT / ".venv"
 VENV_PYTHON = VENV / "bin" / "python"
 
@@ -41,7 +42,7 @@ def ensure(extra: str, log: Path) -> None:
         return
     stamp.parent.mkdir(parents=True, exist_ok=True)
     log.parent.mkdir(parents=True, exist_ok=True)
-    with log.open("w") as stream:
+    with log.open("w", encoding="utf-8") as stream:
         result = subprocess.run(
             [
                 sys.executable,

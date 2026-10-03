@@ -8,12 +8,11 @@ all subsequent phases can report into one retained result.
 
 from __future__ import annotations
 
-import datetime as dt
-import json
-import os
 from pathlib import Path
 from typing import Any
 
+from .core.jsonio import dumps_document, read_json_object, write_text_atomic
+from .core.timeutil import utc_now_iso
 from .acceptance import (
     ACCEPTANCE_SCHEMA_VERSION,
     ACCEPTED_ENDPOINT_SCHEMA_VERSION,
@@ -43,31 +42,15 @@ class TeardownError(RuntimeError):
     """The selected accepted-testbed teardown contract cannot be proven."""
 
 
-def _now() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat()
+_now = utc_now_iso
 
 
 def _atomic_json(path: str | Path, value: dict[str, Any]) -> None:
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(
-        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    os.replace(temporary, path)
+    write_text_atomic(Path(path), dumps_document(value))
 
 
 def _read_object(path: str | Path, label: str) -> dict[str, Any]:
-    path = Path(path)
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError as exc:
-        raise TeardownError(f"{label} is missing: {path}") from exc
-    except (OSError, json.JSONDecodeError) as exc:
-        raise TeardownError(f"{label} is unreadable: {path}: {exc}") from exc
-    if not isinstance(value, dict):
-        raise TeardownError(f"{label} must be a JSON object: {path}")
-    return value
+    return read_json_object(path, label, error=TeardownError)
 
 
 def _static_retry_context(endpoint: dict[str, Any]) -> dict[str, Any]:
