@@ -552,6 +552,17 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.qualification.campaign.base:
+    layer: qualification
+    destination: synthran/qualification/campaign/base.py
+    path: synthran/qualification/campaign/base.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths:
+    - .synthran/active-deployment.json
+    - .synthran/reader-service-claim.json
+    test_private_names: []
   synthran.qualification.campaign.physical:
     layer: qualification
     destination: synthran/qualification/campaign/physical.py
@@ -561,9 +572,7 @@ modules:
     callers:
     - docs/ci/qualification.md
     state_paths:
-    - .synthran/active-deployment.json
     - .synthran/qualification/physical-scenarios
-    - .synthran/reader-service-claim.json
     - physical.lock
     test_private_names:
     - _campaign_lock
@@ -581,9 +590,7 @@ modules:
     callers:
     - docs/ci/qualification.md
     state_paths:
-    - .synthran/active-deployment.json
     - .synthran/qualification/scenarios
-    - .synthran/reader-service-claim.json
     test_private_names:
     - _clone_source
     - _invoke_deploy

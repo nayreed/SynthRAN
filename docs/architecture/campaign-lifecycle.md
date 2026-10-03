@@ -10,11 +10,18 @@ code is shared only where the call order and the decisions really match.
 with recording fakes and checks the order, the journals and every failure
 outcome below.
 
+Steps marked shared run the same code in
+`synthran.qualification.campaign.base`, configured by each campaign's
+`CampaignKind` (error class, messages, journal identity fields and export
+files). The workspace fencing is shared through
+`synthran.qualification.policy.common`. Everything else stays in the
+campaign's own module.
+
 ## Steps
 
-| # | Step | Software | Physical | Same order and decision |
+| # | Step | Software | Physical | Shared |
 |---|---|---|---|---|
-| 1 | Inputs | Target and workflow-control SHAs; positive integer minimum coverage (`ValueError`); nine RFSIM rows, or one row in debug mode | Target and workflow-control SHAs; positive integer minimum coverage (`PhysicalCampaignError`); the supported rows of one radio unit, or one row in debug mode | SHA validation only |
+| 1 | Inputs | Target and workflow-control SHAs; positive integer minimum coverage (`ValueError`); nine RFSIM rows, or one row in debug mode | Target and workflow-control SHAs; positive integer minimum coverage (`PhysicalCampaignError`); the supported rows of one radio unit, or one row in debug mode | No; both validate the SHAs with `validate_target_sha` |
 | 2 | Workspace separation | The live root and the source checkout must not contain each other | Same, with the physical message | Yes |
 | 3 | Exact source | `HEAD` is the target SHA and the checkout is clean | Same | Yes |
 | 4 | Workspace lock and idle check | `campaign.lock`, shared with the software baseline; refuses `active.json`, unknown entries and any retained campaign that is not completed and torn down; errors are `ValueError` | `physical.lock`; the same checks for physical campaigns; errors are `PhysicalCampaignError` | Same mechanism in `policy.common`, configured by each campaign's `WorkspacePolicy` (lock file, schema, error type, messages) |

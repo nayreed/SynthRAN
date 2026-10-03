@@ -4258,6 +4258,111 @@
       "all": null,
       "names": {}
     },
+    "synthran.qualification.campaign.base": {
+      "all": null,
+      "names": {
+        "CampaignKind": {
+          "bases": [
+            "builtins.object"
+          ],
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, error: 'type[Exception]', schema: 'str', identity: 'tuple[str, ...]', export_files: 'tuple[str, ...]', export_directories: 'tuple[str, ...]', overlap: 'str', collision: 'str', not_torn_down: 'str', reader_claim: 'str', row_exists: 'str', deploy_failed: 'str', teardown_failed: 'str', accepted_invalid: 'str') -> None"
+          }
+        },
+        "Progress": {
+          "bases": [
+            "builtins.object"
+          ],
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, phase: 'str', row_id: 'str | None' = None) -> None"
+          }
+        },
+        "active_record": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(campaign: 'dict[str, Any]', kind: 'CampaignKind', row_id: 'str | None' = None) -> 'dict[str, Any]'"
+        },
+        "campaign_id": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(target_sha: 'str', *qualifiers: 'str') -> 'str'"
+        },
+        "clone_source": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(source: 'Path', target_sha: 'str', destination: 'Path', *, kind: 'CampaignKind', verify: 'Callable[[Path, str], None]') -> 'None'"
+        },
+        "copy_row_evidence": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(run: 'Path', campaign: 'Path', kind: 'CampaignKind') -> 'Path'"
+        },
+        "export_campaign": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(campaign: 'Path', destination: 'Path | None', *, files: 'Iterable[str]', directories: 'Iterable[str]') -> 'None'"
+        },
+        "fail_campaign": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(*, root: 'Path', campaign_dir: 'Path', campaign: 'dict[str, Any]', phase: 'str', reason: 'str', row_id: 'str | None', export_dir: 'Path | None', kind: 'CampaignKind') -> 'None'"
+        },
+        "invoke_deploy": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(source: 'Path', scenario: 'Path', *, kind: 'CampaignKind', directories: 'Callable[[Path], set[str]]' = <function result_directories>) -> 'tuple[int, Path]'"
+        },
+        "invoke_teardown": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(source: 'Path') -> 'int'"
+        },
+        "open_campaign": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(live_root: 'Path', campaign_dir: 'Path', campaign: 'dict[str, Any]', kind: 'CampaignKind') -> 'None'"
+        },
+        "read_record": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'dict'"
+        },
+        "require_previous_torn_down": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(source: 'Path', kind: 'CampaignKind') -> 'None'"
+        },
+        "require_separate_workspace": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(source: 'Path', live_root: 'Path', kind: 'CampaignKind') -> 'None'"
+        },
+        "result_directories": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(source: 'Path') -> 'set[str]'"
+        },
+        "run_deployed_row": {
+          "defined_in": "synthran.qualification.campaign.base",
+          "kind": "function",
+          "signature": "(*, progress: 'Progress', kind: 'CampaignKind', live_root: 'Path', campaign_dir: 'Path', campaign: 'dict[str, Any]', export_dir: 'Path | None', target_sha: 'str', scenario: 'Path', row_record: 'Callable[[str, str, str], dict[str, Any]]', deploy: 'Callable[[Path, Path], tuple[int, Path]]', teardown: 'Callable[[Path], int]', validate_row: 'Callable[..., Any]') -> 'None'"
+        },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
+        "write_record": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(path: 'Path', value: 'dict') -> 'None'"
+        }
+      }
+    },
     "synthran.qualification.campaign.physical": {
       "all": null,
       "names": {
@@ -4331,7 +4436,7 @@
           "signature": "(*, campaign_dir: 'Path', radio_unit: 'str', target_sha: 'str', workflow_control_sha: 'str') -> 'list[str]'"
         },
         "_result_directories": {
-          "defined_in": "synthran.qualification.campaign.physical",
+          "defined_in": "synthran.qualification.campaign.base",
           "kind": "function",
           "signature": "(source: 'Path') -> 'set[str]'"
         },
@@ -4384,11 +4489,6 @@
           "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
           "signature": "(row: 'dict[str, Any]', minimum_remaining_minutes: 'int', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
-        },
-        "read_record": {
-          "defined_in": "synthran.qualification.policy.common",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'dict'"
         },
         "run_campaign": {
           "defined_in": "synthran.qualification.campaign.physical",
@@ -4494,11 +4594,6 @@
           "defined_in": "synthran.qualification.campaign.software",
           "kind": "function",
           "signature": "(argv: 'list[str] | None' = None) -> 'int'"
-        },
-        "read_record": {
-          "defined_in": "synthran.qualification.policy.common",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'dict'"
         },
         "reservation_identity": {
           "defined_in": "synthran.qualification.policy.common",
@@ -7501,11 +7596,11 @@
       "assigned_keys": [],
       "record_keys": []
     },
-    "synthran.qualification.campaign.physical:_export_campaign": {
+    "synthran.qualification.campaign.base:export_campaign": {
       "assigned_keys": [],
       "record_keys": []
     },
-    "synthran.qualification.campaign.physical:_fail_campaign": {
+    "synthran.qualification.campaign.base:fail_campaign": {
       "assigned_keys": [
         "failed_at",
         "failure",
@@ -7513,39 +7608,6 @@
         "status"
       ],
       "record_keys": [
-        [
-          "campaign_id",
-          "failure",
-          "radio_unit",
-          "schema",
-          "status",
-          "target_source_sha"
-        ],
-        [
-          "phase",
-          "reason"
-        ]
-      ]
-    },
-    "synthran.qualification.campaign.software:_export_campaign": {
-      "assigned_keys": [],
-      "record_keys": []
-    },
-    "synthran.qualification.campaign.software:_fail_campaign": {
-      "assigned_keys": [
-        "failed_at",
-        "failure",
-        "row_id",
-        "status"
-      ],
-      "record_keys": [
-        [
-          "campaign_id",
-          "failure",
-          "schema",
-          "status",
-          "target_source_sha"
-        ],
         [
           "phase",
           "reason"

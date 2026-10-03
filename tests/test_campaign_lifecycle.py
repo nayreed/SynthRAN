@@ -354,6 +354,46 @@ def test_qualification_campaign_runs_every_row_in_the_documented_order(
     assert not (campaign.export / "failure-row").exists()
 
 
+@pytest.mark.parametrize("kind", sorted(KINDS))
+def test_running_journal_names_the_campaign_and_current_row(
+    kind, tmp_path, monkeypatch
+):
+    campaign = Campaign(kind, tmp_path, monkeypatch)
+    seen = []
+    deploy = subprocess.run
+
+    def observe(argv, *args, **kwargs):
+        if list(argv[:2]) == ["bash", "deploy.sh"]:
+            seen.append(json.loads((campaign.live / "active.json").read_text()))
+        return deploy(argv, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", observe)
+    campaign.run("debug")
+    (active,) = seen
+    identity = ["radio_unit"] if kind == "physical" else []
+    assert set(active) == {
+        "schema",
+        "status",
+        "campaign_id",
+        "mode",
+        *identity,
+        "target_source_sha",
+        "completed_rows",
+        "current_row_id",
+    }
+    journal = campaign.journal()
+    assert active == {
+        "schema": journal["schema"],
+        "status": "running",
+        "campaign_id": journal["campaign_id"],
+        "mode": "debug",
+        **({"radio_unit": "n300"} if kind == "physical" else {}),
+        "target_source_sha": SHA,
+        "completed_rows": 0,
+        "current_row_id": KINDS[kind]["row"],
+    }
+
+
 def test_shared_steps_match_between_the_campaigns(tmp_path, monkeypatch):
     traces = {}
     for kind in sorted(KINDS):
@@ -418,6 +458,17 @@ def _assert_failed(campaign: Campaign, phase: str, reason: str | None, row: bool
         assert failure["reason"] == reason
     assert (failure.get("row_id") == campaign.spec["row"]) is row
     active = campaign.active()
+    identity = ["radio_unit"] if campaign.kind == "physical" else []
+    assert set(active) == {
+        "schema",
+        "status",
+        "campaign_id",
+        *identity,
+        "target_source_sha",
+        "failure",
+    }
+    assert active["schema"] == journal["schema"]
+    assert set(failure) == {"phase", "reason", *(["row_id"] if row else [])}
     assert active["status"] == "failed"
     assert active["failure"] == failure
     assert active["campaign_id"] == journal["campaign_id"]
