@@ -13,7 +13,7 @@ import unittest
 from unittest import mock
 
 from synthran.testbed import acceptance
-from synthran import archive
+from synthran.results import archive
 from synthran.testbed import identity as deployment_identity, state as deployment_state
 from synthran.qualification.evidence import physical as physical_evidence
 from synthran.testbed.support import provenance

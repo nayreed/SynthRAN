@@ -6,8 +6,11 @@ description: >-
   current crossing outside these rules is listed under exceptions with the
   owner that resolves it. Compatibility paths (compatibility.yml) may import
   their target; no layer imports them, apart from the frozen edges recorded
-  here. tests/test_import_layers.py fails on a new crossing and on an
-  exception that no longer exists.
+  here. allowed_modules names the single modules a layer may import outside
+  its rules: the read-only testbed attachment (execution) and validation
+  (results) facades, and the frozen loader that alone composes the
+  Ambient-IoT reader scenario (execution). tests/test_import_layers.py fails
+  on a new crossing and on an exception that no longer exists.
 allowed:
   package: [core, testbed, composition, workload, services, execution, agents, results, qualification]
   core: []
@@ -23,32 +26,13 @@ allowed:
   frozen-model: []
   frozen-ambient-iot: [frozen-model]
 allowed_modules:
-  execution: [synthran.testbed.attachment]
+  execution: [synthran.testbed.attachment, synthran.ambient_iot.scenario]
+  results: [synthran.testbed.validation]
   frozen-ambient-iot: [synthran.composition.readers, synthran.scenario]
 frozen_edges:
 - {source: synthran.ambient_iot.bridge, target: synthran.composition.readers}
 - {source: synthran.ambient_iot.evidence, target: synthran.composition.readers}
 - {source: synthran.ambient_iot.scenario, target: synthran.composition.readers}
 - {source: synthran.ambient_iot.scenario, target: synthran.scenario}
-exceptions:
-- source: synthran.execution.runner
-  target: synthran.ambient_iot.scenario
-  owner: execution
-  reason: The reader runner loads the composed Ambient-IoT scenario directly.
-  resolution: Decide during the execution move whether scenario loading belongs to workload.
-- source: synthran.results.reconcile
-  target: synthran.testbed.acceptance
-  owner: results
-  reason: Deployment-identity reconciliation validates accepted live evidence.
-  resolution: Read through a documented read-only testbed validation facade.
-- source: synthran.results.reconcile
-  target: synthran.testbed.identity
-  owner: results
-  reason: Deployment-identity reconciliation validates the current cluster runtime.
-  resolution: Read through a documented read-only testbed validation facade.
-- source: synthran.results.reconcile
-  target: synthran.testbed.state
-  owner: results
-  reason: Deployment-identity reconciliation checks bindings against the deployment.
-  resolution: Read through a documented read-only testbed validation facade.
+exceptions: []
 dynamic_imports: []

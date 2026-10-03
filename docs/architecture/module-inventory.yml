@@ -36,22 +36,17 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.archive:
-    layer: results
+    layer: compatibility
     destination: synthran/results/archive.py
     path: synthran/archive.py
     entrypoint: false
     host_executed: false
     callers: []
     state_paths: []
-    test_private_names:
-    - _canonical
-    - _mc_binary
-    - _put_immutable
-    - _sha256
-    notes: Immutable evidence archival retained by the experiment retirement decision.
+    test_private_names: []
   synthran.archive_cli:
-    layer: results
-    destination: synthran/results/archive.py
+    layer: compatibility
+    destination: synthran/results/archive_cli.py
     path: synthran/archive_cli.py
     entrypoint: true
     host_executed: false
@@ -396,7 +391,7 @@ modules:
     state_paths: []
     test_private_names: []
   synthran.mqtt_auth:
-    layer: services
+    layer: compatibility
     destination: synthran/services/mqtt_auth.py
     path: synthran/mqtt_auth.py
     entrypoint: false
@@ -697,6 +692,29 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.results.archive:
+    layer: results
+    destination: synthran/results/archive.py
+    path: synthran/results/archive.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names:
+    - _canonical
+    - _mc_binary
+    - _put_immutable
+    - _sha256
+    notes: Immutable evidence archival retained by the experiment retirement decision.
+  synthran.results.archive_cli:
+    layer: results
+    destination: synthran/results/archive_cli.py
+    path: synthran/results/archive_cli.py
+    entrypoint: true
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.results.metrics:
     layer: results
     destination: synthran/results/metrics.py
@@ -747,6 +765,15 @@ modules:
     layer: services
     destination: synthran/services/mqtt.py
     path: synthran/services/mqtt.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.services.mqtt_auth:
+    layer: services
+    destination: synthran/services/mqtt_auth.py
+    path: synthran/services/mqtt_auth.py
     entrypoint: false
     host_executed: false
     callers: []
@@ -1097,6 +1124,16 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.testbed.validation:
+    layer: testbed
+    destination: synthran/testbed/validation.py
+    path: synthran/testbed/validation.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+    notes: Read-only facade through which results.reconcile validates retained deployment evidence.
   synthran.testbed_attachment:
     layer: compatibility
     destination: synthran/testbed/attachment.py

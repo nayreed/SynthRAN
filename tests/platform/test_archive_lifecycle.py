@@ -8,7 +8,7 @@ import os
 
 import pytest
 
-from synthran import archive
+from synthran.results import archive
 
 
 def test_archive_lifecycle_success_and_failure(tmp_path, monkeypatch):
@@ -269,7 +269,7 @@ def test_archive_command_runs_end_to_end(tmp_path, object_store):
         for key, value in os.environ.items()
         if not key.startswith("SYNTHRAN_ARCHIVE_")
     }
-    command = [sys.executable, "-m", "synthran.archive_cli", str(root)]
+    command = [sys.executable, "-m", "synthran.results.archive_cli", str(root)]
     options = [
         "--alias=slices",
         "--bucket=research-bucket",

@@ -25,7 +25,7 @@ from synthran.execution.composition import write_resolved_readers
 from synthran.execution.evidence import attest_delivery
 from synthran.execution.path import build_reader_path_plan, prepare_path_plan_files
 from synthran.execution.readers import resolve_live_reader_executions
-from synthran.mqtt_auth import write_credentials
+from synthran.services.mqtt_auth import write_credentials
 from synthran.services.mqtt import build_mqtt_service_intent
 from synthran.testbed.attachment import (
     attach_active_deployment,

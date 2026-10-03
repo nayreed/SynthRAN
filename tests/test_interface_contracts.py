@@ -37,7 +37,7 @@ SIMPLE_TYPES = (str, int, float, bool, type(None))
 # Every module with a command-line entrypoint and the callable that parses argv.
 CLI_ENTRYPOINTS = {
     "synthran.testbed.acceptance": "main",
-    "synthran.archive_cli": "main",
+    "synthran.results.archive_cli": "main",
     "synthran.cli": "main",
     "synthran.qualification.controller": "main",
     "synthran.deployment_evidence": "main",

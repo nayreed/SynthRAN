@@ -1,101 +1,5 @@
 {
   "cli": {
-    "synthran.archive_cli": {
-      "arguments": [
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "path",
-          "nargs": null,
-          "options": [],
-          "required": true,
-          "type": "Path"
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "alias",
-          "nargs": null,
-          "options": [
-            "--alias"
-          ],
-          "required": false,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "bucket",
-          "nargs": null,
-          "options": [
-            "--bucket"
-          ],
-          "required": false,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "prefix",
-          "nargs": null,
-          "options": [
-            "--prefix"
-          ],
-          "required": false,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "collection_id",
-          "nargs": null,
-          "options": [
-            "--collection-id"
-          ],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "source_revision",
-          "nargs": null,
-          "options": [
-            "--source-revision"
-          ],
-          "required": false,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": "result",
-          "dest": "remote_suffix",
-          "nargs": null,
-          "options": [
-            "--remote-suffix"
-          ],
-          "required": false,
-          "type": null
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "synthran.archive_cli",
-      "subcommands": {}
-    },
     "synthran.cli": {
       "arguments": [],
       "mutually_exclusive": [],
@@ -1703,6 +1607,102 @@
         "required": true
       }
     },
+    "synthran.results.archive_cli": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "path",
+          "nargs": null,
+          "options": [],
+          "required": true,
+          "type": "Path"
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "alias",
+          "nargs": null,
+          "options": [
+            "--alias"
+          ],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "bucket",
+          "nargs": null,
+          "options": [
+            "--bucket"
+          ],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "prefix",
+          "nargs": null,
+          "options": [
+            "--prefix"
+          ],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "collection_id",
+          "nargs": null,
+          "options": [
+            "--collection-id"
+          ],
+          "required": true,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "source_revision",
+          "nargs": null,
+          "options": [
+            "--source-revision"
+          ],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": "result",
+          "dest": "remote_suffix",
+          "nargs": null,
+          "options": [
+            "--remote-suffix"
+          ],
+          "required": false,
+          "type": null
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "synthran.results.archive_cli",
+      "subcommands": {}
+    },
     "synthran.testbed.acceptance": {
       "arguments": [],
       "mutually_exclusive": [],
@@ -2482,16 +2482,6 @@
     }
   },
   "commands": {
-    "synthran.archive_cli": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      }
-    ],
     "synthran.cli": [
       {
         "argv": [
@@ -2870,6 +2860,16 @@
         "writes": []
       }
     ],
+    "synthran.results.archive_cli": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      }
+    ],
     "synthran.testbed.acceptance": [
       {
         "argv": [
@@ -3172,84 +3172,6 @@
     "synthran": {
       "all": null,
       "names": {}
-    },
-    "synthran.archive": {
-      "all": null,
-      "names": {
-        "ARCHIVE_FILES": {
-          "kind": "value",
-          "value": {
-            "set": [
-              "_ARCHIVED.json",
-              "archive-manifest.json",
-              "archive-status.json"
-            ]
-          }
-        },
-        "ArchiveError": {
-          "bases": [
-            "builtins.RuntimeError"
-          ],
-          "defined_in": "synthran.archive",
-          "kind": "class",
-          "methods": {}
-        },
-        "_canonical": {
-          "defined_in": "synthran.archive",
-          "kind": "function",
-          "signature": "(value: 'Any') -> 'bytes'"
-        },
-        "_mc_binary": {
-          "defined_in": "synthran.archive",
-          "kind": "function",
-          "signature": "() -> 'str'"
-        },
-        "_put_immutable": {
-          "defined_in": "synthran.archive",
-          "kind": "function",
-          "signature": "(mc: 'str', local: 'Path', remote: 'str', expected_sha256: 'str') -> 'None'"
-        },
-        "_sha256": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'str'"
-        },
-        "archive_directory": {
-          "defined_in": "synthran.archive",
-          "kind": "function",
-          "signature": "(evidence_root: 'str | Path', *, settings: 'dict[str, Any]', collection_id: 'str', archive_kind: 'str', archive_id: 'str', phase: 'str', source_revision: 'str', remote_suffix: 'str', selected_files: 'Iterable[str | Path] | None' = None) -> 'dict[str, Any]'"
-        },
-        "canonical_json": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(value: 'Any', *, allow_nan: 'bool') -> 'bytes'"
-        },
-        "file_sha256": {
-          "defined_in": "synthran.core.hashing",
-          "kind": "function",
-          "signature": "(path: 'Path') -> 'str'"
-        },
-        "write_bytes_atomic": {
-          "defined_in": "synthran.core.jsonio",
-          "kind": "function",
-          "signature": "(path: 'Path', data: 'bytes', *, parents: 'bool' = True) -> 'None'"
-        }
-      }
-    },
-    "synthran.archive_cli": {
-      "all": null,
-      "names": {
-        "archive_directory": {
-          "defined_in": "synthran.archive",
-          "kind": "function",
-          "signature": "(evidence_root: 'str | Path', *, settings: 'dict[str, Any]', collection_id: 'str', archive_kind: 'str', archive_id: 'str', phase: 'str', source_revision: 'str', remote_suffix: 'str', selected_files: 'Iterable[str | Path] | None' = None) -> 'dict[str, Any]'"
-        },
-        "main": {
-          "defined_in": "synthran.archive_cli",
-          "kind": "function",
-          "signature": "() -> 'None'"
-        }
-      }
     },
     "synthran.cli": {
       "all": null,
@@ -4021,7 +3943,7 @@
           "signature": "(directory)"
         },
         "write_credentials": {
-          "defined_in": "synthran.mqtt_auth",
+          "defined_in": "synthran.services.mqtt_auth",
           "kind": "function",
           "signature": "(private_dir: 'Path') -> 'Path'"
         },
@@ -4131,28 +4053,6 @@
           "defined_in": "synthran.execution.wrong_route",
           "kind": "function",
           "signature": "(path: 'Path', value) -> 'None'"
-        }
-      }
-    },
-    "synthran.mqtt_auth": {
-      "all": null,
-      "names": {
-        "PBKDF2_HASH_BYTES": {
-          "kind": "value",
-          "value": 64
-        },
-        "PBKDF2_ITERATIONS": {
-          "kind": "value",
-          "value": 1000
-        },
-        "PBKDF2_SALT_BYTES": {
-          "kind": "value",
-          "value": 12
-        },
-        "write_credentials": {
-          "defined_in": "synthran.mqtt_auth",
-          "kind": "function",
-          "signature": "(private_dir: 'Path') -> 'Path'"
         }
       }
     },
@@ -5415,6 +5315,84 @@
         }
       }
     },
+    "synthran.results.archive": {
+      "all": null,
+      "names": {
+        "ARCHIVE_FILES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "_ARCHIVED.json",
+              "archive-manifest.json",
+              "archive-status.json"
+            ]
+          }
+        },
+        "ArchiveError": {
+          "bases": [
+            "builtins.RuntimeError"
+          ],
+          "defined_in": "synthran.results.archive",
+          "kind": "class",
+          "methods": {}
+        },
+        "_canonical": {
+          "defined_in": "synthran.results.archive",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'bytes'"
+        },
+        "_mc_binary": {
+          "defined_in": "synthran.results.archive",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
+        "_put_immutable": {
+          "defined_in": "synthran.results.archive",
+          "kind": "function",
+          "signature": "(mc: 'str', local: 'Path', remote: 'str', expected_sha256: 'str') -> 'None'"
+        },
+        "_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
+        },
+        "archive_directory": {
+          "defined_in": "synthran.results.archive",
+          "kind": "function",
+          "signature": "(evidence_root: 'str | Path', *, settings: 'dict[str, Any]', collection_id: 'str', archive_kind: 'str', archive_id: 'str', phase: 'str', source_revision: 'str', remote_suffix: 'str', selected_files: 'Iterable[str | Path] | None' = None) -> 'dict[str, Any]'"
+        },
+        "canonical_json": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(value: 'Any', *, allow_nan: 'bool') -> 'bytes'"
+        },
+        "file_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
+        },
+        "write_bytes_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', data: 'bytes', *, parents: 'bool' = True) -> 'None'"
+        }
+      }
+    },
+    "synthran.results.archive_cli": {
+      "all": null,
+      "names": {
+        "archive_directory": {
+          "defined_in": "synthran.results.archive",
+          "kind": "function",
+          "signature": "(evidence_root: 'str | Path', *, settings: 'dict[str, Any]', collection_id: 'str', archive_kind: 'str', archive_id: 'str', phase: 'str', source_revision: 'str', remote_suffix: 'str', selected_files: 'Iterable[str | Path] | None' = None) -> 'dict[str, Any]'"
+        },
+        "main": {
+          "defined_in": "synthran.results.archive_cli",
+          "kind": "function",
+          "signature": "() -> 'None'"
+        }
+      }
+    },
     "synthran.results.metrics": {
       "all": null,
       "names": {
@@ -5524,6 +5502,28 @@
           "defined_in": "synthran.services.mqtt",
           "kind": "function",
           "signature": "(intent: 'dict[str, Any]', *, resolved_address: 'str', local_addresses: 'list[str]') -> 'dict[str, Any]'"
+        }
+      }
+    },
+    "synthran.services.mqtt_auth": {
+      "all": null,
+      "names": {
+        "PBKDF2_HASH_BYTES": {
+          "kind": "value",
+          "value": 64
+        },
+        "PBKDF2_ITERATIONS": {
+          "kind": "value",
+          "value": 1000
+        },
+        "PBKDF2_SALT_BYTES": {
+          "kind": "value",
+          "value": 12
+        },
+        "write_credentials": {
+          "defined_in": "synthran.services.mqtt_auth",
+          "kind": "function",
+          "signature": "(private_dir: 'Path') -> 'Path'"
         }
       }
     },
@@ -7141,6 +7141,26 @@
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
           "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
+        }
+      }
+    },
+    "synthran.testbed.validation": {
+      "all": null,
+      "names": {
+        "bindings_match_deployment": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(deployment: 'dict', bindings: 'list[dict]') -> 'bool'"
+        },
+        "validate_current_cluster_runtime": {
+          "defined_in": "synthran.testbed.identity",
+          "kind": "function",
+          "signature": "(identity: 'dict[str, Any]', provenance_path: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "validate_live_evidence": {
+          "defined_in": "synthran.testbed.acceptance",
+          "kind": "function",
+          "signature": "(identity_path: 'str | Path', evidence_path: 'str | Path', *, max_age_seconds: 'int | None' = 300) -> 'dict[str, Any]'"
         }
       }
     },

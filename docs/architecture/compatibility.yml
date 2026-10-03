@@ -11,6 +11,10 @@ description: >-
 aliases:
   synthran.acceptance:
     target: synthran.testbed.acceptance
+  synthran.archive:
+    target: synthran.results.archive
+  synthran.archive_cli:
+    target: synthran.results.archive_cli
   synthran.cluster_identity:
     target: synthran.testbed.cluster_identity
   synthran.controller_qualification:
@@ -33,6 +37,8 @@ aliases:
     target: synthran.qualification.evidence.software
   synthran.live_policy:
     target: synthran.qualification.policy.software
+  synthran.mqtt_auth:
+    target: synthran.services.mqtt_auth
   synthran.phase_timing:
     target: synthran.testbed.support.phase_timing
   synthran.physical_campaign:
