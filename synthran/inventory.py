@@ -66,6 +66,34 @@ def resolve_network_profile(d: dict) -> tuple[dict, str]:
     return effective, profile_name
 
 
+def resolve_topology(d: dict) -> dict:
+    """Resolve the selected core/RAN topology through the production authority."""
+    topology_source = Path(d.get("topology_file", "deployment/topology.yml"))
+    if not topology_source.is_file():
+        raise SystemExit(f"topology not found: {topology_source}")
+    topologies = yaml.safe_load(topology_source.read_text(encoding="utf-8"))
+    try:
+        topology = copy.deepcopy(
+            topologies["rans"][d["ran"].lower()][d["core"].lower()]
+        )
+    except (KeyError, TypeError) as error:
+        raise SystemExit(
+            f"No asserted topology contract for {d['ran']} + {d['core']}"
+        ) from error
+    if d["ran"].lower() == "srsran" and d["core"].lower() == "free5gc":
+        n2 = topology["network"]["n2"]
+        endpoint = (
+            "amf_ip_colocated"
+            if d["nodes"]["core"] == d["nodes"]["ran"]
+            else "amf_ip_split"
+        )
+        n2["amf_ip"] = n2[endpoint]
+        n2.pop("amf_ip_colocated")
+        n2.pop("amf_ip_split")
+    topology["contract_version"] = topologies["schema_version"]
+    return topology
+
+
 def _ssh_common_args(known_hosts: Path, extra: str = "") -> str:
     parts = [
         "-o",
@@ -139,7 +167,9 @@ def render_inventory(
             group = (
                 "qhats"
                 if name.startswith("qhat")
-                else "qfits" if name.startswith("qfit") else None
+                else "qfits"
+                if name.startswith("qfit")
+                else None
             )
             if group is None:
                 raise SystemExit(
@@ -188,12 +218,16 @@ def main(argv=None):
     controller_known_hosts = private_dir / "ssh-known-hosts"
     controller_known_hosts.touch(exist_ok=True)
     controller_known_hosts.chmod(0o600)
-    faraday_known_hosts = Path(
-        os.environ.get(
-            "R2LAB_FARADAY_KNOWN_HOSTS",
-            ".synthran/r2lab/faraday_known_hosts",
+    faraday_known_hosts = (
+        Path(
+            os.environ.get(
+                "R2LAB_FARADAY_KNOWN_HOSTS",
+                ".synthran/r2lab/faraday_known_hosts",
+            )
         )
-    ).expanduser().resolve()
+        .expanduser()
+        .resolve()
+    )
     faraday_known_hosts.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     faraday_known_hosts.touch(exist_ok=True)
     faraday_known_hosts.chmod(0o600)
@@ -219,26 +253,7 @@ def main(argv=None):
         yaml.safe_dump(redacted(profile), sort_keys=False)
     )
 
-    topology_source = Path(d.get("topology_file", "deployment/topology.yml"))
-    topologies = yaml.safe_load(topology_source.read_text())
-    try:
-        topology = copy.deepcopy(
-            topologies["rans"][d["ran"].lower()][d["core"].lower()]
-        )
-    except KeyError as error:
-        raise SystemExit(
-            f"No asserted topology contract for {d['ran']} + {d['core']}"
-        ) from error
-    if d["ran"].lower() == "srsran" and d["core"].lower() == "free5gc":
-        n2 = topology["network"]["n2"]
-        endpoint = (
-            "amf_ip_colocated" if nodes["core"] == nodes["ran"] else "amf_ip_split"
-        )
-        n2["amf_ip"] = n2[endpoint]
-        n2.pop("amf_ip_colocated")
-        n2.pop("amf_ip_split")
-
-    topology["contract_version"] = topologies["schema_version"]
+    topology = resolve_topology(d)
     ue_map = resolve_user_plane_targets(c, profile, ue_map, topology)
     manifest = build_manifest(c, profile, ue_map, topology)
     selected = manifest["deployment"]
@@ -260,7 +275,9 @@ def main(argv=None):
         "third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json",
         context / "reference/EXECUTION_REFERENCE.json",
     )
-    write_execution_manifest(selected, context, args.run_dir / "execution-manifest.json")
+    write_execution_manifest(
+        selected, context, args.run_dir / "execution-manifest.json"
+    )
 
     variables = {
         **d.get("ansible_vars", {}),

@@ -1,4 +1,5 @@
 """Packet and interference analysis for SynthRAN Ambient-IoT experiments."""
+
 from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import List, Dict, Iterable, Optional, Tuple, Set
@@ -14,6 +15,7 @@ from .propagation import dbm_to_watts, lin_from_dbi
 K_BOLTZMANN = 1.38e-23  # J/K
 T_REF = 290.0  # Reference temperature (K)
 
+
 def thermal_noise_watts(bandwidth_hz: float, noise_figure_db: float = 6.0) -> float:
     """Calculate thermal noise power: N = k * T * B * NF
 
@@ -28,13 +30,15 @@ def thermal_noise_watts(bandwidth_hz: float, noise_figure_db: float = 6.0) -> fl
     -------
     float
         Thermal noise power in watts
-    """    
+    """
     nf_lin = lin_from_dbi(noise_figure_db)
     return K_BOLTZMANN * T_REF * bandwidth_hz * nf_lin
+
 
 # --------------------------------------------------------------------------------------
 # Data models
 # --------------------------------------------------------------------------------------
+
 
 @dataclass
 class CollisionEvent:
@@ -46,7 +50,10 @@ class CollisionEvent:
     powers_dbm: List[float]
     sinr_db: List[float]
     kind: str  # "total", "capture", "sic_success", "n_way"
-    winner_ids: List[int] = field(default_factory=list)  # Can have multiple winners with SIC
+    winner_ids: List[int] = field(
+        default_factory=list
+    )  # Can have multiple winners with SIC
+
 
 @dataclass
 class BSStats:
@@ -56,12 +63,14 @@ class BSStats:
     collisions_total: int = 0
     der: float = 0.0
 
+
 @dataclass
 class NodeStats:
     sent: int = 0
     received_at_bs: int = 0
     total_errors: int = 0
     heard_by_bs: Set[int] = field(default_factory=set)
+
 
 @dataclass
 class PacketAnalysisResult:
@@ -71,9 +80,11 @@ class PacketAnalysisResult:
     nodes_multi_bs: List[int] = field(default_factory=list)
     collisions: List[CollisionEvent] = field(default_factory=list)
 
+
 # --------------------------------------------------------------------------------------
 # SIC (Successive Interference Cancellation) algorithm
 # --------------------------------------------------------------------------------------
+
 
 def apply_sic(
     powers_dbm: List[float],
@@ -100,7 +111,7 @@ def apply_sic(
     required_sinr_db : float
         Minimum SINR for successful decode
     cancellation_factor : float, optional
-        Cancellation factor is how much of a decoded signal can be subtracted out of the received signal before trying to decode the next packet. 
+        Cancellation factor is how much of a decoded signal can be subtracted out of the received signal before trying to decode the next packet.
         It's a value between 0 and 1, by default 0.9:
 
         1.0 = perfect cancellation → the decoded signal is fully removed, leaving zero residual interference
@@ -111,7 +122,7 @@ def apply_sic(
     -------
     Tuple[List[int], List[float]]
         Indices of successfully decoded packets (in decode order) and their final SINR values
-    """    
+    """
     if not 0 <= cancellation_factor <= 1:
         raise ValueError("cancellation_factor must lie in [0, 1]")
     n = len(powers_dbm)
@@ -145,7 +156,9 @@ def apply_sic(
             candidates.remove(strongest_idx)
 
             # Imperfect cancellation: residual = original * (1 - cancellation_factor)
-            residual_w[strongest_idx] = powers_w[strongest_idx] * (1.0 - cancellation_factor)
+            residual_w[strongest_idx] = powers_w[strongest_idx] * (
+                1.0 - cancellation_factor
+            )
         else:
             # Cannot decode strongest - no more decoding possible
             # Record SINR for remaining candidates
@@ -159,9 +172,11 @@ def apply_sic(
 
     return decoded_indices, final_sinr_db
 
+
 # --------------------------------------------------------------------------------------
 # Collision detection with subcarrier awareness
 # --------------------------------------------------------------------------------------
+
 
 def detect_collisions(
     df: pd.DataFrame,
@@ -201,7 +216,7 @@ def detect_collisions(
     Tuple[List[CollisionEvent], Dict[int, str]]
         Tuple of (collision_events, packet_outcomes)
         packet_outcomes: {row_idx: "decoded" | "collision_loss" | "captured" | "sic_recovered"}
-    """    
+    """
     collisions = []
     packet_outcomes: Dict[int, str] = {}
 
@@ -225,7 +240,9 @@ def detect_collisions(
             events.append((row["start_ms"], "start", idx, row))
             events.append((row["end_ms"], "end", idx, row))
 
-        events.sort(key=lambda x: (x[0], x[1] == "start"))  # end before start at same time
+        events.sort(
+            key=lambda x: (x[0], x[1] == "start")
+        )  # end before start at same time
 
         active: Dict[int, pd.Series] = {}
         processed_collisions: Set[frozenset] = set()
@@ -243,7 +260,10 @@ def detect_collisions(
 
                         colliding_rows = [active[i] for i in active.keys()] + [row]
                         node_ids = [int(r["node_id"]) for r in colliding_rows]
-                        intervals = [(float(r["start_ms"]), float(r["end_ms"])) for r in colliding_rows]
+                        intervals = [
+                            (float(r["start_ms"]), float(r["end_ms"]))
+                            for r in colliding_rows
+                        ]
                         powers_dbm = [float(r["rssi_dbm"]) for r in colliding_rows]
 
                         # Analyze outcome (SINR computed dynamically inside)
@@ -290,7 +310,6 @@ def _analyze_collision_outcome(
     noise_w: float,
     cancellation_factor: float = 0.9,
 ) -> Tuple[Optional[CollisionEvent], Dict[int, str]]:
-    
     """
     Analyze collision outcome using SINR threshold and SIC.
 
@@ -324,7 +343,9 @@ def _analyze_collision_outcome(
         powers_dbm=powers_dbm,
         noise_w=noise_w,
         required_sinr_db=required_sinr_db,
-        cancellation_factor=cancellation_factor if enable_sic else 0.0,  # No cancellation if SIC disabled
+        cancellation_factor=cancellation_factor
+        if enable_sic
+        else 0.0,  # No cancellation if SIC disabled
     )
 
     if not enable_sic:
@@ -372,9 +393,11 @@ def _analyze_collision_outcome(
         winner_ids=winner_ids,
     ), outcomes
 
+
 # --------------------------------------------------------------------------------------
 # Main analysis function
 # --------------------------------------------------------------------------------------
+
 
 def analyze_packets(
     data_path: str,
@@ -484,8 +507,8 @@ def analyze_packets(
 
         if use_precomputed:
             # Use pre-computed collision status from BSEngine (more accurate, done in real-time)
-            decoded_count = len(bs_df[bs_df["collided"] == False])
-            collision_loss_count = len(bs_df[bs_df["collided"] == True])
+            decoded_count = len(bs_df[bs_df["collided"].eq(False)])
+            collision_loss_count = len(bs_df[bs_df["collided"].eq(True)])
             # Count collisions for this BS (collisions_total = number of collided packets)
             result.per_bs[bs_id].collisions_total = collision_loss_count
         else:
@@ -498,8 +521,14 @@ def analyze_packets(
                 enable_sic=enable_sic,
             )
             result.collisions.extend(collisions)
-            decoded_count = sum(1 for o in packet_outcomes.values() if o in ("decoded", "captured", "sic_recovered"))
-            collision_loss_count = sum(1 for o in packet_outcomes.values() if o == "collision_loss")
+            decoded_count = sum(
+                1
+                for o in packet_outcomes.values()
+                if o in ("decoded", "captured", "sic_recovered")
+            )
+            collision_loss_count = sum(
+                1 for o in packet_outcomes.values() if o == "collision_loss"
+            )
 
         result.per_bs[bs_id].received = decoded_count
         result.per_bs[bs_id].errors = collision_loss_count
@@ -563,7 +592,10 @@ def analyze_packets(
             for bs_id_iter in range(num_bs):
                 s = result.per_bs[bs_id_iter]
                 print(f"BS {bs_id_iter}:", file=f)
-                print(f"  TX={s.transmitted}, RX={s.received}, Errors={s.errors}, DER={s.der:.4f}", file=f)
+                print(
+                    f"  TX={s.transmitted}, RX={s.received}, Errors={s.errors}, DER={s.der:.4f}",
+                    file=f,
+                )
                 print(f"  Nodes: {result.nodes_in_bs.get(bs_id_iter, [])}", file=f)
 
             print("\n--- NODE STATISTICS ---", file=f)
@@ -572,16 +604,21 @@ def analyze_packets(
                 ns = result.per_node[nid]
                 if ns.sent > 0:
                     print(f"Node {nid}:", file=f)
-                    print(f"  Sent={ns.sent}, RX@BS={ns.received_at_bs}, Errors={ns.total_errors}", file=f)
+                    print(
+                        f"  Sent={ns.sent}, RX@BS={ns.received_at_bs}, Errors={ns.total_errors}",
+                        file=f,
+                    )
                     print(f"  Heard by BS={sorted(ns.heard_by_bs)}", file=f)
 
             print("\n" + "=" * 80 + "\n", file=f)
 
     return result
 
+
 # --------------------------------------------------------------------------------------
 # File I/O
 # --------------------------------------------------------------------------------------
+
 
 def load_packet_log(path: str) -> Optional[pd.DataFrame]:
     """

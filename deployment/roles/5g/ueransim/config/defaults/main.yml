@@ -11,5 +11,3 @@ ueransim_chart_path: "/root/free5gc-helm/charts/ueransim"
 free5gc_repo_url: "https://github.com/sopnode/free5gc-helm.git"
 free5gc_repo_dest: "/root/free5gc-helm"
 free5gc_repo_branch: "499ad3d6b0c0c8879f49edcc174f306ee72a4ff4"
-
-nad_manifests_path: "{{ ueransim_chart_path }}/nad"

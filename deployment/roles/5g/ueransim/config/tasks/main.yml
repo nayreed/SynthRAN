@@ -62,53 +62,54 @@
   ansible.builtin.include_tasks: config_open5gs.yml
   when: core == 'open5gs'
 
-- name: Configure ueransim for free5gc
-  ansible.builtin.include_tasks: config_free5gc.yml
-  when: core == 'free5gc'
-  vars:
-    ueransim_network: "{{ ueransim_free5gc_network }}"
-
-- name: Remove existing free5gc directory to ensure clean state
+- name: Remove existing free5gc directory to ensure clean OAI chart state
   ansible.builtin.file:
     path: "{{ free5gc_repo_dest }}"
     state: absent
   when: core == 'oai'
 
-- name: Clone free5gc repo
+- name: Clone the pinned UERANSIM chart source for OAI
   ansible.builtin.git:
     repo: "{{ free5gc_repo_url }}"
     dest: "{{ free5gc_repo_dest }}"
     version: "{{ free5gc_repo_branch }}"
-    update: yes
-    force: yes
+    update: false
+    force: true
   when: core == 'oai'
 
-- name: Fix chart templates - use $.Values in gnb/ue context
+- name: Require the pinned UERANSIM chart tree
+  ansible.builtin.stat:
+    path: "{{ ueransim_chart_path }}/templates/gnb/gnb-n3-nad.yaml"
+  register: ueransim_chart_n3_template
+  when: core in ['free5gc', 'oai']
+
+- name: Refuse UERANSIM Helm rendering without the pinned chart tree
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - ueransim_chart_n3_template.stat.exists
+      - ueransim_chart_n3_template.stat.isreg
+    fail_msg: >-
+      UERANSIM requires the pinned free5gc-helm chart before source adaptation.
+  when: core in ['free5gc', 'oai']
+
+- name: Make the pinned UERANSIM N3 NAD honor OVS bridge ownership
   ansible.builtin.replace:
-    path: "{{ item.file }}"
-    regexp: "{{ item.regexp }}"
-    replace: "{{ item.replace }}"
-  when: core == 'oai'
-  loop:
-    - file: "{{ ueransim_chart_path }}/templates/gnb/gnb-deployment.yaml"
-      regexp: 'toYaml \.nodeSelector'
-      replace: 'toYaml $.Values.nodeSelector'
-    - file: "{{ ueransim_chart_path }}/templates/gnb/gnb-deployment.yaml"
-      regexp: 'toYaml \.affinity'
-      replace: 'toYaml $.Values.affinity'
-    - file: "{{ ueransim_chart_path }}/templates/gnb/gnb-deployment.yaml"
-      regexp: 'toYaml \.tolerations'
-      replace: 'toYaml $.Values.tolerations'
-    - file: "{{ ueransim_chart_path }}/templates/ue/ue-deployment.yaml"
-      regexp: 'toYaml \.nodeSelector'
-      replace: 'toYaml $.Values.nodeSelector'
-    - file: "{{ ueransim_chart_path }}/templates/ue/ue-deployment.yaml"
-      regexp: 'toYaml \.affinity'
-      replace: 'toYaml $.Values.affinity'
-    - file: "{{ ueransim_chart_path }}/templates/ue/ue-deployment.yaml"
-      regexp: 'toYaml \.tolerations'
-      replace: 'toYaml $.Values.tolerations'
-  changed_when: false
+    path: "{{ ueransim_chart_path }}/templates/gnb/gnb-n3-nad.yaml"
+    regexp: '^(\s*)"master": \\{\\{ \\.Values\\.global\\.n3network\\.masterIf \\| quote \\}\\},$'
+    replace: |
+      {% raw %}\1{{- if eq .Values.global.n3network.type "ovs" }}
+      \1"bridge": {{ .Values.global.n3network.masterIf | quote }},
+      \1{{- else }}
+      \1"master": {{ .Values.global.n3network.masterIf | quote }},
+      \1{{- end }}{% endraw %}
+  when: core in ['free5gc', 'oai']
+
+- name: Configure ueransim for free5gc
+  ansible.builtin.include_tasks: config_free5gc.yml
+  when: core == 'free5gc'
+  vars:
+    ueransim_network: "{{ ueransim_free5gc_network }}"
 
 - name: Configure ueransim for oai
   ansible.builtin.include_tasks: config_oai.yml

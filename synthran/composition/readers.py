@@ -27,7 +27,13 @@ _SESSION_FIELDS = (
     "user_plane_target",
     "user_plane_probe",
 )
-_PLACEMENT_FIELDS = ("host", "namespace", "pod_labels", "pod_name_prefix", "identity_file")
+_PLACEMENT_FIELDS = (
+    "host",
+    "namespace",
+    "pod_labels",
+    "pod_name_prefix",
+    "identity_file",
+)
 _TRANSPORT_FIELDS = ("interface", "mode", "mbim_session")
 
 
@@ -79,7 +85,9 @@ def cellular_reader_intent(scenario: dict[str, Any]) -> dict[str, Any] | None:
 
     raw_bindings = cellular.get("bindings")
     if not isinstance(raw_bindings, dict) or not raw_bindings:
-        raise ValueError("composition.cellular_readers.bindings must be a non-empty mapping")
+        raise ValueError(
+            "composition.cellular_readers.bindings must be a non-empty mapping"
+        )
     bindings: dict[str, dict[str, str]] = {}
     for raw_reader, raw_binding in raw_bindings.items():
         reader = _safe_id(raw_reader, "reader binding key")
@@ -99,7 +107,8 @@ def cellular_reader_intent(scenario: dict[str, Any]) -> dict[str, Any] | None:
     if conflicts:
         raise ValueError(
             "composition.cellular_readers and devices[*].gateway are competing "
-            "authorities; remove gateway from device(s): " + ", ".join(sorted(conflicts))
+            "authorities; remove gateway from device(s): "
+            + ", ".join(sorted(conflicts))
         )
 
     return {
@@ -143,9 +152,13 @@ def validate_reader_binding_coverage(
     missing = sorted(set(readers_by_id) - set(requested))
     unknown = sorted(set(requested) - set(readers_by_id))
     if missing:
-        raise ValueError("cellular binding missing for reader(s): " + ", ".join(missing))
+        raise ValueError(
+            "cellular binding missing for reader(s): " + ", ".join(missing)
+        )
     if unknown:
-        raise ValueError("cellular binding references unknown reader(s): " + ", ".join(unknown))
+        raise ValueError(
+            "cellular binding references unknown reader(s): " + ", ".join(unknown)
+        )
     return requested
 
 
@@ -182,7 +195,9 @@ def _tunnel(contract: dict[str, Any]) -> dict[str, Any]:
     if value is None:
         return {}
     if not isinstance(value, dict):
-        raise ValueError(f"UE {contract.get('device')!r} tunnel contract must be a mapping")
+        raise ValueError(
+            f"UE {contract.get('device')!r} tunnel contract must be a mapping"
+        )
     return value
 
 
@@ -254,7 +269,9 @@ def resolve_cellular_readers(
         resolved.append(_resolved_reader(reader, ue))
 
     if not allow_shared_ue:
-        duplicates = sorted({device for device in referenced if referenced.count(device) > 1})
+        duplicates = sorted(
+            {device for device in referenced if referenced.count(device) > 1}
+        )
         if duplicates:
             raise ValueError(
                 "multiple readers reference the same cellular UE without explicit sharing: "

@@ -1,0 +1,112 @@
+"""Execute production profile assertions and fixture-backed syntax/task plans."""
+
+import copy
+import subprocess
+
+import pytest
+import yaml
+
+from tests.deployment.ansible_fixtures import ROOT, fixture_environment, run_fixture
+
+
+@pytest.mark.parametrize(
+    "core,invalid",
+    [("open5gs", False), ("free5gc", False), ("open5gs", True), ("free5gc", True)],
+)
+def test_production_profile_validator(core, invalid, tmp_path):
+    profile = {
+        "plmn": {"mcc": "001", "mnc": "01", "tac": "1"},
+        "slices": [
+            {
+                "name": "slice1",
+                "sst": "1",
+                "sd": "EMPTY",
+                "dnn": "internet",
+                "ip_prefix": "12.1.1",
+            },
+            {
+                "name": "slice2",
+                "sst": "1",
+                "sd": "100000",
+                "dnn": "streaming",
+                "ip_prefix": "14.1.1",
+            },
+        ],
+        "ues": {
+            "uesim01": {"imsi_suffix": "0000000001", "slice": "slice1"},
+            "uesim02": {"imsi_suffix": "0000000002", "slice": "slice2"},
+        },
+    }
+    if invalid and core == "open5gs":
+        extra = copy.deepcopy(profile["slices"][1])
+        extra.update(name="slice3", sd="200000", dnn="extra", ip_prefix="16.1.1")
+        profile["slices"].append(extra)
+    if invalid and core == "free5gc":
+        profile["ues"]["uesim01"]["slice"] = "missing-slice"
+    play = tmp_path / "profile.yml"
+    play.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "hosts": "localhost",
+                    "gather_facts": False,
+                    "vars": {"fiveg": profile},
+                    "tasks": [
+                        {
+                            "ansible.builtin.include_tasks": str(
+                                ROOT
+                                / f"deployment/roles/5g/{core}/config/tasks/validate_profile.yml"
+                            )
+                        }
+                    ],
+                }
+            ]
+        )
+    )
+    result = subprocess.run(
+        ["ansible-playbook", "-i", "localhost,", "-c", "local", str(play)],
+        cwd=ROOT,
+        env=fixture_environment(tmp_path),
+        text=True,
+        capture_output=True,
+    )
+    output = result.stdout + result.stderr
+    if invalid:
+        assert result.returncode != 0, output
+        expected = (
+            "must therefore define exactly two slices"
+            if core == "open5gs"
+            else "ue.value.slice in fiveg.slices"
+        )
+        assert expected in output, output
+    else:
+        assert result.returncode == 0, output
+
+
+@pytest.mark.parametrize(
+    "script",
+    [
+        "core_network_syntax.sh",
+        "srsran_network_syntax.sh",
+        "physical_ue_syntax.sh",
+        "physical_verifier_syntax.sh",
+    ],
+)
+def test_production_playbook_syntax(script, reference_root, tmp_path):
+    assert reference_root.is_dir()
+    run_fixture(script, tmp_path)
+
+
+def test_bootstrap_syntax_and_task_plan(reference_root, tmp_path):
+    assert reference_root.is_dir()
+    run_fixture("bootstrap_fixture.sh", tmp_path)
+    run_fixture("bootstrap_syntax.sh", tmp_path)
+    run_fixture("bootstrap_task_plan.sh", tmp_path)
+
+
+def test_teardown_secret_boundary():
+    shell = (ROOT / "teardown.sh").read_text()
+    release = (ROOT / "synthran/reservation_release.py").read_text()
+    assert "SYNTHRAN_R2LAB_PASSWORD_FD" in shell
+    assert "set -a" not in shell
+    assert 'os.environ.pop("SYNTHRAN_R2LAB_PASSWORD_FD"' in release

@@ -1,103 +1,103 @@
 ---
 - name: Stop only this operation's publisher and preserve partial output
-  when: reader_runtime_ready | default(false)
+  when: reader_service_runtime_ready | default(false)
   block:
     - name: Stop the exact staged publisher
       ansible.builtin.command:
-        argv: "{{ reader_exec_prefix + [reader_python, reader_runtime_directory ~ '/cleanup.py', '--marker', reader_runtime_directory ~ '/publisher.jsonl'] }}"
+        argv: "{{ reader_service_exec_prefix + [reader_service_python, reader_service_runtime_directory ~ '/cleanup.py', '--marker', reader_service_runtime_directory ~ '/publisher.jsonl'] }}"
       environment:
-        PYTHONPATH: "{{ reader_runtime_directory }}/source"
-      when: reader_prepared.stat.exists
-      register: reader_stop
+        PYTHONPATH: "{{ reader_service_runtime_directory }}/source"
+      when: reader_service_prepared.stat.exists
+      register: reader_service_stop
       failed_when: false
       changed_when: false
 
     - name: Read selected publisher evidence
       ansible.builtin.command:
-        argv: "{{ reader_exec_prefix + [reader_python, '-c', 'from pathlib import Path; p=Path(\"' ~ reader_runtime_directory ~ '/publisher.jsonl\"); print(p.read_text() if p.exists() else \"\", end=\"\")'] }}"
-      register: reader_partial
+        argv: "{{ reader_service_exec_prefix + [reader_service_python, '-c', 'from pathlib import Path; p=Path(\"' ~ reader_service_runtime_directory ~ '/publisher.jsonl\"); print(p.read_text() if p.exists() else \"\", end=\"\")'] }}"
+      register: reader_service_partial
       failed_when: false
       changed_when: false
 
     - name: Retain publisher evidence
       ansible.builtin.copy:
-        content: "{{ reader_partial.stdout | default('') }}\n"
-        dest: "{{ run_dir }}/publisher-{{ reader_key }}.jsonl"
+        content: "{{ reader_service_partial.stdout | default('') }}\n"
+        dest: "{{ run_dir }}/publisher-{{ reader_service_key }}.jsonl"
         mode: '0600'
       delegate_to: localhost
       become: false
 
     - name: Remove only the selected runtime credential
       ansible.builtin.command:
-        argv: "{{ reader_exec_prefix + [reader_python, '-c', 'from pathlib import Path; Path(\"' ~ reader_runtime_directory ~ '/password\").unlink(missing_ok=True)'] }}"
-      register: reader_credential_cleanup
+        argv: "{{ reader_service_exec_prefix + [reader_service_python, '-c', 'from pathlib import Path; Path(\"' ~ reader_service_runtime_directory ~ '/password\").unlink(missing_ok=True)'] }}"
+      register: reader_service_credential_cleanup
       failed_when: false
 
     - name: Require publisher shutdown and credential cleanup
       ansible.builtin.assert:
         that:
-          - not reader_prepared.stat.exists or reader_stop.rc == 0
-          - reader_credential_cleanup.rc == 0
+          - not reader_service_prepared.stat.exists or reader_service_stop.rc == 0
+          - reader_service_credential_cleanup.rc == 0
         fail_msg: Reader cleanup is incomplete; preserve this operation for recovery.
 
 - name: Inspect the wrong-route qualification journal
   ansible.builtin.stat:
-    path: "{{ reader_directory }}/wrong-route.json"
-  register: reader_wrong_route_file
+    path: "{{ reader_service_directory }}/wrong-route.json"
+  register: reader_service_wrong_route_file
 
 - name: Reconcile only the qualification-owned route override
   ansible.builtin.command:
-    argv: [python3, "{{ reader_directory }}/wrong_route.py", cleanup, --path, "{{ reader_directory }}/path.json", --journal, "{{ reader_directory }}/wrong-route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
-  when: reader_wrong_route_file.stat.exists
-  register: reader_wrong_route_recovery
+    argv: [python3, "{{ reader_service_directory }}/wrong_route.py", cleanup, --path, "{{ reader_service_directory }}/path.json", --journal, "{{ reader_service_directory }}/wrong-route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
+  when: reader_service_wrong_route_file.stat.exists
+  register: reader_service_wrong_route_recovery
 
 - name: Retain qualification-route recovery evidence
   ansible.builtin.copy:
-    content: "{{ reader_wrong_route_recovery.stdout }}\n"
-    dest: "{{ run_dir }}/wrong-route-cleanup-{{ reader_key }}.json"
+    content: "{{ reader_service_wrong_route_recovery.stdout }}\n"
+    dest: "{{ run_dir }}/wrong-route-cleanup-{{ reader_service_key }}.json"
     mode: '0600'
   delegate_to: localhost
   become: false
-  when: reader_wrong_route_file.stat.exists
+  when: reader_service_wrong_route_file.stat.exists
 
 - name: Inspect the operation-owned routing journal
   ansible.builtin.stat:
-    path: "{{ reader_directory }}/route.json"
-  register: reader_route_file
+    path: "{{ reader_service_directory }}/route.json"
+  register: reader_service_route_file
 
 - name: Restore only routes acquired by this path
   ansible.builtin.command:
-    argv: [python3, "{{ reader_directory }}/route.py", cleanup, --path, "{{ reader_directory }}/path.json", --journal, "{{ reader_directory }}/route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
-  when: reader_route_file.stat.exists
-  register: reader_route_cleanup
+    argv: [python3, "{{ reader_service_directory }}/route.py", cleanup, --path, "{{ reader_service_directory }}/path.json", --journal, "{{ reader_service_directory }}/route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
+  when: reader_service_route_file.stat.exists
+  register: reader_service_route_cleanup
 
 - name: Retain routing cleanup evidence
   ansible.builtin.copy:
-    content: "{{ reader_route_cleanup.stdout }}\n"
-    dest: "{{ run_dir }}/route-cleanup-{{ reader_key }}.json"
+    content: "{{ reader_service_route_cleanup.stdout }}\n"
+    dest: "{{ run_dir }}/route-cleanup-{{ reader_service_key }}.json"
     mode: '0600'
   delegate_to: localhost
   become: false
-  when: reader_route_file.stat.exists
+  when: reader_service_route_file.stat.exists
 
 - name: Stop the operation-owned software runtime
   ansible.builtin.command:
-    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", exec, -n, "{{ reader_location.namespace }}", "{{ reader_location.pod }}", -c, "{{ reader_container }}", --, sh, -c, 'kill -TERM 1']
+    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", exec, -n, "{{ reader_service_location.namespace }}", "{{ reader_service_location.pod }}", -c, "{{ reader_service_container }}", --, sh, -c, 'kill -TERM 1']
   when:
-    - reader_software
-    - reader_runtime_created | default(false)
+    - reader_service_software
+    - reader_service_runtime_created | default(false)
   changed_when: true
 
 - name: Require the owned software runtime to terminate
   ansible.builtin.command:
-    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", get, pod, -n, "{{ reader_location.namespace }}", "{{ reader_location.pod }}", -o, json]
-  register: reader_terminated
+    argv: ["{{ kubectl_bin | default('/usr/bin/kubectl') }}", get, pod, -n, "{{ reader_service_location.namespace }}", "{{ reader_service_location.pod }}", -o, json]
+  register: reader_service_terminated
   until: >-
-    ((reader_terminated.stdout | from_json).status.ephemeralContainerStatuses | default([])
-      | selectattr('name', 'equalto', reader_container) | selectattr('state.terminated', 'defined') | list | length) == 1
+    ((reader_service_terminated.stdout | from_json).status.ephemeralContainerStatuses | default([])
+      | selectattr('name', 'equalto', reader_service_container) | selectattr('state.terminated', 'defined') | list | length) == 1
   retries: 10
   delay: 1
   changed_when: false
   when:
-    - reader_software
-    - reader_runtime_created | default(false)
+    - reader_service_software
+    - reader_service_runtime_created | default(false)

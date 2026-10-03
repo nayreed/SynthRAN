@@ -1,4 +1,5 @@
 """Public selected-resource teardown controller for one accepted SynthRAN testbed."""
+
 from __future__ import annotations
 
 import argparse
@@ -85,7 +86,10 @@ def _run_ansible_phase(
         "@" + context["deployment_vars_file"],
     ]
     for key, value in extra_vars.items():
-        command += ["-e", f"{key}={json.dumps(value) if isinstance(value, bool) else value}"]
+        command += [
+            "-e",
+            f"{key}={json.dumps(value) if isinstance(value, bool) else value}",
+        ]
     command += [context["teardown_playbook"], "--tags", tags]
     if verbose:
         command.append("--verbose")
@@ -205,7 +209,9 @@ def _run_namespace(
             status="skipped",
             detail="namespace deletion was not explicitly requested",
         )
-        print("Namespace: preserved (use --delete-namespace to delete the accepted namespace)")
+        print(
+            "Namespace: preserved (use --delete-namespace to delete the accepted namespace)"
+        )
         return 0
 
     rc, log = _run_ansible_phase(
@@ -338,7 +344,9 @@ def execute(
         )
 
         if (ROOT / ".synthran/reader-service-claim.json").exists():
-            raise TeardownControllerError("reader service recovery is required before teardown")
+            raise TeardownControllerError(
+                "reader service recovery is required before teardown"
+            )
 
         _section("Resolving accepted testbed teardown authority")
         context = begin_teardown(endpoint)

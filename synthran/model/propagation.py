@@ -1,8 +1,10 @@
 """Propagation model for SynthRAN Ambient-IoT experiments."""
+
 from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 import numpy as np
+
 try:  # plotting is an optional analysis feature
     import matplotlib.pyplot as plt
     from matplotlib.patches import Wedge, Circle
@@ -34,7 +36,7 @@ def dbm_to_watts(p_dbm: float) -> float:
     -------
     float
         Power in Watts
-    """    
+    """
     return 10.0 ** ((p_dbm - 30.0) / 10.0)
 
 
@@ -50,7 +52,7 @@ def watts_to_dbm(p_w: float) -> float:
     -------
     numpy array
         Power in dBm
-    """    
+    """
     values = np.asarray(p_w, dtype=float)
     if not np.isfinite(values).all() or (values < 0).any():
         raise ValueError("power must be finite and nonnegative")
@@ -70,7 +72,7 @@ def lin_from_dbi(g_dbi: float) -> float:
     -------
     float
         Linear gain
-    """    
+    """
     return 10.0 ** (g_dbi / 10.0)
 
 
@@ -86,12 +88,12 @@ def compass_to_math(az_compass_deg: float) -> float:
     -------
     float
         Azimuth angle in math degrees
-    """  
+    """
     return (90.0 - float(az_compass_deg)) % 360.0
 
 
 def bearing_deg(x0: float, y0: float, x: float, y: float) -> np.ndarray:
-    """Calculate the bearing degree for given points. 
+    """Calculate the bearing degree for given points.
 
     Parameters
     ----------
@@ -108,7 +110,7 @@ def bearing_deg(x0: float, y0: float, x: float, y: float) -> np.ndarray:
     -------
     np.ndarray
         Bearing angle in degrees
-    """        
+    """
     return np.degrees(np.arctan2(y - y0, x - x0)) % 360.0
 
 
@@ -126,7 +128,7 @@ def angular_error_deg(bore_math_deg: float, target_math_deg: float) -> np.ndarra
     -------
     np.ndarray
         Angular error in degrees
-    """    
+    """
     return np.abs((target_math_deg - bore_math_deg + 180.0) % 360.0 - 180.0)
 
 
@@ -152,7 +154,8 @@ class SectorAntenna3GPP:
     def gain_linear(self, angle_err_deg: float) -> float:
         # Horizontal attenuation Ah (dB)
         Ah = np.minimum(
-            12.0 * (abs(angle_err_deg) / np.maximum(1e-6, self.beamwidth_deg)) ** 2, self.Am_dB
+            12.0 * (abs(angle_err_deg) / np.maximum(1e-6, self.beamwidth_deg)) ** 2,
+            self.Am_dB,
         )
         G_dBi = self.Gmax_dBi - Ah
         return lin_from_dbi(G_dBi)
@@ -175,7 +178,7 @@ def antenna_from_sector(sec: Sector) -> Any:
     ------
     ValueError
         If the sector's antenna_type is unknown
-    """    
+    """
     at = str(getattr(sec, "antenna_type", "3GPP")).lower()
     if at == "omni":
         return OmniAntenna(gain_dbi=0.0)
@@ -188,6 +191,7 @@ def antenna_from_sector(sec: Sector) -> Any:
         )
     else:
         raise ValueError(f"Unknown antenna_type on Sector: {sec.antenna_type}")
+
 
 def antenna_from_node(node: Node) -> Any:
     """Create antenna pattern object from Node definition.
@@ -206,7 +210,7 @@ def antenna_from_node(node: Node) -> Any:
     ------
     ValueError
         If the node's antenna_type is unknown
-    """    
+    """
     at = str(getattr(node, "antenna_type", "3GPP")).lower()
     if at == "omni":
         return OmniAntenna(gain_dbi=float(node.antenna_gain_dbi))
@@ -219,6 +223,7 @@ def antenna_from_node(node: Node) -> Any:
         )
     else:
         raise ValueError(f"Unknown antenna_type on Node: {node.antenna_type}")
+
 
 # ----------------------------
 # Path loss models
@@ -237,14 +242,18 @@ def fspl_lin(distance_m, freq_hz):
     -------
     numpy array
         Linear path loss (unitless ratio)
-    """    
+    """
     d = np.maximum(distance_m, 1e-3)
     lam = C / freq_hz
     return (lam / (4.0 * np.pi * d)) ** 2
 
 
 def urban_macro_loss_db_38_901(
-    distance_m, freq_hz, h_bs=25.0, h_ut=1.5, los=True,
+    distance_m,
+    freq_hz,
+    h_bs=25.0,
+    h_ut=1.5,
+    los=True,
 ):
     """3GPP TR 38.901 urban macro path loss model (in dB). LOS or NLOS can be chosen.
 
@@ -265,11 +274,13 @@ def urban_macro_loss_db_38_901(
     -------
     numpy array
         Path loss in dB
-    """    
+    """
     fc_GHz = np.maximum(0.1, freq_hz / 1e9)  # spec expects GHz
     d2D = np.maximum(distance_m, 10.0)
     d3D = np.hypot(d2D, h_bs - h_ut)
-    d3D = np.maximum(d3D, 10.0)  # stay within model validity; also removes near-BS artifact
+    d3D = np.maximum(
+        d3D, 10.0
+    )  # stay within model validity; also removes near-BS artifact
     dBP = 4.0 * (h_bs - 1.0) * np.maximum(h_ut - 1.0, 0.1) * freq_hz / C
 
     # LOS
@@ -287,7 +298,7 @@ def urban_macro_loss_db_38_901(
     PL_NLOS = (
         13.54 + 39.08 * np.log10(d3D) + 20.0 * np.log10(fc_GHz) - 0.6 * (h_ut - 1.5)
     )
-    
+
     ### source: https://www.etsi.org/deliver/etsi_tr/138900_138999/138901/15.00.00_60/tr_138901v150000p.pdf page 27 ###
 
     if los:
@@ -345,7 +356,7 @@ def compute_rx_power_watts(
     ------
     ValueError
         If an unknown path loss model is specified
-    """    
+    """
     ### Friis transmission equation with medium attenuation ###
 
     pt_w = dbm_to_watts(tx_power_dbm)
@@ -395,7 +406,6 @@ class CoverageMap:
     # internal
     _grid: Optional[Dict[str, np.ndarray]] = field(init=False, default=None, repr=False)
 
-
     def compute_coverage_map(
         self,
         xmin: float,
@@ -423,7 +433,7 @@ class CoverageMap:
         -------
         Dict[str, np.ndarray]
             Dictionary containing the coverage map data
-        """        
+        """
         xs = np.arange(xmin, xmax + 1e-9, step_m)
         ys = np.arange(ymin, ymax + 1e-9, step_m)
         nx, ny = len(xs), len(ys)
@@ -497,7 +507,7 @@ class CoverageMap:
             - best_pw_w: Dict[int, float] - best received power in Watts for each point
             - total_pw_dbm: Dict[int, float] - total received power in dBm for each point
             - per_node_powers: Dict[int, Dict[str, float]] - power from each BS sector for each point
-        """              
+        """
         if points is None or len(points) == 0:
             return {}
 
@@ -518,15 +528,19 @@ class CoverageMap:
                 secs: List[Sector] = list(getattr(bs, "sectors", []))
                 d2D = np.hypot(px - bs.x, py - bs.y)
                 angle_from_node_to_bs = bearing_deg(px, py, bs.x, bs.y)
-                p_rx_gain = np.array([
-                    node_antennas[j].gain_linear(
-                        angular_error_deg(
-                            compass_to_math(float(getattr(points[j], "azimuth_deg", 0.0))),
-                            angle_from_node_to_bs[j],
+                p_rx_gain = np.array(
+                    [
+                        node_antennas[j].gain_linear(
+                            angular_error_deg(
+                                compass_to_math(
+                                    float(getattr(points[j], "azimuth_deg", 0.0))
+                                ),
+                                angle_from_node_to_bs[j],
+                            )
                         )
-                    )
-                    for j in range(N)
-                ])
+                        for j in range(N)
+                    ]
+                )
 
                 for s_idx, sec in enumerate(secs):
                     bore_math = compass_to_math(sec.azimuth_deg)
@@ -563,13 +577,12 @@ class CoverageMap:
         total_dbm_arr = watts_to_dbm(total_pw_w)
 
         return {
-            "owner":          {p_ids[j]: str(best_names[j]) for j in range(N)},
-            "best_pw_dbm":    {p_ids[j]: float(best_dbm_arr[j]) for j in range(N)},
-            "best_pw_w":      {p_ids[j]: float(best_pw_w[j]) for j in range(N)},
-            "total_pw_dbm":   {p_ids[j]: float(total_dbm_arr[j]) for j in range(N)},
+            "owner": {p_ids[j]: str(best_names[j]) for j in range(N)},
+            "best_pw_dbm": {p_ids[j]: float(best_dbm_arr[j]) for j in range(N)},
+            "best_pw_w": {p_ids[j]: float(best_pw_w[j]) for j in range(N)},
+            "total_pw_dbm": {p_ids[j]: float(total_dbm_arr[j]) for j in range(N)},
             "per_node_powers": per_node_powers,
         }
-
 
     def calculate_node_power(
         self,
@@ -584,7 +597,7 @@ class CoverageMap:
             List of nodes for which to calculate power, by default None
         downlink_results : Optional[Dict], optional
             Pre-computed results from compute_bs_to_point(), by default None
-        """        
+        """
         target_nodes = nodes if nodes is not None else self.nodes
         if target_nodes is None or len(target_nodes) == 0:
             return
@@ -597,9 +610,17 @@ class CoverageMap:
                 received_w = downlink_results["best_pw_w"].get(node_id, 0.0)
                 efficiency = getattr(node, "efficiency", 1.0)
                 if node.state != "transmitting":
-                    harvested_w = received_w if self.node_wpt_power_w is None else self.node_wpt_power_w
+                    harvested_w = (
+                        received_w
+                        if self.node_wpt_power_w is None
+                        else self.node_wpt_power_w
+                    )
                 else:
-                    harvested_w = (received_w if self.node_wpt_power_w is None else self.node_wpt_power_w) * (1 - efficiency)
+                    harvested_w = (
+                        received_w
+                        if self.node_wpt_power_w is None
+                        else self.node_wpt_power_w
+                    ) * (1 - efficiency)
                 backscatter_w = received_w * efficiency
 
                 node.harvesting_power_dbm = watts_to_dbm(harvested_w)
@@ -624,13 +645,25 @@ class CoverageMap:
                 received_w = downlink_results["best_pw_w"].get(node_id, 0.0)
                 efficiency = getattr(node, "efficiency", 1.0)
                 if node.state != "transmitting":
-                    harvested_w = received_w if self.node_wpt_power_w is None else self.node_wpt_power_w
+                    harvested_w = (
+                        received_w
+                        if self.node_wpt_power_w is None
+                        else self.node_wpt_power_w
+                    )
                 else:
-                    harvested_w = (received_w if self.node_wpt_power_w is None else self.node_wpt_power_w) * (1 - efficiency)
+                    harvested_w = (
+                        received_w
+                        if self.node_wpt_power_w is None
+                        else self.node_wpt_power_w
+                    ) * (1 - efficiency)
                 backscatter_w = received_w * efficiency
 
                 ext_w = self.node_ext_power_fn(node) if self.node_ext_power_fn else 0.0
-                total_w = harvested_w + ext_w if self.combine_mode != "max" else max(harvested_w, ext_w)
+                total_w = (
+                    harvested_w + ext_w
+                    if self.combine_mode != "max"
+                    else max(harvested_w, ext_w)
+                )
 
                 node.harvesting_power_dbm = watts_to_dbm(total_w)
                 node.backscatter_power_dbm = watts_to_dbm(backscatter_w)
@@ -659,7 +692,7 @@ class CoverageMap:
                 Format: {"BS0_S0": total_dbm, ...}
             - per_sector_powers: Dict[str, Dict[int, float]] - power from each node per BS sector
                 Format: {"BS0_S0": {node_id: power_dbm, ...}, ...}
-        """        
+        """
 
         if points is None or len(points) == 0:
             return {}
@@ -669,7 +702,9 @@ class CoverageMap:
         py = np.array([p.y for p in points])
         p_hut = np.array([getattr(p, "height", 1.5) for p in points])
         p_ids = [getattr(p, "id", i) for i, p in enumerate(points)]
-        p_tx_dbm = np.array([getattr(p, "backscatter_power_dbm", -999.0) for p in points])
+        p_tx_dbm = np.array(
+            [getattr(p, "backscatter_power_dbm", -999.0) for p in points]
+        )
         node_antennas = [antenna_from_node(p) for p in points]
 
         per_sector_powers: Dict[str, Dict[int, float]] = {}
@@ -679,15 +714,19 @@ class CoverageMap:
                 secs: List[Sector] = list(getattr(bs, "sectors", []))
                 d2D = np.hypot(px - bs.x, py - bs.y)
                 angle_from_node_to_bs = bearing_deg(px, py, bs.x, bs.y)
-                p_tx_gain_lin = np.array([
-                    node_antennas[j].gain_linear(
-                        angular_error_deg(
-                            compass_to_math(float(getattr(points[j], "azimuth_deg", 0.0))),
-                            angle_from_node_to_bs[j],
+                p_tx_gain_lin = np.array(
+                    [
+                        node_antennas[j].gain_linear(
+                            angular_error_deg(
+                                compass_to_math(
+                                    float(getattr(points[j], "azimuth_deg", 0.0))
+                                ),
+                                angle_from_node_to_bs[j],
+                            )
                         )
-                    )
-                    for j in range(N)
-                ])
+                        for j in range(N)
+                    ]
+                )
 
                 for s_idx, sec in enumerate(secs):
                     bore_math = compass_to_math(sec.azimuth_deg)
@@ -749,7 +788,7 @@ class CoverageMap:
             Matplotlib Axes on which to draw the base stations and nodes
         fontsize_radio : int, optional
             Font size for the radio device labels, by default 8
-        """        
+        """
         if self.base_stations is not None:
             for bs in self.base_stations:
                 ax.add_patch(
@@ -762,7 +801,7 @@ class CoverageMap:
                 )
                 ax.text(
                     bs.x,
-                    bs.y - (getattr(bs, "site_radius", 3.0) + 2*fontsize_radio),
+                    bs.y - (getattr(bs, "site_radius", 3.0) + 2 * fontsize_radio),
                     f"BS{bs.id}",
                     color="Black",
                     ha="center",
@@ -776,7 +815,7 @@ class CoverageMap:
                     ax.add_patch(
                         Wedge(
                             (bs.x, bs.y),
-                            r=getattr(bs, "site_radius", 3.0)*5.0,
+                            r=getattr(bs, "site_radius", 3.0) * 5.0,
                             theta1=theta1,
                             theta2=theta2,
                             facecolor=getattr(s, "facecolor", "C1"),
@@ -804,7 +843,12 @@ class CoverageMap:
                 if getattr(node, "label", True):
                     ax.text(
                         node.x,
-                        node.y - (getattr(node, "radius", 3.0) + fontsize_radio/2 - fontsize_radio/4),
+                        node.y
+                        - (
+                            getattr(node, "radius", 3.0)
+                            + fontsize_radio / 2
+                            - fontsize_radio / 4
+                        ),
                         f"Node {node.id}",
                         fontsize=fontsize_radio,
                         ha="center",
@@ -813,12 +857,16 @@ class CoverageMap:
                         zorder=4,
                     )
                 if node.antenna_type != "omni":
-                    theta1 = (90.0 - node.azimuth_deg - node.beamwidth_deg * 0.5) % 360.0
-                    theta2 = (90.0 - node.azimuth_deg + node.beamwidth_deg * 0.5) % 360.0
+                    theta1 = (
+                        90.0 - node.azimuth_deg - node.beamwidth_deg * 0.5
+                    ) % 360.0
+                    theta2 = (
+                        90.0 - node.azimuth_deg + node.beamwidth_deg * 0.5
+                    ) % 360.0
                     ax.add_patch(
                         Wedge(
                             (node.x, node.y),
-                            r=getattr(node, "radius",3.0)*5.0,
+                            r=getattr(node, "radius", 3.0) * 5.0,
                             theta1=theta1,
                             theta2=theta2,
                             facecolor=getattr(node, "facecolor", "C5"),
@@ -867,7 +915,7 @@ class CoverageMap:
         ------
         RuntimeError
             If the coverage map grid has not been computed yet
-        """        
+        """
 
         if self._grid is None:
             raise RuntimeError("compute_coverage_map() must be called first")
@@ -891,7 +939,7 @@ class CoverageMap:
         self._draw_radio_devices(ax, fontsize_radio=fontsize_radio)
         ax.set_xlabel("Position X (m)", fontsize=fontsize)
         ax.set_ylabel("Position Y (m)", fontsize=fontsize)
-        ax.tick_params(axis='both', labelsize=fontsize)
+        ax.tick_params(axis="both", labelsize=fontsize)
         cb = plt.colorbar(im, ax=ax, label="RSSI (dBm)")
         cb.ax.tick_params(labelsize=fontsize)
         cb.set_label("RSSI (dBm)", fontsize=fontsize)

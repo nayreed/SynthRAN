@@ -4,39 +4,6 @@
 # Basé sur deploy_free5gc.yml
 # ============================================================
 
-- name: Load NAD file from chart path
-  ansible.builtin.slurp:
-    src: "{{ ueransim_chart_path }}/nad/nad-gnb.yaml"
-  register: nad_file
-  delegate_to: "{{ inventory_hostname }}"
-
-- name: Apply NetworkAttachmentDefinitions for gNB
-  kubernetes.core.k8s:
-    state: present
-    definition: "{{ nad_file.content | b64decode | from_yaml_all | list }}"
-    namespace: "{{ ran_ns | default('oai') }}"
-  register: nad_gnb_applied
-  retries: 3
-  delay: 5
-  until: nad_gnb_applied is not failed
-
-- name: Verify NAD creation
-  kubernetes.core.k8s_info:
-    api_version: k8s.cni.cncf.io/v1
-    kind: NetworkAttachmentDefinition
-    namespace: "{{ ran_ns | default('oai') }}"
-  register: nad_list
-  retries: 3
-  delay: 2
-
-- name: Report the created network attachments
-  ansible.builtin.debug:
-    msg: |
-      Created NetworkAttachmentDefinitions:
-      {% for nad in nad_list.resources %}
-        - {{ nad.metadata.name }}
-      {% endfor %}
-
 - name: Uninstall existing ueransim-gnb release if present
   shell: >
     helm list -n {{ ran_ns | default('oai') }} -a -q |

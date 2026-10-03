@@ -48,7 +48,9 @@ def load_scenario(path: str | Path) -> dict:
 
     source = Path(path).resolve()
     raw = yaml.safe_load(source.read_text(encoding="utf-8"))
-    data = load_testbed(source) if isinstance(raw, dict) and "deployment" in raw else raw
+    data = (
+        load_testbed(source) if isinstance(raw, dict) and "deployment" in raw else raw
+    )
     if not isinstance(data, dict):
         raise ValueError("Ambient-IoT scenario must be a mapping")
 
@@ -75,7 +77,9 @@ def load_scenario(path: str | Path) -> dict:
 
     if intent is not None:
         if not isinstance(data.get("deployment"), dict):
-            raise ValueError("cellular reader composition requires a deployment scenario")
+            raise ValueError(
+                "cellular reader composition requires a deployment scenario"
+            )
         selected = set(data["deployment"].get("ues", []))
         referenced = {binding["ue"] for binding in intent["bindings"].values()}
         missing = sorted(referenced - selected)

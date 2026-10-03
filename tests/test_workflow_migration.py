@@ -1,0 +1,238 @@
+"""Require explicit ownership and same-commit proof before workflow retirement."""
+
+import ast
+import hashlib
+from pathlib import Path
+import re
+import unittest
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class WorkflowMigrationTests(unittest.TestCase):
+    def test_every_legacy_workflow_has_executable_replacement_owners(self):
+        baseline = yaml.safe_load((ROOT / "docs/ci/baseline-inventory.yml").read_text())
+        expected = {
+            entry["path"]
+            for entry in baseline["entries"]
+            if entry["path"].startswith(".github/workflows/")
+        }
+        expected -= {".github/workflows/ci.yml", ".github/workflows/codeql.yml"}
+        expected.add(".github/workflows/legacy-ci.yml")
+        migration = yaml.safe_load(
+            (ROOT / "docs/ci/workflow-migration.yml").read_text()
+        )
+        self.assertEqual({row["path"] for row in migration["workflows"]}, expected)
+        self.assertEqual(len(migration["workflows"]), len(expected))
+        sessions = {
+            node.name
+            for node in ast.parse((ROOT / "noxfile.py").read_text()).body
+            if isinstance(node, ast.FunctionDef)
+        }
+        for row in migration["workflows"]:
+            self.assertTrue((ROOT / row["replacement_workflow"]).is_file())
+            self.assertTrue(row["owners"])
+            for owner in row["owners"]:
+                self.assertTrue((ROOT / owner).is_file(), owner)
+            self.assertTrue(set(row["sessions"]) <= sessions)
+            self.assertTrue(row["steps"])
+            path = ROOT / row["path"]
+            if row["retired"]:
+                self.assertFalse(path.exists())
+                evidence = migration["equivalence"]
+                self.assertRegex(evidence["source_sha"], r"^[0-9a-f]{40}$")
+                runs = {run["name"]: run for run in evidence["runs"]}
+                self.assertEqual(len(runs), len(evidence["runs"]))
+                self.assertEqual(
+                    set(runs),
+                    {item["name"] for item in migration["workflows"]}
+                    | {"CI", "CodeQL"},
+                )
+                for name in (row["name"], "CI", "CodeQL"):
+                    self.assertEqual(runs[name]["conclusion"], "success")
+                    self.assertEqual(runs[name]["head_sha"], evidence["source_sha"])
+                    self.assertRegex(
+                        runs[name]["url"],
+                        r"^https://github.com/nayreed/SynthRAN/actions/runs/[0-9]+$",
+                    )
+                for name in (
+                    "Deployment / External source contracts",
+                    "Deployment / Disposable host bootstrap",
+                ):
+                    self.assertIn(name, evidence["successful_replacement_jobs"])
+            else:
+                self.assertEqual(
+                    hashlib.sha256(path.read_bytes()).hexdigest(),
+                    row["baseline_file_sha256"],
+                )
+
+    def test_consolidated_workflows_keep_logic_in_versioned_owners(self):
+        migration = yaml.safe_load(
+            (ROOT / "docs/ci/workflow-migration.yml").read_text()
+        )
+        expected = {
+            "ci.yml",
+            "codeql.yml",
+            "_quality.yml",
+            "_python.yml",
+            "_contracts.yml",
+            "_deployment.yml",
+            "_package.yml",
+            "_qualification.yml",
+            "controller-qualification.yml",
+            "hil-r2lab.yml",
+            "integration-rfsim.yml",
+        }
+        workflows = ROOT / ".github/workflows"
+        if all(row["retired"] for row in migration["workflows"]):
+            self.assertEqual({path.name for path in workflows.glob("*.yml")}, expected)
+        self.assertFalse((ROOT / ".ansible-lint-ignore").exists())
+        for name in expected:
+            workflow = yaml.safe_load((workflows / name).read_text())
+            self.assertNotIn("ubuntu-latest", (workflows / name).read_text())
+            for job_name, job in workflow["jobs"].items():
+                if "runs-on" in job:
+                    expected_runner = "ubuntu-24.04"
+                    if (name, job_name) == ("_qualification.yml", "qualify"):
+                        expected_runner = [
+                            "self-hosted",
+                            "linux",
+                            "x64",
+                            "duckburg-controller",
+                        ]
+                    self.assertEqual(
+                        job["runs-on"], expected_runner, (name, job.get("name"))
+                    )
+                for label in [
+                    job.get("name", ""),
+                    *[step.get("name", "") for step in job.get("steps", [])],
+                ]:
+                    self.assertNotRegex(label, r"(?i)\b(?:issue|sub|gate)\s*#?\s*\d+")
+                for step in job.get("steps", []):
+                    command = step.get("run", "")
+                    self.assertNotIn("<<", command, (name, step.get("name")))
+                    self.assertNotRegex(command, r"python(?:3)?\s+-c\b")
+
+    def _qualification_command(self, step_name):
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/_qualification.yml").read_text()
+        )
+        return next(
+            step["run"]
+            for step in workflow["jobs"]["qualify"]["steps"]
+            if step.get("name") == step_name
+        )
+
+    def test_protected_rfsim_workflow_is_manual_serialized_and_canonical(self):
+        path = ROOT / ".github/workflows/integration-rfsim.yml"
+        workflow = yaml.safe_load(path.read_text())
+        self.assertEqual(set(workflow["on"]), {"workflow_dispatch"})
+        self.assertEqual(
+            workflow["concurrency"],
+            {"group": "integration-rfsim", "cancel-in-progress": False},
+        )
+        inputs = workflow["on"]["workflow_dispatch"]["inputs"]
+        self.assertEqual(inputs["mode"]["options"], ["qualification", "debug"])
+        self.assertTrue(inputs["target_sha"]["required"])
+        self.assertTrue(inputs["minimum_remaining_minutes"]["required"])
+        caller = workflow["jobs"]["qualify"]
+        self.assertEqual(caller["uses"], "./.github/workflows/_qualification.yml")
+        self.assertEqual(caller["with"]["layer"], "software")
+        for name in ("mode", "row_id", "minimum_remaining_minutes"):
+            self.assertEqual(caller["with"][name], f"${{{{ inputs.{name} }}}}")
+        self.assertNotIn("radio_unit", caller["with"])
+        command = self._qualification_command(
+            "Run canonical protected software campaign"
+        )
+        self.assertIn("-m synthran.software_campaign", command)
+        self.assertNotIn("--no-reservation", command)
+        self.assertIn("--minimum-remaining-minutes", command)
+        self.assertIn("--row-id", command)
+
+    def test_physical_hil_workflow_is_manual_serialized_and_non_acquiring(self):
+        path = ROOT / ".github/workflows/hil-r2lab.yml"
+        workflow = yaml.safe_load(path.read_text())
+        self.assertEqual(set(workflow["on"]), {"workflow_dispatch"})
+        self.assertEqual(
+            workflow["concurrency"],
+            {"group": "hil-r2lab", "cancel-in-progress": False},
+        )
+        inputs = workflow["on"]["workflow_dispatch"]["inputs"]
+        self.assertEqual(inputs["radio_unit"]["options"], ["n300", "n320"])
+        self.assertEqual(inputs["mode"]["options"], ["qualification", "debug"])
+        self.assertTrue(inputs["target_sha"]["required"])
+        self.assertTrue(inputs["minimum_remaining_minutes"]["required"])
+        caller = workflow["jobs"]["qualify"]
+        self.assertEqual(caller["uses"], "./.github/workflows/_qualification.yml")
+        self.assertEqual(caller["with"]["layer"], "physical")
+        for name in ("radio_unit", "mode", "row_id", "minimum_remaining_minutes"):
+            self.assertEqual(caller["with"][name], f"${{{{ inputs.{name} }}}}")
+        command = self._qualification_command(
+            "Run canonical protected physical campaign"
+        )
+        self.assertIn("-m synthran.physical_campaign", command)
+        self.assertIn("--radio-unit", command)
+        self.assertIn("--minimum-remaining-minutes", command)
+        self.assertIn("--row-id", command)
+        self.assertNotIn("--no-reservation", command)
+        for text in (
+            path.read_text(),
+            (ROOT / ".github/workflows/_qualification.yml").read_text(),
+        ):
+            self.assertNotIn("reserve_r2lab.py", text)
+            self.assertNotRegex(text, r"(?m)^\s*(?:pos|rhubarbe)\s+")
+            self.assertNotIn("--mode book", text)
+
+    def test_reusable_execution_preserves_hosted_and_external_boundaries(self):
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/_deployment.yml").read_text()
+        )
+        for job, session in (
+            ("sources", "deployment_sources"),
+            ("hosted_bootstrap", "hosted_bootstrap"),
+        ):
+            definition = workflow["jobs"][job]
+            self.assertEqual(definition["runs-on"], "ubuntu-24.04")
+            self.assertTrue(
+                any(
+                    step.get("run") == f"python -m nox -s {session}"
+                    for step in definition["steps"]
+                )
+            )
+        for job_name in ("source_row", "sources"):
+            for step in workflow["jobs"][job_name]["steps"]:
+                inputs = step.get("with", {})
+                if step.get("uses", "").startswith("actions/checkout@") and inputs.get(
+                    "repository"
+                ):
+                    self.assertIs(
+                        inputs.get("persist-credentials"),
+                        False,
+                        (job_name, step.get("name")),
+                    )
+        oai_fetch_steps = [
+            step
+            for job_name in ("source_row", "sources")
+            for step in workflow["jobs"][job_name]["steps"]
+            if step.get("name") == "Fetch pinned OAI helper"
+        ]
+        self.assertEqual(len(oai_fetch_steps), 2)
+        for step in oai_fetch_steps:
+            command = step.get("run", "")
+            self.assertIn("fetch_pinned_public_source.sh", command)
+            self.assertIn("sopnode/oai5g-rru.git", command)
+            self.assertIn(
+                "9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19",
+                command,
+            )
+        caller = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+        self.assertIn("deployment", caller["jobs"]["required"]["needs"])
+        nox = (ROOT / "noxfile.py").read_text()
+        self.assertIn('"--run-hosted-bootstrap"', nox)
+        self.assertIn('"--resolve-chart-images"', nox)
+        self.assertIn('"--require-deployment-inputs"', nox)
+        self.assertNotIn(
+            "hosted_bootstrap", re.search(r"nox.options.sessions = (.*)", nox)[1]
+        )

@@ -40,10 +40,10 @@ def build_mqtt_service_intent(
 ) -> dict[str, Any]:
     """Build immutable MQTT service intent before host-side resolution.
 
-    Composed/schema-v2 workloads require an explicit endpoint until #113 owns
-    a complete data-network service resolver. Legacy schema-v1 workloads keep
-    the historical default-interface fallback, but that fallback is labeled
-    explicitly and cannot be mistaken for authoritative N6 selection.
+    Composed/schema-v2 workloads require an explicit endpoint because automatic
+    data-network service resolution is not yet implemented. Legacy schema-v1
+    workloads keep the historical default-interface fallback, but that fallback
+    is labeled explicitly and cannot be mistaken for authoritative N6 selection.
     """
 
     mqtt = _mapping(mqtt, "mqtt service configuration")
@@ -70,8 +70,8 @@ def build_mqtt_service_intent(
         endpoint_authority = "explicit_configuration"
     elif workload_schema_version == 2:
         raise ValueError(
-            "composed workload requires an explicit mqtt.broker_address until "
-            "the #113 data-network service resolver owns endpoint selection"
+            "composed workload requires an explicit mqtt.broker_address; "
+            "automatic data-network endpoint selection is not supported"
         )
     else:
         endpoint_authority = "legacy_runtime_default_ipv4"
@@ -118,7 +118,9 @@ def seal_mqtt_service_endpoint(
     try:
         address = str(ipaddress.ip_address(resolved_address))
     except ValueError as exc:
-        raise ValueError("resolved MQTT service endpoint must be an IP address") from exc
+        raise ValueError(
+            "resolved MQTT service endpoint must be an IP address"
+        ) from exc
     if ipaddress.ip_address(address).version != 4:
         raise ValueError("MQTT service adapter currently requires IPv4")
     try:
@@ -132,9 +134,13 @@ def seal_mqtt_service_endpoint(
         try:
             normalized_local.add(str(ipaddress.ip_address(candidate)))
         except ValueError as exc:
-            raise ValueError("MQTT service local address inventory contains invalid IP") from exc
+            raise ValueError(
+                "MQTT service local address inventory contains invalid IP"
+            ) from exc
     if address not in normalized_local:
-        raise ValueError("resolved MQTT service endpoint is not local to its placement host")
+        raise ValueError(
+            "resolved MQTT service endpoint is not local to its placement host"
+        )
 
     result = {
         **intent,

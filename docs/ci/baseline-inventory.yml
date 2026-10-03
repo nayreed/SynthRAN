@@ -1,0 +1,1893 @@
+schema_version: 1
+starting_sha: 3ebacd05974397e9657b7b1d03c8070985e62916
+issue: 123
+counts:
+  workflows: 14
+  test_modules: 9
+  test_methods: 69
+  checkers_and_validators: 44
+entries:
+- path: tests/test_ambient_iot.py
+  sha256: 374a72e376b70a0b18e7b245036c33bfea947cf9d788b64d7bf14fe2610ecb57
+  category: unit-behavior
+  purpose: Authoritative model invariants formerly checked by study qualification.
+  owner: tests
+  destination: tests/test_ambient_iot.py
+  disposition: retain
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Run platform semantics and actual publisher Ansible task regressions
+  test_methods: 12
+- path: tests/test_gate7_replacement.py
+  sha256: 11591729231ef6ade0208d30aa2c88bcea9bfbfa838075b9b26ba58fb5d7bd93
+  category: platform-contract
+  purpose: Gate-7 positive proof that permanent entrypoints replace campaign execution.
+  owner: tests
+  destination: tests/test_gate7_replacement.py
+  disposition: retain
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Run platform semantics and actual publisher Ansible task regressions
+  test_methods: 1
+- path: tests/test_reader_ansible.py
+  sha256: 7d7a3ca322d6fbf69494f1ebae9c9bd0f362e708fab4b52787dd1aeb7cecdae2
+  category: platform-contract
+  purpose: Execute recovery tasks locally with a deterministic Kubernetes boundary.
+  owner: tests
+  destination: tests/test_reader_ansible.py
+  disposition: retain
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Run platform semantics and actual publisher Ansible task regressions
+  test_methods: 6
+- path: tests/test_reader_composition.py
+  sha256: 0a9a3dfa451758291acecb422607ebe2c5864b3675e0f73deaa1f0c7b990163f
+  category: platform-contract
+  purpose: Cellular Ambient-IoT Reader composition semantics independent of campaign code.
+  owner: tests
+  destination: tests/test_reader_composition.py
+  disposition: retain
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Run platform semantics and actual publisher Ansible task regressions
+  test_methods: 5
+- path: tests/test_reader_runner.py
+  sha256: 2dfd40e3e3ab4f9b8e72c337f30b38f02c1c9db907d8579c5796ea741ef5c9e3
+  category: platform-contract
+  purpose: Failure injection for the permanent reader operation lifecycle.
+  owner: tests
+  destination: tests/test_reader_runner.py
+  disposition: retain
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Run platform semantics and actual publisher Ansible task regressions
+  test_methods: 9
+- path: tests/test_reader_service.py
+  sha256: d28673b647c87efb5e4b5834fb9e3c45291c390a3b085e51a6a22b7b7349e302
+  category: platform-contract
+  purpose: Platform delivery and routing regressions, independent of campaign code.
+  owner: tests
+  destination: tests/test_reader_service.py
+  disposition: retain
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Run platform semantics and actual publisher Ansible task regressions
+  test_methods: 20
+- path: tests/test_retirement_surface.py
+  sha256: 76fef2e388449d932c95583e4848b13a4c37c303bfb4e271e15847bbe8acdff1
+  category: platform-contract
+  purpose: Gate-7 zero-reachability proof for the retired campaign surface.
+  owner: tests
+  destination: tests/test_retirement_surface.py
+  disposition: retain
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Run platform semantics and actual publisher Ansible task regressions
+  test_methods: 5
+- path: tests/test_translation_execution.py
+  sha256: 7ec7281d03cf7a69ddaacad786abf3d5d45b217c03c3b1db444ab212905db02c
+  category: platform-contract
+  purpose: Exercise the actual publisher tasks and helper across the Ansible boundary.
+  owner: tests
+  destination: tests/test_translation_execution.py
+  disposition: retain
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Run platform semantics and actual publisher Ansible task regressions
+  test_methods: 6
+- path: tests/test_wrong_route_qualification.py
+  sha256: ad2311b97952e39c41356d5e5ab1e7907a6556a937abf9f877a10102dca49766
+  category: platform-contract
+  purpose: Regressions for the separately owned live wrong-route qualification helper.
+  owner: tests
+  destination: tests/test_wrong_route_qualification.py
+  disposition: retain
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Run platform semantics and actual publisher Ansible task regressions
+  test_methods: 5
+- path: tools/check_5g_ansible_contract.py
+  sha256: a111e44135e980f5e73cc0a651e4e4c5e3bd268cc4509454cf010d765ce0f612
+  category: external-reference-contract
+  purpose: Verify the pinned original sopnode/5g_ansible source/task contract.
+  owner: legacy-source-check
+  destination: tests/deployment/test_5g_ansible_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reference-contract.yml
+    job: reference-contract
+    step: Verify original-upstream execution contract
+  test_methods: 0
+- path: tools/check_acceptance_contract.py
+  sha256: 0c04affb6918b6bcc2923a61174e393993d7fd51997c1f26c8b89d4772b2e5e8
+  category: platform-contract
+  purpose: Validate Sub 10 accepted-testbed and service-readiness contracts.
+  owner: legacy-source-check
+  destination: tests/platform/test_acceptance_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Validate accepted-testbed and service-readiness contracts
+  test_methods: 0
+- path: tools/check_ambient_iot_delivery_contract.py
+  sha256: 52bba2e23117e131d5fe0a431621025929ede424ea3f829dbd88fb19083ddb71
+  category: platform-contract
+  purpose: Compatibility checks for Gate 2 delivery selection and legacy bridge output.
+  owner: legacy-source-check
+  destination: tests/platform/test_ambient_iot_delivery_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Validate Ambient-IoT delivery compatibility contract
+  test_methods: 0
+- path: tools/check_ambient_iot_observation_contract.py
+  sha256: 34b2d6ad6ff1a69c54a7c32d4d80652c5e6c4ff35d1b85fb50c2a95801566c14
+  category: platform-contract
+  purpose: Contract checks for Gate 2 reader-attributed decoded observations.
+  owner: legacy-source-check
+  destination: tests/platform/test_ambient_iot_observation_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Validate Ambient-IoT decoded observation contract
+  test_methods: 0
+- path: tools/check_bootstrap_reconcile_contract.py
+  sha256: 9b033f8ee8d201f9d8f3b2a48e593dcf93aa6bbd252576c3bbb6e0fb932a0689
+  category: deployment-source-render-contract
+  purpose: 'Issue #124 Tasks 4-6 bootstrap reconciliation safety contract.'
+  owner: legacy-source-check
+  destination: tests/deployment/test_bootstrap_reconcile_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/host-bootstrap-contract.yml
+    job: bootstrap-contract
+    step: Validate bootstrap reconciliation safety contract
+  test_methods: 0
+- path: tools/check_cellular_reader_attachment.py
+  sha256: bd8210aeacf539d836edf0522f201f605e58006bcc4372710d5ac9e130f90824
+  category: platform-contract
+  purpose: Contract checks for accepted-deployment Cellular Ambient-IoT Reader binding.
+  owner: legacy-source-check
+  destination: tests/platform/test_cellular_reader_attachment.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Validate accepted cellular reader binding contract
+  test_methods: 0
+- path: tools/check_cellular_reader_composition.py
+  sha256: a79281312a3ee6d7188b3a56b459292b6570a9b347c418b36411f0bfea5b0c98
+  category: platform-contract
+  purpose: Contract checks for Cellular Ambient-IoT Reader composition.
+  owner: legacy-source-check
+  destination: tests/platform/test_cellular_reader_composition.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Validate Cellular Ambient-IoT Reader composition contract
+  test_methods: 0
+- path: tools/check_cellular_reader_intent.py
+  sha256: 20f7c2e44697f142232a4d040722f971fecd5445867d5e62493dbf0cde487578
+  category: platform-contract
+  purpose: Contract checks for versioned Cellular Ambient-IoT Reader intent.
+  owner: legacy-source-check
+  destination: tests/platform/test_cellular_reader_intent.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Validate Cellular Ambient-IoT Reader intent contract
+  test_methods: 0
+- path: tools/check_cellular_reader_workload.py
+  sha256: fdead9e3e9668daf930a2d82bd5eefd6d4cfb073447ed285aafdbdc5e63337e5
+  category: platform-contract
+  purpose: End-to-end contract for reader-selected workload routing and bundle v2.
+  owner: legacy-source-check
+  destination: tests/platform/test_cellular_reader_workload.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Validate reader-selected workload routing contract
+  test_methods: 0
+- path: tools/check_core_lifecycle_contract.py
+  sha256: a10274db444d76ccbe1d03dee76519c72632ca12d435869c6a7be0e73a0390fe
+  category: external-reference-contract
+  purpose: Executable Sub 08 contract for core lifecycle/profile ownership.
+  owner: legacy-source-check
+  destination: tests/deployment/test_core_lifecycle_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/core-lifecycle-contract.yml
+    job: core-lifecycle-contract
+    step: Compile Sub 08 Python
+  - workflow: .github/workflows/core-lifecycle-contract.yml
+    job: core-lifecycle-contract
+    step: Validate exact core lifecycle and source contracts
+  test_methods: 0
+- path: tools/check_core_profile_render.py
+  sha256: 81d20adbca18b85579e0a8271c096b86b65ee597a093103b594b85b4694659ea
+  category: deployment-source-render-contract
+  purpose: Render Sub 08 core adapters against selected profile fixtures.
+  owner: legacy-source-check
+  destination: tests/deployment/test_core_profile_render.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/core-lifecycle-contract.yml
+    job: core-lifecycle-contract
+    step: Compile Sub 08 Python
+  - workflow: .github/workflows/core-lifecycle-contract.yml
+    job: core-lifecycle-contract
+    step: Render effective Open5GS and Free5GC profiles
+  test_methods: 0
+- path: tools/check_host_bootstrap_contract.py
+  sha256: d975ad45099351f92b45d230fa8b837b76acb74a7df881f57d0240c3bcb36022
+  category: external-reference-contract
+  purpose: 'Static contract for issue #53 host/Kubernetes bootstrap ownership.'
+  owner: legacy-source-check
+  destination: tests/deployment/test_host_bootstrap_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/host-bootstrap-contract.yml
+    job: bootstrap-contract
+    step: Verify issue 53 ownership contract
+  - workflow: .github/workflows/reference-contract.yml
+    job: reference-contract
+    step: Verify host and Kubernetes bootstrap ownership
+  test_methods: 0
+- path: tools/check_host_preparation_contract.py
+  sha256: 067c6e01fce851a862128e034aec5c14a50fd44326e69c91e332438d413407b4
+  category: deployment-source-render-contract
+  purpose: 'Regression checks for issue #124 host-preparation policy vocabulary.'
+  owner: legacy-source-check
+  destination: tests/deployment/test_host_preparation_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/host-bootstrap-contract.yml
+    job: bootstrap-contract
+    step: Validate host preparation policy contract
+  test_methods: 0
+- path: tools/check_issue124_physical_validator.py
+  sha256: 9d1a8fd6ce698de03d5812836a759be3e2ebe7cd79edbed0f2df571e7d40353a
+  category: platform-contract
+  purpose: 'No-hardware contract for the issue #124 physical validation artifact gate.'
+  owner: legacy-source-check
+  destination: tests/platform/test_issue124_physical_validator.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Validate issue 124 physical artifact gate without hardware
+  test_methods: 0
+- path: tools/check_issue124_regressions.py
+  sha256: ecfaa7176f94f7e5c40a6141524105160660ea42c3208c617a6a2f259e4787c3
+  category: deployment-source-render-contract
+  purpose: 'Issue #124 Task 12 consolidated host-preparation regression matrix.'
+  owner: legacy-source-check
+  destination: tests/deployment/test_issue124_regressions.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Validate issue 124 host-preparation regression matrix
+  test_methods: 0
+- path: tools/check_live_reader_execution.py
+  sha256: c91a1481dfd45baca9e8a269ed76f532e543d3f334744f1c7aa104688c5e0d1f
+  category: platform-contract
+  purpose: Contract checks for fresh live Cellular Ambient-IoT Reader execution.
+  owner: legacy-source-check
+  destination: tests/platform/test_live_reader_execution.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Validate live Cellular Ambient-IoT Reader execution contract
+  test_methods: 0
+- path: tools/check_mqtt_service_contract.py
+  sha256: 2ee824b6e3b88d78db42e6b31e14a4e13f1e04b688fe231c61aac53af8ff7456
+  category: platform-contract
+  purpose: Contract checks for permanent MQTT service ownership.
+  owner: legacy-source-check
+  destination: tests/platform/test_mqtt_service_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Validate permanent MQTT service contract
+  test_methods: 0
+- path: tools/check_oai_n320_contract.py
+  sha256: f557ce8d57ddc318632bd92be6daa06ac1361241a85159422f21dba6d563511a
+  category: external-reference-contract
+  purpose: 'Static contract for issue #55: OAI R2Lab N320 adaptation ownership.'
+  owner: legacy-source-check
+  destination: tests/deployment/test_oai_n320_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/oai-n320-contract.yml
+    job: oai-n320-contract
+    step: Check contract checker syntax
+  - workflow: .github/workflows/oai-n320-contract.yml
+    job: oai-n320-contract
+    step: Validate pinned helper prerequisites
+  - workflow: .github/workflows/oai-n320-contract.yml
+    job: oai-n320-contract
+    step: Validate local N320 adaptation and acceptance
+  - workflow: .github/workflows/oai-n320-contract.yml
+    job: oai-n320-contract
+    step: Validate removed legacy paths stay absent
+  test_methods: 0
+- path: tools/check_oai_rfsim_ue_contract.py
+  sha256: 4ffa3ed0ecf1a40646c102e905927124104f5fcc858065dcce4993e28fbf53c1
+  category: deployment-source-render-contract
+  purpose: 'Contract regression checks for issue #114 OAI RFSIM UE authority.'
+  owner: legacy-source-check
+  destination: tests/deployment/test_oai_rfsim_ue_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/oai-rfsim-ue-contract.yml
+    job: contract
+    step: Compile OAI RFSIM acceptance code
+  - workflow: .github/workflows/oai-rfsim-ue-contract.yml
+    job: contract
+    step: Validate selected OAI RFSIM UE authority
+  test_methods: 0
+- path: tools/check_phase_timing_contract.py
+  sha256: eb8d4372bc27d29bd69f5b6643ca29bd197cd6d87f4a67ced3af86278cd4fa3a
+  category: platform-contract
+  purpose: 'Issue #124 Task 11 deployment phase timing evidence contract.'
+  owner: legacy-source-check
+  destination: tests/platform/test_phase_timing_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Validate deployment phase timing evidence
+  test_methods: 0
+- path: tools/check_pos_calendar_reuse_regression.py
+  sha256: 56adc73170bd41ae894212a35c0dcfa698b3b8e36532ff18d63c3b972415122f
+  category: platform-contract
+  purpose: Regression checks for remaining coverage of an active exact POS reservation.
+  owner: legacy-source-check
+  destination: tests/platform/test_pos_calendar_reuse_regression.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Validate active POS calendar reuse regression
+  test_methods: 0
+- path: tools/check_pos_image_resolution.py
+  sha256: 202b9285fd03632f7c8890d91e425a445faa2f6080d8089a2184e964f08d4969
+  category: platform-contract
+  purpose: Regression checks for SynthRAN POS image alias resolution.
+  owner: legacy-source-check
+  destination: tests/platform/test_pos_image_resolution.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Validate POS image alias resolution
+  test_methods: 0
+- path: tools/check_pos_preparation_regression.py
+  sha256: 831eb97a026293ab7f1ffabe64c7d2fa2272d451a55940392a3e7e9cff40f40b
+  category: platform-contract
+  purpose: Regression checks for safe multi-node POS fresh preparation.
+  owner: legacy-source-check
+  destination: tests/platform/test_pos_preparation_regression.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Validate multi-node POS preparation ordering
+  test_methods: 0
+- path: tools/check_r2lab_handoff_contract.py
+  sha256: 7a9c063a94a949c99030cf2f5f025a38b6ff2628b84bfa5ae82d72d7db42cb1d
+  category: deployment-source-render-contract
+  purpose: No-hardware regression checks for the R2Lab Ansible handoff.
+  owner: legacy-source-check
+  destination: tests/deployment/test_r2lab_handoff_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Validate R2Lab Ansible handoff and cleanup scope
+  test_methods: 0
+- path: tools/check_r2lab_ue_lifecycle_contract.py
+  sha256: 541eab0adfb4ac3e0c6d8a1ea7ed990aa6d5e7a87e654e528460d028318ca67d
+  category: external-reference-contract
+  purpose: Validate the Sub 09 R2Lab UE lifecycle against the pinned original upstream.
+  owner: legacy-source-check
+  destination: tests/deployment/test_r2lab_ue_lifecycle_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/r2lab-ue-contract.yml
+    job: r2lab-ue-contract
+    step: Compile Sub 09 validation surfaces
+  - workflow: .github/workflows/r2lab-ue-contract.yml
+    job: r2lab-ue-contract
+    step: Validate original-upstream and local UE lifecycle contracts
+  test_methods: 0
+- path: tools/check_ran_transition_contract.py
+  sha256: d3c86d4cc0371d83dc32009e8f87211b5ed3a5febeea581bb068c80bf97f8b59
+  category: deployment-source-render-contract
+  purpose: 'Executable contract for the shared #60 physical cross-RAN transition.'
+  owner: legacy-source-check
+  destination: tests/deployment/test_ran_transition_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/srsran-contract.yml
+    job: srsran-contract
+    step: Check Sub 07 checker syntax
+  - workflow: .github/workflows/srsran-contract.yml
+    job: srsran-contract
+    step: Exercise shared OAI/srsRAN transition ownership
+  test_methods: 0
+- path: tools/check_reader_path_plan.py
+  sha256: b9a39235f000d77cedf6681edea93e7d37dbeafda40913971170303dc6c5530f
+  category: platform-contract
+  purpose: Contract checks for immutable reader-to-service path planning.
+  owner: legacy-source-check
+  destination: tests/platform/test_reader_path_plan.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Validate immutable reader service path planning
+  test_methods: 0
+- path: tools/check_reader_service_contract.py
+  sha256: 20000052f16f2a26d800bcaa561675a5d51186aeb6f30104f0c71ff67709f94f
+  category: duplicate-obsolete
+  purpose: Run semantic reader service routing and evidence contracts.
+  owner: legacy-source-check
+  destination: tests/test_reader_service.py
+  disposition: remove-after-equivalence
+  invocations:
+  - workflow: .github/workflows/r2lab-ue-contract.yml
+    job: r2lab-ue-contract
+    step: Compile Sub 09 validation surfaces
+  test_methods: 0
+- path: tools/check_reopened_50_53.py
+  sha256: e82c4fb117023531f200267953be8db5fd40606cc49e4ee14b550105ff31db9e
+  category: deployment-source-render-contract
+  purpose: 'Regression checks for the reopened #50 and #53 findings.'
+  owner: legacy-source-check
+  destination: tests/deployment/test_reopened_50_53.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reopened-predecessor-contracts.yml
+    job: reopened-predecessors
+    step: Check shell and Python syntax
+  - workflow: .github/workflows/reopened-predecessor-contracts.yml
+    job: reopened-predecessors
+    step: Run reopened issue regression contracts
+  test_methods: 0
+- path: tools/check_reservation_authority.py
+  sha256: 13a22f750e9501a179f6a039e32670147bd3ba1f9e089639e895ca55483220b2
+  category: platform-contract
+  purpose: No-hardware behavioral checks for SynthRAN's authoritative reservation layer.
+  owner: legacy-source-check
+  destination: tests/platform/test_reservation_authority.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Validate reservation authority without hardware
+  test_methods: 0
+- path: tools/check_reservation_cli_fakes.py
+  sha256: 8069534ef6cbb8ba05a5465010637f41f79c43c9a81a165d6456bf1cf78003f8
+  category: platform-contract
+  purpose: End-to-end no-hardware check using temporary fake slices/post5g/pos/ssh executables.
+  owner: legacy-source-check
+  destination: tests/platform/test_reservation_cli_fakes.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Validate real CLI wiring through temporary fake commands
+  test_methods: 0
+- path: tools/check_reservation_failure_evidence.py
+  sha256: d8bcbcfcbbc4399d3c4240ec8b97fad45b6cb158482baef053b7fe317f431102
+  category: platform-contract
+  purpose: Verify provider/POS/R2Lab failures retain known ownership evidence.
+  owner: legacy-source-check
+  destination: tests/platform/test_reservation_failure_evidence.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Validate failure evidence preservation
+  test_methods: 0
+- path: tools/check_reservation_output_contract.py
+  sha256: bc4846d7886d6bad6af492a1c9d2324dc3c4d840d44857505020ebeba63e6301
+  category: platform-contract
+  purpose: Regression checks for operator-facing reservation output.
+  owner: legacy-source-check
+  destination: tests/platform/test_reservation_output_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Validate operator-facing reservation output
+  test_methods: 0
+- path: tools/check_reservation_wizard_contract.py
+  sha256: ba3676a7d3f17a871ca7dc1cb675c1d4ec12689457dffcb707045e9647c87f4d
+  category: platform-contract
+  purpose: Static contract checks for the simple interactive reservation UX.
+  owner: legacy-source-check
+  destination: tests/platform/test_reservation_wizard_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Validate simple reservation wizard over explicit internal policy
+  test_methods: 0
+- path: tools/check_resource_authority_contract.py
+  sha256: 05422d5fb38dd7bd8fee8dbb44136415133dd3886f3be9ef25c97ab63f12b5d3
+  category: external-reference-contract
+  purpose: Prove original upstream cannot reacquire SynthRAN-owned resources.
+  owner: legacy-source-check
+  destination: tests/deployment/test_resource_authority_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/reference-contract.yml
+    job: reference-contract
+    step: Verify SynthRAN resource authority boundary
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  test_methods: 0
+- path: tools/check_retirement.py
+  sha256: fe6d003297293408ae0cc353f737f646084ef745463f62cf4bcc664897573ca7
+  category: platform-contract
+  purpose: Prove the retired campaign product has zero active repository reachability.
+  owner: legacy-source-check
+  destination: tests/platform/test_retirement.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/ci.yml
+    job: repository-checks
+    step: Prove retired product zero reachability
+  test_methods: 0
+- path: tools/check_selected_cleanup_contract.py
+  sha256: 9b96b625306373c0c14102b5942383ba92e64976abd64ef41720682f26d9c70a
+  category: deployment-source-render-contract
+  purpose: 'Issue #58 contract checks for selected-resource teardown and owned release.'
+  owner: legacy-source-check
+  destination: tests/deployment/test_selected_cleanup_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/selected-cleanup-contract.yml
+    job: selected-cleanup-contract
+    step: Compile Sub 11 control surfaces
+  - workflow: .github/workflows/selected-cleanup-contract.yml
+    job: selected-cleanup-contract
+    step: Validate selected-resource teardown and release contract
+  test_methods: 0
+- path: tools/check_software_ue_diagnostics.py
+  sha256: 18093c115886722ac1928b58c50cc2b2bbd86dadfbc29111d6a531feec573569
+  category: deployment-source-render-contract
+  purpose: 'Behavioral regression checks for issue #115 software-UE diagnostics.'
+  owner: legacy-source-check
+  destination: tests/deployment/test_software_ue_diagnostics.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/software-ue-acceptance-diagnostics.yml
+    job: diagnostics
+    step: Compile diagnostic sources
+  - workflow: .github/workflows/software-ue-acceptance-diagnostics.yml
+    job: diagnostics
+    step: Exercise stage-specific acceptance diagnostics
+  test_methods: 0
+- path: tools/check_sop_preflight_contract.py
+  sha256: 4b4153ddde8051e8fb6fe8a82e71350225f02639dbdbdeffe81e08eab1c94b34
+  category: deployment-source-render-contract
+  purpose: 'Contract checks for issue #124 Tasks 2-3 SOP preflight ordering.'
+  owner: legacy-source-check
+  destination: tests/deployment/test_sop_preflight_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/host-bootstrap-contract.yml
+    job: bootstrap-contract
+    step: Validate early SOP preflight ordering contract
+  test_methods: 0
+- path: tools/check_srsran_contract.py
+  sha256: eb19ffefa40e47ffc7a837c5fae70636e3f6f899134e116a3667d11be50cc065
+  category: external-reference-contract
+  purpose: Validate the Sub 07 srsRAN ownership and rendered-source contract.
+  owner: legacy-source-check
+  destination: tests/deployment/test_srsran_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/srsran-contract.yml
+    job: srsran-contract
+    step: Check Sub 07 checker syntax
+  - workflow: .github/workflows/srsran-contract.yml
+    job: srsran-contract
+    step: Validate pinned reference lifecycle assumptions
+  - workflow: .github/workflows/srsran-contract.yml
+    job: srsran-contract
+    step: Validate pinned downstream chart assumptions and fixtures
+  - workflow: .github/workflows/srsran-contract.yml
+    job: srsran-contract
+    step: Validate local Sub 07 ownership boundary
+  - workflow: .github/workflows/srsran-contract.yml
+    job: srsran-contract
+    step: Exercise an already-hardened N320 render
+  test_methods: 0
+- path: tools/check_srsran_rfsim_render.py
+  sha256: ce8f8ce87fdaf0bbfaf7006ddabf518b67ac8c2d27b74a9434d5a03e7ce87bf1
+  category: deployment-source-render-contract
+  purpose: Render the production RFSIM srsUE chart for one and multiple selected UEs.
+  owner: legacy-source-check
+  destination: tests/deployment/test_srsran_rfsim_render.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/srsran-contract.yml
+    job: srsran-contract
+    step: Check Sub 07 checker syntax
+  - workflow: .github/workflows/srsran-contract.yml
+    job: srsran-contract
+    step: Render one and multiple selected RFSIM UEs
+  test_methods: 0
+- path: tools/check_srsran_runtime_contract.py
+  sha256: 08522e5d50ac7c3134459e15e7dc6b039fb0d38f16fd00a89b11bf52e7604c4b
+  category: deployment-source-render-contract
+  purpose: Validate Sub 07 runtime-image, log, N2, and RFSIM ownership invariants.
+  owner: legacy-source-check
+  destination: tests/deployment/test_srsran_runtime_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/srsran-contract.yml
+    job: srsran-contract
+    step: Check Sub 07 checker syntax
+  - workflow: .github/workflows/srsran-contract.yml
+    job: srsran-contract
+    step: Validate final runtime ownership boundary
+  test_methods: 0
+- path: tools/check_transport_contract.py
+  sha256: bb199bcce25ccac60313bdbdc90ab1914e88916681c0253e96340e194392d2f8
+  category: external-reference-contract
+  purpose: 'Static contract for issue #54 N2/N3/N4 transport ownership.'
+  owner: legacy-source-check
+  destination: tests/deployment/test_transport_contract.py
+  disposition: migrate-after-equivalence
+  invocations:
+  - workflow: .github/workflows/transport-contract.yml
+    job: transport-contract
+    step: Check Python syntax
+  - workflow: .github/workflows/transport-contract.yml
+    job: transport-contract
+    step: Check N2 N3 N4 transport ownership
+  test_methods: 0
+- path: tools/validate_issue124_physical.py
+  sha256: 6e812a348a69f383d366cc49f64a0b5b4e54db29a64c7544e6331ddb45f6156f
+  category: retained-live-artifact-validator
+  purpose: 'Validate issue #124 against two physical R2Lab deployment runs.'
+  owner: operator-validator
+  destination: tools/validate_issue124_physical.py
+  disposition: retain
+  invocations:
+  - workflow: .github/workflows/reservation-authority.yml
+    job: reservation-authority
+    step: Compile reservation sources
+  test_methods: 0
+- path: .github/workflows/ci.yml
+  sha256: 5f6cedbdfef45f727cca34e0f01e8620603c59179bcf307bd051f1900fe71260
+  category: source-orchestration
+  purpose: CI
+  owner: github-actions
+  triggers:
+    push:
+      branches:
+      - main
+    pull_request: null
+  jobs:
+  - id: repository-checks
+    name: Repository checks
+    runner: ubuntu-latest
+    steps:
+    - name: Check out repository
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Check shell entrypoint syntax
+      uses: null
+      run: 'bash -n deploy.sh
+
+        bash -n teardown.sh
+
+        '
+      run_sha256: da055b75df9d5a537be756c1c985809cf1dd83982b60ec53c09fa250ab332fa2
+    - name: Compile Python sources
+      uses: null
+      run: python -m compileall -q synthran tests tools
+      run_sha256: 121f3c40c19393d7a06949e1fe95d434248857f7f578486f147e5e06575f497b
+    - name: Validate project metadata
+      uses: null
+      run: 'python - <<''PY''
+
+        from pathlib import Path
+
+        import tomllib
+
+
+        data = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+
+        project = data["project"]
+
+        assert project["name"] == "synthran"
+
+        assert project["version"]
+
+        assert project["requires-python"]
+
+        print(f"validated pyproject.toml for {project[''name'']} {project[''version'']}")
+
+        PY
+
+        '
+      run_sha256: 33e468c3a32c1a9d3a866660a78a41bf2f8178b1e2f354cc4faab0d57c2fab21
+    - name: Install package and runtime validation dependencies
+      uses: null
+      run: python -m pip install --disable-pip-version-check -e '.[model,deployment]'
+      run_sha256: be4d13dedff2268842fb92a51126ba36872bc8b555010f600bacd7203540f299
+    - name: Import SynthRAN package
+      uses: null
+      run: python -c "import synthran; print('synthran import OK')"
+      run_sha256: dd1c61401d1031ad91a56922426274b0d5ae2e28d2358c699762ba70fc296a7b
+    - name: Validate Ambient-IoT decoded observation contract
+      uses: null
+      run: python tools/check_ambient_iot_observation_contract.py
+      run_sha256: cd9b7f0b3606712bfd7b74685d2b08d3bd2168b96759d8b73214e2eb3f253137
+    - name: Validate Ambient-IoT delivery compatibility contract
+      uses: null
+      run: python tools/check_ambient_iot_delivery_contract.py
+      run_sha256: 5d4c1d1652889e0c191044beceb308242c62d9adaa3dca4d3acc173e15d2f430
+    - name: Validate Cellular Ambient-IoT Reader composition contract
+      uses: null
+      run: python tools/check_cellular_reader_composition.py
+      run_sha256: 3642edb33bab098610f4c8b741fba6e0a67373219a1e4670a1133f2e165d1c47
+    - name: Validate Cellular Ambient-IoT Reader intent contract
+      uses: null
+      run: python tools/check_cellular_reader_intent.py
+      run_sha256: 1c93cb94263e9a600ac6c5b51954c04b568ad4d1150c39a9973de23b02dab072
+    - name: Validate reader-selected workload routing contract
+      uses: null
+      run: python tools/check_cellular_reader_workload.py
+      run_sha256: 256a5e898169d126b198e75c745fb5942719cbc0f037fb3df8884eebf9da04fa
+    - name: Validate accepted cellular reader binding contract
+      uses: null
+      run: python tools/check_cellular_reader_attachment.py
+      run_sha256: 77709c92a6e16b458a8bad469cc2afdc950e586c0653d86e0dd7c072fd8b4349
+    - name: Validate live Cellular Ambient-IoT Reader execution contract
+      uses: null
+      run: python tools/check_live_reader_execution.py
+      run_sha256: 933872dc4971ae5e83df3111eca3430ac2351f8ffd05b61150e495c2b0cc6231
+    - name: Validate permanent MQTT service contract
+      uses: null
+      run: python tools/check_mqtt_service_contract.py
+      run_sha256: 63679c98282b894fe3892eb32eee5ed4e52875661d14b538bac7744e03052975
+    - name: Validate immutable reader service path planning
+      uses: null
+      run: python tools/check_reader_path_plan.py
+      run_sha256: e9573767d6b4838c95ac40ddb0b95826ad1057c8510e67379017dfcbc2542b84
+    - name: Syntax-check MQTT execution and cleanup playbooks
+      uses: null
+      run: 'ansible-playbook --syntax-check -i ''localhost,'' synthran/execution/ansible/playbooks/service.yml
+
+        ansible-playbook --syntax-check -i ''localhost,'' synthran/execution/ansible/playbooks/cleanup.yml
+
+        ansible-playbook --syntax-check -i ''localhost,'' synthran/execution/ansible/playbooks/publish.yml
+
+        ansible-playbook --syntax-check -i ''localhost,'' synthran/execution/ansible/playbooks/qualify_wrong_route.yml
+
+        ansible-playbook --syntax-check -i ''localhost,'' synthran/execution/ansible/playbooks/collect.yml
+
+        ansible-playbook --syntax-check -i ''localhost,'' synthran/execution/ansible/playbooks/prepare.yml
+
+        ansible-playbook --syntax-check -i ''localhost,'' synthran/execution/ansible/playbooks/recover.yml
+
+        '
+      run_sha256: e487b29b3896ca3083e37d729f08258d97b8f8b42bf6c4652d2fa4db1a80c022
+    - name: Run platform semantics and actual publisher Ansible task regressions
+      uses: null
+      run: python -m unittest discover -s tests -v
+      run_sha256: ff9589960e74f51a5cc9c4734f3d88062b11f378e66f0311d66ca513f800d2c3
+    - name: Prove retired product zero reachability
+      uses: null
+      run: python tools/check_retirement.py
+      run_sha256: 9dcfa61ca04f4112071c684f56819c1f926df47618075e5f73eedaa9c63dcf63
+    - name: Validate immutable archive lifecycle
+      uses: null
+      run: "python - <<'PY'\nimport json\nimport tempfile\nfrom pathlib import Path\nfrom synthran import\
+        \ archive\n\nsettings = {\n    \"enabled\": True,\n    \"backend\": \"s3\",\n    \"alias\": \"\
+        slices\",\n    \"bucket\": \"research-bucket\",\n    \"prefix\": \"SynthRAN/evidence\",\n    \"\
+        remote_verify\": True,\n}\nwith tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp) /\
+        \ \"run\"\n    root.mkdir()\n    science = root / \"result.txt\"\n    science.write_text(\"scientific\
+        \ evidence\\n\")\n    calls = {}\n    archive._mc_binary = lambda: \"fake-mc\"\n\n    def put(mc,\
+        \ local, remote, expected):\n        assert mc == \"fake-mc\"\n        assert archive._sha256(local)\
+        \ == expected\n        calls[remote] = expected\n\n    archive._put_immutable = put\n    result\
+        \ = archive.archive_directory(\n        root,\n        settings=settings,\n        collection_id=\"\
+        platform-ci\",\n        archive_kind=\"run\",\n        archive_id=\"run-ci\",\n        phase=\"\
+        confirmation\",\n        source_revision=\"deadbeef\",\n        remote_suffix=\"runs/run-ci\"\
+        ,\n    )\n    assert result[\"archive_status\"] == \"VERIFIED\", result\n    assert (root / \"\
+        _ARCHIVED.json\").is_file()\n    manifest = json.loads((root / \"archive-manifest.json\").read_text())\n\
+        \    assert manifest[\"files\"][\"result.txt\"][\"sha256\"] == archive._sha256(science)\n    assert\
+        \ not any(\"credential\" in key.lower() for key in manifest)\n    assert any(path.endswith(\"\
+        /_ARCHIVED.json\") for path in calls)\n\n    failed = Path(tmp) / \"failed\"\n    failed.mkdir()\n\
+        \    retained = failed / \"result.txt\"\n    retained.write_text(\"retain me\\n\")\n    original\
+        \ = archive._sha256(retained)\n\n    def fail_put(*args, **kwargs):\n        raise archive.ArchiveError(\"\
+        object store offline\")\n\n    archive._put_immutable = fail_put\n    try:\n        archive.archive_directory(\n\
+        \            failed,\n            settings=settings,\n                collection_id=\"platform-ci\"\
+        ,\n            archive_kind=\"run\",\n            archive_id=\"run-failed\",\n            phase=\"\
+        confirmation\",\n            source_revision=\"deadbeef\",\n            remote_suffix=\"runs/run-failed\"\
+        ,\n        )\n    except archive.ArchiveError:\n        pass\n    else:\n        raise AssertionError(\"\
+        archive failure did not propagate\")\n    status = json.loads((failed / \"archive-status.json\"\
+        ).read_text())\n    assert status[\"archive_status\"] == \"FAILED\", status\n    assert archive._sha256(retained)\
+        \ == original\n    assert not (failed / \"_ARCHIVED.json\").exists()\n    print(\"archive lifecycle\
+        \ contracts OK\")\nPY\n"
+      run_sha256: 65644c073d91cece9d108d91130a5479bd84b495a1d83e055a84bd8eca9243d2
+    - name: Validate accepted-testbed and service-readiness contracts
+      uses: null
+      run: python tools/check_acceptance_contract.py
+      run_sha256: 27636a4d0308679fa73b29451f708e96672930363aa9d0ccc84c790519d99613
+    - name: Parse versioned YAML and citation metadata
+      uses: null
+      run: "python - <<'PY'\nfrom pathlib import Path\nimport yaml\n\npaths = [Path(\"synthran/configs/reference.yml\"\
+        )]\npaths += sorted(Path(\"deployment/group_vars/all\").glob(\"network_profile_*.yaml\"))\npaths.append(Path(\"\
+        deployment/group_vars/all/ue_catalog.yaml\"))\npaths.append(Path(\"CITATION.cff\"))\n\nfor path\
+        \ in paths:\n    if not path.is_file():\n        raise SystemExit(f\"missing expected configuration:\
+        \ {path}\")\n    with path.open(\"r\", encoding=\"utf-8\") as handle:\n        yaml.safe_load(handle)\n\
+        \nprint(f\"parsed {len(paths)} YAML/CFF files\")\nPY\n"
+      run_sha256: c5326e6fd227b5621d750e93c922ca45f4b4ca4d0b771328fbd727772d1d4979
+    - name: Enforce repository presentation boundaries
+      uses: null
+      run: "if [[ -d scenarios ]]; then\n  echo \"The duplicated scenarios/ catalog must not be reintroduced\"\
+        \ >&2\n  exit 1\nfi\nif grep -qE 'readme-(hero|architecture).*\\.svg' README.md; then\n  echo\
+        \ \"README still references removed presentation artwork\" >&2\n  exit 1\nfi\n"
+      run_sha256: 17eab99e7407ebcbaed3493650b75299f7172669552c2ab5f4dae9393c96fe9c
+  destination: .github/workflows/ci.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/codeql.yml
+  sha256: 7448f2e7a4e4cc0904f72adfad7fd06b41251068d75b46a0e2b20682d2536625
+  category: security
+  purpose: CodeQL
+  owner: github-actions
+  triggers:
+    push:
+      branches:
+      - main
+    pull_request:
+      branches:
+      - main
+    schedule:
+    - cron: 23 4 * * 1
+  jobs:
+  - id: analyze
+    name: CodeQL / Python
+    runner: ubuntu-latest
+    steps:
+    - name: Check out repository
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@v4
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Analyze
+      uses: github/codeql-action/analyze@v4
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  destination: .github/workflows/security.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/core-lifecycle-contract.yml
+  sha256: c0353d92e53b67dcb04b90c832a49beb843ceff7c05d75d2aa0df03c54b22fb0
+  category: source-orchestration
+  purpose: core lifecycle contract
+  owner: github-actions
+  triggers:
+    pull_request: null
+    workflow_dispatch: null
+  jobs:
+  - id: core-lifecycle-contract
+    name: Issue 61 core ownership and profiles
+    runner: ubuntu-latest
+    steps:
+    - name: Check out SynthRAN
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Check out pinned 5g-Ansible reference
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Check out pinned Open5GS source
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Check out pinned Free5GC source
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Install deployment validation runtime
+      uses: null
+      run: python -m pip install --disable-pip-version-check -e '.[deployment]'
+      run_sha256: e50903530d06c7027036829ae592b2a5a1381395c0746dd545f7efdef9b7c84d
+    - name: Install pinned Ansible collections
+      uses: null
+      run: ansible-galaxy collection install -r deployment/collections/requirements.yml
+      run_sha256: 12b4be287582c96109a8f2896f72f11e8e105890d18d36b95d68d251e4cc1d2b
+    - name: Verify Helm is available
+      uses: null
+      run: helm version --short
+      run_sha256: 8675099ea8f4cb453285f0be46e20a68fe614dacbb276208558b4661bf442c81
+    - name: Compile Sub 08 Python
+      uses: null
+      run: python -m compileall -q tools/check_core_lifecycle_contract.py tools/check_core_profile_render.py
+        deployment/roles/5g/free5gc/config/files/patch_amf_n2_nad.py deployment/roles/5g/free5gc/config/files/patch_iupf_n3_nad.py
+        deployment/roles/5g/free5gc/config/files/patch_nads.py deployment/roles/5g/free5gc/config/files/patch_upf_wrapper.py
+      run_sha256: c6f141eee70aaf238131c275b6ae1b06ecc4e23a92c197a934d85a10cd1db14d
+    - name: Parse touched Sub 08 Ansible YAML
+      uses: null
+      run: "python - <<'PY'\nfrom pathlib import Path\nimport yaml\n\npaths = [\n    Path(\"deployment/roles/5g/oai/core/tasks/main.yml\"\
+        ),\n    Path(\"deployment/roles/5g/oai/core/tasks/materialize_reference.yml\"),\n    Path(\"deployment/roles/5g/open5gs/config/tasks/main.yml\"\
+        ),\n    Path(\"deployment/roles/5g/open5gs/config/tasks/validate_profile.yml\"),\n    Path(\"\
+        deployment/roles/5g/open5gs/deploy/tasks/main.yml\"),\n    Path(\"deployment/roles/5g/free5gc/config/defaults/main.yml\"\
+        ),\n    Path(\"deployment/roles/5g/free5gc/config/tasks/main.yml\"),\n    Path(\"deployment/roles/5g/free5gc/config/tasks/validate_profile.yml\"\
+        ),\n    Path(\"deployment/roles/5g/free5gc/deploy/tasks/main.yml\"),\n    Path(\"deployment/roles/5g/free5gc/verify/tasks/main.yml\"\
+        ),\n]\nfor path in paths:\n    yaml.safe_load(path.read_text(encoding=\"utf-8\"))\nprint(f\"parsed\
+        \ {len(paths)} Sub 08 YAML files\")\nPY\n"
+      run_sha256: da9c91c3a8129db4e75bd194bd0947941ae41594c1bdc03404ebcd04e8635ee8
+    - name: Validate exact core lifecycle and source contracts
+      uses: null
+      run: python tools/check_core_lifecycle_contract.py --reference-root reference --open5gs-root open5gs-source
+        --free5gc-root free5gc-source
+      run_sha256: acfe3bdae0635eb02046f19918ce7850dba4eee1283e75deea15f567c9f28afb
+    - name: Render effective Open5GS and Free5GC profiles
+      uses: null
+      run: python tools/check_core_profile_render.py --free5gc-root free5gc-source
+      run_sha256: d3cbbcad7acaa23034a28ef292e74aadc36610fa53f091223d77b35664fc60bc
+    - name: Exercise production profile validators and negative cases
+      uses: null
+      run: "set -euo pipefail\nvalid=\"$RUNNER_TEMP/core-profile-valid.yml\"\nbad_open5gs=\"$RUNNER_TEMP/core-profile-bad-open5gs.yml\"\
+        \nbad_free5gc=\"$RUNNER_TEMP/core-profile-bad-free5gc.yml\"\n\ncat >\"$valid\" <<YAML\n- hosts:\
+        \ localhost\n  gather_facts: false\n  vars:\n    fiveg:\n      plmn: {mcc: \"001\", mnc: \"01\"\
+        , tac: \"1\"}\n      slices:\n        - {name: slice1, sst: \"1\", sd: EMPTY, dnn: internet, ip_prefix:\
+        \ \"12.1.1\"}\n        - {name: slice2, sst: \"1\", sd: \"100000\", dnn: streaming, ip_prefix:\
+        \ \"14.1.1\"}\n      ues:\n        uesim01: {imsi_suffix: \"0000000001\", slice: slice1}\n   \
+        \     uesim02: {imsi_suffix: \"0000000002\", slice: slice2}\n  tasks:\n    - ansible.builtin.include_tasks:\
+        \ \"$GITHUB_WORKSPACE/deployment/roles/5g/open5gs/config/tasks/validate_profile.yml\"\n    - ansible.builtin.include_tasks:\
+        \ \"$GITHUB_WORKSPACE/deployment/roles/5g/free5gc/config/tasks/validate_profile.yml\"\nYAML\n\
+        ansible-playbook -i localhost, -c local \"$valid\"\n\ncat >\"$bad_open5gs\" <<YAML\n- hosts: localhost\n\
+        \  gather_facts: false\n  vars:\n    fiveg:\n      plmn: {mcc: \"001\", mnc: \"01\", tac: \"1\"\
+        }\n      slices:\n        - {name: slice1, sst: \"1\", sd: EMPTY, dnn: internet, ip_prefix: \"\
+        12.1.1\"}\n        - {name: slice2, sst: \"1\", sd: \"100000\", dnn: streaming, ip_prefix: \"\
+        14.1.1\"}\n        - {name: slice3, sst: \"1\", sd: \"200000\", dnn: extra, ip_prefix: \"16.1.1\"\
+        }\n      ues:\n        uesim01: {imsi_suffix: \"0000000001\", slice: slice1}\n  tasks:\n    -\
+        \ ansible.builtin.include_tasks: \"$GITHUB_WORKSPACE/deployment/roles/5g/open5gs/config/tasks/validate_profile.yml\"\
+        \nYAML\nif ansible-playbook -i localhost, -c local \"$bad_open5gs\"; then\n  echo \"Open5GS validator\
+        \ accepted an unsupported three-slice profile\" >&2\n  exit 1\nfi\n\ncat >\"$bad_free5gc\" <<YAML\n\
+        - hosts: localhost\n  gather_facts: false\n  vars:\n    fiveg:\n      plmn: {mcc: \"001\", mnc:\
+        \ \"01\", tac: \"1\"}\n      slices:\n        - {name: slice1, sst: \"1\", sd: EMPTY, dnn: internet,\
+        \ ip_prefix: \"12.1.1\"}\n        - {name: slice2, sst: \"1\", sd: \"100000\", dnn: streaming,\
+        \ ip_prefix: \"14.1.1\"}\n      ues:\n        uesim01: {imsi_suffix: \"0000000001\", slice: missing-slice}\n\
+        \  tasks:\n    - ansible.builtin.include_tasks: \"$GITHUB_WORKSPACE/deployment/roles/5g/free5gc/config/tasks/validate_profile.yml\"\
+        \nYAML\nif ansible-playbook -i localhost, -c local \"$bad_free5gc\"; then\n  echo \"Free5GC validator\
+        \ accepted an unknown UE slice\" >&2\n  exit 1\nfi\n"
+      run_sha256: b071db6ab502ab707b1857ddcb69428f0379047fb9a47b124ce37cb453d6db21
+    - name: Materialize authoritative execution-reference cache
+      uses: null
+      run: python -m synthran.reference_checkout
+      run_sha256: 298dee929d0d41aece0d8bef8df99d8dbb7c925ee31951dea5d1337f970f0d1f
+    - name: Syntax-check the active core network playbook
+      uses: null
+      run: "fixture=\"$RUNNER_TEMP/core-ansible\"\nmkdir -p \"$fixture/private\" \"$fixture/result\"\n\
+        cat >\"$fixture/inventory.yml\" <<'YAML'\nall:\n  children:\n    core_node:\n      hosts:\n  \
+        \      core-ci:\n          ansible_connection: local\n          ansible_python_interpreter: /usr/bin/python3\n\
+        \    ran_node:\n      hosts:\n        ran-ci:\n          ansible_connection: local\n         \
+        \ ansible_python_interpreter: /usr/bin/python3\n    broker_node:\n      hosts:\n        core-ci:\
+        \ {}\n    sopnodes:\n      children:\n        core_node: {}\n        ran_node: {}\n    k8s_workers:\n\
+        \      children:\n        ran_node: {}\nYAML\ncat >\"$fixture/vars.yml\" <<YAML\nsynthran_root:\
+        \ $GITHUB_WORKSPACE\nsynthran_private_dir: $fixture/private\nrun_dir: $fixture/result\ncore: open5gs\n\
+        ran: srsRAN\nplatform: r2lab\nrru: n320\ncore_node_name: core-ci\nran_node_name: ran-ci\nbroker_node_name:\
+        \ core-ci\nbridge_enabled: true\nsynthran_host_preparation: fresh\nnetwork_profile: default\n\
+        network_profile_file: $GITHUB_WORKSPACE/deployment/group_vars/all/network_profile_default.yaml\n\
+        synthran_ue_map: []\nue_count: 0\nsynthran_topology:\n  contract_version: 1\n  namespace: open5gs\n\
+        \  network:\n    n3:\n      route_cidr: 192.168.3.0/24\n  transport:\n    bridges:\n      core:\
+        \ [n2br, n3br, n4br]\n    endpoints:\n      amf_ngap_ip: 10.10.3.200\nYAML\nansible-playbook \\\
+        \n  -i \"$fixture/inventory.yml\" \\\n  -e @deployment/group_vars/all/all.yml \\\n  -e @\"$fixture/vars.yml\"\
+        \ \\\n  deployment/playbooks/network.yml \\\n  --syntax-check\n"
+      run_sha256: 8ce122a60c78e232e653c6b4dc85f9ef6c31e8ec5c8eae27dfd11e326753b69a
+  destination: .github/workflows/_deployment.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/host-bootstrap-contract.yml
+  sha256: 35404b5cbd7c51d751f3ac42c64d9300740f552bf69d7835e96252ecdf6e808c
+  category: source-orchestration
+  purpose: Host bootstrap contract
+  owner: github-actions
+  triggers:
+    pull_request: null
+    workflow_dispatch: null
+  jobs:
+  - id: bootstrap-contract
+    name: Host and Kubernetes bootstrap
+    runner: ubuntu-latest
+    steps:
+    - name: Check out SynthRAN
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Install deployment runtime
+      uses: null
+      run: python -m pip install --disable-pip-version-check -e '.[deployment]'
+      run_sha256: e50903530d06c7027036829ae592b2a5a1381395c0746dd545f7efdef9b7c84d
+    - name: Validate host preparation policy contract
+      uses: null
+      run: python tools/check_host_preparation_contract.py
+      run_sha256: ba20710df0d847fde5097997da4a461986df8c9135a4df3ded22fb42783f2751
+    - name: Validate early SOP preflight ordering contract
+      uses: null
+      run: python tools/check_sop_preflight_contract.py
+      run_sha256: 9adc2ddde959f5a44184b9c4b44b7fba7b7c067e85473996b94b83991e906baf
+    - name: Validate bootstrap reconciliation safety contract
+      uses: null
+      run: python tools/check_bootstrap_reconcile_contract.py
+      run_sha256: d887d7ae65aabc155678b6bc26deda30add36b2fd020dd519573823955d78037
+    - name: Install pinned Ansible collections
+      uses: null
+      run: ansible-galaxy collection install -r deployment/collections/requirements.yml
+      run_sha256: 12b4be287582c96109a8f2896f72f11e8e105890d18d36b95d68d251e4cc1d2b
+    - name: Materialize pinned 5g-Ansible reference
+      uses: null
+      run: python -m synthran.reference_checkout
+      run_sha256: 298dee929d0d41aece0d8bef8df99d8dbb7c925ee31951dea5d1337f970f0d1f
+    - name: Parse issue 53 YAML and JSON artifacts
+      uses: null
+      run: "python - <<'PY'\nimport json\nfrom pathlib import Path\nimport yaml\n\nyaml_paths = [\n  \
+        \  Path(\"deployment/group_vars/all/all.yml\"),\n    Path(\"deployment/playbooks/provision_nodes.yml\"\
+        ),\n    Path(\"deployment/playbooks/preflight_nodes.yml\"),\n    Path(\"deployment/playbooks/bootstrap_classify.yml\"\
+        ),\n    Path(\"deployment/playbooks/bootstrap_nodes.yml\"),\n    Path(\"deployment/playbooks/network.yml\"\
+        ),\n    Path(\"deployment/playbooks/site.yml\"),\n    Path(\"deployment/roles/setup/pre_k8s/tasks/main.yml\"\
+        ),\n    Path(\"deployment/roles/setup/k8s/cluster_create/tasks/main.yml\"),\n    Path(\"deployment/roles/setup/k8s/cni_dhcp/tasks/main.yml\"\
+        ),\n    Path(\"deployment/roles/setup/k8s/cluster_join/tasks/main.yml\"),\n    Path(\"deployment/roles/setup/containerd/tasks/main.yml\"\
+        ),\n    Path(\"deployment/roles/setup/storage/tasks/main.yml\"),\n    Path(\"deployment/roles/setup/k8s/add_taint/tasks/main.yml\"\
+        ),\n    Path(\"deployment/roles/setup/k8s/remove_cp_taint/tasks/main.yml\"),\n    Path(\"deployment/roles/setup/k8s/remove_taint/tasks/main.yml\"\
+        ),\n]\nfor path in yaml_paths:\n    yaml.safe_load(path.read_text(encoding=\"utf-8\"))\njson.loads(Path(\n\
+        \    \"third_party/sopnode-5g-ansible/HOST_BOOTSTRAP_ADAPTATIONS.json\"\n).read_text(encoding=\"\
+        utf-8\"))\nprint(f\"parsed {len(yaml_paths)} bootstrap YAML files and adaptation manifest\")\n\
+        PY\n"
+      run_sha256: 7a6082fb918a32544415f0f89c3c38c4356c5557252c3867043d282fac7920ad
+    - name: Build staged local Ansible fixture
+      uses: null
+      run: "fixture=\"$RUNNER_TEMP/synthran-bootstrap\"\nprivate=\"$fixture/private\"\nmkdir -p \"$private\"\
+        \ncat >\"$fixture/scenario.yml\" <<'YAML'\ndeployment:\n  reservation:\n    host_preparation:\
+        \ fresh\nYAML\ncat >\"$fixture/scenario-preserve.yml\" <<'YAML'\ndeployment:\n  reservation:\n\
+        \    host_preparation: preserve\nYAML\ncat >\"$fixture/inventory.yml\" <<'YAML'\nall:\n  children:\n\
+        \    core_node:\n      hosts:\n        core-ci:\n          ansible_connection: local\n       \
+        \   ip: 127.0.0.1\n          storage: loop0\n    ran_node:\n      hosts:\n        ran-ci:\n  \
+        \        ansible_connection: local\n          ip: 127.0.0.1\n          storage: loop0\n    broker_node:\n\
+        \      hosts:\n        core-ci: {}\n    sopnodes:\n      children:\n        core_node: {}\n  \
+        \      ran_node: {}\n    k8s_workers:\n      children:\n        ran_node: {}\nYAML\ncat >\"$fixture/vars.yml\"\
+        \ <<YAML\nsynthran_root: $GITHUB_WORKSPACE\nscenario_file: $fixture/scenario.yml\nsynthran_private_dir:\
+        \ $private\nrun_dir: $fixture/result\ncore: open5gs\nran: srsRAN\nplatform: rfsim\nrru: rfsim\n\
+        core_node_name: core-ci\nran_node_name: ran-ci\nbroker_node_name: core-ci\nbridge_enabled: true\n\
+        cpu_low_latency: false\nYAML\nmkdir -p \"$fixture/result\"\necho \"SYNTHRAN_BOOTSTRAP_FIXTURE=$fixture\"\
+        \ >>\"$GITHUB_ENV\"\n"
+      run_sha256: 1f2c0fb0e09e000298be5f1b740b2a2333e939c30462d792acea845cba55db73
+    - name: Exercise mounted and unmounted storage validation
+      uses: null
+      run: "set -euo pipefail\nimage=\"$RUNNER_TEMP/synthran-storage.img\"\nmount_dir=\"$RUNNER_TEMP/synthran-storage-mounted\"\
+        \ntruncate -s 96M \"$image\"\nloop_dev=\"$(sudo losetup --find --show \"$image\")\"\nmkdir -p\
+        \ \"$mount_dir\"\ncleanup() {\n  mountpoint -q \"$mount_dir\" && sudo umount \"$mount_dir\" ||\
+        \ true\n  sudo losetup -d \"$loop_dev\" 2>/dev/null || true\n}\ntrap cleanup EXIT\nsudo mkfs.ext4\
+        \ -q -F \"$loop_dev\"\nstorage=\"$(basename \"$loop_dev\")\"\npython_bin=\"$(command -v python)\"\
+        \ncat >\"$RUNNER_TEMP/storage-inventory.yml\" <<YAML\nall:\n  children:\n    sopnodes:\n     \
+        \ hosts:\n        storage-ci:\n          ansible_connection: local\n          ansible_python_interpreter:\
+        \ $python_bin\n          storage: $storage\nYAML\n\nansible-playbook \\\n  -i \"$RUNNER_TEMP/storage-inventory.yml\"\
+        \ \\\n  -e synthran_host_preparation=fresh \\\n  deployment/playbooks/provision_nodes.yml \\\n\
+        \  | tee \"$RUNNER_TEMP/storage-unmounted.log\"\ngrep -F \"source=inventory\" \"$RUNNER_TEMP/storage-unmounted.log\"\
+        \ngrep -F \"state=unmounted:ext4\" \"$RUNNER_TEMP/storage-unmounted.log\"\n\nsudo mount \"$loop_dev\"\
+        \ \"$mount_dir\"\nansible-playbook \\\n  -i \"$RUNNER_TEMP/storage-inventory.yml\" \\\n  -e synthran_host_preparation=fresh\
+        \ \\\n  deployment/playbooks/provision_nodes.yml \\\n  | tee \"$RUNNER_TEMP/storage-mounted.log\"\
+        \ngrep -F \"source=inventory\" \"$RUNNER_TEMP/storage-mounted.log\"\ngrep -F \"state=mounted:ext4:\"\
+        \ \"$RUNNER_TEMP/storage-mounted.log\"\n"
+      run_sha256: e4ddb05117af3a30063161c729ee30d97625619b94b9b17f212ef0ec73283bb0
+    - name: Syntax-check node validation and bootstrap
+      uses: null
+      run: "for playbook in provision_nodes.yml preflight_nodes.yml bootstrap_classify.yml bootstrap_nodes.yml;\
+        \ do\n  ansible-playbook \\\n    -i \"$SYNTHRAN_BOOTSTRAP_FIXTURE/inventory.yml\" \\\n    -e @deployment/group_vars/all/all.yml\
+        \ \\\n    -e @\"$SYNTHRAN_BOOTSTRAP_FIXTURE/vars.yml\" \\\n    \"deployment/playbooks/$playbook\"\
+        \ \\\n    --syntax-check\ndone\n"
+      run_sha256: 7703be9195d68799c342702fa700cfea8bf0df130da679d8b68022de1c4963e7
+    - name: Inspect bootstrap task plan
+      uses: null
+      run: "ansible-playbook \\\n  -i \"$SYNTHRAN_BOOTSTRAP_FIXTURE/inventory.yml\" \\\n  -e @deployment/group_vars/all/all.yml\
+        \ \\\n  -e @\"$SYNTHRAN_BOOTSTRAP_FIXTURE/vars.yml\" \\\n  deployment/playbooks/bootstrap_nodes.yml\
+        \ \\\n  --list-tasks >\"$RUNNER_TEMP/bootstrap-tasks.txt\"\ngrep -F \"setup/k8s/cluster_create\"\
+        \ deployment/playbooks/bootstrap_nodes.yml\ngrep -F \"Verify preserved Kubernetes control plane\
+        \ is reachable\" \"$RUNNER_TEMP/bootstrap-tasks.txt\"\ngrep -F \"Verify preserved CNI DHCP binary\
+        \ exists\" \"$RUNNER_TEMP/bootstrap-tasks.txt\"\ngrep -F \"Write shareable bootstrap evidence\"\
+        \ \"$RUNNER_TEMP/bootstrap-tasks.txt\"\n"
+      run_sha256: ec5d17d62820cf3462a3218ff7b583dfe78cbea40c3253a0a2b04ee45740af34
+    - name: Exercise fresh checksum-pinned yq lifecycle
+      uses: null
+      run: "set -euo pipefail\nsudo rm -f /usr/local/bin/yq\nansible-playbook \\\n  -i \"$SYNTHRAN_BOOTSTRAP_FIXTURE/inventory.yml\"\
+        \ \\\n  -e @deployment/group_vars/all/all.yml \\\n  -e @\"$SYNTHRAN_BOOTSTRAP_FIXTURE/vars.yml\"\
+        \ \\\n  deployment/playbooks/bootstrap_nodes.yml \\\n  --tags fresh_yq \\\n  | tee \"$RUNNER_TEMP/bootstrap-fresh-yq.log\"\
+        \ntest -x /usr/local/bin/yq\n/usr/local/bin/yq --version\ngrep -F \"Install the checksum-verified\
+        \ shared yq binary\" \"$RUNNER_TEMP/bootstrap-fresh-yq.log\"\ngrep -F \"Require the installed\
+        \ yq binary to match the pinned release\" \"$RUNNER_TEMP/bootstrap-fresh-yq.log\"\n"
+      run_sha256: 3b344989d86c5972170aeb9114e98f5e3fda2fa340cabc38b25bf5834b49727d
+    - name: Exercise preserve bootstrap with fresh-only yq absent
+      uses: null
+      run: "set -euo pipefail\nfixture=\"$SYNTHRAN_BOOTSTRAP_FIXTURE\"\nfakebin=\"$RUNNER_TEMP/synthran-preserve-fakebin\"\
+        \nbackup=\"$RUNNER_TEMP/synthran-preserve-backup\"\nmkdir -p \"$fakebin\" \"$backup\"\n\ncleanup()\
+        \ {\n  sudo rm -f /opt/cni/bin/dhcp\n  sudo rm -f /usr/local/bin/systemctl /usr/local/bin/kubectl\
+        \ /usr/local/bin/findmnt\n  for command in systemctl kubectl findmnt; do\n    if [ -e \"$backup/$command\"\
+        \ ]; then\n      sudo cp -a \"$backup/$command\" \"/usr/local/bin/$command\"\n    fi\n  done\n\
+        }\ntrap cleanup EXIT\n\nfor command in systemctl kubectl findmnt; do\n  if [ -e \"/usr/local/bin/$command\"\
+        \ ]; then\n    sudo cp -a \"/usr/local/bin/$command\" \"$backup/$command\"\n  fi\ndone\n\ncat\
+        \ >\"$fakebin/systemctl\" <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\nif [ \"${1:-}\" = \"\
+        is-active\" ]; then\n  case \"${2:-}\" in\n    containerd|kubelet|cni-dhcp.service)\n      echo\
+        \ active\n      exit 0\n      ;;\n  esac\nfi\necho \"unexpected systemctl invocation: $*\" >&2\n\
+        exit 64\nSH\n\ncat >\"$fakebin/findmnt\" <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\ncase\
+        \ \"$*\" in\n  *\"/var/lib/containerd\"*)\n    echo \"/dev/loop0 ext4 /var/lib/containerd\"\n\
+        \    exit 0\n    ;;\nesac\necho \"unexpected findmnt invocation: $*\" >&2\nexit 64\nSH\n\ncat\
+        \ >\"$fakebin/kubectl\" <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\ncase \"$*\" in\n  *\"\
+        get --raw=/readyz\"*)\n    echo ok\n    ;;\n  *\"get node ran-ci -o name\"*)\n    echo node/ran-ci\n\
+        \    ;;\n  *\"get crd network-attachment-definitions.k8s.cni.cncf.io -o name\"*)\n    echo customresourcedefinition.apiextensions.k8s.io/network-attachment-definitions.k8s.cni.cncf.io\n\
+        \    ;;\n  *\"get nodes -o json\"*)\n    printf '%s\\n' '{\"apiVersion\":\"v1\",\"items\":[{\"\
+        metadata\":{\"name\":\"core-ci\"}},{\"metadata\":{\"name\":\"ran-ci\"}}]}'\n    ;;\n  *)\n   \
+        \ echo \"unexpected kubectl invocation: $*\" >&2\n    exit 64\n    ;;\nesac\nSH\n\nchmod 0755\
+        \ \"$fakebin/systemctl\" \"$fakebin/findmnt\" \"$fakebin/kubectl\"\nsudo install -m 0755 \"$fakebin/systemctl\"\
+        \ /usr/local/bin/systemctl\nsudo install -m 0755 \"$fakebin/findmnt\" /usr/local/bin/findmnt\n\
+        sudo install -m 0755 \"$fakebin/kubectl\" /usr/local/bin/kubectl\nsudo install -d -m 0755 /opt/cni/bin\n\
+        printf '#!/bin/sh\\nexit 0\\n' | sudo tee /opt/cni/bin/dhcp >/dev/null\nsudo chmod 0755 /opt/cni/bin/dhcp\n\
+        \nsudo rm -f /usr/local/bin/yq\ntest ! -e /usr/local/bin/yq\n\nansible-playbook \\\n  -i \"$fixture/inventory.yml\"\
+        \ \\\n  -e @deployment/group_vars/all/all.yml \\\n  -e @\"$fixture/vars.yml\" \\\n  -e \"scenario_file=$fixture/scenario-preserve.yml\"\
+        \ \\\n  deployment/playbooks/bootstrap_nodes.yml \\\n  | tee \"$RUNNER_TEMP/bootstrap-preserve.log\"\
+        \n\ntest ! -e /usr/local/bin/yq\ngrep -F \"Verify preserved containerd is active\" \"$RUNNER_TEMP/bootstrap-preserve.log\"\
+        \ngrep -F \"Verify preserved kubelet is active\" \"$RUNNER_TEMP/bootstrap-preserve.log\"\ngrep\
+        \ -F \"Verify preserved CNI DHCP daemon is active\" \"$RUNNER_TEMP/bootstrap-preserve.log\"\n\
+        grep -F \"Verify preserved Kubernetes control plane is reachable\" \"$RUNNER_TEMP/bootstrap-preserve.log\"\
+        \ngrep -F \"Verify preserved NetworkAttachmentDefinition API\" \"$RUNNER_TEMP/bootstrap-preserve.log\"\
+        \ngrep -F '\"host_preparation\": \"preserve\"' \"$fixture/result/bootstrap-evidence.json\"\n"
+      run_sha256: ac6bfe39fe9ecee48b998c1d488715bad792e2e47086b9705645f7af84f40e1a
+    - name: Verify issue 53 ownership contract
+      uses: null
+      run: python tools/check_host_bootstrap_contract.py --reference .synthran/reference/sopnode-5g-ansible/b73fccf87f55060484b3759e9cb347222253534b
+      run_sha256: 528701e7c7bf8b3ef8eb82e7b3f2a42f6a91c3391b1b4424a52056b765cf643d
+  destination: .github/workflows/_deployment.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/oai-n320-contract.yml
+  sha256: 529dbc15af7b594177d9c1e035b24e7b99b49b68dc6c65b0a340b96a8a2126e0
+  category: source-orchestration
+  purpose: OAI N320 contract
+  owner: github-actions
+  triggers:
+    pull_request: null
+    workflow_dispatch: null
+  jobs:
+  - id: oai-n320-contract
+    name: Issue 55 OAI N320 boundary
+    runner: ubuntu-latest
+    steps:
+    - name: Check out SynthRAN
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Check out pinned OAI R2Lab helper
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Check contract checker syntax
+      uses: null
+      run: python -m compileall -q tools/check_oai_n320_contract.py
+      run_sha256: 2f51c746edf526f160a927db4268c1d078489a58242bfdf156421ac4f40bfa48
+    - name: Validate pinned helper prerequisites
+      uses: null
+      run: python tools/check_oai_n320_contract.py --helper oai5g-rru-reference --section helper
+      run_sha256: c5dfe09d994082f252e8d603e806f12385bd5d29f8ddcfc03ec24321af5bb3f7
+    - name: Validate local N320 adaptation and acceptance
+      uses: null
+      run: python tools/check_oai_n320_contract.py --helper oai5g-rru-reference --section local
+      run_sha256: 5d47a41843655d1422b7bf83a11229c616b52c277be97a5d916d40aedeef4982
+    - name: Validate removed legacy paths stay absent
+      uses: null
+      run: python tools/check_oai_n320_contract.py --helper oai5g-rru-reference --section legacy
+      run_sha256: 8e0b92a008a19675ebb59ab21f8d8b3c075910c34a029df5b309673344c0507e
+  destination: .github/workflows/_deployment.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/oai-rfsim-ue-contract.yml
+  sha256: 68a0dc4828a64877fac8641b1a60b7b87d05b6284152c13b53e9e2938c09338d
+  category: source-orchestration
+  purpose: OAI RFSIM UE contract
+  owner: github-actions
+  triggers:
+    pull_request:
+      branches:
+      - rework
+      paths:
+      - synthran/deployment_state.py
+      - synthran/inventory.py
+      - deployment/group_vars/all/network_profile_default.yaml
+      - deployment/group_vars/all/ue_catalog.yaml
+      - deployment/group_vars/all/all.yml
+      - deployment/roles/5g/oai/**
+      - deployment/scripts/probe_software_ues.py
+      - deployment/playbooks/verify_live_testbed.yml
+      - deployment/topology.yml
+      - deployment/roles/synthran/r2lab_ue_verify/tasks/main.yml
+      - tools/check_oai_rfsim_ue_contract.py
+      - .github/workflows/oai-rfsim-ue-contract.yml
+  jobs:
+  - id: contract
+    name: contract
+    runner: ubuntu-latest
+    steps:
+    - name: actions/checkout@v7
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: actions/setup-python@v7
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Install contract dependencies
+      uses: null
+      run: python -m pip install PyYAML ansible-core==2.19.13
+      run_sha256: 16aed9a8755ecd03459dcb9d1726ea9c94e4ce5e2538b9973cee384ab4fc6108
+    - name: Compile OAI RFSIM acceptance code
+      uses: null
+      run: "python -m py_compile \\\n  synthran/deployment_state.py \\\n  synthran/inventory.py \\\n \
+        \ deployment/scripts/probe_software_ues.py \\\n  tools/check_oai_rfsim_ue_contract.py\n"
+      run_sha256: 2827ae8f5329d11c033b5537f52e19aba245f1d30c986b608d3360eed2db0069
+    - name: Validate selected OAI RFSIM UE authority
+      uses: null
+      run: python tools/check_oai_rfsim_ue_contract.py
+      run_sha256: b7137988e20278e7bb8fee42ac13c130c0f5ca0aedb18bfc678211814191d92f
+    - name: Syntax-check physical R2Lab UE verifier task loading
+      uses: null
+      run: "cat > /tmp/synthran-r2lab-ue-verifier-syntax.yml <<EOF\n---\n- name: Parse the physical R2Lab\
+        \ UE verifier\n  hosts: localhost\n  gather_facts: false\n  tasks:\n    - name: Import the physical\
+        \ R2Lab UE verifier tasks\n      ansible.builtin.import_tasks: \"$GITHUB_WORKSPACE/deployment/roles/synthran/r2lab_ue_verify/tasks/main.yml\"\
+        \nEOF\nansible-playbook -i localhost, --syntax-check /tmp/synthran-r2lab-ue-verifier-syntax.yml\n"
+      run_sha256: 042496cf36a8cab0b42766c9f01990121fbf8fd2e05411e16234517c00e32ecd
+  destination: .github/workflows/_deployment.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/r2lab-ue-contract.yml
+  sha256: e39ca7461e2f8ab60a83d5b8acda54b83b3416dd79d8c4bce0b119c3deda2bbe
+  category: source-orchestration
+  purpose: R2Lab UE lifecycle contract
+  owner: github-actions
+  triggers:
+    pull_request: null
+    workflow_dispatch: null
+  jobs:
+  - id: r2lab-ue-contract
+    name: Issue 56 selected UE lifecycle
+    runner: ubuntu-latest
+    steps:
+    - name: Check out SynthRAN
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Install deployment validation runtime
+      uses: null
+      run: python -m pip install --disable-pip-version-check -e '.[deployment]'
+      run_sha256: e50903530d06c7027036829ae592b2a5a1381395c0746dd545f7efdef9b7c84d
+    - name: Materialize exact upstream execution reference
+      uses: null
+      run: 'set -euo pipefail
+
+        reference_root="$(python -m synthran.reference_checkout)"
+
+        test -d "$reference_root/.git"
+
+        echo "SYNTHRAN_REFERENCE_ROOT=$reference_root" >>"$GITHUB_ENV"
+
+        git -C "$reference_root" rev-parse HEAD
+
+        '
+      run_sha256: c0647241a1b52ab853e43830539834b02fed675407eefac6efb8510e720aab8d
+    - name: Install pinned Ansible collections
+      uses: null
+      run: ansible-galaxy collection install -r deployment/collections/requirements.yml
+      run_sha256: 12b4be287582c96109a8f2896f72f11e8e105890d18d36b95d68d251e4cc1d2b
+    - name: Compile Sub 09 validation surfaces
+      uses: null
+      run: python -m compileall -q tools/check_r2lab_ue_lifecycle_contract.py tools/check_reader_service_contract.py
+        deployment/scripts/probe_r2lab_ue.py synthran/deployment_state.py synthran/profile_validation.py
+      run_sha256: 1fa5b8bf7c0a1f47d85c65920422f4d3ea5bb59b593b226751869a7afc894da6
+    - name: Parse Sub 09 Ansible YAML
+      uses: null
+      run: "python - <<'PY'\nfrom pathlib import Path\nimport yaml\n\npaths = [\n    Path(\"deployment/playbooks/provision_r2lab.yml\"\
+        ),\n    Path(\"deployment/playbooks/connect_ues.yml\"),\n    Path(\"deployment/roles/r2lab/ue/setup/tasks/main.yml\"\
+        ),\n    Path(\"deployment/roles/r2lab/ue/setup/tasks/prepare_one.yml\"),\n    Path(\"deployment/roles/r2lab/ue/connect/tasks/main.yml\"\
+        ),\n    Path(\"deployment/roles/r2lab/ue/connect/tasks/qmi.yml\"),\n    Path(\"deployment/roles/synthran/r2lab_ue_verify/tasks/main.yml\"\
+        ),\n]\nfor path in paths:\n    yaml.safe_load(path.read_text(encoding=\"utf-8\"))\nprint(f\"parsed\
+        \ {len(paths)} R2Lab UE lifecycle task files\")\nPY\n"
+      run_sha256: 3583033ce2bcffa587eea3cb783a5eba3daabea98973436bbd78a31595d133e5
+    - name: Validate original-upstream and local UE lifecycle contracts
+      uses: null
+      run: python tools/check_r2lab_ue_lifecycle_contract.py --reference "$SYNTHRAN_REFERENCE_ROOT"
+      run_sha256: 7d5754a09171857987b41a5ce72e41986181c9f7ec629385a9ba4fab921a073b
+    - name: Validate reader service routing and evidence
+      uses: null
+      run: python -m unittest discover -s tests -p test_reader_service.py -v
+      run_sha256: c8b2ae9128b9471ec8fa1f6c8b75e531d78e63f6d02057e770acd9c95af951c6
+    - name: Syntax-check R2Lab UE lifecycle playbooks
+      uses: null
+      run: "set -euo pipefail\nfixture=\"$RUNNER_TEMP/r2lab-ue-contract\"\nmkdir -p \"$fixture\"\ncat\
+        \ >\"$fixture/inventory.yml\" <<'YAML'\nall:\n  children:\n    faraday:\n      hosts:\n      \
+        \  faraday-ci:\n          ansible_connection: local\n    qhats:\n      hosts:\n        qhat01:\n\
+        \          ansible_connection: local\n          mode: mbim\n          interface: wwan0\n     \
+        \     mbim_session: 0\n    qfits:\n      hosts: {}\n    physical_ues:\n      children:\n     \
+        \   qhats: {}\n        qfits: {}\nYAML\nansible-playbook -i \"$fixture/inventory.yml\" deployment/playbooks/provision_r2lab.yml\
+        \ --syntax-check\nansible-playbook -i \"$fixture/inventory.yml\" deployment/playbooks/connect_ues.yml\
+        \ --syntax-check\n"
+      run_sha256: 5b50e3fc303a99b921a2f988d2fa1fa9c4b65b75eabee594f576d3b36f750bea
+  destination: .github/workflows/_deployment.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/reference-contract.yml
+  sha256: df3325d46dd807793a98312a3f0996b2cb5488595511fedca31c0b1a9999a291
+  category: source-orchestration
+  purpose: 5g-Ansible reference contract
+  owner: github-actions
+  triggers:
+    pull_request: null
+    workflow_dispatch: null
+  jobs:
+  - id: reference-contract
+    name: Pinned execution reference
+    runner: ubuntu-latest
+    steps:
+    - name: Check out SynthRAN
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Install contract parser dependency
+      uses: null
+      run: python -m pip install --disable-pip-version-check PyYAML==6.0.3
+      run_sha256: df846cc295169b3e22f1d661d35a2a580148bc9a1dc5c4748f38e310c96f4cb1
+    - name: Materialize exact upstream execution reference
+      uses: null
+      run: 'set -euo pipefail
+
+        reference_root="$(python -m synthran.reference_checkout)"
+
+        test -d "$reference_root/.git"
+
+        echo "SYNTHRAN_REFERENCE_ROOT=$reference_root" >>"$GITHUB_ENV"
+
+        git -C "$reference_root" rev-parse HEAD
+
+        '
+      run_sha256: c0647241a1b52ab853e43830539834b02fed675407eefac6efb8510e720aab8d
+    - name: Verify original-upstream execution contract
+      uses: null
+      run: python3 tools/check_5g_ansible_contract.py --reference "$SYNTHRAN_REFERENCE_ROOT"
+      run_sha256: 67991bc00b6c8105544afdb7d018803518194623090ba974f54d6f7c23494527
+    - name: Verify SynthRAN resource authority boundary
+      uses: null
+      run: python3 tools/check_resource_authority_contract.py --reference "$SYNTHRAN_REFERENCE_ROOT"
+      run_sha256: e46f67a54df9d9f34a24aa674e1bbda20c75c86f154b078be4623af4a199b785
+    - name: Verify host and Kubernetes bootstrap ownership
+      uses: null
+      run: python3 tools/check_host_bootstrap_contract.py --reference "$SYNTHRAN_REFERENCE_ROOT"
+      run_sha256: 21c77073a48c06f5210a0133c1e393025e4f5d281d38c80ebd9f6a3bd62f4473
+  destination: .github/workflows/_deployment.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/reopened-predecessor-contracts.yml
+  sha256: 5ef2cd08e7f851d38c5bcbdcafd46652ab113a5a648b9cb76589ada3eba39dce
+  category: source-orchestration
+  purpose: Reopened predecessor contracts
+  owner: github-actions
+  triggers:
+    pull_request: null
+    workflow_dispatch: null
+  jobs:
+  - id: reopened-predecessors
+    name: Issues 50 and 53 regressions
+    runner: ubuntu-latest
+    steps:
+    - name: Check out SynthRAN
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Install parser dependency
+      uses: null
+      run: python -m pip install --disable-pip-version-check PyYAML==6.0.3
+      run_sha256: df846cc295169b3e22f1d661d35a2a580148bc9a1dc5c4748f38e310c96f4cb1
+    - name: Check shell and Python syntax
+      uses: null
+      run: 'bash -n deploy.sh
+
+        python -m compileall -q synthran tools/check_reopened_50_53.py
+
+        '
+      run_sha256: 33d30e80a6d1a1735d1fa2b9bcfa862078f782e8bc11cda669d37776ed2577da
+    - name: Run reopened issue regression contracts
+      uses: null
+      run: python tools/check_reopened_50_53.py
+      run_sha256: 7d214d81fc6a6d9773276d4a944add6d6c226cefe2235390a9fcd4011b127ca0
+  destination: .github/workflows/_deployment.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/reservation-authority.yml
+  sha256: 9be38166fda36f6a9211e13d8e3e9e7c8ba806d0d122867aaa1ada6ad7071f6e
+  category: source-orchestration
+  purpose: Reservation authority contract
+  owner: github-actions
+  triggers:
+    pull_request: null
+    workflow_dispatch: null
+  jobs:
+  - id: reservation-authority
+    name: Explicit resource ownership
+    runner: ubuntu-latest
+    steps:
+    - name: Check out SynthRAN
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Install SynthRAN
+      uses: null
+      run: python -m pip install --disable-pip-version-check -e .
+      run_sha256: c4c53bfc95962d3b2ab0861678f007103c87d2cfeb54d57fbc549d67753c83b9
+    - name: Compile reservation sources
+      uses: null
+      run: python -m py_compile synthran/reservation.py synthran/phase_timing.py synthran/pos_images.py
+        synthran/r2lab.py synthran/inventory.py synthran/scenario.py deployment/scripts/reserve_sop.py
+        deployment/scripts/reserve_r2lab.py tools/check_reservation_authority.py tools/check_pos_calendar_reuse_regression.py
+        tools/check_pos_image_resolution.py tools/check_pos_preparation_regression.py tools/check_reservation_wizard_contract.py
+        tools/check_reservation_output_contract.py tools/check_phase_timing_contract.py tools/check_issue124_regressions.py
+        tools/validate_issue124_physical.py tools/check_issue124_physical_validator.py tools/check_r2lab_handoff_contract.py
+        tools/check_reservation_failure_evidence.py tools/check_reservation_cli_fakes.py tools/check_resource_authority_contract.py
+      run_sha256: ad27b6f156696f0fe1b499766be31f69cc47910f3b15a6b093f8a80200659621
+    - name: Syntax-check interactive deployment entrypoint
+      uses: null
+      run: bash -n deploy.sh
+      run_sha256: 51f59f4c51924125d0fbfbd310a4fdf603e5fad7a2cacf0892e90d0a66d97c53
+    - name: Validate reservation authority without hardware
+      uses: null
+      run: python tools/check_reservation_authority.py
+      run_sha256: f0b9e3bf15c4cfe3771530c19b4eb430b6c8e2dcf61c9ea807cd57bab41ec644
+    - name: Validate active POS calendar reuse regression
+      uses: null
+      run: python tools/check_pos_calendar_reuse_regression.py
+      run_sha256: 0f672ffb47b7c690323ba72ae3c29d2df71b3447a3fd33950bd3ff7f5906099b
+    - name: Validate POS image alias resolution
+      uses: null
+      run: python tools/check_pos_image_resolution.py
+      run_sha256: 32b79df4dc9d9e51b2aa169208c54077abc007d915131327afdd6af117464152
+    - name: Validate multi-node POS preparation ordering
+      uses: null
+      run: python tools/check_pos_preparation_regression.py
+      run_sha256: 5fbe55e4e84daae187e1bfd290decb0454b97f3f4e50e18e82ca00ef0016696b
+    - name: Validate simple reservation wizard over explicit internal policy
+      uses: null
+      run: python tools/check_reservation_wizard_contract.py
+      run_sha256: 3e66b65c9f0d6395ad1d071f0e1b62828df6cf644afe46a89696fdd77e09a819
+    - name: Validate operator-facing reservation output
+      uses: null
+      run: python tools/check_reservation_output_contract.py
+      run_sha256: 589579b279e30c7c33ec7594e1777934f7efc0e77b615199ff37474113cc791b
+    - name: Validate deployment phase timing evidence
+      uses: null
+      run: python tools/check_phase_timing_contract.py
+      run_sha256: 32ae280ef340d6e30184f8b1c5bc30b0cc98b1309cd2439b34654444a9419093
+    - name: Validate issue 124 host-preparation regression matrix
+      uses: null
+      run: python tools/check_issue124_regressions.py
+      run_sha256: c3eb057d011183f3ba61adf3d1bf9333396172d7caaaff8b5acd3c5774ef78b5
+    - name: Validate issue 124 physical artifact gate without hardware
+      uses: null
+      run: python tools/check_issue124_physical_validator.py
+      run_sha256: 98cef895c1e150453f27337b0e63a6b2d205a858a1f89cb02773c71ae30686a1
+    - name: Validate R2Lab Ansible handoff and cleanup scope
+      uses: null
+      run: python tools/check_r2lab_handoff_contract.py
+      run_sha256: f21814a4310a01b5f43b6f6b1bdef77a7ccc981a0ac302899f240428b02c51f2
+    - name: Validate failure evidence preservation
+      uses: null
+      run: python tools/check_reservation_failure_evidence.py
+      run_sha256: c48859311972eaa8acf84645768c1da7c9a25f84d6d4a75f272a3c096ad70bd0
+    - name: Validate real CLI wiring through temporary fake commands
+      uses: null
+      run: python tools/check_reservation_cli_fakes.py
+      run_sha256: 705d9e6948af3d5c988388175fae5ea9672418a6b96baa7b7dec3a1d3a9618a3
+  destination: .github/workflows/_deployment.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/selected-cleanup-contract.yml
+  sha256: 0b36deb344231e19c2d6ebc2fd4948bef751fde7ec681bf1d3011472531c4fcd
+  category: source-orchestration
+  purpose: Selected testbed teardown contract
+  owner: github-actions
+  triggers:
+    pull_request: null
+    workflow_dispatch: null
+  jobs:
+  - id: selected-cleanup-contract
+    name: Issue 58 selected-resource lifecycle
+    runner: ubuntu-latest
+    steps:
+    - name: Check out SynthRAN
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Install deployment validation runtime
+      uses: null
+      run: python -m pip install --disable-pip-version-check -e '.[deployment]'
+      run_sha256: e50903530d06c7027036829ae592b2a5a1381395c0746dd545f7efdef9b7c84d
+    - name: Install pinned Ansible collections
+      uses: null
+      run: ansible-galaxy collection install -r deployment/collections/requirements.yml
+      run_sha256: 12b4be287582c96109a8f2896f72f11e8e105890d18d36b95d68d251e4cc1d2b
+    - name: Compile Sub 11 control surfaces
+      uses: null
+      run: python -m compileall -q synthran/teardown.py synthran/teardown_controller.py synthran/reservation_release.py
+        tools/check_selected_cleanup_contract.py
+      run_sha256: 752b7f35d530c5dd7b58c1c6f87f3c844daeaaadaa1b5869a556a6f44709fc84
+    - name: Parse Sub 11 Ansible YAML
+      uses: null
+      run: "python - <<'PY'\nfrom pathlib import Path\nimport yaml\n\npaths = [\n    Path(\"deployment/playbooks/provision_r2lab.yml\"\
+        ),\n    Path(\"deployment/playbooks/teardown.yml\"),\n    Path(\"deployment/roles/r2lab/cleanup/tasks/main.yml\"\
+        ),\n    Path(\"deployment/roles/r2lab/ue/stop/tasks/main.yml\"),\n]\nfor path in paths:\n    yaml.safe_load(path.read_text(encoding=\"\
+        utf-8\"))\nprint(f\"parsed {len(paths)} selected teardown task files\")\nPY\n"
+      run_sha256: e08d6061d1c069eea0f89000eb79e4887bf112fbfa35f5c10db53bb75c46c0a5
+    - name: Validate teardown secret boundary
+      uses: null
+      run: 'set -euo pipefail
+
+        grep -q ''SYNTHRAN_R2LAB_PASSWORD_FD'' teardown.sh
+
+        ! grep -q ''set -a'' teardown.sh
+
+        grep -q ''os.environ.pop("SYNTHRAN_R2LAB_PASSWORD_FD"'' synthran/reservation_release.py
+
+        '
+      run_sha256: b3774cf9814215f3566f8847968bea389d6292a141ee7647de228a38a2f70ec9
+    - name: Validate selected-resource teardown and release contract
+      uses: null
+      run: python tools/check_selected_cleanup_contract.py
+      run_sha256: 20094dfc51492df0d298565d0e16fa9368d7f2abdb6cba80fc1a8e2b86a1864f
+  destination: .github/workflows/_deployment.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/software-ue-acceptance-diagnostics.yml
+  sha256: ed47aeac15f47f319c9534ad45e5b67cd149246e71d6c15057a4f5e8fc187770
+  category: source-orchestration
+  purpose: Software UE acceptance diagnostics
+  owner: github-actions
+  triggers:
+    pull_request:
+      paths:
+      - deployment/scripts/probe_software_ues.py
+      - deployment/playbooks/verify_live_testbed.yml
+      - tools/check_software_ue_diagnostics.py
+      - .github/workflows/software-ue-acceptance-diagnostics.yml
+    workflow_dispatch: null
+  jobs:
+  - id: diagnostics
+    name: diagnostics
+    runner: ubuntu-latest
+    steps:
+    - name: actions/checkout@v7
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: actions/setup-python@v7
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Compile diagnostic sources
+      uses: null
+      run: "python -m py_compile \\\n  deployment/scripts/probe_software_ues.py \\\n  tools/check_software_ue_diagnostics.py\n"
+      run_sha256: 7b021dfaef2fef398e89329f2f8d44b3db80abbb8be982e145f12e3176e0cd8a
+    - name: Exercise stage-specific acceptance diagnostics
+      uses: null
+      run: python tools/check_software_ue_diagnostics.py
+      run_sha256: d9e60e13345a199f835b5fb0ae64cd1cb8a9d5cacff52b326a8852f4af6b9d04
+  destination: .github/workflows/_deployment.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/srsran-contract.yml
+  sha256: b0767dd7e7abfab937ec15895574d9cc4e547089490724daaaf420cda7b0f115
+  category: source-orchestration
+  purpose: srsRAN contract
+  owner: github-actions
+  triggers:
+    pull_request: null
+    workflow_dispatch: null
+  jobs:
+  - id: srsran-contract
+    name: Issue 60 srsRAN ownership and health
+    runner: ubuntu-latest
+    steps:
+    - name: Check out SynthRAN
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Check out pinned 5g-Ansible reference
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Check out pinned srsRAN chart source
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Install deployment validation runtime
+      uses: null
+      run: python -m pip install --disable-pip-version-check -e '.[deployment]'
+      run_sha256: e50903530d06c7027036829ae592b2a5a1381395c0746dd545f7efdef9b7c84d
+    - name: Install pinned Ansible collections
+      uses: null
+      run: ansible-galaxy collection install -r deployment/collections/requirements.yml
+      run_sha256: 12b4be287582c96109a8f2896f72f11e8e105890d18d36b95d68d251e4cc1d2b
+    - name: Verify Helm is available
+      uses: null
+      run: helm version --short
+      run_sha256: 8675099ea8f4cb453285f0be46e20a68fe614dacbb276208558b4661bf442c81
+    - name: Check Sub 07 checker syntax
+      uses: null
+      run: python -m compileall -q tools/check_srsran_contract.py tools/check_ran_transition_contract.py
+        tools/check_srsran_runtime_contract.py tools/check_srsran_rfsim_render.py synthran/image_digest.py
+      run_sha256: de879b6809ecce9441440422f8d4d41bda65153a81f5ae5bb8914c860c84d97b
+    - name: Parse touched Ansible YAML
+      uses: null
+      run: "python - <<'PY'\nfrom pathlib import Path\nimport yaml\n\npaths = [\n    Path(\"deployment/roles/5g/ran_transition/defaults/main.yml\"\
+        ),\n    Path(\"deployment/roles/5g/ran_transition/tasks/main.yml\"),\n    Path(\"deployment/roles/5g/srsRAN/config/tasks/main.yml\"\
+        ),\n    Path(\"deployment/roles/5g/srsRAN/config/tasks/apply_network_profile.yaml\"),\n    Path(\"\
+        deployment/roles/5g/srsRAN/config/tasks/harden_runtime.yml\"),\n    Path(\"deployment/roles/5g/srsRAN/deploy/tasks/main.yml\"\
+        ),\n    Path(\"deployment/roles/5g/srsRAN/deploy/tasks/deploy_gnb.yml\"),\n    Path(\"deployment/roles/5g/srsRAN/deploy/tasks/materialize_reference.yml\"\
+        ),\n    Path(\"deployment/roles/5g/srsRAN/deploy/tasks/verify_rfsim_ue_runtime.yml\"),\n    Path(\"\
+        deployment/roles/5g/srsRAN/deploy/tasks/verify_logging.yml\"),\n    Path(\"deployment/roles/5g/srsRAN/deploy/tasks/verify_ran_health.yml\"\
+        ),\n    Path(\"deployment/roles/5g/srsRAN/deploy/tasks/start_broker.yml\"),\n]\nfor path in paths:\n\
+        \    yaml.safe_load(path.read_text(encoding=\"utf-8\"))\nprint(f\"parsed {len(paths)} srsRAN task\
+        \ files\")\nPY\n"
+      run_sha256: 344a947ebf36dbb56a22bf5c5afd507a75a7e9c479962c60187a6b29dc0942e8
+    - name: Validate pinned reference lifecycle assumptions
+      uses: null
+      run: python tools/check_srsran_contract.py --reference reference --section reference
+      run_sha256: 025b6e88f2ea8510252bc2fe07f9de7c7c480a36060a5a7944cbcfd57160b91b
+    - name: Validate pinned downstream chart assumptions and fixtures
+      uses: null
+      run: python tools/check_srsran_contract.py --chart chart --section chart
+      run_sha256: 97b61cbef01a7d954ac080d4d168460e3f129ad70c81877fca3089dfd06743d3
+    - name: Validate local Sub 07 ownership boundary
+      uses: null
+      run: python tools/check_srsran_contract.py --section local
+      run_sha256: 86d8095f22c4e02d5d89267e4e7eaaca63d26aea9e20751a731193a663f74ec3
+    - name: Exercise shared OAI/srsRAN transition ownership
+      uses: null
+      run: python tools/check_ran_transition_contract.py
+      run_sha256: aaae575c1305c7b34ac02dd361143cceba51cc3d194f59542821aef2721728af
+    - name: Validate final runtime ownership boundary
+      uses: null
+      run: python tools/check_srsran_runtime_contract.py
+      run_sha256: 5ba529f0a574d5e82cd0bab2db7540a9d16c12bbda2a6c7c4c1d371790acecfb
+    - name: Validate public OCI resolver normalization
+      uses: null
+      run: "python - <<'PY'\nfrom synthran.image_digest import _normalize_public_repository\n\nassert\
+        \ _normalize_public_repository(\"busybox\") == (\n    \"busybox\", \"registry-1.docker.io\", \"\
+        library/busybox\"\n)\nassert _normalize_public_repository(\"r2labuser/srsran-gnb-uhd\") == (\n\
+        \    \"r2labuser/srsran-gnb-uhd\",\n    \"registry-1.docker.io\",\n    \"r2labuser/srsran-gnb-uhd\"\
+        ,\n)\nassert _normalize_public_repository(\"ghcr.io/ziyad-mabrouk/srsue\") == (\n    \"ghcr.io/ziyad-mabrouk/srsue\"\
+        ,\n    \"ghcr.io\",\n    \"ziyad-mabrouk/srsue\",\n)\nfor invalid in (\n    \"quay.io/example/image\"\
+        ,\n    \"localhost:5000/example/image\",\n    \"https://ghcr.io/example/image\",\n):\n    try:\n\
+        \        _normalize_public_repository(invalid)\n    except ValueError:\n        pass\n    else:\n\
+        \        raise AssertionError(f\"unsupported registry accepted: {invalid}\")\nprint(\"public OCI\
+        \ resolver normalization OK\")\nPY\n"
+      run_sha256: e74b050cfe160f24b050b4951b56e5303f40437bbacf5aa822178d57f699c6b3
+    - name: Resolve pinned srsRAN images to immutable digests
+      uses: null
+      run: "set -euo pipefail\nmapfile -t ue_coordinates < <(python - <<'PY'\nimport yaml\nvalues = yaml.safe_load(open(\"\
+        chart/charts/srsue/values.yaml\", encoding=\"utf-8\"))\nprint(values[\"image\"][\"repository\"\
+        ])\nprint(values[\"image\"][\"tag\"])\nPY\n)\nue_image=\"$(python -m synthran.image_digest \\\n\
+        \  --repository \"${ue_coordinates[0]}\" \\\n  --tag \"${ue_coordinates[1]}\")\"\nif [[ ! \"$ue_image\"\
+        \ =~ @sha256:[0-9a-f]{64}$ ]]; then\n  echo \"Unexpected srsUE digest reference: $ue_image\" >&2\n\
+        \  exit 1\nfi\necho \"SYNTHRAN_CI_SRSUE_IMAGE=$ue_image\" >>\"$GITHUB_ENV\"\necho \"resolved pinned-chart\
+        \ srsUE image: ${ue_image%@sha256:*}@sha256:<verified>\"\n\nmapfile -t gnb_coordinates < <(python\
+        \ - <<'PY'\nimport yaml\nvalues = yaml.safe_load(open(\n    \"chart/charts/srsran-gnb/values-n320-n78-20MHz.yaml\"\
+        ,\n    encoding=\"utf-8\",\n))\nprint(values[\"image\"][\"repository\"])\nprint(values[\"image\"\
+        ][\"tag\"])\nPY\n)\ngnb_image=\"$(python -m synthran.image_digest \\\n  --repository \"${gnb_coordinates[0]}\"\
+        \ \\\n  --tag \"${gnb_coordinates[1]}\")\"\nif [[ ! \"$gnb_image\" =~ @sha256:[0-9a-f]{64}$ ]];\
+        \ then\n  echo \"Unexpected N320 gNB digest reference: $gnb_image\" >&2\n  exit 1\nfi\necho \"\
+        resolved pinned-chart N320 image: ${gnb_image%@sha256:*}@sha256:<verified>\"\n"
+      run_sha256: 81cc3040006528859f866667291471425465fbe5a4fd5a0a529133a4f9ef014d
+    - name: Render one and multiple selected RFSIM UEs
+      uses: null
+      run: python tools/check_srsran_rfsim_render.py --chart chart --ue-image "$SYNTHRAN_CI_SRSUE_IMAGE"
+      run_sha256: c0dfd96d5817e0f2e7ca04b4b5d6e6d8ce8648d9deb27c28160201133868f65d
+    - name: Exercise an already-hardened N320 render
+      uses: null
+      run: "set -euo pipefail\nfixture=\"$RUNNER_TEMP/srsran-chart-render\"\ncp -a chart \"$fixture\"\n\
+        values=\"$(python tools/check_srsran_contract.py \\\n  --chart \"$fixture\" \\\n  --prepare-render-fixture)\"\
+        \nhelm template synthran-srsran-gnb \\\n  \"$fixture/charts/srsran-gnb\" \\\n  --namespace oai\
+        \ \\\n  -f \"$values\" >\"$RUNNER_TEMP/srsran-rendered.yaml\"\ngrep -F 'r2labuser/srsran-gnb-uhd@sha256:'\
+        \ \"$RUNNER_TEMP/srsran-rendered.yaml\"\ngrep -F 'busybox@sha256:' \"$RUNNER_TEMP/srsran-rendered.yaml\"\
+        \ngrep -F 'filename: /var/log/gnb.log' \"$RUNNER_TEMP/srsran-rendered.yaml\"\nif grep -F 'filename:\
+        \ /tmp/gnb.log' \"$RUNNER_TEMP/srsran-rendered.yaml\"; then\n  echo 'Rendered N320 chart retained\
+        \ obsolete /tmp/gnb.log' >&2\n  exit 1\nfi\ngrep -F 'name: \"oai-5g-basic-n3\"' \"$RUNNER_TEMP/srsran-rendered.yaml\"\
+        \ || true\n"
+      run_sha256: 945328602ccebe0e9b0c443d520f12a46630af1c811b09c1b260fc2993e5f6d8
+    - name: Materialize the authoritative execution-reference cache
+      uses: null
+      run: python -m synthran.reference_checkout
+      run_sha256: 298dee929d0d41aece0d8bef8df99d8dbb7c925ee31951dea5d1337f970f0d1f
+    - name: Syntax-check the active network playbook
+      uses: null
+      run: "fixture=\"$RUNNER_TEMP/srsran-ansible\"\nmkdir -p \"$fixture/private\" \"$fixture/result\"\
+        \ncat >\"$fixture/inventory.yml\" <<'YAML'\nall:\n  children:\n    core_node:\n      hosts:\n\
+        \        core-ci:\n          ansible_connection: local\n          ansible_python_interpreter:\
+        \ /usr/bin/python3\n    ran_node:\n      hosts:\n        ran-ci:\n          ansible_connection:\
+        \ local\n          ansible_python_interpreter: /usr/bin/python3\n    broker_node:\n      hosts:\n\
+        \        core-ci: {}\n    sopnodes:\n      children:\n        core_node: {}\n        ran_node:\
+        \ {}\n    k8s_workers:\n      children:\n        ran_node: {}\nYAML\ncat >\"$fixture/vars.yml\"\
+        \ <<YAML\nsynthran_root: $GITHUB_WORKSPACE\nsynthran_private_dir: $fixture/private\nrun_dir: $fixture/result\n\
+        core: oai\nran: srsRAN\nplatform: r2lab\nrru: n320\ncore_node_name: core-ci\nran_node_name: ran-ci\n\
+        broker_node_name: core-ci\nbridge_enabled: true\nnetwork_profile: default\nnetwork_profile_file:\
+        \ $GITHUB_WORKSPACE/deployment/group_vars/all/network_profile_default.yaml\nsynthran_ue_map: []\n\
+        ue_count: 0\nsynthran_topology:\n  contract_version: 1\n  n3network_name: oai-5g-basic-n3\n  namespace:\
+        \ oai\n  network:\n    n2:\n      amf_ip: 192.168.3.201\n      amf_port: 38412\n      gnb_bind_ip:\
+        \ 192.168.3.203\n    n3:\n      gnb_ip: 192.168.3.203\n      ue_ips: [192.168.3.210]\n  transport:\n\
+        \    workload_interfaces:\n      ran:\n        n2: n3br\n        n3: n3br\nYAML\nansible-playbook\
+        \ \\\n  -i \"$fixture/inventory.yml\" \\\n  -e @deployment/group_vars/all/all.yml \\\n  -e @\"\
+        $fixture/vars.yml\" \\\n  deployment/playbooks/network.yml \\\n  --syntax-check\n"
+      run_sha256: a001cfcec8bbd9f6a93d011306a9401362d1918404da1c50e0b35ba1754d6581
+  destination: .github/workflows/_deployment.yml
+  disposition: retain-until-same-sha-equivalence
+- path: .github/workflows/transport-contract.yml
+  sha256: 431811fac5bdfa20fb25f632714f7e91da63e7370ef1a2afd1c72f5e776754c2
+  category: source-orchestration
+  purpose: Transport contract
+  owner: github-actions
+  triggers:
+    pull_request: null
+    workflow_dispatch: null
+  jobs:
+  - id: transport-contract
+    name: Issue 54 N2 N3 N4 ownership
+    runner: ubuntu-latest
+    steps:
+    - name: Check out SynthRAN
+      uses: actions/checkout@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      run: null
+      run_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    - name: Install parser dependency
+      uses: null
+      run: python -m pip install --disable-pip-version-check PyYAML==6.0.3
+      run_sha256: df846cc295169b3e22f1d661d35a2a580148bc9a1dc5c4748f38e310c96f4cb1
+    - name: Materialize exact upstream execution reference
+      uses: null
+      run: 'set -euo pipefail
+
+        reference_root="$(python -m synthran.reference_checkout)"
+
+        echo "SYNTHRAN_REFERENCE_ROOT=$reference_root" >>"$GITHUB_ENV"
+
+        git -C "$reference_root" rev-parse HEAD
+
+        '
+      run_sha256: 4fe2df8c6f4c9b6916db4e571f704f1b9a794517dec684f81287a14c6e03a7ff
+    - name: Check Python syntax
+      uses: null
+      run: python -m compileall -q tools/check_transport_contract.py
+      run_sha256: 88391ae683cb83bdb697c0f9aa49d875eeaeae63d4a8399ae7c41294611ae651
+    - name: Check N2 N3 N4 transport ownership
+      uses: null
+      run: python tools/check_transport_contract.py --reference "$SYNTHRAN_REFERENCE_ROOT"
+      run_sha256: 9fbcda6dfc2aa6e810894060909751f4452948885877141280fb74476bf74edb
+  destination: .github/workflows/_deployment.yml
+  disposition: retain-until-same-sha-equivalence

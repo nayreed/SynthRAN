@@ -1,4 +1,5 @@
 """Energy-source model for SynthRAN Ambient-IoT experiments."""
+
 from __future__ import annotations
 import simpy
 import pandas as pd
@@ -31,9 +32,7 @@ class EnvEnergySource:
         column: str = "V_IM",
         resistance: float = 1.0,
     ):
-        """
-
-        """
+        """ """
         self.env = env
         self.file_path = file_path
         self.column = column

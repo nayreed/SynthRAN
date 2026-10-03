@@ -23,7 +23,9 @@ def shared_python() -> Path:
         return VENV_PYTHON
     subprocess.run([sys.executable, "-m", "venv", str(VENV)], check=True)
     if not VENV_PYTHON.is_file() or not os.access(VENV_PYTHON, os.X_OK):
-        raise SystemExit(f"Shared SynthRAN virtual environment is incomplete: {VENV_PYTHON}")
+        raise SystemExit(
+            f"Shared SynthRAN virtual environment is incomplete: {VENV_PYTHON}"
+        )
     return VENV_PYTHON
 
 

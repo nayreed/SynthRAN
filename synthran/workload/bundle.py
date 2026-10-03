@@ -126,10 +126,14 @@ def validate_bundle(directory):
             if sensor_gateways.get(event["device"]) != event.get(
                 "gateway", event["device"]
             ):
-                raise ValueError("trace sensor/gateway mapping differs from its manifest")
+                raise ValueError(
+                    "trace sensor/gateway mapping differs from its manifest"
+                )
     else:
         if manifest.get("composition_mode") != CELLULAR_READER_MODE:
-            raise ValueError("composed workload manifest has an invalid composition mode")
+            raise ValueError(
+                "composed workload manifest has an invalid composition mode"
+            )
         reader_ues = manifest.get("reader_ues")
         if not isinstance(reader_ues, dict) or not reader_ues:
             raise ValueError("composed workload manifest lacks reader_ues")
@@ -137,7 +141,9 @@ def validate_bundle(directory):
             reader = event.get("reader_id")
             expected_ue = reader_ues.get(reader)
             if expected_ue is None:
-                raise ValueError("trace reader has no composed UE mapping in its manifest")
+                raise ValueError(
+                    "trace reader has no composed UE mapping in its manifest"
+                )
             cellular = event.get("cellular")
             if not isinstance(cellular, dict) or cellular.get("ue") != expected_ue:
                 raise ValueError("trace cellular UE differs from reader→UE mapping")

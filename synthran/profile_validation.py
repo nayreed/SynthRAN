@@ -1,4 +1,5 @@
 """Strict validation for network profiles and UE catalog data used by deployment."""
+
 from __future__ import annotations
 
 import ipaddress
@@ -49,14 +50,18 @@ def _validate_transport(entry: dict, label: str) -> None:
         raise ValueError(f"{label}.mode must be mbim or qmi")
     interface = entry.get("interface", "wwan0")
     if interface != "wwan0":
-        raise ValueError(f"{label}.interface must be wwan0 for the supported R2Lab workflow")
+        raise ValueError(
+            f"{label}.interface must be wwan0 for the supported R2Lab workflow"
+        )
     if "mbim_session" in entry:
         try:
             session = int(entry["mbim_session"])
         except (TypeError, ValueError) as error:
             raise ValueError(f"{label}.mbim_session must be an integer") from error
         if mode != "mbim" or session != 0:
-            raise ValueError(f"{label}.mbim_session is supported only as session 0 in mbim mode")
+            raise ValueError(
+                f"{label}.mbim_session is supported only as session 0 in mbim mode"
+            )
 
 
 def validate_network_profile(profile: Any) -> None:
@@ -95,7 +100,9 @@ def validate_network_profile(profile: Any) -> None:
     for index, raw in enumerate(slices):
         label = f"slices[{index}]"
         entry = _mapping(raw, label)
-        _exact_keys(entry, {"name", "dnn", "sst", "sd", "qos", "bandwidth", "ip_prefix"}, label)
+        _exact_keys(
+            entry, {"name", "dnn", "sst", "sd", "qos", "bandwidth", "ip_prefix"}, label
+        )
         name = _safe_name(entry.get("name", ""), f"{label}.name")
         slice_names.append(name)
         if entry.get("dnn") not in dnn_names:
@@ -103,15 +110,21 @@ def validate_network_profile(profile: Any) -> None:
         _integer_text(entry.get("sst"), f"{label}.sst", 0, 255)
         sd = str(entry.get("sd", ""))
         if sd != "EMPTY" and not re.fullmatch(r"[0-9A-Fa-f]{6}", sd):
-            raise ValueError(f"{label}.sd must be EMPTY or exactly 6 hexadecimal digits")
+            raise ValueError(
+                f"{label}.sd must be EMPTY or exactly 6 hexadecimal digits"
+            )
 
         qos = _mapping(entry.get("qos"), f"{label}.qos")
         _exact_keys(qos, {"five_qi", "arp", "priority_level"}, f"{label}.qos")
         _integer_text(qos.get("five_qi"), f"{label}.qos.five_qi", 1, 255)
         _integer_text(qos.get("priority_level"), f"{label}.qos.priority_level", 1, 127)
         arp = _mapping(qos.get("arp"), f"{label}.qos.arp")
-        _exact_keys(arp, {"priority_level", "preempt_cap", "preempt_vuln"}, f"{label}.qos.arp")
-        _integer_text(arp.get("priority_level"), f"{label}.qos.arp.priority_level", 1, 15)
+        _exact_keys(
+            arp, {"priority_level", "preempt_cap", "preempt_vuln"}, f"{label}.qos.arp"
+        )
+        _integer_text(
+            arp.get("priority_level"), f"{label}.qos.arp.priority_level", 1, 15
+        )
         if arp.get("preempt_cap") not in {"MAY_PREEMPT", "NOT_PREEMPT"}:
             raise ValueError(f"{label}.qos.arp.preempt_cap is unsupported")
         if arp.get("preempt_vuln") not in {"PREEMPTABLE", "NOT_PREEMPTABLE"}:
@@ -121,13 +134,17 @@ def validate_network_profile(profile: Any) -> None:
         _exact_keys(bandwidth, {"uplink", "downlink"}, f"{label}.bandwidth")
         for direction in ("uplink", "downlink"):
             if not _BANDWIDTH.fullmatch(str(bandwidth.get(direction, ""))):
-                raise ValueError(f"{label}.bandwidth.{direction} has an unsupported format")
+                raise ValueError(
+                    f"{label}.bandwidth.{direction} has an unsupported format"
+                )
 
         prefix = str(entry.get("ip_prefix", ""))
         try:
             network = ipaddress.ip_network(prefix + ".0/24", strict=True)
         except ValueError as error:
-            raise ValueError(f"{label}.ip_prefix must contain exactly three IPv4 octets") from error
+            raise ValueError(
+                f"{label}.ip_prefix must contain exactly three IPv4 octets"
+            ) from error
         if not isinstance(network, ipaddress.IPv4Network):
             raise ValueError(f"{label}.ip_prefix must be IPv4")
     if len(slice_names) != len(set(slice_names)):
@@ -153,7 +170,11 @@ def validate_ue_catalog(catalog: Any) -> None:
         _safe_name(name, "UE name")
         label = f"UE catalog.ues.{name}"
         entry = _mapping(raw, label)
-        _exact_keys(entry, {"platform", "imsi_suffix", "mode", "interface", "mbim_session"}, label)
+        _exact_keys(
+            entry,
+            {"platform", "imsi_suffix", "mode", "interface", "mbim_session"},
+            label,
+        )
         platform = str(entry.get("platform", "")).lower()
         if platform not in {"rfsim", "r2lab"}:
             raise ValueError(f"{label}.platform must be rfsim or r2lab")
@@ -165,7 +186,9 @@ def validate_ue_catalog(catalog: Any) -> None:
         transport_keys = {"mode", "interface", "mbim_session"} & set(entry)
         if platform == "r2lab":
             if not name.startswith(("qhat", "qfit")):
-                raise ValueError(f"{label} must use a qhat/qfit name for the supported R2Lab workflow")
+                raise ValueError(
+                    f"{label} must use a qhat/qfit name for the supported R2Lab workflow"
+                )
             _validate_transport(entry, label)
         elif transport_keys:
             raise ValueError(
@@ -173,12 +196,18 @@ def validate_ue_catalog(catalog: Any) -> None:
                 + ", ".join(sorted(transport_keys))
             )
 
-    duplicates = {suffix: names for suffix, names in suffix_owners.items() if len(names) > 1}
+    duplicates = {
+        suffix: names for suffix, names in suffix_owners.items() if len(names) > 1
+    }
     if duplicates:
-        raise ValueError("UE catalog contains duplicate IMSI suffixes: " + repr(duplicates))
+        raise ValueError(
+            "UE catalog contains duplicate IMSI suffixes: " + repr(duplicates)
+        )
 
 
-def validate_ue_slice_assignments(assignments: Any, selected_ues: list[str], profile: dict) -> None:
+def validate_ue_slice_assignments(
+    assignments: Any, selected_ues: list[str], profile: dict
+) -> None:
     assignments = _mapping(assignments, "deployment.ue_slices")
     selected = set(selected_ues)
     assigned = set(assignments)
@@ -190,12 +219,17 @@ def validate_ue_slice_assignments(assignments: Any, selected_ues: list[str], pro
             details.append("missing: " + ", ".join(missing))
         if extra:
             details.append("not selected: " + ", ".join(extra))
-        raise ValueError("deployment.ue_slices must assign exactly the selected UEs (" + "; ".join(details) + ")")
+        raise ValueError(
+            "deployment.ue_slices must assign exactly the selected UEs ("
+            + "; ".join(details)
+            + ")"
+        )
     slice_names = {entry["name"] for entry in profile["slices"]}
     for name in selected_ues:
         _safe_name(name, "deployment.ue_slices UE name")
         value = assignments[name]
         if not isinstance(value, str) or value not in slice_names:
             raise ValueError(
-                f"deployment.ue_slices.{name} must name one of: " + ", ".join(sorted(slice_names))
+                f"deployment.ue_slices.{name} must name one of: "
+                + ", ".join(sorted(slice_names))
             )

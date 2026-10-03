@@ -1,13 +1,7 @@
 ---
 # ============================================================
-# ueransim config for OAI (Helm + existing OVS NAD)
+# ueransim config for OAI (Helm)
 # ============================================================
-
-- name: Ensure NAD directory exists
-  ansible.builtin.file:
-    path: "{{ ueransim_chart_path }}/nad"
-    state: directory
-    mode: '0755'
 
 - name: Ensure ueransim output directory exists
   ansible.builtin.file:
@@ -24,14 +18,6 @@
   loop: "{{ synthran_topology.transport.bridges.ran }}"
   changed_when: false
   when: bridge_enabled
-
-- name: Generate NAD OVS for gNB
-  ansible.builtin.template:
-    src: "{{ playbook_dir }}/../roles/5g/ueransim/shared/templates/nad-ovs-gnb.yaml.j2"
-    dest: "{{ ueransim_chart_path }}/nad/nad-gnb.yaml"
-    mode: '0644'
-  vars:
-    net: "{{ ueransim_oai_network }}"
 
 - name: Generate ueransim gNB values override for OAI
   ansible.builtin.template:
@@ -60,7 +46,7 @@
 - name: Report generated UERANSIM configuration
   ansible.builtin.debug:
     msg: |
-      ✓ NAD OVS generated in : {{ ueransim_chart_path }}/nad/
+      ✓ Helm-owned OVS N3 attachment rendered from : {{ ueransim_chart_path }}
       ✓ Helm values generated in : {{ ueransim_chart_path }}/overrides/
       gNB transport config :
         - shared N2/N3 IP: {{ ueransim_oai_network.gnb_ip }} (AMF: {{ ueransim_oai_network.amf_ip }})

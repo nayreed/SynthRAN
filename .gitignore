@@ -7,3 +7,5 @@ __pycache__/
 .mypy_cache/
 .r2lab_config
 .synthran/
+
+artifacts/

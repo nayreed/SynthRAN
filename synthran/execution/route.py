@@ -34,7 +34,11 @@ def validate_path(path):
     location = path["source"]["execution"]
     if location["kind"] not in {"physical_host", "software_namespace"}:
         raise ValueError("unsupported reader execution kind")
-    keys = ("host",) if location["kind"] == "physical_host" else ("namespace", "pod", "container")
+    keys = (
+        ("host",)
+        if location["kind"] == "physical_host"
+        else ("namespace", "pod", "container")
+    )
     for key in keys:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", location[key]):
             raise ValueError("invalid reader placement")
@@ -59,8 +63,16 @@ class RouteBinding:
         self.kubectl = kubectl
         location = path["source"]["execution"]
         if location["kind"] == "software_namespace":
-            self.prefix = [kubectl, "exec", "-n", location["namespace"], location["pod"],
-                           "-c", location["container"], "--"]
+            self.prefix = [
+                kubectl,
+                "exec",
+                "-n",
+                location["namespace"],
+                location["pod"],
+                "-c",
+                location["container"],
+                "--",
+            ]
         self.address = path["source"]["address"]
         self.interface = path["source"]["interface"]
         self.destination = path["destination"]["address"]
@@ -81,46 +93,105 @@ class RouteBinding:
     def snapshot(self):
         location = self.path["source"]["execution"]
         if location["kind"] == "software_namespace":
-            pod = json.loads(self.run([self.kubectl, "get", "pod", "-n", location["namespace"], location["pod"], "-o", "json"]))
-            if not location.get("pod_uid") or pod["metadata"]["uid"] != location["pod_uid"]:
+            pod = json.loads(
+                self.run(
+                    [
+                        self.kubectl,
+                        "get",
+                        "pod",
+                        "-n",
+                        location["namespace"],
+                        location["pod"],
+                        "-o",
+                        "json",
+                    ]
+                )
+            )
+            if (
+                not location.get("pod_uid")
+                or pod["metadata"]["uid"] != location["pod_uid"]
+            ):
                 raise ValueError("selected software UE pod incarnation changed")
         addresses = self.rows("addr", "show", "dev", self.interface)
-        if not any(item.get("local") == self.address for row in addresses
-                   for item in row.get("addr_info", [])):
+        if not any(
+            item.get("local") == self.address
+            for row in addresses
+            for item in row.get("addr_info", [])
+        ):
             raise ValueError("selected PDU address is absent from its interface")
         return {
             "addresses": addresses,
             "route": self.rows("route", "get", self.destination, "from", self.address),
             "rules": self.rows("rule", "show"),
             "routes": self.rows("route", "show", "table", "all"),
-            "links": json.loads(self.ip("-j", "-s", "link", "show", "dev", self.interface)),
+            "links": json.loads(
+                self.ip("-j", "-s", "link", "show", "dev", self.interface)
+            ),
         }
 
     def correct_route(self, snapshot):
         rows = snapshot["route"]
-        return (len(rows) == 1 and rows[0].get("dev") == self.interface
-                and rows[0].get("type", "unicast") == "unicast"
-                and rows[0].get("prefsrc", rows[0].get("src", self.address)) == self.address)
+        return (
+            len(rows) == 1
+            and rows[0].get("dev") == self.interface
+            and rows[0].get("type", "unicast") == "unicast"
+            and rows[0].get("prefsrc", rows[0].get("src", self.address)) == self.address
+        )
 
     def activate(self):
         if self.journal.exists():
-            raise ValueError("path journal already exists; clean up or recover it first")
+            raise ValueError(
+                "path journal already exists; clean up or recover it first"
+            )
         before = self.snapshot()
-        state = {"schema_version": 1, "path": self.path, "before": before,
-                 "created": [], "pending": None, "status": "activating"}
+        state = {
+            "schema_version": 1,
+            "path": self.path,
+            "before": before,
+            "created": [],
+            "pending": None,
+            "status": "activating",
+        }
         write_json(self.journal, state)
         if not self.correct_route(before):
-            used_tables = {str(row.get("table")) for row in before["rules"] + before["routes"]}
+            used_tables = {
+                str(row.get("table")) for row in before["rules"] + before["routes"]
+            }
             used_priorities = {row.get("priority") for row in before["rules"]}
             # Prefer a rule ahead of backend defaults. Occupied slots are never reused.
-            priority = next((p for p in range(100, 1000) if p not in used_priorities), None)
-            table = next((t for t in range(10000, 11000) if str(t) not in used_tables), None)
+            priority = next(
+                (p for p in range(100, 1000) if p not in used_priorities), None
+            )
+            table = next(
+                (t for t in range(10000, 11000) if str(t) not in used_tables), None
+            )
             if priority is None or table is None:
                 raise ValueError("no unused reader routing slot")
-            route = ["route", "add", self.destination + "/32", "dev", self.interface,
-                     "src", self.address, "table", str(table), "proto", "static"]
-            rule = ["rule", "add", "priority", str(priority), "from", self.address + "/32",
-                    "to", self.destination + "/32", "table", str(table)]
+            route = [
+                "route",
+                "add",
+                self.destination + "/32",
+                "dev",
+                self.interface,
+                "src",
+                self.address,
+                "table",
+                str(table),
+                "proto",
+                "static",
+            ]
+            rule = [
+                "rule",
+                "add",
+                "priority",
+                str(priority),
+                "from",
+                self.address + "/32",
+                "to",
+                self.destination + "/32",
+                "table",
+                str(table),
+            ]
             for command in (route, rule):
                 state["pending"] = command
                 write_json(self.journal, state)
@@ -129,8 +200,11 @@ class RouteBinding:
                 state["pending"] = None
                 write_json(self.journal, state)
         after = self.snapshot()
-        state.update(status="active" if self.correct_route(after) else "failed", after=after,
-                     observed_at=datetime.now(timezone.utc).isoformat())
+        state.update(
+            status="active" if self.correct_route(after) else "failed",
+            after=after,
+            observed_at=datetime.now(timezone.utc).isoformat(),
+        )
         write_json(self.journal, state)
         if not self.correct_route(after):
             raise ValueError("route lookup does not select the intended UE interface")
@@ -153,11 +227,23 @@ class RouteBinding:
             table = command[command.index("table") + 1]
             if kind == "rule":
                 priority = int(command[command.index("priority") + 1])
-                current = [r for r in self.rows("rule", "show") if r.get("priority") == priority]
-                expected = [r for r in state["after"]["rules"] if r.get("priority") == priority]
+                current = [
+                    r
+                    for r in self.rows("rule", "show")
+                    if r.get("priority") == priority
+                ]
+                expected = [
+                    r for r in state["after"]["rules"] if r.get("priority") == priority
+                ]
             else:
-                current = [r for r in self.rows("route", "show", "table", "all") if str(r.get("table")) == table]
-                expected = [r for r in state["after"]["routes"] if str(r.get("table")) == table]
+                current = [
+                    r
+                    for r in self.rows("route", "show", "table", "all")
+                    if str(r.get("table")) == table
+                ]
+                expected = [
+                    r for r in state["after"]["routes"] if str(r.get("table")) == table
+                ]
             if not expected or current != expected:
                 raise ValueError("owned route/rule changed; refusing ambiguous cleanup")
             state["pending"] = [kind, "del", *command[2:]]
@@ -166,7 +252,9 @@ class RouteBinding:
             state["created"].remove(command)
             state["pending"] = None
             write_json(self.journal, state)
-        state.update(status="cleaned", cleanup_observed_at=datetime.now(timezone.utc).isoformat())
+        state.update(
+            status="cleaned", cleanup_observed_at=datetime.now(timezone.utc).isoformat()
+        )
         write_json(self.journal, state)
         return state
 
@@ -186,7 +274,9 @@ def main():
     with Path("/run/lock/synthran-reader-routing.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         identity = {"source": path["source"], "destination": path["destination"]}
-        digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+        digest = hashlib.sha256(
+            json.dumps(identity, sort_keys=True).encode()
+        ).hexdigest()
         claim = Path("/run/lock") / ("synthran-reader-" + digest + ".json")
         owner = {"journal": str(journal.resolve()), "path_id": path["path_id"]}
         binding = RouteBinding(path, journal, kubectl=args.kubectl)
@@ -205,7 +295,10 @@ def main():
             if claim.exists():
                 if json.loads(claim.read_text()) != owner:
                     raise ValueError("selected path is claimed by another operation")
-            elif args.action != "cleanup" or json.loads(journal.read_text()).get("status") != "cleaned":
+            elif (
+                args.action != "cleanup"
+                or json.loads(journal.read_text()).get("status") != "cleaned"
+            ):
                 raise ValueError("selected path has no retained ownership claim")
             if args.action == "inspect":
                 snapshot = binding.snapshot()

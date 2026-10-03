@@ -5,10 +5,10 @@
 **Ambient-IoT modelling and reproducible 5G operation across virtual and physical testbeds.**
 
 <p>
-  <a href="https://github.com/nayreed/SynthRAN/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnayreed%2FSynthRAN%2Fmain%2Fpyproject.toml&query=%24.project%5B%22requires-python%22%5D&label=Python&color=3776AB&style=flat&logo=python&logoColor=white" alt="Python requirement"></a>
-  <a href="https://github.com/nayreed/SynthRAN/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnayreed%2FSynthRAN%2Fmain%2Fpyproject.toml&query=%24.project.version&label=version&color=7C3AED&style=flat" alt="Project version"></a>
-  <a href="https://github.com/nayreed/SynthRAN/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/nayreed/SynthRAN/ci.yml?branch=main&label=CI&style=flat" alt="CI status"></a>
-  <a href="https://github.com/nayreed/SynthRAN/commits/main"><img src="https://img.shields.io/github/last-commit/nayreed/SynthRAN?branch=main&label=last%20commit&style=flat&logo=git&logoColor=white" alt="Last commit"></a>
+  <a href="https://github.com/nayreed/SynthRAN/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/Python-%3E%3D3.11-3776AB?style=flat&logo=python&logoColor=white" alt="Python >=3.11"></a>
+  <a href="https://github.com/nayreed/SynthRAN/blob/main/pyproject.toml"><img src="https://img.shields.io/badge/version-0.1.0-7C3AED?style=flat" alt="Project version 0.1.0"></a>
+  <a href="https://github.com/nayreed/SynthRAN/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-GitHub_Actions-2088FF?style=flat&logo=githubactions&logoColor=white" alt="GitHub Actions CI"></a>
+  <a href="https://github.com/nayreed/SynthRAN/commits/main"><img src="https://img.shields.io/badge/history-commits-555555?style=flat&logo=git&logoColor=white" alt="Commit history"></a>
   <a href="https://github.com/nayreed/SynthRAN/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2F855A?style=flat" alt="Apache-2.0 license"></a>
 </p>
 
@@ -127,6 +127,8 @@ synthran/configs/reference.yml
 </div>
 
 The existence of implementation code is not treated as proof that a combination has passed current physical acceptance. Physical capability claims remain tied to actual run evidence.
+
+The [canonical qualification matrix](synthran/configs/deployment-matrix.yml) records each core/RAN/platform/radio candidate, its UE contract, current state, and required evidence. The 21 valid integration rows are controller-qualified on the real Duckburg controller after same-SHA hosted source qualification; the six UERANSIM + R2Lab physical-radio rows remain unsupported. Controller qualification proves native controller resolution and source contracts without remote infrastructure mutation—it does not claim protected SOP/software-radio or physical R2Lab qualification. See [qualification policy](docs/ci/qualification.md) for the distinction between controller checks and live support.
 
 For SOP host-preparation choices and the current physical validation procedure, see [`docs/host-preparation.md`](docs/host-preparation.md) and [`docs/issue124-r2lab-validation.md`](docs/issue124-r2lab-validation.md).
 

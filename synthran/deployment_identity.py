@@ -68,7 +68,9 @@ def _files(entries: Iterable[Path]) -> list[Path]:
     return sorted(result)
 
 
-def _selected_staged_entries(deployment: dict[str, Any], staged_root: Path) -> list[Path]:
+def _selected_staged_entries(
+    deployment: dict[str, Any], staged_root: Path
+) -> list[Path]:
     core = str(deployment.get("core", "")).lower()
     ran = str(deployment.get("ran", "")).lower()
     platform = str(deployment.get("platform", "")).lower()
@@ -147,11 +149,17 @@ def write_execution_manifest(
 
 
 def _execution_manifest(run_dir: Path) -> dict[str, Any]:
-    value = _json_object(run_dir / "execution-manifest.json", "staged execution manifest")
+    value = _json_object(
+        run_dir / "execution-manifest.json", "staged execution manifest"
+    )
     files = value.get("files")
-    if value.get("schema_version") != _EXECUTION_MANIFEST_SCHEMA or not isinstance(files, list):
+    if value.get("schema_version") != _EXECUTION_MANIFEST_SCHEMA or not isinstance(
+        files, list
+    ):
         raise ValueError("staged execution manifest schema is unsupported")
-    if value.get("file_count") != len(files) or value.get("sha256") != content_hash(files):
+    if value.get("file_count") != len(files) or value.get("sha256") != content_hash(
+        files
+    ):
         raise ValueError("staged execution manifest failed its integrity check")
     return value
 
@@ -159,7 +167,9 @@ def _execution_manifest(run_dir: Path) -> dict[str, Any]:
 def _validate_records(manifest: dict[str, Any], resolve_path) -> None:
     for record in manifest["files"]:
         if not isinstance(record, dict):
-            raise ValueError("staged execution manifest contains a malformed file record")
+            raise ValueError(
+                "staged execution manifest contains a malformed file record"
+            )
         relative = str(record.get("path", ""))
         expected = str(record.get("sha256", ""))
         path = resolve_path(relative)
@@ -174,7 +184,9 @@ def _current_path(relative: str) -> Path:
     try:
         path.relative_to(ROOT)
     except ValueError as exc:
-        raise ValueError("staged execution manifest contains a path outside the repository") from exc
+        raise ValueError(
+            "staged execution manifest contains a path outside the repository"
+        ) from exc
     return path
 
 
@@ -204,7 +216,10 @@ def execution_reference() -> dict[str, str]:
     value = _json_object(ROOT / _REFERENCE_REPO_PATH, "reviewed execution reference")
     repository = str(value.get("repository", ""))
     commit = str(value.get("commit", "")).lower()
-    if repository != "https://github.com/sopnode/5g_ansible" or not _GIT_SHA_RE.fullmatch(commit):
+    if (
+        repository != "https://github.com/sopnode/5g_ansible"
+        or not _GIT_SHA_RE.fullmatch(commit)
+    ):
         raise ValueError("reviewed 5g-Ansible execution reference is not immutable")
     return {"repository": repository, "commit": commit}
 
@@ -249,7 +264,9 @@ def selected_source_pins(deployment: dict[str, Any], run_dir: Path) -> dict[str,
             defaults.get("repo_url"), defaults.get("version"), "srsRAN chart"
         )
     if core == "oai" or ran == "oai":
-        observed = _json_object(run_dir / "provenance/oai-sources.json", "OAI source provenance")
+        observed = _json_object(
+            run_dir / "provenance/oai-sources.json", "OAI source provenance"
+        )
         pins["oai_helper"] = _source_pin(
             "https://github.com/sopnode/oai5g-rru.git",
             observed.get("oai5g_rru_revision"),
@@ -263,17 +280,23 @@ def selected_source_pins(deployment: dict[str, Any], run_dir: Path) -> dict[str,
     return pins
 
 
-def _accepted_manifest(identity: dict[str, Any], run_dir: str | Path) -> tuple[dict, dict]:
+def _accepted_manifest(
+    identity: dict[str, Any], run_dir: str | Path
+) -> tuple[dict, dict]:
     implementation = identity.get("implementation")
     if not isinstance(implementation, dict):
-        raise ValueError("accepted deployment identity is missing implementation inputs")
+        raise ValueError(
+            "accepted deployment identity is missing implementation inputs"
+        )
     manifest = _execution_manifest(Path(run_dir).resolve())
     expected = implementation.get("execution_context")
     if not isinstance(expected, dict) or (
         manifest.get("sha256") != expected.get("sha256")
         or manifest.get("file_count") != expected.get("file_count")
     ):
-        raise ValueError("accepted execution manifest differs from the sealed implementation identity")
+        raise ValueError(
+            "accepted execution manifest differs from the sealed implementation identity"
+        )
     return implementation, manifest
 
 
@@ -284,13 +307,17 @@ def validate_retained_execution_context(
     staged_root = Path(private_dir).resolve() / "ansible"
     _validate_records(manifest, lambda relative: _private_path(staged_root, relative))
     if _private_input_identity(private_dir) != implementation.get("private_inputs"):
-        raise ValueError("retained private execution inputs differ from accepted-testbed state")
+        raise ValueError(
+            "retained private execution inputs differ from accepted-testbed state"
+        )
 
 
 def selected_cluster_runtime_identity(
     deployment: dict[str, Any], run_dir: Path
 ) -> dict[str, Any]:
-    snapshot = _json_object(run_dir / "provenance/cluster.json", "cluster runtime provenance")
+    snapshot = _json_object(
+        run_dir / "provenance/cluster.json", "cluster runtime provenance"
+    )
     return selected_cluster_runtime(deployment, snapshot)
 
 

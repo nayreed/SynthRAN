@@ -43,11 +43,15 @@ def _read(path: Path) -> dict[str, Any]:
     except FileNotFoundError:
         return {"schema": SCHEMA, "records": []}
     except (OSError, json.JSONDecodeError) as exc:
-        raise PhaseTimingError(f"phase timing artifact is unreadable: {path}: {exc}") from exc
+        raise PhaseTimingError(
+            f"phase timing artifact is unreadable: {path}: {exc}"
+        ) from exc
     if not isinstance(value, dict) or value.get("schema") != SCHEMA:
         raise PhaseTimingError(f"phase timing artifact schema is unsupported: {path}")
     records = value.get("records")
-    if not isinstance(records, list) or not all(isinstance(item, dict) for item in records):
+    if not isinstance(records, list) or not all(
+        isinstance(item, dict) for item in records
+    ):
         raise PhaseTimingError(f"phase timing records are malformed: {path}")
     return value
 
@@ -55,7 +59,9 @@ def _read(path: Path) -> dict[str, Any]:
 def _write(path: Path, value: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.write_text(
+        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     os.replace(temporary, path)
 
 
@@ -134,10 +140,14 @@ def finish(
                 continue
             started_ns = record.get("started_monotonic_ns")
             if not isinstance(started_ns, int):
-                raise PhaseTimingError(f"phase has no monotonic start: {phase} scope={scope!r}")
+                raise PhaseTimingError(
+                    f"phase has no monotonic start: {phase} scope={scope!r}"
+                )
             record["status"] = status
             record["completed_at"] = ended_at
-            record["elapsed_seconds"] = round(max(0, end_ns - started_ns) / 1_000_000_000, 6)
+            record["elapsed_seconds"] = round(
+                max(0, end_ns - started_ns) / 1_000_000_000, 6
+            )
             record.pop("started_monotonic_ns", None)
             if details:
                 merged = dict(record.get("details") or {})
@@ -206,7 +216,9 @@ def close_open(
                 continue
             record["status"] = status
             record["completed_at"] = ended_at
-            record["elapsed_seconds"] = round(max(0, end_ns - started_ns) / 1_000_000_000, 6)
+            record["elapsed_seconds"] = round(
+                max(0, end_ns - started_ns) / 1_000_000_000, 6
+            )
             record.pop("started_monotonic_ns", None)
             if reason:
                 details = dict(record.get("details") or {})

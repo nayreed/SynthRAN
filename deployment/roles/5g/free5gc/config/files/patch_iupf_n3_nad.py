@@ -21,17 +21,17 @@ def main() -> int:
         return 1
 
     content = path.read_text(encoding="utf-8")
-    old = '''          "type": {{ .Values.global.n3network.type | quote }},
+    old = """          "type": {{ .Values.global.n3network.type | quote }},
           "capabilities": { "ips": true },
-          "master": {{ .Values.global.n3network.masterIf | quote }},'''
-    new = '''          "type": {{ .Values.global.n3network.type | quote }},
+          "master": {{ .Values.global.n3network.masterIf | quote }},"""
+    new = """          "type": {{ .Values.global.n3network.type | quote }},
           "capabilities": { "ips": true },
 {{- if eq .Values.global.n3network.type "ovs" }}
           "bridge": {{ .Values.global.n3network.masterIf | quote }},
           "mtu": 1400,
 {{- else }}
           "master": {{ .Values.global.n3network.masterIf | quote }},
-{{- end }}'''
+{{- end }}"""
 
     if new in content:
         print(f"already patched: {path}")

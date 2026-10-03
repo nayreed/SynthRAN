@@ -1,12 +1,11 @@
 """Authoritative SOP host-preparation policy contract.
 
-Issue #124 introduces bootstrap as the in-place preparation policy between
-strictly read-only preserve and known-clean fresh preparation.
+Bootstrap is the in-place preparation policy between strictly read-only
+preserve and known-clean fresh preparation.
 
-Issue #124 Tasks 4-6 activate bootstrap as a bounded in-place reconciler.
-It may repair declared host prerequisites and perform a minimum authorized
-reboot, but it never stages an image, reclaims allocation, uses the fresh POS
-reset path, or silently escalates to fresh.
+The bounded reconciler may repair declared host prerequisites and perform a
+minimum authorized reboot, but it never stages an image, reclaims allocation,
+uses the fresh POS reset path, or silently escalates to fresh.
 """
 
 from __future__ import annotations

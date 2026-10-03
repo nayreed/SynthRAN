@@ -1,214 +1,93 @@
 name: CI
 
-on:
+'on':
   push:
     branches: [main]
   pull_request:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  repository-checks:
-    name: Repository checks
-    runs-on: ubuntu-latest
+  quality:
+    name: Quality
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_quality.yml
 
+  python:
+    needs: quality
+    name: Python
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_python.yml
+
+  contracts:
+    needs: quality
+    name: Contracts
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_contracts.yml
+
+  deployment:
+    needs: quality
+    name: Deployment
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_deployment.yml
+
+  package:
+    needs: quality
+    name: Package
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_package.yml
+
+  required:
+    name: Required
+    if: ${{ always() }}
+    needs: [quality, python, contracts, deployment, package]
+    runs-on: ubuntu-24.04
+    permissions: {}
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.11"
-          cache: pip
-
-      - name: Check shell entrypoint syntax
-        run: |
-          bash -n deploy.sh
-          bash -n teardown.sh
-
-      - name: Compile Python sources
-        run: python -m compileall -q synthran tests tools
-
-      - name: Validate project metadata
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import tomllib
-
-          data = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
-          project = data["project"]
-          assert project["name"] == "synthran"
-          assert project["version"]
-          assert project["requires-python"]
-          print(f"validated pyproject.toml for {project['name']} {project['version']}")
-          PY
-
-      - name: Install package and runtime validation dependencies
-        run: python -m pip install --disable-pip-version-check -e '.[model,deployment]'
-
-      - name: Import SynthRAN package
-        run: python -c "import synthran; print('synthran import OK')"
-
-      - name: Validate Ambient-IoT decoded observation contract
-        run: python tools/check_ambient_iot_observation_contract.py
-
-      - name: Validate Ambient-IoT delivery compatibility contract
-        run: python tools/check_ambient_iot_delivery_contract.py
-
-      - name: Validate Cellular Ambient-IoT Reader composition contract
-        run: python tools/check_cellular_reader_composition.py
-
-      - name: Validate Cellular Ambient-IoT Reader intent contract
-        run: python tools/check_cellular_reader_intent.py
-
-      - name: Validate reader-selected workload routing contract
-        run: python tools/check_cellular_reader_workload.py
-
-      - name: Validate accepted cellular reader binding contract
-        run: python tools/check_cellular_reader_attachment.py
-
-      - name: Validate live Cellular Ambient-IoT Reader execution contract
-        run: python tools/check_live_reader_execution.py
-
-      - name: Validate permanent MQTT service contract
-        run: python tools/check_mqtt_service_contract.py
-
-      - name: Validate immutable reader service path planning
-        run: python tools/check_reader_path_plan.py
-
-      - name: Syntax-check MQTT execution and cleanup playbooks
+      - name: Require all source CI blocks
         env:
-          ANSIBLE_ROLES_PATH: synthran/services/ansible/roles:synthran/execution/ansible/roles
+          QUALITY_RESULT: ${{ needs.quality.result }}
+          PYTHON_RESULT: ${{ needs.python.result }}
+          CONTRACTS_RESULT: ${{ needs.contracts.result }}
+          DEPLOYMENT_RESULT: ${{ needs.deployment.result }}
+          PACKAGE_RESULT: ${{ needs.package.result }}
         run: |
-          ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/service.yml
-          ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/cleanup.yml
-          ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/publish.yml
-          ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/qualify_wrong_route.yml
-          ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/collect.yml
-          ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/prepare.yml
-          ansible-playbook --syntax-check -i 'localhost,' synthran/execution/ansible/playbooks/recover.yml
-
-      - name: Run platform semantics and actual publisher Ansible task regressions
-        run: python -m unittest discover -s tests -v
-
-      - name: Prove retired product zero reachability
-        run: python tools/check_retirement.py
-
-      - name: Validate immutable archive lifecycle
-        run: |
-          python - <<'PY'
-          import json
-          import tempfile
-          from pathlib import Path
-          from synthran import archive
-
-          settings = {
-              "enabled": True,
-              "backend": "s3",
-              "alias": "slices",
-              "bucket": "research-bucket",
-              "prefix": "SynthRAN/evidence",
-              "remote_verify": True,
-          }
-          with tempfile.TemporaryDirectory() as tmp:
-              root = Path(tmp) / "run"
-              root.mkdir()
-              science = root / "result.txt"
-              science.write_text("scientific evidence\n")
-              calls = {}
-              archive._mc_binary = lambda: "fake-mc"
-
-              def put(mc, local, remote, expected):
-                  assert mc == "fake-mc"
-                  assert archive._sha256(local) == expected
-                  calls[remote] = expected
-
-              archive._put_immutable = put
-              result = archive.archive_directory(
-                  root,
-                  settings=settings,
-                  collection_id="platform-ci",
-                  archive_kind="run",
-                  archive_id="run-ci",
-                  phase="confirmation",
-                  source_revision="deadbeef",
-                  remote_suffix="runs/run-ci",
-              )
-              assert result["archive_status"] == "VERIFIED", result
-              assert (root / "_ARCHIVED.json").is_file()
-              manifest = json.loads((root / "archive-manifest.json").read_text())
-              assert manifest["files"]["result.txt"]["sha256"] == archive._sha256(science)
-              assert not any("credential" in key.lower() for key in manifest)
-              assert any(path.endswith("/_ARCHIVED.json") for path in calls)
-
-              failed = Path(tmp) / "failed"
-              failed.mkdir()
-              retained = failed / "result.txt"
-              retained.write_text("retain me\n")
-              original = archive._sha256(retained)
-
-              def fail_put(*args, **kwargs):
-                  raise archive.ArchiveError("object store offline")
-
-              archive._put_immutable = fail_put
-              try:
-                  archive.archive_directory(
-                      failed,
-                      settings=settings,
-                          collection_id="platform-ci",
-                      archive_kind="run",
-                      archive_id="run-failed",
-                      phase="confirmation",
-                      source_revision="deadbeef",
-                      remote_suffix="runs/run-failed",
-                  )
-              except archive.ArchiveError:
-                  pass
-              else:
-                  raise AssertionError("archive failure did not propagate")
-              status = json.loads((failed / "archive-status.json").read_text())
-              assert status["archive_status"] == "FAILED", status
-              assert archive._sha256(retained) == original
-              assert not (failed / "_ARCHIVED.json").exists()
-              print("archive lifecycle contracts OK")
-          PY
-
-      - name: Validate accepted-testbed and service-readiness contracts
-        run: python tools/check_acceptance_contract.py
-
-      - name: Parse versioned YAML and citation metadata
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import yaml
-
-          paths = [Path("synthran/configs/reference.yml")]
-          paths += sorted(Path("deployment/group_vars/all").glob("network_profile_*.yaml"))
-          paths.append(Path("deployment/group_vars/all/ue_catalog.yaml"))
-          paths.append(Path("CITATION.cff"))
-
-          for path in paths:
-              if not path.is_file():
-                  raise SystemExit(f"missing expected configuration: {path}")
-              with path.open("r", encoding="utf-8") as handle:
-                  yaml.safe_load(handle)
-
-          print(f"parsed {len(paths)} YAML/CFF files")
-          PY
-
-      - name: Enforce repository presentation boundaries
-        run: |
-          if [[ -d scenarios ]]; then
-            echo "The duplicated scenarios/ catalog must not be reintroduced" >&2
+          printf '%s\n' \
+            "quality=$QUALITY_RESULT" \
+            "python=$PYTHON_RESULT" \
+            "contracts=$CONTRACTS_RESULT" \
+            "deployment=$DEPLOYMENT_RESULT" \
+            "package=$PACKAGE_RESULT"
+          if [[ "$QUALITY_RESULT" != "success" ||
+                "$PYTHON_RESULT" != "success" ||
+                "$CONTRACTS_RESULT" != "success" ||
+                "$DEPLOYMENT_RESULT" != "success" ||
+                "$PACKAGE_RESULT" != "success" ]]; then
+            echo "One or more required source CI blocks did not succeed" >&2
             exit 1
           fi
-          if grep -qE 'readme-(hero|architecture).*\.svg' README.md; then
-            echo "README still references removed presentation artwork" >&2
+
+  repository-checks:
+    name: Repository checks
+    if: ${{ always() }}
+    needs: [required]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Mirror required source CI status
+        env:
+          REQUIRED_RESULT: ${{ needs.required.result }}
+        run: |
+          if [[ "$REQUIRED_RESULT" != "success" ]]; then
+            echo "CI / Required did not succeed: $REQUIRED_RESULT" >&2
             exit 1
           fi

@@ -27,7 +27,7 @@
 
 - name: Update apt cache
   ansible.builtin.apt:
-    update_cache: yes
+    update_cache: true
     cache_valid_time: 3600
 
 - name: Repair interrupted package operations
@@ -51,7 +51,7 @@
       - jq
       - conntrack
     state: present
-    update_cache: yes
+    update_cache: true
     cache_valid_time: 3600
 
 - name: Disable swap

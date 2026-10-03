@@ -1,4 +1,5 @@
 """Base-station behavior for SynthRAN Ambient-IoT experiments."""
+
 from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Callable, Optional, List, Dict, Any, Tuple, Union
@@ -48,7 +49,7 @@ class TxPacket:
 
 
 ScheduleEntry = Union[
-    Tuple[str, int, str],        # (mode, duration_ms, slot_id)
+    Tuple[str, int, str],  # (mode, duration_ms, slot_id)
     Tuple[str, int, str, Dict],  # (mode, duration_ms, slot_id, payload)
 ]
 
@@ -77,7 +78,9 @@ class BSBehavior:
         backscatter_modules: List[Any] = None,  # List of BackscatterModule instances
         loop: bool = True,
         log_file: Optional[str] = None,  # Path to log file (without extension)
-        stream_log: Optional[str] = None,  # if set, stream rx/tx packets to "<stream_log>_rx.txt"/"_tx.txt" as they arrive (bounded memory)
+        stream_log: Optional[
+            str
+        ] = None,  # if set, stream rx/tx packets to "<stream_log>_rx.txt"/"_tx.txt" as they arrive (bounded memory)
         keep_logs: bool = True,  # if False (and not streaming), keep only counters and don't store packets in memory
         # SIC parameters
         required_sinr_db: float = 3.0,
@@ -97,7 +100,9 @@ class BSBehavior:
         self.id = base_station.id
         self.schedule = schedule
         self.policy = policy
-        self.backscatter_modules = list(backscatter_modules) if backscatter_modules else []
+        self.backscatter_modules = (
+            list(backscatter_modules) if backscatter_modules else []
+        )
         self.loop = loop
         self.log_file = log_file
         self.on_rx = on_rx
@@ -127,7 +132,9 @@ class BSBehavior:
         self.total_rx: int = 0
         self.total_collided: int = 0
         self.total_tx: int = 0
-        self.rx_count_by_node: Counter = Counter()   # non-collided rx packets per node_id
+        self.rx_count_by_node: Counter = (
+            Counter()
+        )  # non-collided rx packets per node_id
 
         # Node ids decoded during the current frame; read by a policy to decide
         # how to answer (ack, register, adapt). Reset at the start of each frame.
@@ -143,8 +150,19 @@ class BSBehavior:
             self._rx_stream_fh = open(f"{stream_log}_rx.txt", "w", newline="")
             self._rx_stream_writer = csv.writer(self._rx_stream_fh, delimiter="\t")
             self._rx_stream_writer.writerow(
-                ["start_ms", "end_ms", "slot_id", "node_id", "payload", "rssi_dbm",
-                 "sector_idx", "expected_node", "matched", "subcarrier_shift", "collided"]
+                [
+                    "start_ms",
+                    "end_ms",
+                    "slot_id",
+                    "node_id",
+                    "payload",
+                    "rssi_dbm",
+                    "sector_idx",
+                    "expected_node",
+                    "matched",
+                    "subcarrier_shift",
+                    "collided",
+                ]
             )
             self._tx_stream_fh = open(f"{stream_log}_tx.txt", "w", newline="")
             self._tx_stream_writer = csv.writer(self._tx_stream_fh, delimiter="\t")
@@ -172,7 +190,9 @@ class BSBehavior:
         self._frame_start_ms: float = 0.0  # When current frame started
 
         # Pre-compute frame duration for lookahead
-        self._frame_duration_ms: float = sum(e[1] for e in self.schedule) if self.schedule else 0.0
+        self._frame_duration_ms: float = (
+            sum(e[1] for e in self.schedule) if self.schedule else 0.0
+        )
 
         self.action = env.process(self.run())
 
@@ -263,7 +283,7 @@ class BSBehavior:
         ------
         simpy.events.Event
             Wait for duration of RX slot, but can be interrupted by incoming packets (handled by _buffer_rx)
-        """        
+        """
         self._rx_start_ms = self.env.now
         self._rx_end_ms = self.env.now + duration_ms
         self._rx_slot_id = slot_id
@@ -292,21 +312,35 @@ class BSBehavior:
         if self.mode != "rx":
             return False
         transmission = packet["transmission"]
-        if self.env.now >= self._rx_end_ms and transmission["start_ms"] >= self._rx_end_ms:
+        if (
+            self.env.now >= self._rx_end_ms
+            and transmission["start_ms"] >= self._rx_end_ms
+        ):
             self.env.process(self._receive_after_boundary(packet))
             return True
-        if transmission["start_ms"] < self._rx_start_ms or transmission["end_ms"] > self._rx_end_ms + 1e-9:
+        if (
+            transmission["start_ms"] < self._rx_start_ms
+            or transmission["end_ms"] > self._rx_end_ms + 1e-9
+        ):
             return False
         self._rx_buffer.append(packet)
         return True
 
     def _buffer_rx(self):
-        self.receive_packet({
-            "node_id": self.received_tag_id, "rssi_dbm": self.rssi_dbm,
-            "sector_idx": self.best_sector_idx, "subcarrier_shift": self.subcarrier_shift,
-            "transmission": {"start_ms": float(self.env.now), "end_ms": float(self.env.now) + 1e-6,
-                             "payload": self.data_from_tag, "energy_complete": True},
-        })
+        self.receive_packet(
+            {
+                "node_id": self.received_tag_id,
+                "rssi_dbm": self.rssi_dbm,
+                "sector_idx": self.best_sector_idx,
+                "subcarrier_shift": self.subcarrier_shift,
+                "transmission": {
+                    "start_ms": float(self.env.now),
+                    "end_ms": float(self.env.now) + 1e-6,
+                    "payload": self.data_from_tag,
+                    "energy_complete": True,
+                },
+            }
+        )
 
     def _process_rx_buffer(self, collision_window_ms=None):
         by_subcarrier = {}
@@ -314,44 +348,84 @@ class BSBehavior:
             sector_index = buffered["sector_idx"]
             if not 0 <= sector_index < len(self.base_station.sectors):
                 raise ValueError("received packet has an invalid sector index")
-            row = {**buffered, **buffered["transmission"],
-                   "sensitivity_dbm": self.base_station.sectors[sector_index].sensitivity_dbm}
+            row = {
+                **buffered,
+                **buffered["transmission"],
+                "sensitivity_dbm": self.base_station.sectors[
+                    sector_index
+                ].sensitivity_dbm,
+            }
             by_subcarrier.setdefault(row["subcarrier_shift"], []).append(row)
         slot_decoded = False
         for rows in by_subcarrier.values():
-            decisions = decode_receptions(rows, self.noise_w, self.required_sinr_db,
-                                           self.cancellation_factor, self.enable_sic)
+            decisions = decode_receptions(
+                rows,
+                self.noise_w,
+                self.required_sinr_db,
+                self.cancellation_factor,
+                self.enable_sic,
+            )
             for row, decision in zip(rows, decisions):
                 decoded = decision["decode_stage"] is not None
                 matched = self._rx_expect == "any" or self._rx_expect == row["node_id"]
                 packet = RxPacket(
-                    start_ms=row["start_ms"], end_ms=row["end_ms"], slot_id=self._rx_slot_id,
-                    node_id=row["node_id"], payload=row["payload"], rssi_dbm=row["rssi_dbm"],
-                    sector_idx=row["sector_idx"], expected_node=self._rx_expect, matched=matched,
-                    bs_id=self.id, subcarrier_shift=row["subcarrier_shift"], collided=not decoded,
-                    event_id=row.get("event_id"), sequence=row.get("sequence"), generated_ms=row.get("generated_ms"),
+                    start_ms=row["start_ms"],
+                    end_ms=row["end_ms"],
+                    slot_id=self._rx_slot_id,
+                    node_id=row["node_id"],
+                    payload=row["payload"],
+                    rssi_dbm=row["rssi_dbm"],
+                    sector_idx=row["sector_idx"],
+                    expected_node=self._rx_expect,
+                    matched=matched,
+                    bs_id=self.id,
+                    subcarrier_shift=row["subcarrier_shift"],
+                    collided=not decoded,
+                    event_id=row.get("event_id"),
+                    sequence=row.get("sequence"),
+                    generated_ms=row.get("generated_ms"),
                     decode_available_ms=float(self.env.now) if decoded else None,
-                    payload_type=row.get("type", "data"), **decision,
+                    payload_type=row.get("type", "data"),
+                    **decision,
                 )
                 self.total_rx += 1
                 self.total_collided += int(not decoded)
                 if self.keep_logs:
                     self.rx_packets.append(packet)
                 if self._rx_stream_writer is not None:
-                    self._rx_stream_writer.writerow([
-                        packet.start_ms, packet.end_ms, packet.slot_id, packet.node_id, packet.payload,
-                        packet.rssi_dbm, packet.sector_idx, packet.expected_node, packet.matched,
-                        packet.subcarrier_shift, packet.collided])
+                    self._rx_stream_writer.writerow(
+                        [
+                            packet.start_ms,
+                            packet.end_ms,
+                            packet.slot_id,
+                            packet.node_id,
+                            packet.payload,
+                            packet.rssi_dbm,
+                            packet.sector_idx,
+                            packet.expected_node,
+                            packet.matched,
+                            packet.subcarrier_shift,
+                            packet.collided,
+                        ]
+                    )
                 if decoded:
                     slot_decoded = True
                     self.rx_count_by_node[row["node_id"]] += 1
                     self.decoded_this_frame.append(row["node_id"])
-                    if row.get("type") == "id" and row["node_id"] not in self.nodes_pending_ack:
+                    if (
+                        row.get("type") == "id"
+                        and row["node_id"] not in self.nodes_pending_ack
+                    ):
                         self.nodes_pending_ack.append(row["node_id"])
                     if self.on_rx:
                         self.on_rx(packet)
         self.slot_outcomes_this_frame.append(
-            "success" if slot_decoded else "occupied_undecoded" if self._rx_buffer else "idle")
+            "success"
+            if slot_decoded
+            else "occupied_undecoded"
+            if self._rx_buffer
+            else "idle"
+        )
 
     # def _get_next_rx_slots(self, num_slots: int, start_after_ms: float) -> List[Tuple[float, float]]:
     def _get_next_rx_slots(self, start_after_ms: float) -> List[Tuple[float, float]]:
@@ -366,7 +440,7 @@ class BSBehavior:
         -------
         List[Tuple[float, float]]
             List of (start_ms, end_ms) tuples for upcoming RX slots
-        """        
+        """
         rx_slots = []
         schedule_len = len(self.schedule)
 
@@ -397,7 +471,11 @@ class BSBehavior:
             # Calculate absolute time for this entry
             # Time within frame for this entry
             time_in_frame = sum(self.schedule[i][1] for i in range(idx))
-            slot_start = self._frame_start_ms + frame_offset * self._frame_duration_ms + time_in_frame
+            slot_start = (
+                self._frame_start_ms
+                + frame_offset * self._frame_duration_ms
+                + time_in_frame
+            )
             slot_end = slot_start + duration_ms
 
             if mode == "rx" and slot_start >= start_after_ms:
@@ -421,7 +499,7 @@ class BSBehavior:
         ------
         simpy.events.Event
             Wait for duration of TX slot, ignoring interrupts (half-duplex: can't receive while transmitting)
-        """        
+        """
         start_ms = self.env.now
         cmd = payload.get("cmd", "")
         target = payload.get("target", -1)
@@ -459,7 +537,14 @@ class BSBehavior:
         # store: stream to disk (bounded memory), keep in list (default), or discard (counters only)
         if self._tx_stream_writer is not None:
             self._tx_stream_writer.writerow(
-                [pkt.start_ms, pkt.end_ms, pkt.slot_id, pkt.target_node, pkt.cmd, str(pkt.data)]
+                [
+                    pkt.start_ms,
+                    pkt.end_ms,
+                    pkt.slot_id,
+                    pkt.target_node,
+                    pkt.cmd,
+                    str(pkt.data),
+                ]
             )
         elif self.keep_logs:
             self.tx_packets.append(pkt)
@@ -467,7 +552,13 @@ class BSBehavior:
         if self.on_tx:
             self.on_tx(pkt)
 
-    def _deliver_command(self, cmd: str, target: Union[int, List[int]], payload: Dict, tx_duration_ms: int):
+    def _deliver_command(
+        self,
+        cmd: str,
+        target: Union[int, List[int]],
+        payload: Dict,
+        tx_duration_ms: int,
+    ):
         """Deliver command to backscatter modules.
 
         Parameters
@@ -480,7 +571,7 @@ class BSBehavior:
             Command payload
         tx_duration_ms : int
             Duration of TX slot (for slot timing calculation)
-        """        
+        """
         cmd_data = dict(payload)
 
         # Find upcoming RX slots and include in command
@@ -543,7 +634,7 @@ class BSBehavior:
         ----------
         clear : bool, optional
             If True, clear the lists after saving to free memory, by default True
-        """        
+        """
         if not self.log_file:
             return
 

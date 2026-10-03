@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Read receiver decisions without reconstructing collision or cancellation stages."""
+
 from __future__ import annotations
 
 

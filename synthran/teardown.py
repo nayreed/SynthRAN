@@ -5,6 +5,7 @@ This module owns only the control-plane state transition.  Provider mutation
 so the accepted deployment is fenced before the first destructive action and
 all subsequent phases can report into one retained result.
 """
+
 from __future__ import annotations
 
 import datetime as dt
@@ -28,7 +29,13 @@ _ACCEPTED_STATUS = "accepted-testbed"
 _STOPPING_STATUS = "stopping"
 _FAILED_STATUS = "cleanup-failed"
 _TORN_DOWN_STATUS = "torn-down"
-_SUCCESS_PHASE_STATES = {"succeeded", "skipped", "preserved", "released", "already-absent"}
+_SUCCESS_PHASE_STATES = {
+    "succeeded",
+    "skipped",
+    "preserved",
+    "released",
+    "already-absent",
+}
 _REQUIRED_PHASES = ("resources", "namespace", "pos_calendar", "r2lab")
 
 
@@ -44,7 +51,9 @@ def _atomic_json(path: str | Path, value: dict[str, Any]) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.write_text(
+        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     os.replace(temporary, path)
 
 
@@ -80,7 +89,9 @@ def _static_retry_context(endpoint: dict[str, Any]) -> dict[str, Any]:
     if identity.get("acceptance_schema_version") != ACCEPTANCE_SCHEMA_VERSION:
         raise TeardownError("accepted deployment acceptance schema is unsupported")
     if identity.get("status") != _ACCEPTED_STATUS:
-        raise TeardownError("accepted deployment identity is no longer accepted-testbed")
+        raise TeardownError(
+            "accepted deployment identity is no longer accepted-testbed"
+        )
     deployment = identity.get("deployment")
     implementation = identity.get("implementation")
     if not isinstance(deployment, dict) or not isinstance(implementation, dict):
@@ -88,19 +99,29 @@ def _static_retry_context(endpoint: dict[str, Any]) -> dict[str, Any]:
 
     configuration_hash = content_hash(deployment)
     if identity.get("configuration_hash") != configuration_hash:
-        raise TeardownError("accepted deployment configuration identity failed its integrity check")
+        raise TeardownError(
+            "accepted deployment configuration identity failed its integrity check"
+        )
     deployment_hash = accepted_deployment_hash(identity)
     if identity.get("deployment_hash") != deployment_hash:
-        raise TeardownError("accepted deployment executable identity failed its integrity check")
+        raise TeardownError(
+            "accepted deployment executable identity failed its integrity check"
+        )
     implementation_hash = content_hash(implementation)
     if identity.get("implementation_identity_sha256") != implementation_hash:
-        raise TeardownError("accepted deployment implementation identity failed its integrity check")
+        raise TeardownError(
+            "accepted deployment implementation identity failed its integrity check"
+        )
     if endpoint.get("configuration_hash") != configuration_hash:
-        raise TeardownError("teardown endpoint and accepted configuration hashes differ")
+        raise TeardownError(
+            "teardown endpoint and accepted configuration hashes differ"
+        )
     if endpoint.get("deployment_hash") != deployment_hash:
         raise TeardownError("teardown endpoint and accepted deployment hashes differ")
     if not result_dir.is_dir():
-        raise TeardownError(f"accepted deployment result directory is missing: {result_dir}")
+        raise TeardownError(
+            f"accepted deployment result directory is missing: {result_dir}"
+        )
 
     try:
         validate_retained_execution_context(identity, result_dir, private_dir)
@@ -163,7 +184,9 @@ def resolve_teardown_context(
     result_dir = Path(context["result_dir"]).resolve()
     private_dir = Path(context["private_execution_dir"]).resolve()
     if result_dir.name != context["run_id"]:
-        raise TeardownError("accepted endpoint run_id does not match its retained result directory")
+        raise TeardownError(
+            "accepted endpoint run_id does not match its retained result directory"
+        )
     teardown_playbook = private_dir / "ansible/playbooks/teardown.yml"
     inventory = private_dir / "inventory.yml"
     variables = private_dir / "deployment-vars.yml"
@@ -172,12 +195,20 @@ def resolve_teardown_context(
     roles = private_dir / "ansible/roles"
     missing = [
         str(path)
-        for path in (teardown_playbook, inventory, variables, global_vars, ansible_config, roles)
+        for path in (
+            teardown_playbook,
+            inventory,
+            variables,
+            global_vars,
+            ansible_config,
+            roles,
+        )
         if not path.exists()
     ]
     if missing:
         raise TeardownError(
-            "accepted retained teardown execution context is incomplete: " + ", ".join(missing)
+            "accepted retained teardown execution context is incomplete: "
+            + ", ".join(missing)
         )
 
     context.update(
@@ -215,11 +246,17 @@ def _retry_result(path: Path, context: dict[str, Any]) -> dict[str, Any]:
     if result.get("run_id") != context["run_id"]:
         raise TeardownError("teardown result belongs to a different deployment run")
     if result.get("configuration_hash") != context["configuration_hash"]:
-        raise TeardownError("teardown result configuration hash differs from accepted deployment")
+        raise TeardownError(
+            "teardown result configuration hash differs from accepted deployment"
+        )
     if result.get("deployment_hash") != context["deployment_hash"]:
-        raise TeardownError("teardown result deployment hash differs from accepted deployment")
+        raise TeardownError(
+            "teardown result deployment hash differs from accepted deployment"
+        )
     if result.get("status") != _FAILED_STATUS:
-        raise TeardownError("cleanup-failed endpoint does not reference a retryable teardown result")
+        raise TeardownError(
+            "cleanup-failed endpoint does not reference a retryable teardown result"
+        )
     phases = result.get("phases")
     if not isinstance(phases, dict):
         raise TeardownError("teardown result phase evidence is malformed")
@@ -249,9 +286,13 @@ def begin_teardown(endpoint_path: str | Path) -> dict[str, Any]:
 
     endpoint = _read_object(endpoint_path, "accepted deployment endpoint")
     if endpoint.get("status") not in {_ACCEPTED_STATUS, _FAILED_STATUS}:
-        raise TeardownError("accepted deployment endpoint changed before teardown fencing")
+        raise TeardownError(
+            "accepted deployment endpoint changed before teardown fencing"
+        )
     if endpoint.get("deployment_hash") != context["deployment_hash"]:
-        raise TeardownError("accepted deployment endpoint changed before teardown fencing")
+        raise TeardownError(
+            "accepted deployment endpoint changed before teardown fencing"
+        )
     endpoint["status"] = _STOPPING_STATUS
     endpoint["teardown_result_file"] = str(result_path.resolve())
     endpoint["teardown_started_at"] = _now()
@@ -287,15 +328,22 @@ def record_phase(
         raise TeardownError(f"unsupported teardown phase status: {status}")
     path = Path(result_path)
     result = _read_object(path, "teardown result")
-    if result.get("schema") != TEARDOWN_SCHEMA or result.get("status") != _STOPPING_STATUS:
-        raise TeardownError("teardown phase can only be recorded while endpoint is stopping")
+    if (
+        result.get("schema") != TEARDOWN_SCHEMA
+        or result.get("status") != _STOPPING_STATUS
+    ):
+        raise TeardownError(
+            "teardown phase can only be recorded while endpoint is stopping"
+        )
     phases = result.setdefault("phases", {})
     if not isinstance(phases, dict):
         raise TeardownError("teardown result phase evidence is malformed")
     existing = phases.get(phase)
     if isinstance(existing, dict) and existing.get("status") in _SUCCESS_PHASE_STATES:
         if status not in _SUCCESS_PHASE_STATES:
-            raise TeardownError(f"refusing to overwrite successful teardown phase {phase!r}")
+            raise TeardownError(
+                f"refusing to overwrite successful teardown phase {phase!r}"
+            )
         return
 
     record: dict[str, Any] = {"status": status, "recorded_at": _now()}
@@ -361,7 +409,8 @@ def complete_teardown(endpoint_path: str | Path, result_path: str | Path) -> Non
     ]
     if incomplete:
         raise TeardownError(
-            "cannot publish torn-down before successful phase evidence: " + ", ".join(incomplete)
+            "cannot publish torn-down before successful phase evidence: "
+            + ", ".join(incomplete)
         )
 
     result["status"] = _TORN_DOWN_STATUS

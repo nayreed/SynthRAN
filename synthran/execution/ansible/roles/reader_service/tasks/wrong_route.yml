@@ -1,23 +1,24 @@
 ---
-- ansible.builtin.include_tasks: context.yml
+- name: Resolve reader service context for wrong-route qualification
+  ansible.builtin.include_tasks: context.yml
 
 - name: Require a prepared software reader runtime for wrong-route qualification
   ansible.builtin.assert:
     that:
-      - reader_software
-      - reader_runtime_ready
-      - reader_prepared.stat.exists
+      - reader_service_software
+      - reader_service_runtime_ready
+      - reader_service_prepared.stat.exists
     fail_msg: Wrong-route qualification requires one prepared software UE runtime.
 
 - name: Activate the normal selected UE route before the negative test
   ansible.builtin.command:
-    argv: [python3, "{{ reader_directory }}/route.py", activate, --path, "{{ reader_directory }}/path.json", --journal, "{{ reader_directory }}/route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}", --binding-observed-at, "{{ synthran_binding_observed_at }}"]
-  register: reader_route
+    argv: [python3, "{{ reader_service_directory }}/route.py", activate, --path, "{{ reader_service_directory }}/path.json", --journal, "{{ reader_service_directory }}/route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}", --binding-observed-at, "{{ synthran_binding_observed_at }}"]
+  register: reader_service_route
 
 - name: Retain the normal route before wrong-route injection
   ansible.builtin.copy:
-    content: "{{ reader_route.stdout }}\n"
-    dest: "{{ run_dir }}/route-{{ reader_key }}.json"
+    content: "{{ reader_service_route.stdout }}\n"
+    dest: "{{ run_dir }}/route-{{ reader_service_key }}.json"
     mode: '0600'
   delegate_to: localhost
   become: false
@@ -26,36 +27,36 @@
   block:
     - name: Apply separately journaled wrong-route qualification override
       ansible.builtin.command:
-        argv: [python3, "{{ reader_directory }}/wrong_route.py", apply, --path, "{{ reader_directory }}/path.json", --journal, "{{ reader_directory }}/wrong-route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
-      register: reader_wrong_route_apply
+        argv: [python3, "{{ reader_service_directory }}/wrong_route.py", apply, --path, "{{ reader_service_directory }}/path.json", --journal, "{{ reader_service_directory }}/wrong-route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
+      register: reader_service_wrong_route_apply
 
     - name: Require the unchanged production route inspector to reject the path
       ansible.builtin.command:
-        argv: [python3, "{{ reader_directory }}/route.py", inspect, --path, "{{ reader_directory }}/path.json", --journal, "{{ reader_directory }}/route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
-      register: reader_wrong_route_probe
+        argv: [python3, "{{ reader_service_directory }}/route.py", inspect, --path, "{{ reader_service_directory }}/path.json", --journal, "{{ reader_service_directory }}/route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
+      register: reader_service_wrong_route_probe
       changed_when: false
       failed_when: false
   always:
     - name: Remove only the qualification-owned route override
       ansible.builtin.command:
-        argv: [python3, "{{ reader_directory }}/wrong_route.py", cleanup, --path, "{{ reader_directory }}/path.json", --journal, "{{ reader_directory }}/wrong-route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
-      register: reader_wrong_route_cleanup
+        argv: [python3, "{{ reader_service_directory }}/wrong_route.py", cleanup, --path, "{{ reader_service_directory }}/path.json", --journal, "{{ reader_service_directory }}/wrong-route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
+      register: reader_service_wrong_route_cleanup
       changed_when: false
       failed_when: false
 
 - name: Require exact wrong-route rejection and qualification cleanup
   ansible.builtin.assert:
     that:
-      - reader_wrong_route_apply.rc == 0
-      - reader_wrong_route_probe.rc != 0
-      - "'reader route changed during service execution' in (reader_wrong_route_probe.stderr | default(''))"
-      - reader_wrong_route_cleanup.rc == 0
+      - reader_service_wrong_route_apply.rc == 0
+      - reader_service_wrong_route_probe.rc != 0
+      - "'reader route changed during service execution' in (reader_service_wrong_route_probe.stderr | default(''))"
+      - reader_service_wrong_route_cleanup.rc == 0
     fail_msg: The production route guard did not reject the controlled wrong route exactly as required.
 
 - name: Prove the selected route is restored after the negative test
   ansible.builtin.command:
-    argv: [python3, "{{ reader_directory }}/route.py", inspect, --path, "{{ reader_directory }}/path.json", --journal, "{{ reader_directory }}/route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
-  register: reader_route_restored
+    argv: [python3, "{{ reader_service_directory }}/route.py", inspect, --path, "{{ reader_service_directory }}/path.json", --journal, "{{ reader_service_directory }}/route.json", --kubectl, "{{ kubectl_bin | default('/usr/bin/kubectl') }}"]
+  register: reader_service_route_restored
   changed_when: false
 
 - name: Retain wrong-route qualification evidence
@@ -67,16 +68,16 @@
         'path_id': reader_path.path_id,
         'ue_device': reader_path.ue_device,
         'selected_interface': reader_path.source.interface,
-        'override': (reader_wrong_route_apply.stdout | from_json),
+        'override': (reader_service_wrong_route_apply.stdout | from_json),
         'rejection': {
-          'return_code': reader_wrong_route_probe.rc,
-          'stderr': reader_wrong_route_probe.stderr
+          'return_code': reader_service_wrong_route_probe.rc,
+          'stderr': reader_service_wrong_route_probe.stderr
         },
-        'override_cleanup': (reader_wrong_route_cleanup.stdout | from_json),
-        'restored_route': (reader_route_restored.stdout | from_json),
+        'override_cleanup': (reader_service_wrong_route_cleanup.stdout | from_json),
+        'restored_route': (reader_service_route_restored.stdout | from_json),
         'claim_boundary': 'Live wrong-route guard rejection only; no successful delivery, RF or latency claim.'
       } | to_nice_json }}
-    dest: "{{ run_dir }}/wrong-route-{{ reader_key }}.json"
+    dest: "{{ run_dir }}/wrong-route-{{ reader_service_key }}.json"
     mode: '0600'
   delegate_to: localhost
   become: false

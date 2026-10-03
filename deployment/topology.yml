@@ -122,7 +122,7 @@ rans:
     oai:
       namespace: oai
       transport: *transport_oai
-      network: {amf_ip: *oai_amf_ngap, amf_port: 38412, gnb_ip: 192.168.3.204}
+      network: {amf_ip: *oai_amf_ngap, amf_port: 38412, gnb_ip: 192.168.3.204, n3_cidr: 24}
 
   oai:
     open5gs:

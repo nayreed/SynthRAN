@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Reserve R2Lab without exposing credentials on argv and attest provider lease bounds."""
+
 from __future__ import annotations
 
 import argparse
@@ -12,7 +13,7 @@ import subprocess
 import sys
 
 
-QUERY_CODE = r'''
+QUERY_CODE = r"""
 import json, sys
 from rhubarbe.book import Book
 from rhubarbe.r2labapiproxy import iso_to_epoch
@@ -34,9 +35,9 @@ print(json.dumps({
     "requested_end_epoch": end,
     "leases": rows,
 }, separators=(",", ":")))
-'''.strip()
+""".strip()
 
-BOOK_CODE = r'''
+BOOK_CODE = r"""
 import sys
 from rhubarbe.book import Book
 email, slice_name, start_text, end_text = sys.argv[1:5]
@@ -47,9 +48,9 @@ b = Book(email=email, password=password, verbose=False)
 start = b.canonical_date(start_text)
 end = b.canonical_date(end_text)
 raise SystemExit(0 if b.book(slice_name, start, end) else 3)
-'''.strip()
+""".strip()
 
-EXTEND_CODE = r'''
+EXTEND_CODE = r"""
 import sys
 from rhubarbe.book import Book
 from rhubarbe.r2labapiproxy import epoch_to_iso
@@ -66,7 +67,7 @@ b = Book(email=email, password=password, verbose=False)
 updated = b.proxy.update_lease(lease_id, {"t_until": epoch_to_iso(end_epoch)})
 if not isinstance(updated, dict) or int(updated.get("id", -1)) != lease_id:
     raise SystemExit("R2Lab provider returned unexpected lease extension evidence")
-'''.strip()
+""".strip()
 
 
 class R2LabError(RuntimeError):
@@ -190,7 +191,9 @@ def _policy_mode(args: argparse.Namespace) -> str:
 def _atomic_json(path: Path, value: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.write_text(
+        json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     os.replace(temporary, path)
 
 
@@ -201,7 +204,9 @@ def _update_authority(args: argparse.Namespace, record: dict, *, success: bool) 
     try:
         authority = json.loads(authority_path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError) as error:
-        raise R2LabError(f"cannot update reservation authority evidence: {error}") from error
+        raise R2LabError(
+            f"cannot update reservation authority evidence: {error}"
+        ) from error
     if not isinstance(authority, dict):
         raise R2LabError("reservation authority evidence is not a JSON object")
     authority["r2lab"] = record
@@ -214,7 +219,9 @@ def _update_authority(args: argparse.Namespace, record: dict, *, success: bool) 
         authority["failure"] = {
             "phase": "r2lab",
             "type": "R2LabError",
-            "message": str(record.get("failure", {}).get("message", "R2Lab acquisition failed")),
+            "message": str(
+                record.get("failure", {}).get("message", "R2Lab acquisition failed")
+            ),
         }
         authority["failed_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
     _atomic_json(authority_path, authority)
@@ -293,7 +300,9 @@ def _execute(args: argparse.Namespace, mode: str) -> dict:
             existing_start = int(existing.get("start_epoch", 0))
             existing_end = int(existing.get("end_epoch", 0))
             if existing_start > start_epoch:
-                start_text = dt.datetime.fromtimestamp(existing_start, dt.timezone.utc).isoformat()
+                start_text = dt.datetime.fromtimestamp(
+                    existing_start, dt.timezone.utc
+                ).isoformat()
                 raise R2LabError(
                     "owned R2Lab lease begins after the requested deployment start "
                     f"({start_text}); refusing to create a gap or move the lease start"
@@ -333,7 +342,15 @@ def _execute(args: argparse.Namespace, mode: str) -> dict:
             password = _read_password()
             booking = _remote(
                 args,
-                ["python3", "-c", BOOK_CODE, args.email, args.username, args.start, args.end],
+                [
+                    "python3",
+                    "-c",
+                    BOOK_CODE,
+                    args.email,
+                    args.username,
+                    args.start,
+                    args.end,
+                ],
                 stdin=password + "\n",
             )
             password = ""
@@ -396,7 +413,9 @@ def main(argv=None) -> int:
         try:
             _write_record(args, record, success=False)
         except (R2LabError, OSError) as evidence_error:
-            raise SystemExit(f"{error}; additionally failed to persist R2Lab evidence: {evidence_error}") from error
+            raise SystemExit(
+                f"{error}; additionally failed to persist R2Lab evidence: {evidence_error}"
+            ) from error
         raise SystemExit(str(error)) from error
 
     if record["status"] == "disabled":

@@ -1,0 +1,10 @@
+# The sdist builds the Python runtime; deployment remains checkout-owned.
+prune deployment
+prune tests
+prune tools
+prune results
+prune Experiments
+prune experiments
+prune .github
+prune .synthran
+prune artifacts

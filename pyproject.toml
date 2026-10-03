@@ -11,20 +11,53 @@ authors = [{ name = "Rezwan Ahmad Nayreed" }]
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "third_party/NOTICE.md", "third_party/amber/LICENSE"]
-dependencies = ["PyYAML==6.0.3"]
+dependencies = ["PyYAML==6.0.3", "jsonschema==4.26.0"]
 
 [project.optional-dependencies]
 model = ["numpy==2.4.6", "pandas==3.0.6", "simpy==4.1.2", "paho-mqtt==2.1.0"]
 analysis = ["matplotlib==3.11.2", "openpyxl==3.1.5"]
 deployment = ["ansible-core==2.19.13"]
+ci = [
+  "pytest==9.1.1",
+  "pytest-cov==7.1.0",
+  "nox==2026.8.17",
+  "build==1.6.1",
+  "twine==7.0.0",
+  "ruff==0.16.9",
+  "shellcheck-py==0.11.0.1",
+  "yamllint==1.38.0",
+  "ansible-lint==26.9.0",
+  "actionlint-py==1.7.12.25",
+  "pyflakes==4.0.1",
+  "mypy==2.3.1",
+]
 
 [project.scripts]
 synthran = "synthran.cli:main"
 
 [tool.setuptools.package-data]
-synthran = ["data/*.csv", "configs/*.yml", "execution/ansible/**/*.yml", "services/ansible/**/*.yml", "services/ansible/**/*.j2"]
+synthran = ["data/*.csv", "configs/*.yml", "configs/*.json", "execution/ansible/**/*.yml", "services/ansible/**/*.yml", "services/ansible/**/*.j2"]
 "synthran.ambient_iot" = ["examples/*.yml", "examples/README.md"]
 
 [tool.setuptools.packages.find]
 include = ["synthran", "synthran.*"]
 exclude = ["deployment*", "results*", "third_party*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+branch = true
+source = ["synthran"]
+
+[tool.coverage.report]
+show_missing = true
+precision = 2
+fail_under = 36.73
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

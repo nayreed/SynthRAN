@@ -1,4 +1,5 @@
 """Release only reservations whose per-run evidence proves SynthRAN ownership."""
+
 from __future__ import annotations
 
 import json
@@ -25,7 +26,7 @@ class ReservationReleaseError(RuntimeError):
     """A recorded reservation could not be released without widening authority."""
 
 
-R2LAB_RELEASE_CODE = r'''
+R2LAB_RELEASE_CODE = r"""
 import json, sys, time
 from rhubarbe.book import Book
 from rhubarbe.r2labapiproxy import iso_to_epoch
@@ -96,7 +97,7 @@ print(json.dumps({
         for item in after
     ],
 }, separators=(",", ":")))
-'''.strip()
+""".strip()
 
 
 def _read_object(path: Path, label: str) -> dict[str, Any]:
@@ -125,7 +126,9 @@ def _read_r2lab_password() -> str:
                 "R2Lab teardown password descriptor is invalid or unreadable"
             ) from exc
         if not password:
-            raise ReservationReleaseError("R2Lab teardown password descriptor was empty")
+            raise ReservationReleaseError(
+                "R2Lab teardown password descriptor was empty"
+            )
         return password
 
     # Compatibility for direct/library callers. Pop before spawning ssh so even
@@ -192,7 +195,9 @@ def release_pos_calendar(authority_path: str | Path) -> dict[str, Any]:
             f"unsupported POS calendar authority status for teardown: {acquired!r}"
         )
     if calendar.get("managed_by") != "synthran":
-        raise ReservationReleaseError("POS calendar evidence is not managed by SynthRAN")
+        raise ReservationReleaseError(
+            "POS calendar evidence is not managed by SynthRAN"
+        )
 
     event_id = str(calendar.get("id", "")).strip()
     owner = str(calendar.get("owner", "")).strip()
@@ -201,7 +206,9 @@ def release_pos_calendar(authority_path: str | Path) -> dict[str, Any]:
         raise ReservationReleaseError("created POS calendar evidence is incomplete")
     selected = [str(node) for node in nodes]
     if len(selected) != len(set(selected)):
-        raise ReservationReleaseError("created POS calendar evidence contains duplicate nodes")
+        raise ReservationReleaseError(
+            "created POS calendar evidence contains duplicate nodes"
+        )
     try:
         current_owner = _owner()
     except ReservationError as exc:
@@ -230,13 +237,22 @@ def release_pos_calendar(authority_path: str | Path) -> dict[str, Any]:
     live = matches[0]
     live_nodes = live.get("nodes")
     if str(live.get("owner", "")) != owner:
-        raise ReservationReleaseError("POS provider event owner differs from recorded creator")
+        raise ReservationReleaseError(
+            "POS provider event owner differs from recorded creator"
+        )
     if not isinstance(live_nodes, list) or set(map(str, live_nodes)) != set(selected):
-        raise ReservationReleaseError("POS provider event nodes differ from recorded created set")
+        raise ReservationReleaseError(
+            "POS provider event nodes differ from recorded created set"
+        )
     try:
-        ended = stamp(str(live["end_date"])) <= __import__("datetime").datetime.now().astimezone()
+        ended = (
+            stamp(str(live["end_date"]))
+            <= __import__("datetime").datetime.now().astimezone()
+        )
     except (KeyError, TypeError, ValueError) as exc:
-        raise ReservationReleaseError("POS provider event has invalid end timestamp") from exc
+        raise ReservationReleaseError(
+            "POS provider event has invalid end timestamp"
+        ) from exc
     if ended:
         _clear_matching_global_pos_state(calendar)
         return {
@@ -265,7 +281,9 @@ def release_pos_calendar(authority_path: str | Path) -> dict[str, Any]:
     except ReservationError as exc:
         raise ReservationReleaseError(str(exc)) from exc
     if any(str(event.get("id", "")) == event_id for event in remaining):
-        raise ReservationReleaseError("POS calendar event is still present after provider delete")
+        raise ReservationReleaseError(
+            "POS calendar event is still present after provider delete"
+        )
     _clear_matching_global_pos_state(calendar)
     return {
         "status": "released",
@@ -338,7 +356,9 @@ def release_r2lab_lease(
     t_from = str(provider.get("t_from", "")).strip()
     t_until = str(provider.get("t_until", "")).strip()
     if not all((start, end, lease_id, slice_name, t_from, t_until)):
-        raise ReservationReleaseError("booked R2Lab provider coordinates are incomplete")
+        raise ReservationReleaseError(
+            "booked R2Lab provider coordinates are incomplete"
+        )
 
     scenario_path = private_dir / "resolved-scenario.yml"
     if not scenario_path.is_file():
@@ -348,33 +368,47 @@ def release_r2lab_lease(
     try:
         scenario = yaml.safe_load(scenario_path.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError) as exc:
-        raise ReservationReleaseError(f"accepted private scenario is unreadable: {exc}") from exc
+        raise ReservationReleaseError(
+            f"accepted private scenario is unreadable: {exc}"
+        ) from exc
     deployment = scenario.get("deployment")
     if not isinstance(deployment, dict):
-        raise ReservationReleaseError("accepted private scenario has no deployment mapping")
+        raise ReservationReleaseError(
+            "accepted private scenario has no deployment mapping"
+        )
     settings = access(deployment)
     host = str(settings.get("host", "")).strip()
     username = str(settings.get("username", "")).strip()
     identity_file = str(settings.get("identity_file", "")).strip()
     if not host or not username:
-        raise ReservationReleaseError("accepted R2Lab connection identity is incomplete")
+        raise ReservationReleaseError(
+            "accepted R2Lab connection identity is incomplete"
+        )
     if username != slice_name:
         raise ReservationReleaseError(
             "current R2Lab username differs from the recorded booked provider slice"
         )
     if identity_file and not Path(identity_file).expanduser().is_file():
-        raise ReservationReleaseError(f"R2Lab identity file is missing: {identity_file}")
+        raise ReservationReleaseError(
+            f"R2Lab identity file is missing: {identity_file}"
+        )
 
     email = os.environ.get("R2LAB_EMAIL", "").strip()
     if not email:
-        raise ReservationReleaseError("R2LAB_EMAIL is required to release a booked R2Lab lease")
-    password = _read_r2lab_password()
-    known_hosts = Path(
-        os.environ.get(
-            "R2LAB_FARADAY_KNOWN_HOSTS",
-            ".synthran/r2lab/faraday_known_hosts",
+        raise ReservationReleaseError(
+            "R2LAB_EMAIL is required to release a booked R2Lab lease"
         )
-    ).expanduser().resolve()
+    password = _read_r2lab_password()
+    known_hosts = (
+        Path(
+            os.environ.get(
+                "R2LAB_FARADAY_KNOWN_HOSTS",
+                ".synthran/r2lab/faraday_known_hosts",
+            )
+        )
+        .expanduser()
+        .resolve()
+    )
     known_hosts.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     known_hosts.touch(exist_ok=True)
     known_hosts.chmod(0o600)
@@ -412,7 +446,9 @@ def release_r2lab_lease(
             "R2Lab provider returned unreadable release evidence"
         ) from exc
     if not isinstance(provider_result, dict):
-        raise ReservationReleaseError("R2Lab provider release evidence is not an object")
+        raise ReservationReleaseError(
+            "R2Lab provider release evidence is not an object"
+        )
     provider_status = provider_result.get("status")
     if provider_status == "already-ended":
         status = "already-absent"

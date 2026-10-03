@@ -52,45 +52,15 @@
   hosts: ran_node
   any_errors_fatal: true
   tasks:
-    - name: Validate an explicitly configured immutable OAI charts revision
+    - name: Require the source-qualified OAI charts revision
       ansible.builtin.assert:
         quiet: true
         that:
-          - synthran_oai_charts_revision is match('^[0-9a-fA-F]{40}$')
-        fail_msg: synthran_oai_charts_revision must be an immutable 40-hex Git revision.
-      when:
-        - core == 'oai' or ran == 'oai'
-        - synthran_oai_charts_revision is defined
-        - synthran_oai_charts_revision | string | length > 0
-
-    - name: Resolve the OAI R2Lab charts branch once for this run
-      ansible.builtin.command:
-        argv:
-          - git
-          - ls-remote
-          - --exit-code
-          - https://gitlab.eurecom.fr/turletti/charts.git
-          - refs/heads/main
-      register: synthran_oai_charts_lookup
-      changed_when: false
-      when:
-        - core == 'oai' or ran == 'oai'
-        - synthran_oai_charts_revision is not defined or synthran_oai_charts_revision | string | length == 0
-
-    - name: Freeze the resolved OAI charts revision
-      ansible.builtin.set_fact:
-        synthran_oai_charts_revision: "{{ synthran_oai_charts_lookup.stdout.split()[0] }}"
-      when:
-        - core == 'oai' or ran == 'oai'
-        - synthran_oai_charts_lookup is not skipped
-
-    - name: Require the OAI charts source to be immutable before preparation
-      ansible.builtin.assert:
-        quiet: true
-        that:
-          - synthran_oai_charts_revision is defined
-          - synthran_oai_charts_revision is match('^[0-9a-fA-F]{40}$')
-        fail_msg: OAI deployment requires a resolved immutable charts revision.
+          - synthran_oai_charts_repository == 'https://github.com/openairinterface/orchestration.git'
+          - synthran_oai_charts_revision == '7925f939ea36a3c4c1df5525f3718ce8470f6b3f'
+        fail_msg: >-
+          OAI deployment must use the GitHub source-qualified orchestration chart
+          revision committed in deployment/group_vars/all/all.yml.
       when: core == 'oai' or ran == 'oai'
 
     - name: Configure OAI

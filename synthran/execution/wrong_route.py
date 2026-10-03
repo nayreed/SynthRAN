@@ -4,6 +4,7 @@ The helper never edits SynthRAN's normal route journal. It creates a separately
 journaled higher-priority policy route through exactly one alternate IPv4
 interface, then removes only that qualification-owned mutation.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -45,23 +46,39 @@ class WrongRouteOverride:
         destination = path.get("destination", {})
         execution = source.get("execution", {})
         if execution.get("kind") != "software_namespace":
-            raise ValueError("wrong-route qualification is restricted to a software UE namespace")
+            raise ValueError(
+                "wrong-route qualification is restricted to a software UE namespace"
+            )
         for key in ("namespace", "pod", "container"):
             value = execution.get(key)
             if not isinstance(value, str) or not _SAFE_NAME.fullmatch(value):
-                raise ValueError("wrong-route qualification has invalid software UE placement")
+                raise ValueError(
+                    "wrong-route qualification has invalid software UE placement"
+                )
         try:
             ipaddress.ip_address(source["address"])
             ipaddress.ip_address(destination["address"])
         except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError("wrong-route qualification requires concrete IP endpoints") from exc
+            raise ValueError(
+                "wrong-route qualification requires concrete IP endpoints"
+            ) from exc
         interface = source.get("interface")
-        if not isinstance(interface, str) or len(interface) > 15 or not _SAFE_NAME.fullmatch(interface):
+        if (
+            not isinstance(interface, str)
+            or len(interface) > 15
+            or not _SAFE_NAME.fullmatch(interface)
+        ):
             raise ValueError("wrong-route qualification has invalid selected interface")
 
         self.prefix = [
-            kubectl, "exec", "-n", execution["namespace"], execution["pod"],
-            "-c", execution["container"], "--",
+            kubectl,
+            "exec",
+            "-n",
+            execution["namespace"],
+            execution["pod"],
+            "-c",
+            execution["container"],
+            "--",
         ]
         self.source = source["address"]
         self.selected_interface = interface
@@ -110,7 +127,9 @@ class WrongRouteOverride:
             )
         interface = native[0].get("dev")
         if not isinstance(interface, str) or not _SAFE_NAME.fullmatch(interface):
-            raise ValueError("wrong-route qualification native route has no safe interface")
+            raise ValueError(
+                "wrong-route qualification native route has no safe interface"
+            )
         if interface == self.selected_interface:
             raise ValueError(
                 "wrong-route qualification has no distinct namespace-native bypass path"
@@ -135,23 +154,47 @@ class WrongRouteOverride:
             raise ValueError("wrong-route qualification journal already exists")
         before = self.snapshot()
         if not self.selected_route_is_correct(before):
-            raise ValueError("selected UE route is not correct before wrong-route qualification")
+            raise ValueError(
+                "selected UE route is not correct before wrong-route qualification"
+            )
 
         wrong_interface = self.alternate_interface(before)
         used_priorities = {_integer(row.get("priority")) for row in before["rules"]}
-        priority = next((value for value in range(1, 100) if value not in used_priorities), None)
-        used_tables = {str(row.get("table")) for row in before["rules"] + before["routes"]}
-        table = next((value for value in range(12000, 13000) if str(value) not in used_tables), None)
+        priority = next(
+            (value for value in range(1, 100) if value not in used_priorities), None
+        )
+        used_tables = {
+            str(row.get("table")) for row in before["rules"] + before["routes"]
+        }
+        table = next(
+            (value for value in range(12000, 13000) if str(value) not in used_tables),
+            None,
+        )
         if priority is None or table is None:
             raise ValueError("no unused wrong-route qualification policy slot")
 
         route = [
-            "route", "add", self.destination + "/32", "dev", wrong_interface,
-            "table", str(table), "proto", "static",
+            "route",
+            "add",
+            self.destination + "/32",
+            "dev",
+            wrong_interface,
+            "table",
+            str(table),
+            "proto",
+            "static",
         ]
         rule = [
-            "rule", "add", "priority", str(priority), "from", self.source + "/32",
-            "to", self.destination + "/32", "table", str(table),
+            "rule",
+            "add",
+            "priority",
+            str(priority),
+            "from",
+            self.source + "/32",
+            "to",
+            self.destination + "/32",
+            "table",
+            str(table),
         ]
         state = {
             "schema_version": 1,
@@ -180,7 +223,9 @@ class WrongRouteOverride:
         after = self.snapshot()
         rows = after["route"]
         if len(rows) != 1 or rows[0].get("dev") != wrong_interface:
-            raise ValueError("qualification override did not select the alternate interface")
+            raise ValueError(
+                "qualification override did not select the alternate interface"
+            )
         state.update(
             status="active",
             after=after,
@@ -193,7 +238,8 @@ class WrongRouteOverride:
         priority = state["priority"]
         table = state["table"]
         rules = [
-            row for row in self.rows("rule", "show")
+            row
+            for row in self.rows("rule", "show")
             if _integer(row.get("priority")) == priority
         ]
         routes = self.rows("route", "show", "table", str(table))
@@ -223,11 +269,15 @@ class WrongRouteOverride:
             return {"schema_version": 1, "status": "not-created", "path": self.path}
         state = json.loads(self.journal.read_text())
         if state.get("path") != self.path:
-            raise ValueError("wrong-route qualification journal belongs to another path")
+            raise ValueError(
+                "wrong-route qualification journal belongs to another path"
+            )
         if state.get("status") == "cleaned":
             restored = self.snapshot()
             if not self.selected_route_is_correct(restored):
-                raise ValueError("selected route is not restored after wrong-route qualification")
+                raise ValueError(
+                    "selected route is not restored after wrong-route qualification"
+                )
             return state
 
         rules, routes = self._owned_rows(state)
@@ -237,7 +287,9 @@ class WrongRouteOverride:
             self.ip("-4", "route", "del", *state["route_command"][2:])
         restored = self.snapshot()
         if not self.selected_route_is_correct(restored):
-            raise ValueError("selected route is not restored after wrong-route qualification")
+            raise ValueError(
+                "selected route is not restored after wrong-route qualification"
+            )
         state.update(
             status="cleaned",
             pending=None,

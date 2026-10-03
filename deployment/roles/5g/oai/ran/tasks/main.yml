@@ -352,6 +352,35 @@
           Helm-rendered ipvlan RU attachment before the release is launched.
   when: rru in ['n300', 'n320']
 
+- name: Ensure the run provenance directory exists for N3xx RF readiness
+  ansible.builtin.file:
+    path: "{{ run_dir }}/provenance"
+    state: directory
+    mode: '0755'
+  delegate_to: localhost
+  become: false
+  when:
+    - platform == 'r2lab'
+    - rru in ['n300', 'n320']
+
+- name: Retain OAI N3xx RF-device readiness evidence
+  ansible.builtin.copy:
+    dest: "{{ run_dir }}/provenance/oai-n3xx-rf-health.json"
+    mode: '0644'
+    content: >-
+      {{ {
+           'schema_version': 1,
+           'radio': rru,
+           'rf_ready': true,
+           'signal': gnb_rf_ready.stdout | trim,
+           'ran_container': ran_container_name
+         } | to_nice_json }}
+  delegate_to: localhost
+  become: false
+  when:
+    - platform == 'r2lab'
+    - rru in ['n300', 'n320']
+
 - name: Attest the live R2Lab N320 RAN-local contract after RF readiness
   ansible.builtin.include_tasks: r2lab_n320_attest.yml
   when:

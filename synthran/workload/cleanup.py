@@ -22,8 +22,12 @@ def stop_publishers(marker: str) -> int:
         except (FileNotFoundError, PermissionError, ProcessLookupError):
             continue
         arguments = cmdline.rstrip(b"\0").split(b"\0")
-        if (b"synthran.cli" not in arguments or b"workload" not in arguments
-                or b"replay" not in arguments or b"--output" not in arguments):
+        if (
+            b"synthran.cli" not in arguments
+            or b"workload" not in arguments
+            or b"replay" not in arguments
+            or b"--output" not in arguments
+        ):
             continue
         position = arguments.index(b"--output") + 1
         if position >= len(arguments) or arguments[position] != token:

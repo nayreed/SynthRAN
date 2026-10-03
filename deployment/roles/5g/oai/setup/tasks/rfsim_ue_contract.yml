@@ -8,8 +8,8 @@
       - (synthran_ue_map | map(attribute='index') | list) == (range(1, (synthran_ue_map | length) + 1) | list)
     fail_msg: >-
       The pinned OAI RFSIM helper exposes exactly three positional NR-UE chart
-      slots. #114 makes those existing slots contract-authoritative; arbitrary
-      software-UE population/remapping belongs to roadmap #112.
+      slots. The selected UE map must use consecutive slots starting at one;
+      arbitrary software-UE population or slot remapping is unsupported.
 
 - name: Require the reviewed corrected OAI RFSIM runtime identity
   ansible.builtin.assert:

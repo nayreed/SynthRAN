@@ -16,7 +16,7 @@
       - synthran_srsran_reference.repository == 'https://github.com/sopnode/5g_ansible'
       - synthran_srsran_reference.commit is match('^[0-9a-f]{40}$')
     fail_msg: >-
-      Sub 07 requires the reviewed original sopnode/5g_ansible execution
+      srsRAN delegation requires the reviewed original sopnode/5g_ansible execution
       reference rather than an implicit, floating, or fork-owned lifecycle source.
 
 - name: Materialize the authoritative pinned execution reference
@@ -54,7 +54,7 @@
       - synthran_srsran_reference_root | length > 0
       - (synthran_srsran_reference_head.stdout | trim) == synthran_srsran_reference.commit
     fail_msg: >-
-      The authoritative 5g-Ansible cache does not match the reviewed Sub 07
+      The authoritative 5g-Ansible cache does not match the reviewed srsRAN
       execution reference.
 
 - name: Resolve reference-owned srsRAN lifecycle tasks
@@ -83,4 +83,4 @@
       - synthran_srsran_reference_tasks.results | map(attribute='stat.isreg') | min
     fail_msg: >-
       The pinned 5g-Ansible checkout does not contain all reviewed srsRAN
-      lifecycle tasks required by Sub 07.
+      lifecycle tasks required for srsRAN deployment.

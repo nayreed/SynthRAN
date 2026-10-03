@@ -153,7 +153,9 @@ def validate_requirements(
     if "nodes" in requirements:
         required_nodes = requirements["nodes"]
         if not isinstance(required_nodes, dict):
-            raise AttachmentError("accepted-testbed nodes requirement must be a mapping")
+            raise AttachmentError(
+                "accepted-testbed nodes requirement must be a mapping"
+            )
         actual_nodes = deployment.get("nodes", {})
         if not isinstance(actual_nodes, dict):
             raise AttachmentError("accepted deployment node identity is malformed")
@@ -163,7 +165,9 @@ def validate_requirements(
             _expected(actual_nodes[role], expected, f"nodes.{role}")
 
     bindings = deployment.get("ues", [])
-    if not isinstance(bindings, list) or not all(isinstance(item, dict) for item in bindings):
+    if not isinstance(bindings, list) or not all(
+        isinstance(item, dict) for item in bindings
+    ):
         raise AttachmentError("accepted deployment UE identity is malformed")
     if "minimum_ues" in requirements:
         minimum = requirements["minimum_ues"]
@@ -184,9 +188,12 @@ def validate_requirements(
         missing = sorted(set(required_devices) - set(actual_devices))
         if missing:
             raise AttachmentError(
-                "accepted deployment is missing required UE device(s): " + ", ".join(missing)
+                "accepted deployment is missing required UE device(s): "
+                + ", ".join(missing)
             )
-        if requirements.get("exact_ue_devices") is True and set(actual_devices) != set(required_devices):
+        if requirements.get("exact_ue_devices") is True and set(actual_devices) != set(
+            required_devices
+        ):
             raise AttachmentError(
                 "accepted deployment UE set differs from the service's exact UE set"
             )
@@ -196,7 +203,9 @@ def validate_requirements(
         raise AttachmentError("accepted-testbed ues requirement must be a list")
     for requirement in ue_requirements:
         if not isinstance(requirement, dict) or not requirement:
-            raise AttachmentError("each accepted-testbed UE requirement must be a mapping")
+            raise AttachmentError(
+                "each accepted-testbed UE requirement must be a mapping"
+            )
         matches = [item for item in bindings if _ue_matches(item, requirement)]
         if len(matches) != 1:
             raise AttachmentError(
@@ -204,14 +213,18 @@ def validate_requirements(
             )
 
     slices = deployment.get("slices", [])
-    if not isinstance(slices, list) or not all(isinstance(item, dict) for item in slices):
+    if not isinstance(slices, list) or not all(
+        isinstance(item, dict) for item in slices
+    ):
         raise AttachmentError("accepted deployment slice identity is malformed")
     slice_requirements = requirements.get("slices", [])
     if not isinstance(slice_requirements, list):
         raise AttachmentError("accepted-testbed slices requirement must be a list")
     for requirement in slice_requirements:
         if not isinstance(requirement, dict) or not requirement:
-            raise AttachmentError("each accepted-testbed slice requirement must be a mapping")
+            raise AttachmentError(
+                "each accepted-testbed slice requirement must be a mapping"
+            )
         matches = [item for item in slices if _slice_matches(item, requirement)]
         if len(matches) != 1:
             raise AttachmentError(
@@ -246,7 +259,9 @@ def attach_active_deployment(
 ) -> dict[str, Any]:
     """Attach read-only to historical accepted-testbed state."""
 
-    endpoint = _read_object(Path(endpoint_path).resolve(), "accepted deployment endpoint")
+    endpoint = _read_object(
+        Path(endpoint_path).resolve(), "accepted deployment endpoint"
+    )
     if endpoint.get("schema_version") != ACCEPTED_ENDPOINT_SCHEMA_VERSION:
         raise AttachmentError("accepted deployment endpoint schema is unsupported")
     if endpoint.get("status") != "accepted-testbed":
@@ -262,7 +277,9 @@ def attach_active_deployment(
     if identity.get("status") != "accepted-testbed":
         raise AttachmentError("accepted deployment identity is not accepted-testbed")
     if not result_dir.is_dir():
-        raise AttachmentError(f"accepted deployment result directory is missing: {result_dir}")
+        raise AttachmentError(
+            f"accepted deployment result directory is missing: {result_dir}"
+        )
 
     try:
         evidence = validate_live_evidence(
@@ -281,7 +298,9 @@ def attach_active_deployment(
     if endpoint.get("deployment_hash") != deployment_hash:
         raise AttachmentError("accepted deployment endpoint and identity hashes differ")
     if endpoint.get("configuration_hash") != configuration_hash:
-        raise AttachmentError("accepted deployment endpoint and configuration hashes differ")
+        raise AttachmentError(
+            "accepted deployment endpoint and configuration hashes differ"
+        )
     validate_requirements(deployment, requirements, deployment_hash=deployment_hash)
 
     return {
@@ -341,10 +360,14 @@ def prove_service_ready(
         attachment = attach_active_deployment(requirements, endpoint_path=endpoint_path)
     else:
         if attachment.get("status") != "accepted-testbed-attached":
-            raise AttachmentError("provided deployment attachment is not an accepted-testbed attachment")
+            raise AttachmentError(
+                "provided deployment attachment is not an accepted-testbed attachment"
+            )
         deployment = attachment.get("deployment")
         if not isinstance(deployment, dict):
-            raise AttachmentError("provided deployment attachment has no deployment mapping")
+            raise AttachmentError(
+                "provided deployment attachment has no deployment mapping"
+            )
         validate_requirements(
             deployment,
             requirements,
@@ -356,7 +379,9 @@ def prove_service_ready(
         cluster_path = evidence_path.with_name("service-readiness-cluster.json")
     else:
         cluster_path = Path(cluster_snapshot_path).resolve()
-    identity = _read_object(Path(attachment["identity_file"]), "accepted deployment identity")
+    identity = _read_object(
+        Path(attachment["identity_file"]), "accepted deployment identity"
+    )
     try:
         validate_retained_execution_context(
             identity,

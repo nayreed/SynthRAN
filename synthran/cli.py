@@ -77,12 +77,15 @@ def main(argv=None):
     args = parser().parse_args(argv)
     if (args.area, args.command) == ("reader", "run"):
         from .execution.runner import execute
+
         print(execute(args.config, args.output))
     elif (args.area, args.command) == ("reader", "qualify-wrong-route"):
         from .execution.runner import qualify_wrong_route
+
         print(qualify_wrong_route(args.config, args.output))
     elif (args.area, args.command) == ("reader", "cleanup"):
         from .execution.runner import recover
+
         print(recover(args.output))
     elif (args.area, args.command) == ("model", "run"):
         from .workload.trace import generate
@@ -103,7 +106,11 @@ def main(argv=None):
             args.bind_address,
             gateway=args.gateway,
             reader_ids=args.reader,
-            path_context=json.loads(__import__("pathlib").Path(args.path_context).read_text()) if args.path_context else None,
+            path_context=json.loads(
+                __import__("pathlib").Path(args.path_context).read_text()
+            )
+            if args.path_context
+            else None,
             max_inflight=args.max_inflight,
             max_queued=args.max_queued,
             drain_seconds=args.drain_seconds,

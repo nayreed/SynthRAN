@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "authority": "python-3.11",
+  "measurement_sha": "15a534f753def5625ab630c7d588e6b96030951b",
+  "tests_passed": 96,
+  "imported_synthran_modules": 70,
+  "totals": {
+    "num_statements": 7974,
+    "covered_lines": 3171,
+    "missing_lines": 4803,
+    "num_branches": 3044,
+    "covered_branches": 877,
+    "missing_branches": 2167,
+    "num_partial_branches": 429,
+    "percent_covered": 36.73988019604284
+  },
+  "policy": {
+    "precision": 2,
+    "minimum_percent": 36.73,
+    "rule": "non-decreasing-ratchet"
+  }
+}

@@ -41,7 +41,8 @@ gnb:
       ngap:
         enabled: true
 
-  nodeName: "{{ ran_node_name }}"
+  nodeSelector:
+    kubernetes.io/hostname: "{{ ran_node_name }}"
 
   configuration: |-
     mcc: '{{ profile.plmn.mcc }}'

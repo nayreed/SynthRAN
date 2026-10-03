@@ -60,7 +60,9 @@ def _expected_placement(cellular: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         return "physical", placement
     if placement.get("namespace"):
         return "software", placement
-    raise ValueError("resolved reader placement identifies neither a physical host nor software namespace")
+    raise ValueError(
+        "resolved reader placement identifies neither a physical host nor software namespace"
+    )
 
 
 def _match_identity(
@@ -105,9 +107,13 @@ def _match_transport(
 
     if mode == "physical":
         if live.get("modem_verified") is not True:
-            raise ValueError(f"reader {reader_id} physical UE has no verified modem binding")
+            raise ValueError(
+                f"reader {reader_id} physical UE has no verified modem binding"
+            )
         if live.get("host") != placement.get("host"):
-            raise ValueError(f"reader {reader_id} live physical host differs from expected placement")
+            raise ValueError(
+                f"reader {reader_id} live physical host differs from expected placement"
+            )
         for field in ("mode", "mbim_session"):
             expected = expected_transport.get(field)
             if expected is not None and live.get(field) != expected:
@@ -117,22 +123,34 @@ def _match_transport(
         execution = {"kind": "physical_host", "host": live["host"]}
     else:
         if live.get("software_verified") is not True:
-            raise ValueError(f"reader {reader_id} software UE has no verified runtime binding")
+            raise ValueError(
+                f"reader {reader_id} software UE has no verified runtime binding"
+            )
         namespace = placement.get("namespace")
         if live.get("namespace") != namespace:
-            raise ValueError(f"reader {reader_id} live namespace differs from expected placement")
+            raise ValueError(
+                f"reader {reader_id} live namespace differs from expected placement"
+            )
         prefix = placement.get("pod_name_prefix")
         if prefix and not str(live.get("pod", "")).startswith(str(prefix)):
-            raise ValueError(f"reader {reader_id} live pod differs from expected placement")
+            raise ValueError(
+                f"reader {reader_id} live pod differs from expected placement"
+            )
         labels = placement.get("pod_labels", {})
         live_labels = live.get("pod_labels", {})
-        if labels and not all(live_labels.get(key) == value for key, value in labels.items()):
-            raise ValueError(f"reader {reader_id} live pod labels differ from expected placement")
+        if labels and not all(
+            live_labels.get(key) == value for key, value in labels.items()
+        ):
+            raise ValueError(
+                f"reader {reader_id} live pod labels differ from expected placement"
+            )
         execution = {
             "kind": "software_namespace",
             "namespace": namespace,
             "pod": _nonempty(live.get("pod"), f"reader {reader_id} live pod"),
-            "pod_uid": _nonempty(live.get("pod_uid"), f"reader {reader_id} live pod UID"),
+            "pod_uid": _nonempty(
+                live.get("pod_uid"), f"reader {reader_id} live pod UID"
+            ),
             "container": _nonempty(
                 live.get("container"), f"reader {reader_id} live UE container"
             ),
@@ -150,11 +168,17 @@ def _live_user_plane(reader_id: str, live: dict[str, Any]) -> dict[str, Any]:
         live.get("user_plane"), f"reader {reader_id} accepted user-plane probe"
     )
     if user_plane.get("verified") is not True:
-        raise ValueError(f"reader {reader_id} accepted user-plane probe is not verified")
+        raise ValueError(
+            f"reader {reader_id} accepted user-plane probe is not verified"
+        )
     if user_plane.get("source_address") != address:
-        raise ValueError(f"reader {reader_id} accepted user-plane source address differs from live PDU address")
+        raise ValueError(
+            f"reader {reader_id} accepted user-plane source address differs from live PDU address"
+        )
     if user_plane.get("source_interface") != live.get("interface"):
-        raise ValueError(f"reader {reader_id} accepted user-plane interface differs from live UE interface")
+        raise ValueError(
+            f"reader {reader_id} accepted user-plane interface differs from live UE interface"
+        )
     return copy.deepcopy(user_plane)
 
 
@@ -162,7 +186,7 @@ def resolve_live_reader_executions(
     resolved_readers: dict[str, Any],
     live_evidence: dict[str, Any],
 ) -> dict[str, Any]:
-    """Resolve every Gate-3 reader onto a fresh live UE execution context.
+    """Bind every resolved reader to a fresh live UE execution context.
 
     This function is read-only. It proves identity and execution placement only;
     it does not create routes and does not claim the application path to N6.
@@ -187,12 +211,16 @@ def resolve_live_reader_executions(
         if reader_id in seen_readers:
             raise ValueError(f"resolved reader graph duplicates reader {reader_id!r}")
         seen_readers.add(reader_id)
-        cellular = _mapping(reader.get("cellular"), f"reader {reader_id} cellular binding")
+        cellular = _mapping(
+            reader.get("cellular"), f"reader {reader_id} cellular binding"
+        )
         ue = _mapping(cellular.get("ue"), f"reader {reader_id} UE")
         device = _nonempty(ue.get("device"), f"reader {reader_id} UE device")
         live = live_by_device.get(device)
         if live is None:
-            raise ValueError(f"reader {reader_id} has no fresh live binding for UE {device!r}")
+            raise ValueError(
+                f"reader {reader_id} has no fresh live binding for UE {device!r}"
+            )
         _match_identity(reader_id, cellular, live)
         execution_kind, execution = _match_transport(reader_id, cellular, live)
         user_plane = _live_user_plane(reader_id, live)

@@ -1,14 +1,13 @@
 ---
 - name: Select immutable path identity and isolated staging paths
   ansible.builtin.set_fact:
-    reader_runtime_ready: false
-    reader_runtime_created: false
-    reader_key: "{{ reader_path.path_id | hash('sha256') }}"
-    reader_software: "{{ reader_path.source.execution.kind == 'software_namespace' }}"
+    reader_service_runtime_ready: false
+    reader_service_runtime_created: false
+    reader_service_key: "{{ reader_path.path_id | hash('sha256') }}"
+    reader_service_software: "{{ reader_path.source.execution.kind == 'software_namespace' }}"
 
 - name: Resolve selected execution placement
   ansible.builtin.set_fact:
-    reader_directory: "/opt/synthran/readers/{{ synthran_operation_id }}/{{ reader_key }}"
-    reader_container: "sr-{{ synthran_operation_id }}-{{ reader_key[:12] }}"
-    reader_location: "{{ reader_path.source.execution }}"
-
+    reader_service_directory: "/opt/synthran/readers/{{ synthran_operation_id }}/{{ reader_service_key }}"
+    reader_service_container: "sr-{{ synthran_operation_id }}-{{ reader_service_key[:12] }}"
+    reader_service_location: "{{ reader_path.source.execution }}"

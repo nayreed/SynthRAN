@@ -1,0 +1,86 @@
+# Controller-only qualification policy; live testbed mutation is out of scope.
+# Deployment compatibility remains exclusively in deployment-matrix.yml.
+schema_version: 1
+
+network_profile: default
+
+placement:
+  core: sopnode-f2
+  ran: sopnode-f3
+  broker: sopnode-f2
+
+ue_selection:
+  rfsim:
+    - uesim01
+    - uesim02
+    - uesim03
+  r2lab:
+    - qhat01
+    - qhat20
+  slice_cycle:
+    - slice1
+    - slice2
+
+reservation_intent:
+  sop:
+    mode: require-existing
+    host_preparation: preserve
+  r2lab:
+    mode: require-existing
+  provider:
+    mode: disabled
+
+r2lab:
+  gateway: faraday.inria.fr
+
+preflight:
+  r2lab_credentials:
+    require_username: true
+    require_identity_file: true
+
+  required_tools:
+    python3.11:
+      probe: ["--version"]
+    git:
+      probe: ["--version"]
+    ssh:
+      probe: ["-V"]
+    ansible:
+      probe: ["--version"]
+    ansible-playbook:
+      probe: ["--version"]
+    helm:
+      probe: ["version", "--short"]
+    kubectl:
+      probe: ["version", "--client=true", "--output=json"]
+    pos:
+      probe: []
+
+  required_local_paths:
+    - deployment/topology.yml
+    - deployment/group_vars/all/network_profile_default.yaml
+    - deployment/group_vars/all/ue_catalog.yaml
+    - deployment/playbooks/network.yml
+    - deployment/ansible.cfg
+
+  dns_probes:
+    - host: sopnode-f2
+      required: true
+    - host: sopnode-f3
+      required: true
+    - host: faraday.inria.fr
+      required: true
+
+  tcp_probes:
+    - host: sopnode-f2
+      port: 22
+      timeout_seconds: 5
+      required: false
+    - host: sopnode-f3
+      port: 22
+      timeout_seconds: 5
+      required: false
+    - host: faraday.inria.fr
+      port: 22
+      timeout_seconds: 5
+      required: true

@@ -71,7 +71,9 @@ def decoded_observations(result: dict[str, Any]) -> list[dict[str, Any]]:
             ):
                 continue
             if int(packet.bs_id) != int(behavior.id):
-                raise ValueError("decoded packet reader identity differs from its reader")
+                raise ValueError(
+                    "decoded packet reader identity differs from its reader"
+                )
             if packet.generated_ms is None or packet.decode_available_ms is None:
                 raise ValueError("decoded data lacks generation/decode timing")
             if (
