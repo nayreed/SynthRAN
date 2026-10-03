@@ -3550,6 +3550,30 @@
         }
       }
     },
+    "synthran.core.ssh": {
+      "all": null,
+      "names": {
+        "FARADAY_HOST": {
+          "kind": "value",
+          "value": "faraday.inria.fr"
+        },
+        "ansible_common_args": {
+          "defined_in": "synthran.core.ssh",
+          "kind": "function",
+          "signature": "(known_hosts: 'Path', extra: 'str' = '') -> 'str'"
+        },
+        "gateway_options": {
+          "defined_in": "synthran.core.ssh",
+          "kind": "function",
+          "signature": "(host: 'str', known_hosts: 'str | Path', identity_file: 'str' = '', *, connect_timeout: 'int' = 15) -> 'list[str]'"
+        },
+        "node_probe_options": {
+          "defined_in": "synthran.core.ssh",
+          "kind": "function",
+          "signature": "(*, connect_timeout: 'int' = 5) -> 'list[str]'"
+        }
+      }
+    },
     "synthran.core.timeutil": {
       "all": null,
       "names": {
@@ -4412,7 +4436,7 @@
       "all": null,
       "names": {
         "_ssh_common_args": {
-          "defined_in": "synthran.inventory",
+          "defined_in": "synthran.core.ssh",
           "kind": "function",
           "signature": "(known_hosts: 'Path', extra: 'str' = '') -> 'str'"
         },
@@ -4420,6 +4444,11 @@
           "defined_in": "synthran.r2lab",
           "kind": "function",
           "signature": "(deployment: 'dict') -> 'dict[str, str]'"
+        },
+        "ansible_common_args": {
+          "defined_in": "synthran.core.ssh",
+          "kind": "function",
+          "signature": "(known_hosts: 'Path', extra: 'str' = '') -> 'str'"
         },
         "build_manifest": {
           "defined_in": "synthran.deployment_state",
@@ -5422,6 +5451,11 @@
           "kind": "function",
           "signature": "(deployment: 'dict') -> 'dict[str, str]'"
         },
+        "gateway_options": {
+          "defined_in": "synthran.core.ssh",
+          "kind": "function",
+          "signature": "(host: 'str', known_hosts: 'str | Path', identity_file: 'str' = '', *, connect_timeout: 'int' = 15) -> 'list[str]'"
+        },
         "ssh_options": {
           "defined_in": "synthran.r2lab",
           "kind": "function",
@@ -5620,6 +5654,11 @@
           "defined_in": "synthran.reservation",
           "kind": "function",
           "signature": "(argv: 'Sequence[str] | None' = None) -> 'int'"
+        },
+        "node_probe_options": {
+          "defined_in": "synthran.core.ssh",
+          "kind": "function",
+          "signature": "(*, connect_timeout: 'int' = 5) -> 'list[str]'"
         },
         "parse_iso_datetime": {
           "defined_in": "synthran.core.timeutil",
@@ -6150,6 +6189,11 @@
           "defined_in": "synthran.software_baseline",
           "kind": "function",
           "signature": "(argv: 'Sequence[str] | None' = None) -> 'int'"
+        },
+        "node_probe_options": {
+          "defined_in": "synthran.core.ssh",
+          "kind": "function",
+          "signature": "(*, connect_timeout: 'int' = 5) -> 'list[str]'"
         },
         "read_record": {
           "defined_in": "synthran.live_policy",

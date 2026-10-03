@@ -165,6 +165,15 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.core.ssh:
+    layer: core
+    destination: synthran/core/ssh.py
+    path: synthran/core/ssh.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.core.timeutil:
     layer: core
     destination: synthran/core/timeutil.py

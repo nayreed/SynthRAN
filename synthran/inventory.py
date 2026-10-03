@@ -14,6 +14,7 @@ import sys
 
 import yaml
 
+from .core.ssh import ansible_common_args
 from .deployment_identity import write_execution_manifest
 from .deployment_state import (
     build_manifest,
@@ -94,15 +95,7 @@ def resolve_topology(d: dict) -> dict:
     return topology
 
 
-def _ssh_common_args(known_hosts: Path, extra: str = "") -> str:
-    parts = [
-        "-o",
-        f"UserKnownHostsFile={known_hosts}",
-        "-o",
-        "StrictHostKeyChecking=accept-new",
-    ]
-    rendered = shlex.join(parts)
-    return rendered + (f" {extra.strip()}" if extra.strip() else "")
+_ssh_common_args = ansible_common_args
 
 
 def render_inventory(

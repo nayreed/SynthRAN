@@ -16,7 +16,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from synthran.core import hashing, jsonio, paths, process, timeutil, validate
+from synthran.core import hashing, jsonio, paths, process, ssh, timeutil, validate
 from synthran.execution import route, wrong_route
 
 
@@ -279,6 +279,29 @@ class ProcessTests(unittest.TestCase):
         process.record_failure(error, broken)
         self.assertEqual(
             error.__notes__, ["failure evidence could not be written: disk full"]
+        )
+
+
+class SshProfileTests(unittest.TestCase):
+    def test_only_faraday_ignores_the_controller_ssh_configuration(self) -> None:
+        faraday = ssh.gateway_options(ssh.FARADAY_HOST, "/known")
+        other = ssh.gateway_options("gateway.example", "/known")
+        self.assertEqual(faraday[:2], ["-F", "/dev/null"])
+        self.assertEqual(faraday[2:], other)
+        self.assertNotIn("-F", ssh.node_probe_options())
+        self.assertNotIn("-F", ssh.ansible_common_args(Path("/known")))
+
+    def test_profiles_pin_host_keys_and_stay_non_interactive(self) -> None:
+        for options in (
+            ssh.gateway_options("gateway.example", "/known", "/id"),
+            ssh.node_probe_options(),
+        ):
+            self.assertIn("BatchMode=yes", options)
+            self.assertIn("StrictHostKeyChecking=accept-new", options)
+        self.assertEqual(
+            ssh.ansible_common_args(Path("/known dir/hosts"), "  -o A=b "),
+            "-o 'UserKnownHostsFile=/known dir/hosts' "
+            "-o StrictHostKeyChecking=accept-new -o A=b",
         )
 
 

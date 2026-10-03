@@ -26,6 +26,7 @@ from .live_policy import (
 )
 from .pos_images import resolve_scenario_pos_image
 from .core.process import run_text
+from .core.ssh import node_probe_options
 
 BASELINE_SCHEMA = "synthran/software-baseline/v1"
 RECOVERY_SCHEMA = "synthran/operator-recovery/v1"
@@ -79,12 +80,7 @@ def _ssh_jammy_ready(node: str) -> bool:
     result = run_text(
         [
             "ssh",
-            "-o",
-            "BatchMode=yes",
-            "-o",
-            "ConnectTimeout=5",
-            "-o",
-            "StrictHostKeyChecking=accept-new",
+            *node_probe_options(),
             f"root@{node}",
             'set -eu; . /etc/os-release; test "${VERSION_CODENAME:-}" = jammy',
         ],
