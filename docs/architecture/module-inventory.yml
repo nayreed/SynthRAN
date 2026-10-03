@@ -552,6 +552,17 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
+  synthran.qualification.campaign.base:
+    layer: qualification
+    destination: synthran/qualification/campaign/base.py
+    path: synthran/qualification/campaign/base.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths:
+    - .synthran/active-deployment.json
+    - .synthran/reader-service-claim.json
+    test_private_names: []
   synthran.qualification.campaign.physical:
     layer: qualification
     destination: synthran/qualification/campaign/physical.py
@@ -561,12 +572,8 @@ modules:
     callers:
     - docs/ci/qualification.md
     state_paths:
-    - .synthran/active-deployment.json
     - .synthran/qualification/physical-scenarios
-    - .synthran/reader-service-claim.json
     - physical.lock
-    - source/.synthran/active-deployment.json
-    - source/.synthran/reader-service-claim.json
     test_private_names:
     - _campaign_lock
     - _clone_source
@@ -583,9 +590,7 @@ modules:
     callers:
     - docs/ci/qualification.md
     state_paths:
-    - .synthran/active-deployment.json
     - .synthran/qualification/scenarios
-    - .synthran/reader-service-claim.json
     test_private_names:
     - _clone_source
     - _invoke_deploy
@@ -607,6 +612,15 @@ modules:
     layer: qualification
     destination: synthran/qualification/evidence/__init__.py
     path: synthran/qualification/evidence/__init__.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
+  synthran.qualification.evidence.common:
+    layer: qualification
+    destination: synthran/qualification/evidence/common.py
+    path: synthran/qualification/evidence/common.py
     entrypoint: false
     host_executed: false
     callers: []
@@ -634,7 +648,8 @@ modules:
     - tools/validate_live_evidence.py
     state_paths: []
     test_private_names: []
-    notes: Common evidence helpers are extracted to qualification/evidence/common.py.
+    notes: Software row and campaign validation; timestamp and canonical-deployment helpers are shared
+      in evidence.common.
   synthran.qualification.matrix:
     layer: qualification
     destination: synthran/qualification/matrix.py
@@ -652,6 +667,17 @@ modules:
     host_executed: false
     callers: []
     state_paths: []
+    test_private_names: []
+  synthran.qualification.policy.common:
+    layer: qualification
+    destination: synthran/qualification/policy/common.py
+    path: synthran/qualification/policy/common.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths:
+    - source/.synthran/active-deployment.json
+    - source/.synthran/reader-service-claim.json
     test_private_names: []
   synthran.qualification.policy.physical:
     layer: qualification
@@ -672,10 +698,9 @@ modules:
     callers: []
     state_paths:
     - campaign.lock
-    - source/.synthran/active-deployment.json
-    - source/.synthran/reader-service-claim.json
     test_private_names: []
-    notes: Common software/physical policy is extracted to qualification/policy/common.py.
+    notes: Software rows, POS coverage and the software workspace policy; the shared fencing mechanism
+      is policy.common.
   synthran.r2lab:
     layer: compatibility
     destination: synthran/testbed/reservation/r2lab.py

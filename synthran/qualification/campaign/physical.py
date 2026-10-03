@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import argparse
 from contextlib import chdir, contextmanager
-import datetime as dt
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,13 +13,15 @@ from typing import Any, Iterator
 
 import yaml
 
+from synthran.qualification.campaign import base
 from synthran.qualification.controller import fixture_for_row, validate_target_sha
-from synthran.core.locks import acquire_exclusive, open_private_lock
 from synthran.core.paths import SOURCE_ROOT
 from synthran.core.timeutil import utc_now_iso
-from synthran.qualification.policy.software import (
+from synthran.qualification.policy.common import (
+    WorkspacePolicy,
+    assert_idle,
     assert_source,
-    read_record,
+    campaign_lock,
     write_record,
 )
 from synthran.qualification.evidence.physical import (
@@ -49,135 +49,67 @@ class PhysicalCampaignError(RuntimeError):
 
 
 _now = utc_now_iso
+PHYSICAL = base.CampaignKind(
+    error=PhysicalCampaignError,
+    schema=CAMPAIGN_SCHEMA,
+    identity=("radio_unit",),
+    export_files=("campaign.json", "radio-validation.json", "debug-validation.json"),
+    export_directories=("rows", "rejections"),
+    overlap="physical live workspace and source checkout cannot overlap",
+    collision="physical campaign identifier collision",
+    not_torn_down="the previous physical row is not terminally torn-down",
+    reader_claim="reader service ownership remains after physical teardown",
+    row_exists="retained physical campaign row already exists",
+    deploy_failed="production physical deployment failed with status {status}",
+    teardown_failed="selected physical teardown failed with status {status}",
+    accepted_invalid=("accepted-testbed physical evidence validation failed: {error}"),
+)
+_result_directories = base.result_directories
 
 
 def _campaign_id(target_sha: str, radio_unit: str, mode: str) -> str:
-    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    return f"{stamp}-{target_sha[:12]}-{radio_unit}-{mode}"
-
-
-def _result_directories(source: Path) -> set[str]:
-    root = source / "results"
-    if not root.exists():
-        return set()
-    return {
-        path.name for path in root.iterdir() if path.is_dir() and not path.is_symlink()
-    }
+    return base.campaign_id(target_sha, radio_unit, mode)
 
 
 def _clone_source(source: Path, target_sha: str, destination: Path) -> None:
-    if destination.exists() or destination.is_symlink():
-        raise PhysicalCampaignError("campaign source destination already exists")
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
-        [
-            "git",
-            "clone",
-            "--no-checkout",
-            "--no-hardlinks",
-            str(source.resolve()),
-            str(destination),
-        ],
-        check=True,
+    base.clone_source(
+        source, target_sha, destination, kind=PHYSICAL, verify=assert_source
     )
-    subprocess.run(
-        ["git", "-C", str(destination), "checkout", "--detach", target_sha],
-        check=True,
-    )
-    subprocess.run(
-        ["git", "-C", str(destination), "remote", "remove", "origin"],
-        check=True,
-    )
-    assert_source(destination, target_sha)
 
 
 def _invoke_deploy(source: Path, scenario: Path) -> tuple[int, Path]:
-    before = _result_directories(source)
-    completed = subprocess.run(
-        ["bash", "deploy.sh", "--config", str(scenario), "--no-input"],
-        cwd=source,
-        check=False,
+    return base.invoke_deploy(
+        source, scenario, kind=PHYSICAL, directories=_result_directories
     )
-    created = _result_directories(source) - before
-    if len(created) != 1:
-        raise PhysicalCampaignError(
-            "production deploy did not create exactly one retained result directory"
-        )
-    return completed.returncode, source / "results" / created.pop()
 
 
 def _invoke_teardown(source: Path) -> int:
-    return subprocess.run(
-        ["bash", "teardown.sh", "--delete-namespace", "--keep-reservations"],
-        cwd=source,
-        check=False,
-    ).returncode
+    return base.invoke_teardown(source)
 
 
-def _require_previous_torn_down(source: Path) -> None:
-    endpoint = read_record(source / ".synthran/active-deployment.json")
-    if endpoint.get("status") != "torn-down":
-        raise PhysicalCampaignError(
-            "the previous physical row is not terminally torn-down"
-        )
-    if (source / ".synthran/reader-service-claim.json").exists():
-        raise PhysicalCampaignError(
-            "reader service ownership remains after physical teardown"
-        )
+PHYSICAL_WORKSPACE = WorkspacePolicy(
+    lock_name="physical.lock",
+    campaign_schema=CAMPAIGN_SCHEMA,
+    error=PhysicalCampaignError,
+    root_symlink="physical live root cannot be a symlink",
+    unreconciled="unreconciled physical campaign requires explicit recovery",
+    unknown_state="unrecognized physical live workspace state requires reconciliation",
+    storage_symlink="physical campaign storage cannot be a symlink",
+    retained_state="unrecognized retained physical campaign state",
+    unfinished="unfinished physical campaign requires explicit recovery",
+    not_torn_down="prior physical deployment is not torn-down",
+    reader_claim="prior physical reader ownership requires explicit recovery",
+    lock_held="another physical campaign holds the workspace lock",
+)
 
 
 def _assert_idle(root: Path) -> None:
-    if root.is_symlink():
-        raise PhysicalCampaignError("physical live root cannot be a symlink")
-    if (root / "active.json").exists() or (root / "active.json").is_symlink():
-        raise PhysicalCampaignError(
-            "unreconciled physical campaign requires explicit recovery"
-        )
-    if not root.exists():
-        return
-    unknown = {path.name for path in root.iterdir()} - {"physical.lock", "campaigns"}
-    if unknown:
-        raise PhysicalCampaignError(
-            "unrecognized physical live workspace state requires reconciliation"
-        )
-    campaigns = root / "campaigns"
-    if campaigns.is_symlink():
-        raise PhysicalCampaignError("physical campaign storage cannot be a symlink")
-    if not campaigns.exists():
-        return
-    for directory in campaigns.iterdir():
-        if directory.is_symlink() or not directory.is_dir():
-            raise PhysicalCampaignError("unrecognized retained physical campaign state")
-        record = read_record(directory / "campaign.json")
-        if (
-            record.get("schema") != CAMPAIGN_SCHEMA
-            or record.get("status") != "completed"
-        ):
-            raise PhysicalCampaignError(
-                "unfinished physical campaign requires explicit recovery"
-            )
-        endpoint = read_record(directory / "source/.synthran/active-deployment.json")
-        if endpoint.get("status") != "torn-down":
-            raise PhysicalCampaignError("prior physical deployment is not torn-down")
-        if (directory / "source/.synthran/reader-service-claim.json").exists():
-            raise PhysicalCampaignError(
-                "prior physical reader ownership requires explicit recovery"
-            )
+    assert_idle(root, PHYSICAL_WORKSPACE)
 
 
 @contextmanager
 def _campaign_lock(root: Path) -> Iterator[None]:
-    if root.is_symlink():
-        raise PhysicalCampaignError("physical live root cannot be a symlink")
-    root.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with open_private_lock(root / "physical.lock") as lock:
-        try:
-            acquire_exclusive(lock)
-        except BlockingIOError as error:
-            raise PhysicalCampaignError(
-                "another physical campaign holds the workspace lock"
-            ) from error
-        _assert_idle(root)
+    with campaign_lock(root, PHYSICAL_WORKSPACE):
         yield
 
 
@@ -276,97 +208,6 @@ def _row_record(
     }
 
 
-def _copy_row_evidence(run: Path, campaign: Path) -> Path:
-    destination = campaign / "rows" / run.name
-    if destination.exists() or destination.is_symlink():
-        raise PhysicalCampaignError("retained physical campaign row already exists")
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(run, destination)
-    return destination
-
-
-def _export_campaign(campaign: Path, destination: Path | None) -> None:
-    if destination is None:
-        return
-    destination = destination.resolve()
-    temporary = destination.with_name(destination.name + ".tmp")
-    if temporary.exists() or temporary.is_symlink():
-        if temporary.is_dir() and not temporary.is_symlink():
-            shutil.rmtree(temporary)
-        else:
-            temporary.unlink()
-    temporary.mkdir(parents=True)
-    for name in ("campaign.json", "radio-validation.json", "debug-validation.json"):
-        source = campaign / name
-        if source.is_file():
-            shutil.copy2(source, temporary / name)
-    for name in ("rows", "rejections"):
-        source = campaign / name
-        if source.is_dir():
-            shutil.copytree(source, temporary / name)
-    current_run = read_record(campaign / "campaign.json").get("current_run_id")
-    if isinstance(current_run, str) and current_run:
-        failure_run = campaign / "source" / "results" / current_run
-        if failure_run.is_dir():
-            failure_root = temporary / "failure-row"
-            failure_root.mkdir()
-            shutil.copytree(failure_run, failure_root / current_run)
-    if destination.exists() or destination.is_symlink():
-        if destination.is_dir() and not destination.is_symlink():
-            shutil.rmtree(destination)
-        else:
-            destination.unlink()
-    temporary.replace(destination)
-
-
-def _active_record(
-    campaign: dict[str, Any], row_id: str | None = None
-) -> dict[str, Any]:
-    value = {
-        "schema": CAMPAIGN_SCHEMA,
-        "status": "running",
-        "campaign_id": campaign["campaign_id"],
-        "mode": campaign["mode"],
-        "radio_unit": campaign["radio_unit"],
-        "target_source_sha": campaign["target_source_sha"],
-        "completed_rows": len(campaign["rows"]),
-    }
-    if row_id:
-        value["current_row_id"] = row_id
-    return value
-
-
-def _fail_campaign(
-    *,
-    root: Path,
-    campaign_dir: Path,
-    campaign: dict[str, Any],
-    phase: str,
-    reason: str,
-    row_id: str | None,
-    export_dir: Path | None,
-) -> None:
-    failure: dict[str, Any] = {"phase": phase, "reason": reason}
-    if row_id:
-        failure["row_id"] = row_id
-    campaign["status"] = "failed"
-    campaign["failed_at"] = _now()
-    campaign["failure"] = failure
-    write_record(campaign_dir / "campaign.json", campaign)
-    write_record(
-        root / "active.json",
-        {
-            "schema": CAMPAIGN_SCHEMA,
-            "status": "failed",
-            "campaign_id": campaign["campaign_id"],
-            "radio_unit": campaign["radio_unit"],
-            "target_source_sha": campaign["target_source_sha"],
-            "failure": failure,
-        },
-    )
-    _export_campaign(campaign_dir, export_dir)
-
-
 def run_campaign(
     *,
     source: Path,
@@ -391,22 +232,12 @@ def run_campaign(
     rows = physical_rows(radio_unit, mode, row_id)
     source = source.resolve()
     live_root = live_root.expanduser().absolute()
-    if (
-        live_root == source
-        or live_root in source.parents
-        or source in live_root.parents
-    ):
-        raise PhysicalCampaignError(
-            "physical live workspace and source checkout cannot overlap"
-        )
+    base.require_separate_workspace(source, live_root, PHYSICAL)
     assert_source(source, target_sha)
 
     with _campaign_lock(live_root):
         campaign_id = _campaign_id(target_sha, radio_unit, mode)
         campaign_dir = live_root / "campaigns" / campaign_id
-        if campaign_dir.exists() or campaign_dir.is_symlink():
-            raise PhysicalCampaignError("physical campaign identifier collision")
-        campaign_dir.mkdir(parents=True)
         campaign_source = campaign_dir / "source"
         campaign: dict[str, Any] = {
             "schema": CAMPAIGN_SCHEMA,
@@ -422,10 +253,8 @@ def run_campaign(
             "rejections": [],
             "rows": [],
         }
-        write_record(campaign_dir / "campaign.json", campaign)
-        write_record(live_root / "active.json", _active_record(campaign))
-        current_row: str | None = None
-        phase = "unsupported-rejections"
+        base.open_campaign(live_root, campaign_dir, campaign, PHYSICAL)
+        progress = base.Progress("unsupported-rejections")
 
         try:
             campaign["rejections"] = _prove_rejections(
@@ -435,11 +264,11 @@ def run_campaign(
                 workflow_control_sha=workflow_control_sha,
             )
 
-            phase = "resource-discovery"
+            progress.phase = "resource-discovery"
             initial_discovery = discover_resources()
             campaign["resource_discovery"] = initial_discovery
 
-            phase = "dual-authority"
+            progress.phase = "dual-authority"
             first_document = physical_scenario(rows[0], minimum_minutes)
             initial_authority = authority_snapshot(
                 first_document,
@@ -452,14 +281,14 @@ def run_campaign(
             }
             write_record(campaign_dir / "campaign.json", campaign)
 
-            phase = "source-clone"
+            progress.phase = "source-clone"
             _clone_source(source, target_sha, campaign_source)
 
             for index, row in enumerate(rows):
-                current_row = str(row["id"])
-                phase = "row-preflight"
+                current_row = progress.row_id = str(row["id"])
+                progress.phase = "row-preflight"
                 if index:
-                    _require_previous_torn_down(campaign_source)
+                    base.require_previous_torn_down(campaign_source, PHYSICAL)
                 assert_source(campaign_source, target_sha)
 
                 discovery = discover_resources()
@@ -486,81 +315,34 @@ def run_campaign(
                 scenario = _write_scenario(campaign_source, row, minimum_minutes)
                 write_record(
                     live_root / "active.json",
-                    _active_record(campaign, current_row),
+                    base.active_record(campaign, PHYSICAL, current_row),
                 )
-
-                phase = "deployment"
-                deploy_rc, run = _invoke_deploy(campaign_source, scenario)
-                deploy_completed_at = _now()
-                campaign["current_run_id"] = run.name
-                write_record(campaign_dir / "campaign.json", campaign)
-                record = _row_record(
-                    row=row,
-                    run_id=run.name,
+                base.run_deployed_row(
+                    progress=progress,
+                    kind=PHYSICAL,
+                    live_root=live_root,
+                    campaign_dir=campaign_dir,
+                    campaign=campaign,
+                    export_dir=export_dir,
                     target_sha=target_sha,
-                    minimum_minutes=minimum_minutes,
-                    resource_discovery=discovery,
-                    authority=authority,
-                    started_at=started_at,
-                    deploy_completed_at=deploy_completed_at,
-                    status=(
-                        "accepted-testbed" if deploy_rc == 0 else "deployment-failed"
+                    scenario=scenario,
+                    row_record=lambda run_id, deployed, status: _row_record(
+                        row=row,
+                        run_id=run_id,
+                        target_sha=target_sha,
+                        minimum_minutes=minimum_minutes,
+                        resource_discovery=discovery,
+                        authority=authority,
+                        started_at=started_at,
+                        deploy_completed_at=deployed,
+                        status=status,
                     ),
+                    deploy=_invoke_deploy,
+                    teardown=_invoke_teardown,
+                    validate_row=validate_row,
                 )
-                write_record(run / "qualification-row.json", record)
-                if deploy_rc != 0:
-                    raise PhysicalCampaignError(
-                        f"production physical deployment failed with status {deploy_rc}"
-                    )
 
-                phase = "accepted-evidence"
-                accepted_error: Exception | None = None
-                try:
-                    validate_row(
-                        run,
-                        current_row,
-                        target_sha,
-                        require_teardown=False,
-                    )
-                except Exception as error:
-                    accepted_error = error
-
-                phase = "teardown"
-                teardown_rc = _invoke_teardown(campaign_source)
-                record["teardown_completed_at"] = _now()
-                record["status"] = "torn-down" if teardown_rc == 0 else "cleanup-failed"
-                write_record(run / "qualification-row.json", record)
-                if teardown_rc != 0:
-                    raise PhysicalCampaignError(
-                        f"selected physical teardown failed with status {teardown_rc}"
-                    )
-                if accepted_error is not None:
-                    raise PhysicalCampaignError(
-                        "accepted-testbed physical evidence validation failed: "
-                        f"{accepted_error}"
-                    )
-
-                phase = "torn-down-evidence"
-                validate_row(run, current_row, target_sha, require_teardown=True)
-                retained = _copy_row_evidence(run, campaign_dir)
-                validate_row(
-                    retained,
-                    current_row,
-                    target_sha,
-                    require_teardown=True,
-                )
-                campaign["rows"].append(
-                    {
-                        "row_id": current_row,
-                        "run_id": run.name,
-                    }
-                )
-                campaign.pop("current_run_id", None)
-                write_record(campaign_dir / "campaign.json", campaign)
-                write_record(live_root / "active.json", _active_record(campaign))
-                _export_campaign(campaign_dir, export_dir)
-
-            phase = "campaign-validation"
+            progress.phase = "campaign-validation"
             campaign["status"] = "completed"
             campaign["completed_at"] = _now()
             write_record(campaign_dir / "campaign.json", campaign)
@@ -582,18 +364,24 @@ def run_campaign(
                     ),
                 }
                 write_record(campaign_dir / "debug-validation.json", validation)
-            _export_campaign(campaign_dir, export_dir)
+            base.export_campaign(
+                campaign_dir,
+                export_dir,
+                files=PHYSICAL.export_files,
+                directories=PHYSICAL.export_directories,
+            )
             (live_root / "active.json").unlink()
             return validation
         except Exception as error:
-            _fail_campaign(
+            base.fail_campaign(
                 root=live_root,
                 campaign_dir=campaign_dir,
                 campaign=campaign,
-                phase=phase,
+                phase=progress.phase,
                 reason=str(error),
-                row_id=current_row,
+                row_id=progress.row_id,
                 export_dir=export_dir,
+                kind=PHYSICAL,
             )
             if isinstance(error, PhysicalCampaignError):
                 raise

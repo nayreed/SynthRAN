@@ -114,6 +114,165 @@ class PublisherReadinessTests(unittest.TestCase):
                     self.assertEqual(len(list(run.glob("execution-*.json"))), 2)
 
 
+class BoundOperationTests(unittest.TestCase):
+    """Publication and wrong-route qualification re-prove one path around use."""
+
+    OPERATIONS = {
+        "publish": {
+            "playbook": "publish.yml",
+            "before": "reader UE/session binding changed while preparing its runtime",
+            "after": "reader UE/session binding changed during publication",
+        },
+        "wrong-route": {
+            "playbook": "qualify_wrong_route.yml",
+            "before": (
+                "reader UE/session binding changed before wrong-route qualification"
+            ),
+            "after": "reader UE/session binding changed during wrong-route qualification",
+        },
+    }
+
+    def _operate(self, operation, mutation, run):
+        runner.write_json(run / "mqtt-service.json", service()[1])
+        graph = executions()
+        observed = datetime.now(timezone.utc).isoformat()
+        graph["live_evidence_observed_at"] = (
+            "2000-01-01T00:00:00+00:00" if mutation == "stale" else observed
+        )
+
+        def seal():
+            graph["execution_hash"] = content_hash(
+                {k: v for k, v in graph.items() if k != "execution_hash"}
+            )
+
+        seal()
+        plan = runner.build_reader_path_plan(graph, service()[1])
+        plan["paths"] = plan["paths"][:1]
+        path = plan["paths"][0]
+        key = hashlib.sha256(path["path_id"].encode()).hexdigest()
+        identity = run / "identity.json"
+        identity.write_text(
+            json.dumps(
+                {"deployment": {"core": "oai", "topology": {"namespace": "oai"}}}
+            )
+        )
+        attachment = {
+            "deployment": {},
+            "identity_file": str(identity),
+            "configuration_hash": "sha256:configuration-a",
+        }
+        calls, variables = [], {}
+
+        def refresh(*_args):
+            phase = "before" if "refresh:before" not in calls else "after"
+            calls.append(f"refresh:{phase}")
+            if mutation == phase:
+                graph["readers"][0]["live"]["address"] = "192.0.2.22"
+                seal()
+            return graph
+
+        def playbook(name, _run, _private, values, **_kwargs):
+            calls.append(name)
+            variables[name] = values
+            if name == "qualify_wrong_route.yml":
+                runner.write_json(
+                    run / f"wrong-route-{key}.json",
+                    {"status": "rejected-as-expected", "path_id": path["path_id"]},
+                )
+
+        with ExitStack() as stack:
+            for name, value in (
+                ("refresh", refresh),
+                ("playbook", playbook),
+                ("resolve_live_reader_executions", lambda _, live: live),
+                ("publisher_inventory", lambda *a, **kw: run / "inventory.yml"),
+            ):
+                stack.enter_context(patch.object(runner, name, side_effect=value))
+            arguments = (
+                run,
+                run,
+                {"synthran_operation_id": "op-1", "synthran_translation_core": "oai"},
+                attachment,
+                {},
+                plan,
+            )
+            try:
+                if operation == "publish":
+                    runner.publish_paths(*arguments)
+                else:
+                    runner.qualify_wrong_route_paths(*arguments)
+            except ValueError as error:
+                return calls, variables, key, str(error)
+        return calls, variables, key, None
+
+    def test_both_operations_prepare_then_reprove_the_binding_around_use(self):
+        for operation, expected in self.OPERATIONS.items():
+            for mutation in (None, "stale", "before", "after"):
+                with (
+                    self.subTest(operation=operation, mutation=mutation),
+                    tempfile.TemporaryDirectory() as tmp,
+                ):
+                    run = Path(tmp)
+                    calls, variables, key, error = self._operate(
+                        operation, mutation, run
+                    )
+                    used = expected["playbook"]
+                    written = sorted(p.name for p in run.glob("execution-*.json"))
+                    if mutation in (None, "after"):
+                        self.assertEqual(
+                            calls,
+                            ["prepare.yml", "refresh:before", used, "refresh:after"],
+                        )
+                        self.assertEqual(
+                            variables[used]["synthran_binding_observed_at"],
+                            json.loads((run / written[0]).read_text())[
+                                "live_evidence_observed_at"
+                            ],
+                        )
+                    else:
+                        self.assertEqual(calls, ["prepare.yml", "refresh:before"])
+                    if mutation is None:
+                        self.assertIsNone(error)
+                        self.assertEqual(
+                            written,
+                            [
+                                f"execution-after-{key}.json",
+                                f"execution-before-{key}.json",
+                            ],
+                        )
+                    elif mutation == "stale":
+                        self.assertEqual(error, "observation is stale or in the future")
+                        self.assertEqual(written, [])
+                    elif mutation == "before":
+                        self.assertEqual(error, expected["before"])
+                        self.assertEqual(written, [])
+                    else:
+                        self.assertEqual(error, expected["after"])
+                        self.assertEqual(written, [f"execution-before-{key}.json"])
+                    translated = "synthran_translation_context" in variables.get(
+                        "prepare.yml", {}
+                    )
+                    self.assertIs(translated, operation == "publish")
+
+    def test_wrong_route_accepts_only_one_software_path(self):
+        graph = executions()
+        graph["live_evidence_observed_at"] = datetime.now(timezone.utc).isoformat()
+        graph["execution_hash"] = content_hash(
+            {k: v for k, v in graph.items() if k != "execution_hash"}
+        )
+        plan = runner.build_reader_path_plan(graph, service()[1])
+        with patch.object(runner, "playbook") as playbook:
+            with self.assertRaisesRegex(ValueError, "exactly one resolved reader path"):
+                runner.qualify_wrong_route_paths(None, None, {}, {}, {}, plan)
+            physical = runner.build_reader_path_plan(
+                executions(shared=True), service()[1]
+            )
+            physical["paths"] = physical["paths"][:1]
+            with self.assertRaisesRegex(ValueError, "requires one software UE path"):
+                runner.qualify_wrong_route_paths(None, None, {}, {}, {}, physical)
+        playbook.assert_not_called()
+
+
 class TranslationContextTests(unittest.TestCase):
     def test_translation_namespace_comes_from_sealed_identity(self):
         with tempfile.TemporaryDirectory() as tmp:

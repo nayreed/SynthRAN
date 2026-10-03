@@ -161,6 +161,54 @@ def refresh(run, private, variables, attachment):
     return read_json(evidence)
 
 
+def _bound_path_operation(
+    run,
+    private,
+    variables,
+    attachment,
+    composition,
+    service,
+    path,
+    inventory,
+    operation,
+    *,
+    changed_before,
+    changed_during,
+):
+    """Prepare one path's runtime and run ``operation`` while its binding holds.
+
+    The live UE/session binding is refreshed and proven fresh after
+    preparation and again after the operation; the path must still be
+    selected each time. The executions seen before and after are retained.
+    Returns the path key used for the retained files.
+    """
+    playbook("prepare.yml", run, private, variables, inventory=inventory)
+    live = refresh(run, private, variables, attachment)
+    executions = resolve_live_reader_executions(composition, live)
+    require_fresh(executions["live_evidence_observed_at"])
+    if path not in build_reader_path_plan(executions, service)["paths"]:
+        raise ValueError(changed_before)
+    key = hashlib.sha256(path["path_id"].encode()).hexdigest()
+    write_json(run / f"execution-before-{key}.json", executions)
+    playbook(
+        operation,
+        run,
+        private,
+        {
+            **variables,
+            "synthran_binding_observed_at": executions["live_evidence_observed_at"],
+        },
+        inventory=inventory,
+    )
+    live = refresh(run, private, variables, attachment)
+    executions = resolve_live_reader_executions(composition, live)
+    require_fresh(executions["live_evidence_observed_at"])
+    if path not in build_reader_path_plan(executions, service)["paths"]:
+        raise ValueError(changed_during)
+    write_json(run / f"execution-after-{key}.json", executions)
+    return key
+
+
 def publish_paths(run, private, variables, attachment, composition, plan):
     """Prepare each runtime, then re-prove its binding immediately before use."""
     service = read_json(run / "mqtt-service.json")
@@ -174,33 +222,21 @@ def publish_paths(run, private, variables, attachment, composition, plan):
         inventory = publisher_inventory(
             private, run, plan, attachment["deployment"], paths=[path]
         )
-        playbook("prepare.yml", run, private, variables, inventory=inventory)
-        live = refresh(run, private, variables, attachment)
-        executions = resolve_live_reader_executions(composition, live)
-        require_fresh(executions["live_evidence_observed_at"])
-        current = build_reader_path_plan(executions, service)
-        if path not in current["paths"]:
-            raise ValueError(
-                "reader UE/session binding changed while preparing its runtime"
-            )
-        key = hashlib.sha256(path["path_id"].encode()).hexdigest()
-        write_json(run / f"execution-before-{key}.json", executions)
-        playbook(
-            "publish.yml",
+        _bound_path_operation(
             run,
             private,
-            {
-                **variables,
-                "synthran_binding_observed_at": executions["live_evidence_observed_at"],
-            },
-            inventory=inventory,
+            variables,
+            attachment,
+            composition,
+            service,
+            path,
+            inventory,
+            "publish.yml",
+            changed_before=(
+                "reader UE/session binding changed while preparing its runtime"
+            ),
+            changed_during="reader UE/session binding changed during publication",
         )
-        live = refresh(run, private, variables, attachment)
-        executions = resolve_live_reader_executions(composition, live)
-        require_fresh(executions["live_evidence_observed_at"])
-        if path not in build_reader_path_plan(executions, service)["paths"]:
-            raise ValueError("reader UE/session binding changed during publication")
-        write_json(run / f"execution-after-{key}.json", executions)
 
 
 def qualify_wrong_route_paths(run, private, variables, attachment, composition, plan):
@@ -219,36 +255,23 @@ def qualify_wrong_route_paths(run, private, variables, attachment, composition, 
     inventory = publisher_inventory(
         private, run, plan, attachment["deployment"], paths=[path]
     )
-    playbook("prepare.yml", run, private, variables, inventory=inventory)
-    live = refresh(run, private, variables, attachment)
-    executions = resolve_live_reader_executions(composition, live)
-    require_fresh(executions["live_evidence_observed_at"])
-    if path not in build_reader_path_plan(executions, service)["paths"]:
-        raise ValueError(
-            "reader UE/session binding changed before wrong-route qualification"
-        )
-    key = hashlib.sha256(path["path_id"].encode()).hexdigest()
-    write_json(run / f"execution-before-{key}.json", executions)
-
-    playbook(
-        "qualify_wrong_route.yml",
+    key = _bound_path_operation(
         run,
         private,
-        {
-            **variables,
-            "synthran_binding_observed_at": executions["live_evidence_observed_at"],
-        },
-        inventory=inventory,
-    )
-
-    live = refresh(run, private, variables, attachment)
-    executions = resolve_live_reader_executions(composition, live)
-    require_fresh(executions["live_evidence_observed_at"])
-    if path not in build_reader_path_plan(executions, service)["paths"]:
-        raise ValueError(
+        variables,
+        attachment,
+        composition,
+        service,
+        path,
+        inventory,
+        "qualify_wrong_route.yml",
+        changed_before=(
+            "reader UE/session binding changed before wrong-route qualification"
+        ),
+        changed_during=(
             "reader UE/session binding changed during wrong-route qualification"
-        )
-    write_json(run / f"execution-after-{key}.json", executions)
+        ),
+    )
 
     evidence = read_json(run / f"wrong-route-{key}.json")
     if (

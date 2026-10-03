@@ -1,0 +1,123 @@
+"""Workspace fencing and retained records shared by the live qualification campaigns.
+
+The software and physical campaigns fence their live workspaces with the same
+mechanism: an exclusive lock file inside the workspace, then a check that no
+campaign is unreconciled before a new one starts. Each campaign keeps its own
+lock file, campaign schema, error type and messages in a ``WorkspacePolicy``,
+so neither the lock identity nor any message changes.
+"""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import subprocess
+from typing import Iterator
+
+from synthran.core.jsonio import write_json_atomic
+from synthran.core.locks import acquire_exclusive, open_private_lock
+from synthran.qualification.controller import validate_target_sha
+
+
+@dataclass(frozen=True)
+class WorkspacePolicy:
+    """Lock file, campaign schema, error type and messages of one live workspace."""
+
+    lock_name: str
+    campaign_schema: str
+    error: type[Exception]
+    root_symlink: str
+    unreconciled: str
+    unknown_state: str
+    storage_symlink: str
+    retained_state: str
+    unfinished: str
+    not_torn_down: str
+    reader_claim: str
+    lock_held: str
+
+
+def assert_source(root: Path, target_sha: str) -> None:
+    validate_target_sha(target_sha)
+    for args, expected in (
+        (["rev-parse", "HEAD"], target_sha),
+        (["status", "--porcelain"], ""),
+    ):
+        result = subprocess.run(
+            ["git", "-C", str(root), *args], text=True, capture_output=True, check=True
+        )
+        if result.stdout.strip() != expected:
+            raise ValueError(
+                "live qualification requires the exact clean target source"
+            )
+
+
+def reservation_identity(calendar: dict) -> dict:
+    return {key: calendar[key] for key in ("id", "owner", "nodes", "start", "end")}
+
+
+def write_record(path: Path, value: dict) -> None:
+    write_json_atomic(path, value)
+
+
+def read_record(path: Path) -> dict:
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError(f"live evidence must be a JSON object: {path.name}")
+    return value
+
+
+def assert_idle(root: Path, policy: WorkspacePolicy) -> None:
+    """Never infer safety from an absent endpoint after an interrupted deployment."""
+    if root.is_symlink():
+        raise policy.error(policy.root_symlink)
+    if (root / "active.json").exists() or (root / "active.json").is_symlink():
+        raise policy.error(policy.unreconciled)
+    if not root.exists():
+        return
+    unknown = {path.name for path in root.iterdir()} - {policy.lock_name, "campaigns"}
+    if unknown:
+        raise policy.error(policy.unknown_state)
+    campaigns = root / "campaigns"
+    if campaigns.is_symlink():
+        raise policy.error(policy.storage_symlink)
+    if not campaigns.exists():
+        return
+    for directory in campaigns.iterdir():
+        if directory.is_symlink() or not directory.is_dir():
+            raise policy.error(policy.retained_state)
+        record = read_record(directory / "campaign.json")
+        if (
+            record.get("schema") != policy.campaign_schema
+            or record.get("status") != "completed"
+        ):
+            raise policy.error(policy.unfinished)
+        endpoint = read_record(directory / "source/.synthran/active-deployment.json")
+        if endpoint.get("status") != "torn-down":
+            raise policy.error(policy.not_torn_down)
+        if (directory / "source/.synthran/reader-service-claim.json").exists():
+            raise policy.error(policy.reader_claim)
+
+
+@contextmanager
+def workspace_lock(root: Path, policy: WorkspacePolicy) -> Iterator[None]:
+    """Hold the workspace lock file; another holder makes this fail at once."""
+    if root.is_symlink():
+        raise policy.error(policy.root_symlink)
+    root.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with open_private_lock(root / policy.lock_name) as lock:
+        try:
+            acquire_exclusive(lock)
+        except BlockingIOError as error:
+            raise policy.error(policy.lock_held) from error
+        yield
+
+
+@contextmanager
+def campaign_lock(root: Path, policy: WorkspacePolicy) -> Iterator[None]:
+    """Hold the workspace lock and refuse a workspace that is not idle."""
+    with workspace_lock(root, policy):
+        assert_idle(root, policy)
+        yield

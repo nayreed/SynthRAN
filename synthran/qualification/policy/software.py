@@ -4,14 +4,17 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import datetime as dt
-import json
 from pathlib import Path
-import subprocess
 from typing import Iterator
 
-from synthran.qualification.controller import fixture_for_row, validate_target_sha
-from synthran.core.jsonio import write_json_atomic
-from synthran.core.locks import acquire_exclusive, open_private_lock
+from synthran.qualification.controller import fixture_for_row
+from synthran.qualification.policy import common
+from synthran.qualification.policy.common import (
+    assert_source as assert_source,
+    read_record as read_record,
+    reservation_identity as reservation_identity,
+    write_record as write_record,
+)
 from synthran.testbed.candidates import load_matrix
 from synthran.testbed.reservation import pos as reservation
 
@@ -50,25 +53,6 @@ def live_scenario(row: dict, minimum_minutes: int) -> dict:
     return document
 
 
-def assert_source(root: Path, target_sha: str) -> None:
-    validate_target_sha(target_sha)
-    for args, expected in (
-        (["rev-parse", "HEAD"], target_sha),
-        (["status", "--porcelain"], ""),
-    ):
-        result = subprocess.run(
-            ["git", "-C", str(root), *args], text=True, capture_output=True, check=True
-        )
-        if result.stdout.strip() != expected:
-            raise ValueError(
-                "live qualification requires the exact clean target source"
-            )
-
-
-def reservation_identity(calendar: dict) -> dict:
-    return {key: calendar[key] for key in ("id", "owner", "nodes", "start", "end")}
-
-
 def check_coverage(document: dict, previous: dict | None = None) -> dict:
     """Inspect existing POS authority without preparing hosts or acquiring resources."""
     deployment = document["deployment"]
@@ -92,69 +76,35 @@ def check_coverage(document: dict, previous: dict | None = None) -> dict:
     return calendar
 
 
-def write_record(path: Path, value: dict) -> None:
-    write_json_atomic(path, value)
-
-
-def read_record(path: Path) -> dict:
-    value = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(value, dict):
-        raise ValueError(f"live evidence must be a JSON object: {path.name}")
-    return value
+SOFTWARE_WORKSPACE = common.WorkspacePolicy(
+    lock_name="campaign.lock",
+    campaign_schema=CAMPAIGN_SCHEMA,
+    error=ValueError,
+    root_symlink="live root cannot be a symlink",
+    unreconciled="unreconciled live campaign: retain state and recover explicitly",
+    unknown_state="unrecognized live workspace state requires reconciliation",
+    storage_symlink="campaign storage cannot be a symlink",
+    retained_state="unrecognized retained campaign state",
+    unfinished="unfinished campaign requires explicit cleanup/recovery",
+    not_torn_down="prior deployment is not torn-down",
+    reader_claim="prior reader service requires explicit cleanup/recovery",
+    lock_held="another live campaign holds the workspace lock",
+)
 
 
 def assert_idle(root: Path) -> None:
     """Never infer safety from an absent endpoint after an interrupted deployment."""
-    if root.is_symlink():
-        raise ValueError("live root cannot be a symlink")
-    if (root / "active.json").exists() or (root / "active.json").is_symlink():
-        raise ValueError(
-            "unreconciled live campaign: retain state and recover explicitly"
-        )
-    if not root.exists():
-        return
-    unknown = set(path.name for path in root.iterdir()) - {"campaign.lock", "campaigns"}
-    if unknown:
-        raise ValueError("unrecognized live workspace state requires reconciliation")
-    campaigns = root / "campaigns"
-    if campaigns.is_symlink():
-        raise ValueError("campaign storage cannot be a symlink")
-    if not campaigns.exists():
-        return
-    for directory in campaigns.iterdir():
-        if directory.is_symlink() or not directory.is_dir():
-            raise ValueError("unrecognized retained campaign state")
-        record = read_record(directory / "campaign.json")
-        if (
-            record.get("schema") != CAMPAIGN_SCHEMA
-            or record.get("status") != "completed"
-        ):
-            raise ValueError("unfinished campaign requires explicit cleanup/recovery")
-        endpoint = read_record(directory / "source/.synthran/active-deployment.json")
-        if endpoint.get("status") != "torn-down":
-            raise ValueError("prior deployment is not torn-down")
-        if (directory / "source/.synthran/reader-service-claim.json").exists():
-            raise ValueError("prior reader service requires explicit cleanup/recovery")
+    common.assert_idle(root, SOFTWARE_WORKSPACE)
 
 
 @contextmanager
 def workspace_lock(root: Path) -> Iterator[None]:
     """Fence both baseline reconciliation and counted campaign mutation."""
-    if root.is_symlink():
-        raise ValueError("live root cannot be a symlink")
-    root.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with open_private_lock(root / "campaign.lock") as lock:
-        try:
-            acquire_exclusive(lock)
-        except BlockingIOError as error:
-            raise ValueError(
-                "another live campaign holds the workspace lock"
-            ) from error
+    with common.workspace_lock(root, SOFTWARE_WORKSPACE):
         yield
 
 
 @contextmanager
 def campaign_lock(root: Path) -> Iterator[None]:
-    with workspace_lock(root):
-        assert_idle(root)
+    with common.campaign_lock(root, SOFTWARE_WORKSPACE):
         yield
