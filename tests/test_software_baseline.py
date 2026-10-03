@@ -4,9 +4,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+
+import pytest
 from unittest import mock
 
-from synthran import software_baseline
+from synthran import live_policy, software_baseline
 
 
 def _document() -> dict:
@@ -34,14 +36,23 @@ class SoftwareBaselineTests(unittest.TestCase):
             _write(
                 root / "active.json",
                 {
+                    "schema": live_policy.CAMPAIGN_SCHEMA,
                     "status": "failed",
+                    "target_source_sha": "c" * 40,
                     "campaign_id": campaign_id,
                     "failure": {"phase": "deployment"},
                 },
             )
             _write(
                 root / "campaigns" / campaign_id / "campaign.json",
-                {"status": "failed", "rows": []},
+                {
+                    "schema": live_policy.CAMPAIGN_SCHEMA,
+                    "campaign_id": campaign_id,
+                    "target_source_sha": "c" * 40,
+                    "status": "failed",
+                    "failure": {"phase": "deployment"},
+                    "rows": [],
+                },
             )
 
             self.assertEqual(
@@ -56,13 +67,25 @@ class SoftwareBaselineTests(unittest.TestCase):
             _write(
                 root / "active.json",
                 {
+                    "schema": live_policy.CAMPAIGN_SCHEMA,
                     "status": "failed",
+                    "target_source_sha": "c" * 40,
                     "campaign_id": campaign_id,
                     "failure": {"phase": "deployment"},
                 },
             )
             campaign = root / "campaigns" / campaign_id
-            _write(campaign / "campaign.json", {"status": "failed", "rows": []})
+            _write(
+                campaign / "campaign.json",
+                {
+                    "schema": live_policy.CAMPAIGN_SCHEMA,
+                    "campaign_id": campaign_id,
+                    "target_source_sha": "c" * 40,
+                    "status": "failed",
+                    "failure": {"phase": "deployment"},
+                    "rows": [],
+                },
+            )
             _write(
                 campaign / "source/.synthran/active-deployment.json",
                 {"status": "accepted"},
@@ -116,7 +139,7 @@ class SoftwareBaselineTests(unittest.TestCase):
             run_fresh.assert_not_called()
             self.assertEqual(allocation_ready.call_count, 2)
             self.assertEqual(ssh_ready.call_count, 2)
-            self.assertFalse(live_root.exists())
+            self.assertEqual(list(live_root.iterdir()), [live_root / "campaign.lock"])
 
     @mock.patch("synthran.software_baseline._ssh_jammy_ready", return_value=True)
     @mock.patch("synthran.software_baseline._allocation_ready", return_value=True)
@@ -149,14 +172,23 @@ class SoftwareBaselineTests(unittest.TestCase):
             _write(
                 live_root / "active.json",
                 {
+                    "schema": live_policy.CAMPAIGN_SCHEMA,
                     "status": "failed",
+                    "target_source_sha": "c" * 40,
                     "campaign_id": campaign_id,
                     "failure": {"phase": "deployment"},
                 },
             )
             _write(
                 live_root / "campaigns" / campaign_id / "campaign.json",
-                {"status": "failed", "rows": []},
+                {
+                    "schema": live_policy.CAMPAIGN_SCHEMA,
+                    "campaign_id": campaign_id,
+                    "target_source_sha": "c" * 40,
+                    "status": "failed",
+                    "failure": {"phase": "deployment"},
+                    "rows": [],
+                },
             )
 
             with mock.patch("synthran.software_baseline._run_fresh") as run_fresh:
@@ -172,11 +204,176 @@ class SoftwareBaselineTests(unittest.TestCase):
             run_fresh.assert_called_once()
             self.assertEqual(result["status"], "fresh-prepared")
             self.assertEqual(result["recovered_campaign_id"], campaign_id)
-            self.assertFalse(live_root.exists())
+            self.assertEqual(list(live_root.iterdir()), [live_root / "campaign.lock"])
             archive = Path(result["recovered_campaign_archive"])
             self.assertTrue((archive / "active.json").is_file())
             self.assertTrue((archive / "operator-recovery.json").is_file())
             self.assertTrue((evidence / "baseline-result.json").is_file())
+
+
+@pytest.fixture
+def baseline_runtime(tmp_path, monkeypatch):
+    calendar = {"id": "owned", "owner": "operator"}
+    monkeypatch.setattr(software_baseline, "assert_source", mock.Mock())
+    monkeypatch.setattr(
+        software_baseline, "live_scenario", mock.Mock(return_value=_document())
+    )
+    monkeypatch.setattr(
+        software_baseline, "check_coverage", mock.Mock(return_value=calendar)
+    )
+    monkeypatch.setattr(
+        software_baseline, "_allocation_ready", mock.Mock(return_value=True)
+    )
+    monkeypatch.setattr(
+        software_baseline, "_ssh_jammy_ready", mock.Mock(return_value=True)
+    )
+    fresh = mock.Mock()
+    monkeypatch.setattr(software_baseline, "_run_fresh", fresh)
+    arguments = {
+        "source": tmp_path / "source",
+        "live_root": tmp_path / "live",
+        "target_sha": "a" * 40,
+        "workflow_control_sha": "b" * 40,
+        "minimum_remaining_minutes": 30,
+        "evidence_dir": tmp_path / "evidence",
+    }
+    return arguments, fresh
+
+
+def _failed_campaign(root):
+    active = {
+        "schema": live_policy.CAMPAIGN_SCHEMA,
+        "status": "failed",
+        "campaign_id": "failed-campaign",
+        "target_source_sha": "c" * 40,
+        "failure": {"phase": "deployment"},
+    }
+    campaign = {**active, "rows": []}
+    _write(root / "active.json", active)
+    _write(root / "campaigns/failed-campaign/campaign.json", campaign)
+    return active, campaign
+
+
+def test_baseline_holds_campaign_lock_through_fresh_and_archive(
+    baseline_runtime, monkeypatch
+):
+    arguments, fresh = baseline_runtime
+    root = arguments["live_root"]
+    _failed_campaign(root)
+
+    def assert_locked(*args):
+        with pytest.raises(ValueError, match="holds the workspace lock"):
+            with live_policy.workspace_lock(root):
+                pytest.fail("counted campaign overlapped baseline preparation")
+
+    fresh.side_effect = assert_locked
+    archive = software_baseline._archive_failed_campaign
+
+    def archive_locked(*args, **kwargs):
+        inode = (root / "campaign.lock").stat().st_ino
+        assert_locked()
+        result = archive(*args, **kwargs)
+        assert (root / "campaign.lock").stat().st_ino == inode
+        assert_locked()
+        return result
+
+    monkeypatch.setattr(software_baseline, "_archive_failed_campaign", archive_locked)
+    result = software_baseline.execute(**arguments)
+    fresh.assert_called_once()
+    assert Path(result["recovered_campaign_archive"], "active.json").is_file()
+    with live_policy.campaign_lock(root):
+        pass
+
+
+def test_busy_workspace_blocks_baseline_before_provider_commands(baseline_runtime):
+    arguments, fresh = baseline_runtime
+    with live_policy.workspace_lock(arguments["live_root"]):
+        with pytest.raises(ValueError, match="holds the workspace lock"):
+            software_baseline.execute(**arguments)
+    fresh.assert_not_called()
+    software_baseline.check_coverage.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "state", ["missing-active", "dangling-active", "unknown-state", "linked-root"]
+)
+def test_unreconciled_workspace_blocks_fresh_preparation(baseline_runtime, state):
+    arguments, fresh = baseline_runtime
+    root = arguments["live_root"]
+    if state == "linked-root":
+        destination = root.with_name("other")
+        destination.mkdir()
+        root.symlink_to(destination, target_is_directory=True)
+    else:
+        _failed_campaign(root)
+        (root / "active.json").unlink()
+        if state == "dangling-active":
+            (root / "active.json").symlink_to(root / "missing")
+        if state == "unknown-state":
+            (root / "unrecognized").touch()
+    software_baseline._allocation_ready.return_value = False
+    with pytest.raises((ValueError, software_baseline.SoftwareBaselineError)):
+        software_baseline.execute(**arguments)
+    fresh.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "path-traversal",
+        "source",
+        "failure",
+        "schema",
+        "completed-row",
+        "accepted-endpoint",
+    ],
+)
+def test_inconsistent_or_accepted_recovery_authority_blocks_fresh(
+    baseline_runtime, defect
+):
+    arguments, fresh = baseline_runtime
+    root = arguments["live_root"]
+    active, campaign = _failed_campaign(root)
+    directory = root / "campaigns/failed-campaign"
+    if defect == "path-traversal":
+        active["campaign_id"] = "../failed-campaign"
+        _write(root / "active.json", active)
+    elif defect == "source":
+        campaign["target_source_sha"] = "d" * 40
+    elif defect == "failure":
+        campaign["failure"] = {"phase": "teardown"}
+    elif defect == "schema":
+        campaign.pop("schema")
+    elif defect == "completed-row":
+        campaign["rows"] = [{"status": "torn-down"}]
+    else:
+        _write(
+            directory / "source/.synthran/active-deployment.json",
+            {"status": "accepted"},
+        )
+    _write(directory / "campaign.json", campaign)
+    with pytest.raises(software_baseline.SoftwareBaselineError):
+        software_baseline.execute(**arguments)
+    fresh.assert_not_called()
+    assert (root / "active.json").exists()
+
+
+def test_authority_loss_after_fresh_preserves_failed_journal(baseline_runtime):
+    arguments, fresh = baseline_runtime
+    root = arguments["live_root"]
+    _failed_campaign(root)
+    calendar = {"id": "owned", "owner": "operator"}
+    software_baseline.check_coverage.side_effect = [
+        calendar,
+        ValueError("reservation identity changed"),
+    ]
+    with pytest.raises(ValueError, match="identity changed"):
+        software_baseline.execute(**arguments)
+    fresh.assert_called_once()
+    software_baseline.check_coverage.assert_called_with(_document(), previous=calendar)
+    assert (root / "active.json").is_file()
+    assert not arguments["evidence_dir"].joinpath("baseline-result.json").exists()
+    assert not root.parent.joinpath("recovered-live-rfsim").exists()
 
 
 if __name__ == "__main__":

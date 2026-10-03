@@ -234,13 +234,30 @@ deployment fails before acceptance, the campaign stops immediately and retains a
 failed journal for explicit recovery. If post-acceptance artifact validation
 fails, cleanup is still attempted before the campaign is failed.
 
+Before the counted campaign, `synthran.software_baseline` proves that the selected
+SOP nodes are actually allocated to the calendar owner and provide root SSH on
+Ubuntu Jammy. A calendar reservation alone is insufficient. Healthy allocations
+are reused; otherwise the existing `require-existing + fresh` preparation path
+establishes the baseline outside the counted campaign, without booking or
+extending a reservation. Allocation ownership and SSH are independently rechecked
+after fresh preparation. Remaining coverage and unchanged calendar identity are
+rechecked before a successful baseline result or recovery archive is published.
+
+Baseline preparation holds the same workspace lock as the counted campaign
+through inspection, preparation and archival. Missing `active.json` does not
+bypass inspection of retained campaign journals. Automatic recovery is restricted
+to matching failed active/campaign journals, failure during deployment, zero
+completed rows, and no accepted deployment endpoint. Other retained state needs
+explicit operator reconciliation. Failed-campaign evidence is archived intact
+under the adjacent `recovered-live-rfsim` directory; the lock file stays at its
+original path so archival cannot open a competing lock on a replacement inode.
+
 The final qualifying campaign uses `bootstrap` for every counted row and never
-silently escalates to `fresh`. If bootstrap classifies the initial baseline as
-`requires-fresh`, the operator must stop and perform an explicit initial
-baseline recovery outside the qualifying campaign; after that recovery, the
-final nine-row campaign starts again on the exact source SHA using
-`bootstrap`. A code change after any counted row likewise requires a new
-nine-row qualification campaign.
+silently escalates to `fresh`. If a counted row still requires fresh recovery,
+the campaign stops; after baseline reconciliation, the final nine-row campaign
+starts again on the exact source SHA using `bootstrap`. A code change after any
+counted row likewise requires a new nine-row qualification campaign. Previously
+retained hosted/controller evidence for an older SHA cannot qualify the new one.
 
 Only the artifact-only campaign validator may emit `software-qualified`, and
 only when all nine canonical rows are retained in order on one exact target

@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import fcntl
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -16,11 +14,14 @@ from typing import Any, Sequence
 import yaml
 
 from .live_policy import (
+    CAMPAIGN_SCHEMA,
+    assert_idle,
     assert_source,
     check_coverage,
     live_scenario,
     read_record,
     software_rows,
+    workspace_lock,
     write_record,
 )
 from .pos_images import resolve_scenario_pos_image
@@ -99,43 +100,55 @@ def _ssh_jammy_ready(node: str) -> bool:
     return result.returncode == 0
 
 
-def _lock_is_free(path: Path) -> bool:
-    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    descriptor = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
-    with os.fdopen(descriptor, "a+") as stream:
-        try:
-            fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return False
-        return True
-
-
 def _recovery_campaign(live_root: Path) -> str | None:
     active_path = live_root / "active.json"
-    if not active_path.exists():
-        return None
     if active_path.is_symlink():
-        raise SoftwareBaselineError("Gate-13 active journal cannot be a symlink")
+        raise SoftwareBaselineError("software active journal cannot be a symlink")
+    if not active_path.exists():
+        assert_idle(live_root)
+        return None
 
     active = read_record(active_path)
-    campaign_id = str(active.get("campaign_id", "")).strip()
+    campaign_id = active.get("campaign_id")
     if active.get("status") != "failed":
         raise SoftwareBaselineError(
-            "existing Gate-13 active state is not failed; refusing automatic recovery"
+            "existing software active state is not failed; refusing automatic recovery"
         )
     failure = active.get("failure")
     if not isinstance(failure, dict) or failure.get("phase") != "deployment":
         raise SoftwareBaselineError(
-            "existing Gate-13 failure is not a pre-acceptance deployment failure"
+            "existing software failure is not a pre-acceptance deployment failure"
         )
-    if not campaign_id:
-        raise SoftwareBaselineError("failed Gate-13 journal has no campaign_id")
+    if (
+        not isinstance(campaign_id, str)
+        or not campaign_id
+        or campaign_id in {".", ".."}
+        or Path(campaign_id).name != campaign_id
+    ):
+        raise SoftwareBaselineError("failed software journal has invalid campaign_id")
 
     campaign_dir = live_root / "campaigns" / campaign_id
     campaign_path = campaign_dir / "campaign.json"
+    for path in (
+        live_root / "campaigns",
+        campaign_dir,
+        campaign_path,
+        campaign_dir / "source",
+        campaign_dir / "source/.synthran",
+    ):
+        if path.is_symlink():
+            raise SoftwareBaselineError("failed campaign authority cannot be a symlink")
     if not campaign_path.is_file():
-        raise SoftwareBaselineError("failed Gate-13 campaign journal is incomplete")
+        raise SoftwareBaselineError("failed software campaign journal is incomplete")
     campaign = read_record(campaign_path)
+    if (
+        active.get("schema") != CAMPAIGN_SCHEMA
+        or campaign.get("schema") != CAMPAIGN_SCHEMA
+        or campaign.get("campaign_id") != campaign_id
+        or campaign.get("target_source_sha") != active.get("target_source_sha")
+        or campaign.get("failure") != failure
+    ):
+        raise SoftwareBaselineError("failed campaign journals disagree on authority")
     if campaign.get("status") != "failed":
         raise SoftwareBaselineError("campaign journal is not terminally failed")
     rows = campaign.get("rows")
@@ -147,10 +160,6 @@ def _recovery_campaign(live_root: Path) -> str | None:
     if endpoint.exists() or endpoint.is_symlink():
         raise SoftwareBaselineError(
             "accepted deployment authority exists; normal teardown/recovery is required"
-        )
-    if not _lock_is_free(live_root / "campaign.lock"):
-        raise SoftwareBaselineError(
-            "existing Gate-13 campaign workspace is still locked"
         )
     return campaign_id
 
@@ -246,14 +255,20 @@ def _archive_failed_campaign(
         raise SoftwareBaselineError(
             "failed-campaign archive destination already exists"
         )
-    live_root.replace(archive)
+    # Keep the locked inode at its original path so another campaign cannot
+    # recreate the workspace and acquire a different lock during archival.
+    archive.mkdir()
+    for path in live_root.iterdir():
+        if path.name not in {"campaign.lock", "active.json"}:
+            path.replace(archive / path.name)
+    (live_root / "active.json").replace(archive / "active.json")
     (evidence_dir / "recovered-campaign-archive.txt").write_text(
         str(archive) + "\n", encoding="utf-8"
     )
     return archive
 
 
-def execute(
+def _execute_locked(
     *,
     source: Path,
     live_root: Path,
@@ -313,6 +328,9 @@ def execute(
                     f"fresh preparation did not establish Jammy root SSH for {node}"
                 )
 
+    final_calendar = check_coverage(document, previous=calendar)
+    write_record(evidence_dir / "reservation-coverage-after.json", final_calendar)
+
     archive = None
     if recovery_campaign_id is not None:
         archive = _archive_failed_campaign(
@@ -322,7 +340,7 @@ def execute(
             target_sha=target_sha,
             workflow_control_sha=workflow_control_sha,
         )
-        print(f"Archived reconciled failed Gate-13 campaign at {archive}", flush=True)
+        print(f"Archived reconciled failed software campaign at {archive}", flush=True)
 
     result: dict[str, Any] = {
         "schema": BASELINE_SCHEMA,
@@ -337,6 +355,27 @@ def execute(
         result["recovered_campaign_archive"] = str(archive)
     write_record(evidence_dir / "baseline-result.json", result)
     return result
+
+
+def execute(
+    *,
+    source: Path,
+    live_root: Path,
+    target_sha: str,
+    workflow_control_sha: str,
+    minimum_remaining_minutes: int,
+    evidence_dir: Path,
+) -> dict[str, Any]:
+    live_root = live_root.expanduser()
+    with workspace_lock(live_root):
+        return _execute_locked(
+            source=source,
+            live_root=live_root,
+            target_sha=target_sha,
+            workflow_control_sha=workflow_control_sha,
+            minimum_remaining_minutes=minimum_remaining_minutes,
+            evidence_dir=evidence_dir,
+        )
 
 
 def _parser() -> argparse.ArgumentParser:

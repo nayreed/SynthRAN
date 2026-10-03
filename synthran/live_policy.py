@@ -145,7 +145,8 @@ def assert_idle(root: Path) -> None:
 
 
 @contextmanager
-def campaign_lock(root: Path) -> Iterator[None]:
+def workspace_lock(root: Path) -> Iterator[None]:
+    """Fence both baseline reconciliation and counted campaign mutation."""
     if root.is_symlink():
         raise ValueError("live root cannot be a symlink")
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -158,5 +159,11 @@ def campaign_lock(root: Path) -> Iterator[None]:
             raise ValueError(
                 "another live campaign holds the workspace lock"
             ) from error
+        yield
+
+
+@contextmanager
+def campaign_lock(root: Path) -> Iterator[None]:
+    with workspace_lock(root):
         assert_idle(root)
         yield
