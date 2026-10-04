@@ -173,9 +173,10 @@ def _validate_generated_ue_configs(
                 f"UE {index} lost selected SD {ue['sd']}",
             )
         else:
+            # srsUE's own default is nssai-sd = 1, which requests SST 1 + SD 1.
             require(
-                "nssai-sd =" not in config,
-                f"UE {index} invented an SD for an SST-only slice",
+                "nssai-sd = 0" in config,
+                f"UE {index} would request srsUE's default SD for an SST-only slice",
             )
 
 

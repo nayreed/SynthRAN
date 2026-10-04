@@ -107,8 +107,8 @@ data:
             "enable = true\n"
             "nssai-sst = {sst}\n"
         ).format(sst=int(cfg["sst"]))
-        if cfg["sd"]:
-            slicing += "nssai-sd = {}\n".format(int(cfg["sd"]))
+        # srsUE defaults nssai-sd to 1 and requests SST only when it is 0.
+        slicing += "nssai-sd = {}\n".format(int(cfg["sd"]) if cfg["sd"] else 0)
         content = UE_TEMPLATE.format(
             tx_port="tcp://{}:{}".format(cfg['ue_ip'], cfg['tx_port']),
             rx_port="tcp://{}:{}".format(cfg['ue_ip'], cfg['rx_port']),
