@@ -14,7 +14,7 @@ The sessions are deliberately small and composable:
 | Session | Responsibility |
 | --- | --- |
 | `quality` | Fail-fast source boundary: dependency-free compilation/public import/Bash/retirement/presentation sanity first; Ruff next; ShellCheck/yamllint/actionlint/mypy/schema+CI inventory after that; ansible-lint last. |
-| `tests` | Authoritative Python 3.11 full source suite and coverage producer. GitHub also runs the same source suite through `tests312` and `tests313` compatibility sessions without duplicating coverage artifacts. |
+| `tests` | Authoritative Python 3.11 full source suite and coverage producer. On `main`, GitHub also runs the same source suite through `tests312` and `tests313` compatibility sessions without duplicating coverage artifacts. |
 | `contracts` | Permanent deterministic platform tests under `tests/platform/`. |
 | `deployment` | Portable qualification/inventory tests plus Ansible syntax checks for retained service playbooks. It does not claim SOP or RF qualification. |
 | `package` | Fresh tracked-source staging, isolated sdist/wheel build, strict Twine, archive payload checks, clean installed wheel/CLI/resource/import smoke and retained artifacts. |
@@ -70,13 +70,13 @@ Seven workflow files own the complete GitHub source surface:
 
 | Workflow | Responsibility |
 | --- | --- |
-| `ci.yml` | PR/main entrypoint, Quality prerequisite, `Required` aggregate and `Repository checks` compatibility status. |
+| `ci.yml` | PR/main entrypoint, Quality prerequisite and the single `Required` aggregate status. |
 | `_quality.yml` | Shared fail-fast Quality session. |
-| `_python.yml` | Python 3.11 coverage and 3.12/3.13 compatibility. |
+| `_python.yml` | Python 3.11 coverage on every run; 3.12/3.13 compatibility on `main`. |
 | `_contracts.yml` | Deterministic platform contracts. |
-| `_deployment.yml` | Portable contracts, 27 canonical source rows, pinned external-source execution and disposable-host bootstrap. |
+| `_deployment.yml` | Portable contracts; one job running all 27 canonical source rows (`deployment_rows`) and the pinned external-source contracts; disposable-host bootstrap. |
 | `_package.yml` | Independent built-package qualification and artifacts. |
-| `codeql.yml` | Separate security analysis entrypoint. |
+| `codeql.yml` | Security analysis on every `main` push and weekly. |
 | `_qualification.yml` | Shared protected Duckburg pipeline called only by the manual `controller-qualification.yml`, `integration-rfsim.yml` and `hil-r2lab.yml` launchers. |
 
 The 13 legacy workflows were retired after all 15 old/new entry workflows and
@@ -93,6 +93,27 @@ is the sole coverage authority and publishes XML/JSON evidence; the configured
 minimum is a non-decreasing ratchet derived from a measured green SHA. Python
 3.12 and 3.13 run the same source test tree for compatibility without publishing
 duplicate coverage artifacts.
+
+### Hosted runner cost
+
+Private-repository hosted jobs are billed per job, each rounded up to a whole
+minute, so many short jobs cost far more than their run time. The source CI
+therefore keeps every check but runs them in few jobs:
+
+- `deployment_rows` runs all 27 canonical rows one after another in one job,
+  with a log group per row, an error annotation per failed check and a row
+  table in the step summary. A failed row does not stop the later rows; the
+  session fails at the end. The same session runs locally with the pinned
+  external sources checked out at the workflow paths, optionally limited to
+  rows given as positional arguments.
+- Pull requests run Python 3.11 only; pushes to `main` add 3.12 and 3.13.
+- CodeQL scans `main` on every push and weekly, not each pull-request push.
+- One `Required` job aggregates the blocks.
+
+Protected qualification (`_qualification.yml`) accepts a pull-request CI run
+only in debug mode. Qualification mode requires a successful `push` or
+`workflow_dispatch` CI run on the exact target SHA, which is the full CI that
+runs once the source is on `main`.
 
 The `deployment` session remains a separate Python 3.11 source-only block and
 is deliberately not multiplied across the compatibility matrix. Passing it

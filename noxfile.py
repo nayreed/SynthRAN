@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import os
 import shutil
 import tempfile
 
 import nox
+from nox.command import CommandFailed
 
 PYTHON = "3.11"
 PYTEST_DEPS = ("pytest==9.1.1", "pytest-cov==7.1.0")
@@ -392,6 +394,219 @@ def deployment_sources(session: nox.Session) -> None:
         "artifacts/deployment-sources.xml",
         *session.posargs,
     )
+
+
+SRSUE_RENDER_IMAGE = "ghcr.io/ziyad-mabrouk/srsue@sha256:" + "0" * 64
+
+
+def _source_row_commands(row: dict, reference: str) -> list[tuple[str, list[str]]]:
+    """The checks for one canonical matrix row, each as (label, argv)."""
+    pytest = ["python", "-m", "pytest", "-q"]
+    required = [*pytest, "--require-deployment-inputs"]
+    commands = [
+        (
+            "Qualify canonical source row",
+            [
+                *required,
+                "tests/deployment/test_source_qualification_matrix.py",
+                "tests/deployment/test_ueransim_helm_render.py",
+                "tests/deployment/test_ueransim_open5gs_render.py",
+                "tests/deployment/test_oai_chart_render.py",
+                "--source-row",
+                row["id"],
+                "--open5gs-root",
+                "open5gs-source",
+                "--free5gc-root",
+                "free5gc-source",
+                "--oai-chart-root",
+                "oai-charts",
+            ],
+        )
+    ]
+    if row["needs_reference"]:
+        commands.append(
+            (
+                "Verify pinned 5g-Ansible authority",
+                [
+                    *required,
+                    "tests/deployment/test_5g_ansible_contract.py",
+                    "--reference-root",
+                    reference,
+                ],
+            )
+        )
+    if row["needs_open5gs"]:
+        commands.append(
+            (
+                "Verify pinned Open5GS authority",
+                [
+                    *required,
+                    "tests/deployment/test_core_lifecycle_contract.py::test_open5gs_lifecycle",
+                    "--open5gs-root",
+                    "open5gs-source",
+                ],
+            )
+        )
+    if row["needs_free5gc"]:
+        commands.append(
+            (
+                "Verify pinned Free5GC lifecycle and Helm render",
+                [
+                    *required,
+                    "tests/deployment/test_core_lifecycle_contract.py::test_free5gc_lifecycle",
+                    "tests/deployment/test_core_profile_render.py::test_free5gc_profile",
+                    "--reference-root",
+                    reference,
+                    "--free5gc-root",
+                    "free5gc-source",
+                ],
+            )
+        )
+    if row["needs_oai_helper"]:
+        commands.append(
+            (
+                "Verify pinned OAI helper authority",
+                [
+                    *required,
+                    "tests/deployment/test_oai_n320_contract.py::test_helper",
+                    "tests/deployment/test_oai_n320_contract.py::test_n300_helper",
+                    "--helper-root",
+                    "oai5g-rru-reference",
+                ],
+            )
+        )
+    if row["needs_srsran_chart"]:
+        commands.append(
+            (
+                "Verify pinned srsRAN source and physical renders",
+                [
+                    *required,
+                    "tests/deployment/test_srsran_contract.py",
+                    "--reference-root",
+                    reference,
+                    "--chart-root",
+                    "chart",
+                ],
+            )
+        )
+        if row["platform"] == "rfsim":
+            commands.append(
+                (
+                    "Verify srsRAN RFSIM Helm render",
+                    [
+                        *required,
+                        "tests/deployment/test_srsran_rfsim_render.py",
+                        "--chart-root",
+                        "chart",
+                        "--ue-image",
+                        SRSUE_RENDER_IMAGE,
+                    ],
+                )
+            )
+    if row["ran"] == "oai" and row["platform"] == "rfsim":
+        commands.append(
+            (
+                "Verify OAI RFSIM UE contract",
+                [*pytest, "tests/deployment/test_oai_rfsim_ue_contract.py"],
+            )
+        )
+    if row["expected"] == "qualify":
+        commands += [
+            (
+                "Syntax-check selected network playbook",
+                [
+                    "ansible-playbook",
+                    "-i",
+                    "localhost,",
+                    "deployment/playbooks/network.yml",
+                    "--syntax-check",
+                    "-e",
+                    f"core={row['core']}",
+                    "-e",
+                    f"ran={row['ran']}",
+                    "-e",
+                    f"platform={row['platform']}",
+                    "-e",
+                    f"rru={row['radio_unit']}",
+                ],
+            ),
+            (
+                "Verify selected cleanup source contract",
+                [
+                    *pytest,
+                    "tests/deployment/test_selected_cleanup_contract.py::test_selected_cleanup_yaml_is_parseable",
+                ],
+            ),
+        ]
+    return commands
+
+
+@nox.session(python=PYTHON)
+def deployment_rows(session: nox.Session) -> None:
+    """Every canonical matrix row against the pinned external sources, in one run.
+
+    Each row runs all of its checks even after an earlier row failed; the
+    session fails at the end when any check of any row failed. Positional
+    arguments select rows by id.
+    """
+    reference = _deployment_execution_runtime(session)
+    session.run("helm", "version", "--short", external=True)
+    rows = json.loads(
+        session.run(
+            "python", "-m", "synthran.qualification", "--github-matrix", silent=True
+        )
+    )["include"]
+    selected = set(session.posargs)
+    unknown = selected - {row["id"] for row in rows}
+    if unknown:
+        session.error("unknown matrix rows: " + ", ".join(sorted(unknown)))
+    rows = [row for row in rows if not selected or row["id"] in selected]
+    actions = os.environ.get("GITHUB_ACTIONS") == "true"
+    env = {
+        "ANSIBLE_CONFIG": str(Path("deployment/ansible.cfg").absolute()),
+        "ANSIBLE_ROLES_PATH": str(Path("deployment/roles").absolute()),
+    }
+    results = []
+    for index, row in enumerate(rows, 1):
+        title = f"Row {index}/{len(rows)}: {row['id']} (expected {row['expected']})"
+        print(f"::group::{title}" if actions else f"\n=== {title}", flush=True)
+        failed = []
+        for label, argv in _source_row_commands(row, reference):
+            print(f"--- {label}", flush=True)
+            try:
+                session.run(*argv, env=env)
+            except CommandFailed:
+                failed.append(label)
+        if actions:
+            print("::endgroup::", flush=True)
+        for label in failed:
+            message = f"{row['id']}: {label} failed"
+            print(
+                f"::error title=Deployment source row::{message}"
+                if actions
+                else message
+            )
+        results.append((row, failed))
+
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        lines = [
+            "### Deployment source rows",
+            "",
+            "| # | Row | Expected | Result |",
+            "|---|---|---|---|",
+        ]
+        for index, (row, failed) in enumerate(results, 1):
+            outcome = "passed" if not failed else "failed: " + "; ".join(failed)
+            lines.append(f"| {index} | `{row['id']}` | {row['expected']} | {outcome} |")
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n\n")
+    failures = [row["id"] for row, failed in results if failed]
+    if failures:
+        session.error(
+            f"{len(failures)} of {len(results)} rows failed: " + ", ".join(failures)
+        )
+    session.log(f"all {len(results)} canonical source rows passed")
 
 
 @nox.session(python=PYTHON)

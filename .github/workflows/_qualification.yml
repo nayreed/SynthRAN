@@ -154,16 +154,31 @@ jobs:
             --header "X-GitHub-Api-Version: 2022-11-28" \
             "${runs_url}?head_sha=${TARGET_SHA}&status=success&per_page=100"
 
+          # Pull-request CI runs only Python 3.11; qualification evidence needs
+          # the full CI that runs once the source is on main. A debug run is
+          # never promotion evidence, so pull-request CI is enough for it.
+          if [[ "${MODE}" == "qualification" ]]; then
+            ci_events='["push", "workflow_dispatch"]'
+          else
+            ci_events='["push", "workflow_dispatch", "pull_request"]'
+          fi
           ci_run="$(
             jq --compact-output --arg sha "${TARGET_SHA}" \
+              --argjson events "${ci_events}" \
               '[.workflow_runs[]
-                | select(.head_sha == $sha and .conclusion == "success")]
+                | select(.head_sha == $sha and .conclusion == "success")
+                | select(.event as $event | $events | index($event))]
                | sort_by(.run_number)
                | last // empty' \
               "${runs_json}"
           )"
           if [[ -z "${ci_run}" ]]; then
-            echo "No successful hosted CI run exists for target_sha ${TARGET_SHA}." >&2
+            if [[ "${MODE}" == "qualification" ]]; then
+              echo "No successful full CI run exists for target_sha ${TARGET_SHA};" \
+                "qualification needs the CI that runs on main." >&2
+            else
+              echo "No successful hosted CI run exists for target_sha ${TARGET_SHA}." >&2
+            fi
             exit 1
           fi
 

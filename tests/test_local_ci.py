@@ -125,79 +125,45 @@ class LocalCIRunnerTests(unittest.TestCase):
         )
         self.assertIn("fail-fast: false", python_workflow)
         for version, session in PYTHON_MATRIX.items():
-            self.assertIn(f'python-version: "{version}"', python_workflow)
-            self.assertIn(f"nox-session: {session}", python_workflow)
+            self.assertIn(
+                f'"python-version":"{version}","nox-session":"{session}"',
+                python_workflow,
+            )
+        self.assertIn("inputs.full", python_workflow)
         self.assertIn("name: coverage-python-3.11", python_workflow)
         self.assertIn("if: ${{ matrix.coverage }}", python_workflow)
         self.assertNotIn("nox -s deployment", python_workflow)
+        # Pull requests run Python 3.11; main runs every supported version.
+        self.assertIn("full: ${{ github.event_name != 'pull_request' }}", caller)
 
         deployment_workflow = (ROOT / ".github/workflows/_deployment.yml").read_text(
             encoding="utf-8"
         )
-        self.assertIn(
-            "python -m synthran.qualification --github-matrix",
-            deployment_workflow,
-        )
-        self.assertIn("name: ${{ matrix.id }}", deployment_workflow)
-        self.assertIn("fail-fast: false", deployment_workflow)
-        self.assertIn(
-            "tests/deployment/test_source_qualification_matrix.py",
-            deployment_workflow,
-        )
-        self.assertIn(
-            "tests/deployment/test_ueransim_helm_render.py",
-            deployment_workflow,
-        )
-        self.assertIn(
-            "tests/deployment/test_ueransim_open5gs_render.py",
-            deployment_workflow,
-        )
-        self.assertIn(
-            "tests/deployment/test_oai_chart_render.py",
-            deployment_workflow,
-        )
-        self.assertIn('--source-row "$SOURCE_ROW"', deployment_workflow)
-        self.assertIn(
-            "if: ${{ matrix.needs_free5gc || matrix.needs_ueransim_chart }}",
-            deployment_workflow,
-        )
-        self.assertIn(
-            "if: ${{ matrix.needs_ueransim_chart || matrix.needs_free5gc || matrix.needs_srsran_chart || matrix.needs_oai_charts }}",
-            deployment_workflow,
-        )
-        self.assertIn(
+        # Every canonical row runs in one job through the deployment_rows
+        # session, which holds the per-row checks.
+        self.assertIn("python -m nox -s deployment_rows", deployment_workflow)
+        self.assertIn("python -m nox -s deployment_sources", deployment_workflow)
+        self.assertNotIn("matrix.id", deployment_workflow)
+        for reference in (
             "ref: 499ad3d6b0c0c8879f49edcc174f306ee72a4ff4",
-            deployment_workflow,
-        )
-        self.assertIn(
             "ref: e53601e5209425867413d45d3d01ed9a1b696de7",
-            deployment_workflow,
-        )
-        self.assertIn(
-            "ref: b73fccf87f55060484b3759e9cb347222253534b",
-            deployment_workflow,
-        )
-        self.assertIn(
             "ref: 8dfb9890d127734cdcd6eee9df8c5d09b1a8076a",
-            deployment_workflow,
-        )
-        self.assertIn(
-            "tests/deployment/fixtures/fetch_pinned_public_source.sh",
-            deployment_workflow,
-        )
-        self.assertIn(
-            "https://github.com/sopnode/oai5g-rru.git",
-            deployment_workflow,
-        )
-        self.assertIn(
-            "9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19",
-            deployment_workflow,
-        )
-        self.assertIn(
             "ref: 7925f939ea36a3c4c1df5525f3718ce8470f6b3f",
-            deployment_workflow,
-        )
+            "tests/deployment/fixtures/fetch_pinned_public_source.sh",
+            "https://github.com/sopnode/oai5g-rru.git",
+            "9d7f2df8e98527c1a3b05c6352b167e8e9ce7c19",
+        ):
+            self.assertIn(reference, deployment_workflow)
+        noxfile = (ROOT / "noxfile.py").read_text(encoding="utf-8")
+        rows_start = noxfile.index("def _source_row_commands(")
+        rows = noxfile[rows_start : noxfile.index("def hosted_bootstrap(")]
         for contract in (
+            '"--github-matrix"',
+            '"--source-row"',
+            "tests/deployment/test_source_qualification_matrix.py",
+            "tests/deployment/test_ueransim_helm_render.py",
+            "tests/deployment/test_ueransim_open5gs_render.py",
+            "tests/deployment/test_oai_chart_render.py",
             "tests/deployment/test_5g_ansible_contract.py",
             "test_core_lifecycle_contract.py::test_open5gs_lifecycle",
             "test_core_lifecycle_contract.py::test_free5gc_lifecycle",
@@ -208,12 +174,17 @@ class LocalCIRunnerTests(unittest.TestCase):
             "tests/deployment/test_oai_rfsim_ue_contract.py",
             "test_selected_cleanup_yaml_is_parseable",
             "deployment/playbooks/network.yml",
+            'row["needs_free5gc"]',
+            'row["needs_srsran_chart"]',
+            'row["needs_oai_helper"]',
+            'row["expected"] == "qualify"',
         ):
-            self.assertIn(contract, deployment_workflow)
+            self.assertIn(contract, rows)
 
         self.assertIn("name: Required", caller)
         self.assertIn("if: ${{ always() }}", caller)
-        self.assertIn("name: Repository checks", caller)
+        # One status job; nothing outside the workflow requires a second one.
+        self.assertNotIn("Repository checks", caller)
 
         for job in ("python", "contracts", "deployment", "package"):
             match = re.search(

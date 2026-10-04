@@ -2,6 +2,11 @@ name: Python
 
 'on':
   workflow_call:
+    inputs:
+      full:
+        description: Also run the supported Python 3.12 and 3.13 suites
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -12,17 +17,10 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - python-version: "3.11"
-            nox-session: tests
-            coverage: true
-          - python-version: "3.12"
-            nox-session: tests312
-            coverage: false
-          - python-version: "3.13"
-            nox-session: tests313
-            coverage: false
+      # Pull requests run the authoritative 3.11 suite; main runs all three
+      # supported versions.
+      matrix: >-
+        ${{ fromJSON(inputs.full && '{"include":[{"python-version":"3.11","nox-session":"tests","coverage":true},{"python-version":"3.12","nox-session":"tests312","coverage":false},{"python-version":"3.13","nox-session":"tests313","coverage":false}]}' || '{"include":[{"python-version":"3.11","nox-session":"tests","coverage":true}]}') }}
 
     steps:
       - name: Check out repository
