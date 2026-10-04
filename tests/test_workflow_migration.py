@@ -144,12 +144,47 @@ class WorkflowMigrationTests(unittest.TestCase):
             self.assertEqual(caller["with"][name], f"${{{{ inputs.{name} }}}}")
         self.assertNotIn("radio_unit", caller["with"])
         command = self._qualification_command(
-            "Run canonical protected software campaign"
+            "Start canonical protected software campaign"
         )
         self.assertIn("-m synthran.software_campaign", command)
+        self.assertIn("--stage start", command)
         self.assertNotIn("--no-reservation", command)
         self.assertIn("--minimum-remaining-minutes", command)
         self.assertIn("--row-id", command)
+
+    def test_rfsim_campaign_runs_each_canonical_row_as_its_own_step(self):
+        from synthran.qualification.policy.software import software_rows
+
+        steps = yaml.safe_load(
+            (ROOT / ".github/workflows/_qualification.yml").read_text()
+        )["jobs"]["qualify"]["steps"]
+        names = [step.get("name", "") for step in steps]
+        rows = [row["id"] for row in software_rows("qualification")]
+        start = names.index("Start canonical protected software campaign")
+        finish = names.index("Finish canonical protected software campaign")
+        row_steps = steps[start + 1 : finish]
+        self.assertEqual(
+            [step["name"] for step in row_steps],
+            [f"RFSIM row {index}/9: {row}" for index, row in enumerate(rows, 1)],
+        )
+        started = "steps.software-start.outcome == 'success'"
+        self.assertEqual(steps[start]["id"], "software-start")
+        for row, step in zip(rows, row_steps):
+            # Every row runs after an earlier failure, but not after a cancel,
+            # and debug mode runs only the selected row.
+            condition = step["if"]
+            self.assertIn("!cancelled()", condition)
+            self.assertIn(started, condition)
+            self.assertIn(
+                f"(inputs.mode == 'qualification' || inputs.row_id == '{row}')",
+                condition,
+            )
+            self.assertIn("--stage row", step["run"])
+            self.assertRegex(step["run"], rf"--row-id {row}\s")
+        finish_step = steps[finish]
+        self.assertIn("!cancelled()", finish_step["if"])
+        self.assertIn(started, finish_step["if"])
+        self.assertIn("--stage finish", finish_step["run"])
 
     def test_physical_hil_workflow_is_manual_serialized_and_non_acquiring(self):
         path = ROOT / ".github/workflows/hil-r2lab.yml"
@@ -208,15 +243,18 @@ class WorkflowMigrationTests(unittest.TestCase):
             for step in steps
             if "--live-root" in step.get("run", "")
         }
+        rfsim = {"${HOME}/.synthran/live-rfsim-qualification"}
+        software_steps = [
+            name
+            for name in live_roots
+            if name.startswith("RFSIM row ") or "software campaign" in name
+        ]
+        self.assertEqual(len(software_steps), 11)
         self.assertEqual(
             live_roots,
             {
-                "Ensure SOP baseline before counted campaign": {
-                    "${HOME}/.synthran/live-rfsim-qualification"
-                },
-                "Run canonical protected software campaign": {
-                    "${HOME}/.synthran/live-rfsim-qualification"
-                },
+                "Ensure SOP baseline before counted campaign": rfsim,
+                **{name: rfsim for name in software_steps},
                 "Run canonical protected physical campaign": {
                     "${HOME}/.synthran/live-r2lab-qualification"
                 },

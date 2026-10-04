@@ -32,6 +32,13 @@ from synthran.core.errors import run_command
 
 BASELINE_SCHEMA = "synthran/software-baseline/v1"
 RECOVERY_SCHEMA = "synthran/operator-recovery/v1"
+# Phases after which a stopped campaign may be re-imaged: the failed deployment,
+# the re-image between rows, a row preflight that refused before deploying, or
+# a row step that ended before recording its result. The endpoint check below
+# still refuses whenever an accepted deployment remains owned.
+RECOVERABLE_PHASES = frozenset(
+    {"deployment", "recovery", "row-preflight", "interrupted"}
+)
 
 
 class SoftwareBaselineError(RuntimeError, SynthranError):
@@ -106,9 +113,9 @@ def _recovery_campaign(live_root: Path) -> str | None:
             "existing software active state is not failed; refusing automatic recovery"
         )
     failure = active.get("failure")
-    if not isinstance(failure, dict) or failure.get("phase") != "deployment":
+    if not isinstance(failure, dict) or failure.get("phase") not in RECOVERABLE_PHASES:
         raise SoftwareBaselineError(
-            "existing software failure is not a pre-acceptance deployment failure"
+            "existing software failure did not stop before or between deployments"
         )
     if (
         not isinstance(campaign_id, str)
@@ -142,13 +149,12 @@ def _recovery_campaign(live_root: Path) -> str | None:
         raise SoftwareBaselineError("failed campaign journals disagree on authority")
     if campaign.get("status") != "failed":
         raise SoftwareBaselineError("campaign journal is not terminally failed")
-    rows = campaign.get("rows")
-    if not isinstance(rows, list) or rows:
-        raise SoftwareBaselineError(
-            "automatic recovery supports only failure before the first completed row"
-        )
+    if not isinstance(campaign.get("rows"), list):
+        raise SoftwareBaselineError("failed software campaign journal is incomplete")
     endpoint = campaign_dir / "source/.synthran/active-deployment.json"
-    if endpoint.exists() or endpoint.is_symlink():
+    if endpoint.is_symlink():
+        raise SoftwareBaselineError("failed campaign authority cannot be a symlink")
+    if endpoint.exists() and read_record(endpoint).get("status") != "torn-down":
         raise SoftwareBaselineError(
             "accepted deployment authority exists; normal teardown/recovery is required"
         )
@@ -207,6 +213,32 @@ def _run_fresh(
         )
 
 
+def restore_fresh_nodes(
+    source: Path,
+    document: dict[str, Any],
+    minimum_remaining_minutes: int,
+    evidence_dir: Path,
+    owner: str,
+) -> list[str]:
+    """Re-image the selected SOP nodes and prove they are caller-owned Jammy hosts."""
+    selected = _selected_nodes(document)
+    _run_fresh(
+        source,
+        _fresh_scenario(document, minimum_remaining_minutes),
+        evidence_dir,
+    )
+    for node in selected:
+        if not _allocation_ready(node, owner, evidence_dir, "post"):
+            raise SoftwareBaselineError(
+                f"fresh preparation did not establish caller-owned allocation for {node}"
+            )
+        if not _ssh_jammy_ready(node):
+            raise SoftwareBaselineError(
+                f"fresh preparation did not establish Jammy root SSH for {node}"
+            )
+    return selected
+
+
 def _archive_failed_campaign(
     live_root: Path,
     campaign_id: str,
@@ -215,6 +247,9 @@ def _archive_failed_campaign(
     target_sha: str,
     workflow_control_sha: str,
 ) -> Path:
+    campaign_dir = live_root / "campaigns" / campaign_id
+    completed_rows = len(read_record(campaign_dir / "campaign.json")["rows"])
+    endpoint = campaign_dir / "source/.synthran/active-deployment.json"
     recovery = {
         "schema": RECOVERY_SCHEMA,
         "status": "reconciled",
@@ -222,9 +257,10 @@ def _archive_failed_campaign(
         "campaign_id": campaign_id,
         "replacement_target_source_sha": target_sha,
         "recovery_workflow_control_sha": workflow_control_sha,
-        "completed_rows": 0,
-        "accepted_testbed_reached": False,
-        "deployment_endpoint_published": False,
+        "completed_rows": completed_rows,
+        "accepted_testbed_reached": completed_rows > 0,
+        # A published endpoint here is always a torn-down one.
+        "deployment_endpoint_published": endpoint.is_file(),
         "reconciliation": "fresh-pos-reimage-reset-after-pre-acceptance-failure",
         "remote_baseline": {
             "sopnode-f2": "fresh-allocation-image-reset-ssh-ready",
@@ -304,20 +340,9 @@ def _execute_locked(
         )
     else:
         status = "fresh-prepared"
-        _run_fresh(
-            source,
-            _fresh_scenario(document, minimum_remaining_minutes),
-            evidence_dir,
+        restore_fresh_nodes(
+            source, document, minimum_remaining_minutes, evidence_dir, owner
         )
-        for node in selected:
-            if not _allocation_ready(node, owner, evidence_dir, "post"):
-                raise SoftwareBaselineError(
-                    f"fresh preparation did not establish caller-owned allocation for {node}"
-                )
-            if not _ssh_jammy_ready(node):
-                raise SoftwareBaselineError(
-                    f"fresh preparation did not establish Jammy root SSH for {node}"
-                )
 
     final_calendar = check_coverage(document, previous=calendar)
     write_record(evidence_dir / "reservation-coverage-after.json", final_calendar)

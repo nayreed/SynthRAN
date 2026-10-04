@@ -69,6 +69,22 @@ def read_record(path: Path) -> dict:
     return value
 
 
+# A completed campaign passed every row; a rows-failed campaign ran every row
+# and returned the testbed to a clean state after each failure.
+TERMINAL_STATUSES = frozenset({"completed", "rows-failed"})
+
+
+def _ended_with_reimage(record: dict) -> bool:
+    results = record.get("row_results")
+    return (
+        record.get("status") == "rows-failed"
+        and isinstance(results, list)
+        and bool(results)
+        and isinstance(results[-1], dict)
+        and results[-1].get("recovery") == "fresh-reimage"
+    )
+
+
 def assert_idle(root: Path, policy: WorkspacePolicy) -> None:
     """Never infer safety from an absent endpoint after an interrupted deployment."""
     if root.is_symlink():
@@ -91,11 +107,17 @@ def assert_idle(root: Path, policy: WorkspacePolicy) -> None:
         record = read_record(directory / "campaign.json")
         if (
             record.get("schema") != policy.campaign_schema
-            or record.get("status") != "completed"
+            or record.get("status") not in TERMINAL_STATUSES
         ):
             raise policy.error(policy.unfinished)
-        endpoint = read_record(directory / "source/.synthran/active-deployment.json")
-        if endpoint.get("status") != "torn-down":
+        endpoint_path = directory / "source/.synthran/active-deployment.json"
+        if not (endpoint_path.exists() or endpoint_path.is_symlink()) and (
+            _ended_with_reimage(record)
+        ):
+            # The last row failed before acceptance, so no endpoint was ever
+            # published, and its nodes were re-imaged before the campaign ended.
+            pass
+        elif read_record(endpoint_path).get("status") != "torn-down":
             raise policy.error(policy.not_torn_down)
         if (directory / "source/.synthran/reader-service-claim.json").exists():
             raise policy.error(policy.reader_claim)

@@ -121,6 +121,7 @@ class Campaign:
         monkeypatch.setattr(self.module, "validate_row", self._validate_row)
         if kind == "software":
             monkeypatch.setattr(self.module, "check_coverage", self._coverage)
+            monkeypatch.setattr(self.module, "restore_fresh_nodes", self._reimage)
             monkeypatch.setattr(
                 self.module, "validate_campaign", self._validate_campaign
             )
@@ -186,6 +187,10 @@ class Campaign:
                 "operator reservation identity changed during the campaign"
             )
         return _calendar()
+
+    def _reimage(self, source, document, minimum, evidence_dir, owner):
+        self.events.append(f"reimage:{evidence_dir.name}")
+        return ["sopnode-f2", "sopnode-f3"]
 
     def _reject(self, **_kwargs):
         self.events.append("rejections")
@@ -492,8 +497,87 @@ def _assert_failed(campaign: Campaign, phase: str, reason: str | None, row: bool
     assert exported == journal
 
 
-@pytest.mark.parametrize("failure", sorted(FAILURES))
-@pytest.mark.parametrize("kind", sorted(KINDS))
+# Software row failures that leave a clean testbed: the row is recorded and the
+# campaign goes on. Phase, reason, row status, teardown and recovery.
+SOFTWARE_ROW_FAILURES = {
+    "deploy-status": (
+        "deployment",
+        "deploy-status",
+        "deployment-failed",
+        False,
+        "fresh-reimage",
+    ),
+    "deploy-no-result": (
+        "deployment",
+        "production deploy did not create exactly one retained result directory",
+        None,
+        False,
+        "fresh-reimage",
+    ),
+    "accepted-evidence": (
+        "teardown",
+        "accepted-evidence",
+        "torn-down",
+        True,
+        "torn-down",
+    ),
+    "torn-down-evidence": (
+        "torn-down-evidence",
+        "teardown is incomplete",
+        "torn-down",
+        True,
+        "torn-down",
+    ),
+}
+
+
+@pytest.mark.parametrize("failure", sorted(SOFTWARE_ROW_FAILURES))
+def test_software_row_failure_is_recorded_and_the_campaign_finishes(
+    failure, tmp_path, monkeypatch
+):
+    campaign = Campaign("software", tmp_path, monkeypatch, failure)
+    phase, reason, row_status, torn_down, recovery = SOFTWARE_ROW_FAILURES[failure]
+    reason = KINDS["software"]["messages"].get(reason, reason)
+    with pytest.raises(
+        software_campaign.SoftwareCampaignError,
+        match=f"1 of 1 rows failed: {SOFTWARE_ROW}",
+    ):
+        campaign.run("debug")
+    journal = campaign.journal()
+    assert journal["status"] == "rows-failed"
+    assert "failure" not in journal
+    assert "current_run_id" not in journal
+    (result,) = journal["row_results"]
+    assert (result["row_id"], result["status"]) == (SOFTWARE_ROW, "failed")
+    assert (result["phase"], result["reason"]) == (phase, reason)
+    assert result["recovery"] == recovery
+    assert result["detail"]["stage"] == phase
+    assert ("teardown" in campaign.events) is torn_down
+    assert (f"reimage:{SOFTWARE_ROW}" in campaign.events) is (
+        recovery == "fresh-reimage"
+    )
+    assert not (campaign.live / "active.json").exists()
+    if row_status is None:
+        assert result["run_id"] is None
+    else:
+        run = campaign.source_root() / "results" / result["run_id"]
+        record = json.loads((run / "qualification-row.json").read_text())
+        assert record["status"] == row_status
+        retained = campaign.export / "failed-rows" / result["run_id"]
+        assert (retained / "qualification-row.json").is_file()
+    exported = json.loads((campaign.export / "campaign.json").read_text())
+    assert exported == journal
+
+
+@pytest.mark.parametrize(
+    ("kind", "failure"),
+    [
+        (kind, failure)
+        for kind in sorted(KINDS)
+        for failure in sorted(FAILURES)
+        if not (kind == "software" and failure in SOFTWARE_ROW_FAILURES)
+    ],
+)
 def test_each_shared_stage_fails_the_same_way(kind, failure, tmp_path, monkeypatch):
     campaign = Campaign(kind, tmp_path, monkeypatch, failure)
     phase, reason, row_status, torn_down, failure_row = FAILURES[failure]
@@ -508,7 +592,14 @@ def test_each_shared_stage_fails_the_same_way(kind, failure, tmp_path, monkeypat
     else:
         assert str(raised.value) == reason
     clone_failed = failure == "source-clone"
-    _assert_failed(campaign, phase, None if clone_failed else reason, not clone_failed)
+    # The software campaign validates in its own finish step, outside any row.
+    campaign_level = kind == "software" and failure == "campaign-validation"
+    _assert_failed(
+        campaign,
+        phase,
+        None if clone_failed else reason,
+        not (clone_failed or campaign_level),
+    )
     assert ("teardown" in campaign.events) is torn_down
     journal = campaign.journal()
     if row_status is None:
@@ -534,7 +625,11 @@ def test_qualification_validation_failure_keeps_every_completed_row(
         campaign.run("qualification")
     journal = campaign.journal()
     assert journal["failure"]["phase"] == "campaign-validation"
-    assert journal["failure"]["row_id"] == journal["rows"][-1]["row_id"]
+    if kind == "software":
+        assert "row_id" not in journal["failure"]
+        assert len(journal["row_results"]) == len(journal["rows"])
+    else:
+        assert journal["failure"]["row_id"] == journal["rows"][-1]["row_id"]
     assert "current_run_id" not in journal
     assert campaign.events[-1] == "validate:campaign"
     assert not (campaign.export / "failure-row").exists()
@@ -603,7 +698,8 @@ def test_a_held_workspace_lock_refuses_a_second_campaign(kind, tmp_path, monkeyp
 
 @pytest.mark.parametrize("kind", sorted(KINDS))
 def test_an_unreconciled_workspace_refuses_a_new_campaign(kind, tmp_path, monkeypatch):
-    failed = Campaign(kind, tmp_path, monkeypatch, "deploy-status")
+    # A failed teardown stops both campaigns with the deployment still owned.
+    failed = Campaign(kind, tmp_path, monkeypatch, "teardown-status")
     with pytest.raises(KINDS[kind]["error"]):
         failed.run("debug")
     before = failed.active()
@@ -646,6 +742,8 @@ def test_command_line_reports_refusal_with_status_one(
         argv += ["--radio-unit", "n300"]
     assert campaign.module.main(argv) == 1
     label = "Software" if kind == "software" else "Physical"
-    assert capsys.readouterr().err == (
-        f"{label} qualification refused: {KINDS[kind]['messages']['deploy-status']}\n"
-    )
+    reason = KINDS[kind]["messages"]["deploy-status"]
+    if kind == "software":
+        # The row is recorded and cleaned up; the campaign then reports it.
+        reason = f"1 of 1 rows failed: {SOFTWARE_ROW} in deployment: {reason}"
+    assert capsys.readouterr().err == f"{label} qualification refused: {reason}\n"

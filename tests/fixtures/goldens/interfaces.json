@@ -1537,6 +1537,24 @@
       "arguments": [
         {
           "action": "_StoreAction",
+          "choices": [
+            "all",
+            "start",
+            "row",
+            "finish"
+          ],
+          "const": null,
+          "default": "all",
+          "dest": "stage",
+          "nargs": null,
+          "options": [
+            "--stage"
+          ],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
           "choices": null,
           "const": null,
           "default": null,
@@ -1545,7 +1563,7 @@
           "options": [
             "--source"
           ],
-          "required": true,
+          "required": false,
           "type": "Path"
         },
         {
@@ -1571,7 +1589,7 @@
           "options": [
             "--target-sha"
           ],
-          "required": true,
+          "required": false,
           "type": null
         },
         {
@@ -1584,7 +1602,7 @@
           "options": [
             "--workflow-control-sha"
           ],
-          "required": true,
+          "required": false,
           "type": null
         },
         {
@@ -1597,7 +1615,7 @@
           "options": [
             "--hosted-ci-run-url"
           ],
-          "required": true,
+          "required": false,
           "type": null
         },
         {
@@ -1613,7 +1631,7 @@
           "options": [
             "--mode"
           ],
-          "required": true,
+          "required": false,
           "type": null
         },
         {
@@ -1639,7 +1657,7 @@
           "options": [
             "--minimum-remaining-minutes"
           ],
-          "required": true,
+          "required": false,
           "type": "int"
         },
         {
@@ -4613,6 +4631,17 @@
           "kind": "value",
           "value": "synthran/software-campaign/v1"
         },
+        "RECOVERABLE_PHASES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "deployment",
+              "interrupted",
+              "recovery",
+              "row-preflight"
+            ]
+          }
+        },
         "RECOVERY_SCHEMA": {
           "kind": "value",
           "value": "synthran/operator-recovery/v1"
@@ -4704,6 +4733,11 @@
           "kind": "function",
           "signature": "(path: 'str | Path') -> 'tuple[str, str]'"
         },
+        "restore_fresh_nodes": {
+          "defined_in": "synthran.qualification.baseline",
+          "kind": "function",
+          "signature": "(source: 'Path', document: 'dict[str, Any]', minimum_remaining_minutes: 'int', evidence_dir: 'Path', owner: 'str') -> 'list[str]'"
+        },
         "run_command": {
           "defined_in": "synthran.core.errors",
           "kind": "function",
@@ -4757,11 +4791,14 @@
           "methods": {
             "__init__": "(self, title: 'str', rows: 'tuple[str, ...]' = (), *, output: 'TextIO | None' = None, clock=<built-in function monotonic>) -> 'None'",
             "begin": "(self, facts: 'list[tuple[str, str]]') -> 'None'",
+            "campaign_summary": "(self, facts: 'list[tuple[str, str]]', campaign: 'dict[str, Any]', status: 'str', detail: 'str') -> 'None'",
             "completed": "(self, validation: 'dict[str, Any]') -> 'None'",
             "enter": "(self, phase: 'str', row_id: 'str | None') -> 'None'",
-            "failed": "(self, phase: 'str', row_id: 'str | None', reason: 'str') -> 'None'",
+            "failed": "(self, phase: 'str', row_id: 'str | None', reason: 'str', *, summary: 'bool' = True) -> 'None'",
+            "not_run": "(self, row_id: 'str', message: 'str') -> 'None'",
             "note": "(self, text: 'str') -> 'None'",
             "row_done": "(self, run_id: 'str') -> 'None'",
+            "row_failed": "(self, row_id: 'str', phase: 'str', reason: 'str', recovery: 'str') -> 'None'",
             "section": "(self, title: 'str') -> 'Iterator[None]'"
           }
         },
@@ -4882,11 +4919,14 @@
           "methods": {
             "__init__": "(self, title: 'str', rows: 'tuple[str, ...]' = (), *, output: 'TextIO | None' = None, clock=<built-in function monotonic>) -> 'None'",
             "begin": "(self, facts: 'list[tuple[str, str]]') -> 'None'",
+            "campaign_summary": "(self, facts: 'list[tuple[str, str]]', campaign: 'dict[str, Any]', status: 'str', detail: 'str') -> 'None'",
             "completed": "(self, validation: 'dict[str, Any]') -> 'None'",
             "enter": "(self, phase: 'str', row_id: 'str | None') -> 'None'",
-            "failed": "(self, phase: 'str', row_id: 'str | None', reason: 'str') -> 'None'",
+            "failed": "(self, phase: 'str', row_id: 'str | None', reason: 'str', *, summary: 'bool' = True) -> 'None'",
+            "not_run": "(self, row_id: 'str', message: 'str') -> 'None'",
             "note": "(self, text: 'str') -> 'None'",
             "row_done": "(self, run_id: 'str') -> 'None'",
+            "row_failed": "(self, row_id: 'str', phase: 'str', reason: 'str', recovery: 'str') -> 'None'",
             "section": "(self, title: 'str') -> 'Iterator[None]'"
           }
         },
@@ -4927,11 +4967,14 @@
           "methods": {
             "__init__": "(self, title: 'str', rows: 'tuple[str, ...]' = (), *, output: 'TextIO | None' = None, clock=<built-in function monotonic>) -> 'None'",
             "begin": "(self, facts: 'list[tuple[str, str]]') -> 'None'",
+            "campaign_summary": "(self, facts: 'list[tuple[str, str]]', campaign: 'dict[str, Any]', status: 'str', detail: 'str') -> 'None'",
             "completed": "(self, validation: 'dict[str, Any]') -> 'None'",
             "enter": "(self, phase: 'str', row_id: 'str | None') -> 'None'",
-            "failed": "(self, phase: 'str', row_id: 'str | None', reason: 'str') -> 'None'",
+            "failed": "(self, phase: 'str', row_id: 'str | None', reason: 'str', *, summary: 'bool' = True) -> 'None'",
+            "not_run": "(self, row_id: 'str', message: 'str') -> 'None'",
             "note": "(self, text: 'str') -> 'None'",
             "row_done": "(self, run_id: 'str') -> 'None'",
+            "row_failed": "(self, row_id: 'str', phase: 'str', reason: 'str', recovery: 'str') -> 'None'",
             "section": "(self, title: 'str') -> 'Iterator[None]'"
           }
         },
@@ -5112,17 +5155,28 @@
           "methods": {
             "__init__": "(self, title: 'str', rows: 'tuple[str, ...]' = (), *, output: 'TextIO | None' = None, clock=<built-in function monotonic>) -> 'None'",
             "begin": "(self, facts: 'list[tuple[str, str]]') -> 'None'",
+            "campaign_summary": "(self, facts: 'list[tuple[str, str]]', campaign: 'dict[str, Any]', status: 'str', detail: 'str') -> 'None'",
             "completed": "(self, validation: 'dict[str, Any]') -> 'None'",
             "enter": "(self, phase: 'str', row_id: 'str | None') -> 'None'",
-            "failed": "(self, phase: 'str', row_id: 'str | None', reason: 'str') -> 'None'",
+            "failed": "(self, phase: 'str', row_id: 'str | None', reason: 'str', *, summary: 'bool' = True) -> 'None'",
+            "not_run": "(self, row_id: 'str', message: 'str') -> 'None'",
             "note": "(self, text: 'str') -> 'None'",
             "row_done": "(self, run_id: 'str') -> 'None'",
+            "row_failed": "(self, row_id: 'str', phase: 'str', reason: 'str', recovery: 'str') -> 'None'",
             "section": "(self, title: 'str') -> 'Iterator[None]'"
           }
         },
         "DEBUG_VALIDATION_SCHEMA": {
           "kind": "value",
           "value": "synthran/software-debug-validation/v1"
+        },
+        "FRESH_REIMAGE": {
+          "kind": "value",
+          "value": "fresh-reimage"
+        },
+        "ROWS_FAILED": {
+          "kind": "value",
+          "value": "rows-failed"
         },
         "ROW_SCHEMA": {
           "kind": "value",
@@ -5160,6 +5214,16 @@
           "kind": "function",
           "signature": "(source: 'Path') -> 'int'"
         },
+        "_main": {
+          "defined_in": "synthran.qualification.campaign.software",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'int'"
+        },
+        "annotate": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'ErrorT', *, stage: 'str', code: 'str | None' = None, evidence: 'str | None' = None) -> 'ErrorT'"
+        },
         "assert_source": {
           "defined_in": "synthran.qualification.policy.common",
           "kind": "function",
@@ -5180,6 +5244,16 @@
           "kind": "function",
           "signature": "(value: 'int') -> 'int'"
         },
+        "failure_detail": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'dict[str, Any]'"
+        },
+        "finish_campaign": {
+          "defined_in": "synthran.qualification.campaign.software",
+          "kind": "function",
+          "signature": "(*, live_root: 'Path', export_dir: 'Path | None' = None) -> 'dict[str, Any]'"
+        },
         "live_scenario": {
           "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
@@ -5190,10 +5264,20 @@
           "kind": "function",
           "signature": "(argv: 'list[str] | None' = None) -> 'int'"
         },
+        "read_record": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'dict'"
+        },
         "reservation_identity": {
           "defined_in": "synthran.qualification.policy.common",
           "kind": "function",
           "signature": "(calendar: 'dict') -> 'dict'"
+        },
+        "restore_fresh_nodes": {
+          "defined_in": "synthran.qualification.baseline",
+          "kind": "function",
+          "signature": "(source: 'Path', document: 'dict[str, Any]', minimum_remaining_minutes: 'int', evidence_dir: 'Path', owner: 'str') -> 'list[str]'"
         },
         "run_campaign": {
           "defined_in": "synthran.qualification.campaign.software",
@@ -5205,10 +5289,20 @@
           "kind": "function",
           "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
+        "run_row": {
+          "defined_in": "synthran.qualification.campaign.software",
+          "kind": "function",
+          "signature": "(*, live_root: 'Path', row_id: 'str', export_dir: 'Path | None' = None) -> 'dict[str, Any]'"
+        },
         "software_rows": {
           "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
           "signature": "(mode: 'str', row_id: 'str' = '') -> 'list[dict]'"
+        },
+        "start_campaign": {
+          "defined_in": "synthran.qualification.campaign.software",
+          "kind": "function",
+          "signature": "(*, source: 'Path', live_root: 'Path', target_sha: 'str', mode: 'str', row_id: 'str', minimum_remaining_minutes: 'int', workflow_control_sha: 'str', hosted_ci_run_url: 'str', export_dir: 'Path | None' = None) -> 'dict[str, Any]'"
         },
         "utc_now_iso": {
           "defined_in": "synthran.core.timeutil",
@@ -5229,6 +5323,11 @@
           "defined_in": "synthran.qualification.controller",
           "kind": "function",
           "signature": "(value: 'str', label: 'str' = 'target SHA') -> 'str'"
+        },
+        "workspace_lock": {
+          "defined_in": "synthran.qualification.policy.software",
+          "kind": "function",
+          "signature": "(root: 'Path') -> 'Iterator[None]'"
         },
         "write_record": {
           "defined_in": "synthran.qualification.policy.common",
@@ -5788,6 +5887,15 @@
     "synthran.qualification.policy.common": {
       "all": null,
       "names": {
+        "TERMINAL_STATUSES": {
+          "kind": "value",
+          "value": {
+            "set": [
+              "completed",
+              "rows-failed"
+            ]
+          }
+        },
         "WorkspacePolicy": {
           "bases": [
             "builtins.object"
@@ -8635,7 +8743,69 @@
         ]
       ]
     },
+    "synthran.qualification.campaign.console:campaign_summary": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
     "synthran.qualification.campaign.console:failed": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.qualification.campaign.console:row_failed": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.qualification.campaign.software:_record_failed_row": {
+      "assigned_keys": [],
+      "record_keys": [
+        [
+          "detail",
+          "finished_at",
+          "phase",
+          "phases",
+          "reason",
+          "recovery",
+          "row_id",
+          "run_id",
+          "started_at",
+          "status"
+        ]
+      ]
+    },
+    "synthran.qualification.campaign.software:_require_clean_previous": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.qualification.campaign.software:finish_campaign": {
+      "assigned_keys": [
+        "completed_at",
+        "status"
+      ],
+      "record_keys": [
+        [
+          "row",
+          "schema",
+          "status",
+          "target_source_sha"
+        ]
+      ]
+    },
+    "synthran.qualification.campaign.software:run_row": {
+      "assigned_keys": [
+        "last_reservation"
+      ],
+      "record_keys": [
+        [
+          "finished_at",
+          "phases",
+          "row_id",
+          "run_id",
+          "started_at",
+          "status"
+        ]
+      ]
+    },
+    "synthran.qualification.policy.common:_ended_with_reimage": {
       "assigned_keys": [],
       "record_keys": []
     },

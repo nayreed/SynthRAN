@@ -39,6 +39,19 @@ def duration(seconds: float) -> str:
     return f"{secs}s"
 
 
+def _elapsed(started: object, finished: object) -> str:
+    try:
+        begin = dt.datetime.fromisoformat(str(started))
+        end = dt.datetime.fromisoformat(str(finished))
+    except ValueError:
+        return ""
+    return duration((end - begin).total_seconds())
+
+
+def _cell(text: str) -> str:
+    return text.replace("|", "\\|").replace("\n", " ")
+
+
 @dataclass
 class RowReport:
     row_id: str
@@ -141,13 +154,40 @@ class Console:
         self.current.finished = now
         self.current.result = "torn down"
         self.current.run_id = run_id
-        self._print(
-            f"[{self._stamp()}] {self._position(self.current.row_id)} accepted, "
-            f"torn down and retained in "
-            f"{duration(now - self.current.started)} (run {run_id})"
+        message = (
+            f"{self._position(self.current.row_id)} accepted, torn down and "
+            f"retained in {duration(now - self.current.started)} (run {run_id})"
         )
+        self._print(f"[{self._stamp()}] {message}")
+        self._annotate("notice", message)
 
-    def failed(self, phase: str, row_id: str | None, reason: str) -> None:
+    def row_failed(self, row_id: str, phase: str, reason: str, recovery: str) -> None:
+        """A failed row whose testbed was cleaned; the campaign continues."""
+        report = self.reports.get(row_id)
+        if report is not None and report.finished is None:
+            report.finished = self.clock()
+            report.result = f"failed in {phase}"
+        cleanup = (
+            "nodes re-imaged" if recovery == "fresh-reimage" else "deployment torn down"
+        )
+        message = (
+            f"{self._position(row_id)} failed in phase {phase}: {reason} "
+            f"({cleanup}; the next row still runs)"
+        )
+        self._print(f"[{self._stamp()}] {message}")
+        self._annotate("error", message)
+
+    def not_run(self, row_id: str, message: str) -> None:
+        self._print(f"[{self._stamp()}] {self._position(row_id)}: {message}")
+        self._annotate("error", f"{self._position(row_id)}: {message}")
+
+    def _annotate(self, level: str, message: str) -> None:
+        if _actions():
+            self._print(f"::{level} title={_escape(self.title)}::{_escape(message)}")
+
+    def failed(
+        self, phase: str, row_id: str | None, reason: str, *, summary: bool = True
+    ) -> None:
         where = f"{self._position(row_id)}, " if row_id else ""
         message = f"{self.title} failed in {where}phase {phase}: {reason}"
         report = self.reports.get(row_id or "")
@@ -160,7 +200,8 @@ class Console:
             self._print(f"::error title={_escape(self.title)}::{_escape(message)}")
         else:
             self._print(message)
-        self._summary("failed", f"Failed in {where}phase `{phase}`: {reason}")
+        if summary:
+            self._summary("failed", f"Failed in {where}phase `{phase}`: {reason}")
 
     def completed(self, validation: dict[str, Any]) -> None:
         status = str(validation.get("status", "completed"))
@@ -169,6 +210,60 @@ class Console:
             f"{duration(self.clock() - self.started)}"
         )
         self._summary(status, "")
+
+    def campaign_summary(
+        self,
+        facts: list[tuple[str, str]],
+        campaign: dict[str, Any],
+        status: str,
+        detail: str,
+    ) -> None:
+        """Print the outcome and append the row table built from the journal."""
+        self._print(f"[{self._stamp()}] {self.title}: {status}")
+        if detail:
+            self._print(f"  {detail}")
+        path = os.environ.get("GITHUB_STEP_SUMMARY")
+        if not path:
+            return
+        results = {
+            str(result.get("row_id")): result
+            for result in campaign.get("row_results", [])
+        }
+        failure = campaign.get("failure") or {}
+        lines = [f"### {self.title}: {status}", ""]
+        lines += [f"- **{name}:** `{value}`" for name, value in facts]
+        if detail:
+            lines += ["", f"> {detail}"]
+        lines += [
+            "",
+            "| # | Row | Result | Duration | Phases | Run |",
+            "|---|---|---|---|---|---|",
+        ]
+        for index, row_id in enumerate(campaign.get("planned_rows", []), 1):
+            result = results.get(row_id)
+            if result is None:
+                stopped_here = failure.get("row_id") == row_id
+                outcome = (
+                    f"stopped in {failure.get('phase')}" if stopped_here else "not run"
+                )
+                lines.append(f"| {index} | `{row_id}` | {outcome} | | | |")
+                continue
+            if result.get("status") == "passed":
+                outcome = "passed"
+            else:
+                outcome = f"failed in {result.get('phase')}: {result.get('reason')}"
+            phases = ", ".join(
+                f"{name} {duration(float(spent))}"
+                for name, spent in result.get("phases", [])
+            )
+            run_id = result.get("run_id")
+            lines.append(
+                f"| {index} | `{row_id}` | {_cell(outcome)} | "
+                f"{_elapsed(result.get('started_at'), result.get('finished_at'))} | "
+                f"{phases} | {f'`{run_id}`' if run_id else ''} |"
+            )
+        with Path(path).open("a", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n\n")
 
     def _summary(self, status: str, detail: str) -> None:
         path = os.environ.get("GITHUB_STEP_SUMMARY")

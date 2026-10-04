@@ -386,23 +386,135 @@ jobs:
             --minimum-remaining-minutes "${MINIMUM_REMAINING_MINUTES}" \
             --evidence-dir "${evidence_root}"
 
-      - name: Run canonical protected software campaign
+      - name: Start canonical protected software campaign
+        id: software-start
         if: ${{ inputs.layer == 'software' }}
         shell: bash
         run: |
           set -euo pipefail
-          live_root="${HOME}/.synthran/live-rfsim-qualification"
-          export_dir="${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
           "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+            --stage start \
             --source "${GITHUB_WORKSPACE}/target" \
-            --live-root "${live_root}" \
+            --live-root "${HOME}/.synthran/live-rfsim-qualification" \
             --target-sha "${TARGET_SHA}" \
             --workflow-control-sha "${WORKFLOW_CONTROL_SHA}" \
             --hosted-ci-run-url "${HOSTED_CI_RUN_URL}" \
             --mode "${MODE}" \
             --row-id "${ROW_ID}" \
             --minimum-remaining-minutes "${MINIMUM_REMAINING_MINUTES}" \
-            --export-dir "${export_dir}"
+            --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
+
+      # One step per canonical RFSIM row, in matrix order. A row runs even when
+      # an earlier row failed; the campaign itself refuses a row when an earlier
+      # failure left the testbed unsafe. Debug mode runs only the selected row.
+      - name: "RFSIM row 1/9: oai-oai-rfsim"
+        if: ${{ inputs.layer == 'software' && !cancelled() && steps.software-start.outcome == 'success' && (inputs.mode == 'qualification' || inputs.row_id == 'oai-oai-rfsim') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+            --stage row \
+            --live-root "${HOME}/.synthran/live-rfsim-qualification" \
+            --row-id oai-oai-rfsim \
+            --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
+
+      - name: "RFSIM row 2/9: oai-srsran-rfsim"
+        if: ${{ inputs.layer == 'software' && !cancelled() && steps.software-start.outcome == 'success' && (inputs.mode == 'qualification' || inputs.row_id == 'oai-srsran-rfsim') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+            --stage row \
+            --live-root "${HOME}/.synthran/live-rfsim-qualification" \
+            --row-id oai-srsran-rfsim \
+            --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
+
+      - name: "RFSIM row 3/9: oai-ueransim-rfsim"
+        if: ${{ inputs.layer == 'software' && !cancelled() && steps.software-start.outcome == 'success' && (inputs.mode == 'qualification' || inputs.row_id == 'oai-ueransim-rfsim') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+            --stage row \
+            --live-root "${HOME}/.synthran/live-rfsim-qualification" \
+            --row-id oai-ueransim-rfsim \
+            --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
+
+      - name: "RFSIM row 4/9: open5gs-oai-rfsim"
+        if: ${{ inputs.layer == 'software' && !cancelled() && steps.software-start.outcome == 'success' && (inputs.mode == 'qualification' || inputs.row_id == 'open5gs-oai-rfsim') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+            --stage row \
+            --live-root "${HOME}/.synthran/live-rfsim-qualification" \
+            --row-id open5gs-oai-rfsim \
+            --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
+
+      - name: "RFSIM row 5/9: open5gs-srsran-rfsim"
+        if: ${{ inputs.layer == 'software' && !cancelled() && steps.software-start.outcome == 'success' && (inputs.mode == 'qualification' || inputs.row_id == 'open5gs-srsran-rfsim') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+            --stage row \
+            --live-root "${HOME}/.synthran/live-rfsim-qualification" \
+            --row-id open5gs-srsran-rfsim \
+            --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
+
+      - name: "RFSIM row 6/9: open5gs-ueransim-rfsim"
+        if: ${{ inputs.layer == 'software' && !cancelled() && steps.software-start.outcome == 'success' && (inputs.mode == 'qualification' || inputs.row_id == 'open5gs-ueransim-rfsim') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+            --stage row \
+            --live-root "${HOME}/.synthran/live-rfsim-qualification" \
+            --row-id open5gs-ueransim-rfsim \
+            --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
+
+      - name: "RFSIM row 7/9: free5gc-oai-rfsim"
+        if: ${{ inputs.layer == 'software' && !cancelled() && steps.software-start.outcome == 'success' && (inputs.mode == 'qualification' || inputs.row_id == 'free5gc-oai-rfsim') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+            --stage row \
+            --live-root "${HOME}/.synthran/live-rfsim-qualification" \
+            --row-id free5gc-oai-rfsim \
+            --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
+
+      - name: "RFSIM row 8/9: free5gc-srsran-rfsim"
+        if: ${{ inputs.layer == 'software' && !cancelled() && steps.software-start.outcome == 'success' && (inputs.mode == 'qualification' || inputs.row_id == 'free5gc-srsran-rfsim') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+            --stage row \
+            --live-root "${HOME}/.synthran/live-rfsim-qualification" \
+            --row-id free5gc-srsran-rfsim \
+            --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
+
+      - name: "RFSIM row 9/9: free5gc-ueransim-rfsim"
+        if: ${{ inputs.layer == 'software' && !cancelled() && steps.software-start.outcome == 'success' && (inputs.mode == 'qualification' || inputs.row_id == 'free5gc-ueransim-rfsim') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+            --stage row \
+            --live-root "${HOME}/.synthran/live-rfsim-qualification" \
+            --row-id free5gc-ueransim-rfsim \
+            --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
+
+      - name: Finish canonical protected software campaign
+        if: ${{ inputs.layer == 'software' && !cancelled() && steps.software-start.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+            --stage finish \
+            --live-root "${HOME}/.synthran/live-rfsim-qualification" \
+            --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
 
       # Physical layer: sequential R2Lab N300/N320 campaign on the
       # operator-owned POS reservation and R2Lab lease.
