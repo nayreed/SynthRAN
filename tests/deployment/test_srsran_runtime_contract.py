@@ -185,7 +185,8 @@ def test_srsran_runtime_contract() -> None:
         "filename = {log_file}",
         '"[slicing]\\n"',
         '"nssai-sst = {sst}\\n"',
-        'slicing += "nssai-sd = {}\\n".format(int(cfg["sd"]))',
+        # srsUE defaults nssai-sd to 1, so an SST-only slice must say 0.
+        'slicing += "nssai-sd = {}\\n".format(int(cfg["sd"]) if cfg["sd"] else 0)',
     ):
         require(needle in configmap, f"RFSIM UE log/slice ownership lost: {needle}")
 

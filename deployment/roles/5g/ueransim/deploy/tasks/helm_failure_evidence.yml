@@ -1,0 +1,26 @@
+---
+# Report why a UERANSIM Helm release did not become ready, then fail the
+# deployment with that evidence in the task output.
+- name: "Read pod state for the failed {{ evidence_release }} release"
+  ansible.builtin.shell: |
+    echo "--- pods in {{ evidence_namespace }} ---"
+    kubectl -n {{ evidence_namespace }} get pods -o wide 2>&1 || true
+    for pod in $(kubectl -n {{ evidence_namespace }} get pods -l {{ evidence_selector }} -o name 2>/dev/null); do
+      echo "--- describe ${pod} ---"
+      kubectl -n {{ evidence_namespace }} describe "${pod}" 2>&1 | tail -n 60 || true
+      echo "--- logs ${pod} ---"
+      kubectl -n {{ evidence_namespace }} logs "${pod}" --all-containers=true --tail=60 2>&1 || true
+    done
+    echo "--- recent events in {{ evidence_namespace }} ---"
+    kubectl -n {{ evidence_namespace }} get events --sort-by=.lastTimestamp 2>&1 | tail -n 40 || true
+  args:
+    executable: /bin/bash
+  register: helm_failure_evidence
+  changed_when: false
+  failed_when: false
+
+- name: "Fail with the {{ evidence_release }} release evidence"
+  ansible.builtin.fail:
+    msg: |-
+      Helm release {{ evidence_release }} did not become ready: {{ helm_failure.msg | default('unknown error') }}
+      {{ helm_failure_evidence.stdout | default('No pod evidence was available.') }}
