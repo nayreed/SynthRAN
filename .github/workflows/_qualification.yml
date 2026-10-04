@@ -36,9 +36,10 @@ permissions: {}
 
 jobs:
   authorize:
+    if: ${{ inputs.layer == 'controller' }}
     name: Authorize exact source
-    # Follows the same SYNTHRAN_CI_RUNNER switch as ci.yml.
-    runs-on: ${{ fromJSON(vars.SYNTHRAN_CI_RUNNER == 'duckburg' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","duckburg-controller"]' || '"ubuntu-24.04"') }}
+    # The temporary controller-only policy cannot allocate a hosted runner.
+    runs-on: [self-hosted, linux, x64, duckburg-controller]
     permissions:
       actions: read
       contents: read

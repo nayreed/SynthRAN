@@ -1,16 +1,13 @@
 name: Security
 
 # Security stays visible apart from functional CI. The dependency and secret
-# audit runs on every pull request and on main; Scorecard reviews main weekly.
+# audit normally runs on pull requests/main and Scorecard weekly; both are paused.
 # GitHub's own secret scanning, dependency review and code-scanning upload need
 # paid security features on a private personal repository, so these checks run
 # the open-source equivalents and retain their reports as artifacts.
+# Temporary controller-only pause: see issue #112 and docs/ci/actions-pause.md.
 'on':
-  pull_request:
-  push:
-    branches: [main]
-  schedule:
-    - cron: "41 5 * * 1"
+  workflow_call:
 
 permissions: {}
 
@@ -20,6 +17,7 @@ concurrency:
 
 jobs:
   audit:
+    if: ${{ false }}
     name: Audit
     permissions:
       contents: read
@@ -28,8 +26,8 @@ jobs:
       runner: ${{ vars.SYNTHRAN_CI_RUNNER == 'duckburg' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","duckburg-controller"]' || '"ubuntu-24.04"' }}
 
   scorecard:
+    if: ${{ false }}
     name: Scorecard
-    if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     permissions:
       actions: read

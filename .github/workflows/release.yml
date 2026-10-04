@@ -4,8 +4,9 @@ name: Release
 # push CI succeeded on that exact commit and the version matches pyproject.toml,
 # then creates the v<version> release with the packages, SBOM, provenance
 # manifest and checksums.
+# Temporary controller-only pause: see issue #112 and docs/ci/actions-pause.md.
 'on':
-  workflow_dispatch:
+  workflow_call:
     inputs:
       version:
         description: Version to release; must equal the version in pyproject.toml
@@ -20,8 +21,8 @@ concurrency:
 
 jobs:
   release:
+    if: ${{ false }}
     name: Release
-    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ${{ fromJSON(vars.SYNTHRAN_CI_RUNNER == 'duckburg' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","duckburg-controller"]' || '"ubuntu-24.04"') }}
     permissions:
       actions: read

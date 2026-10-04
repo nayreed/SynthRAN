@@ -1,7 +1,8 @@
 name: R2Lab physical qualification
 
+# Temporary controller-only pause: see issue #112 and docs/ci/actions-pause.md.
 'on':
-  workflow_dispatch:
+  workflow_call:
     inputs:
       target_sha:
         description: Exact 40-character SynthRAN commit SHA to physically qualify
@@ -10,17 +11,11 @@ name: R2Lab physical qualification
       radio_unit:
         description: Physical RRU to exercise for this six-row campaign
         required: true
-        type: choice
-        options:
-          - n300
-          - n320
+        type: string
       mode:
         description: Full six-row radio qualification or one-row debug execution
         required: true
-        type: choice
-        options:
-          - qualification
-          - debug
+        type: string
       row_id:
         description: Canonical same-radio R2Lab row ID; required only for debug mode
         required: false
@@ -38,6 +33,7 @@ permissions: {}
 
 jobs:
   qualify:
+    if: ${{ false }}
     name: R2Lab
     uses: ./.github/workflows/_qualification.yml
     permissions:

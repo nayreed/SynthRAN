@@ -1,7 +1,8 @@
 name: RFSIM integration qualification
 
+# Temporary controller-only pause: see issue #112 and docs/ci/actions-pause.md.
 'on':
-  workflow_dispatch:
+  workflow_call:
     inputs:
       target_sha:
         description: Exact 40-character SynthRAN commit SHA to software-qualify
@@ -10,10 +11,7 @@ name: RFSIM integration qualification
       mode:
         description: Full nine-row qualification or one-row debug execution
         required: true
-        type: choice
-        options:
-          - qualification
-          - debug
+        type: string
       row_id:
         description: Canonical RFSIM row ID; required only for debug mode
         required: false
@@ -31,6 +29,7 @@ permissions: {}
 
 jobs:
   qualify:
+    if: ${{ false }}
     name: RFSIM
     uses: ./.github/workflows/_qualification.yml
     permissions:

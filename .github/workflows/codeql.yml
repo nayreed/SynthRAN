@@ -1,15 +1,11 @@
 name: CodeQL
 
-# Every change reaches main, so main and a weekly scan cover all code without
+# When resumed, main and a weekly scan cover all code without
 # scanning each pull-request push again.
+# Temporary controller-only pause: see issue #112 and docs/ci/actions-pause.md.
 'on':
-  push:
-    branches: [main]
-  schedule:
-    - cron: "23 4 * * 1"
+  workflow_call:
 
-# Code-scanning upload needs paid security features on a private personal
-# repository, so the SARIF is retained as an artifact and gated here instead.
 permissions:
   actions: read
   contents: read
@@ -20,6 +16,7 @@ concurrency:
 
 jobs:
   analyze:
+    if: ${{ false }}
     name: CodeQL / Python
     runs-on: ubuntu-24.04
 
