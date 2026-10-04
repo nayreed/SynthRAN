@@ -77,7 +77,6 @@ def quality(session: nox.Session) -> None:
     session.run("bash", "-n", "deploy.sh", external=True)
     session.run("bash", "-n", "teardown.sh", external=True)
     session.run("bash", "-n", "deployment/scripts/run_deployment.sh", external=True)
-    session.run("python", "-m", "unittest", "tests.test_retirement_surface", "-v")
     session.run(
         "python",
         "-m",
@@ -145,8 +144,7 @@ def quality(session: nox.Session) -> None:
     )
     for pattern in (
         "test_source_configs.py",
-        "test_ci_inventory.py",
-        "test_workflow_migration.py",
+        "test_workflows.py",
         "test_coverage_policy.py",
     ):
         session.run(
@@ -553,7 +551,11 @@ def deployment_rows(session: nox.Session) -> None:
     session.run("helm", "version", "--short", external=True)
     rows = json.loads(
         session.run(
-            "python", "-m", "synthran.qualification", "--github-matrix", silent=True
+            "python",
+            "-m",
+            "synthran.qualification.matrix",
+            "--github-matrix",
+            silent=True,
         )
     )["include"]
     selected = set(session.posargs)

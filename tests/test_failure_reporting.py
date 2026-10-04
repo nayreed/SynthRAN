@@ -49,7 +49,7 @@ class FailureReportingTests(unittest.TestCase):
         documented = set(re.findall(r"^\| `(\w+)` \| `([\w.]+)` \|", self.record, re.M))
         found = set()
         for name in non_frozen_modules():
-            if self.layers[name] in {"compatibility", "agents"}:
+            if self.layers[name] == "agents":
                 continue
             classes = [
                 node.name
@@ -73,7 +73,7 @@ class FailureReportingTests(unittest.TestCase):
 
     def test_every_package_command_runs_inside_the_failure_boundary(self) -> None:
         for name in sorted(CLI_ENTRYPOINTS):
-            if self.layers[name] in {"agents", "compatibility"}:
+            if self.layers[name] == "agents":
                 continue
             with self.subTest(command=name):
                 owner = importlib.import_module(name).main.__module__

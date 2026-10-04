@@ -18,7 +18,6 @@ import tempfile
 import unittest
 from unittest import mock
 
-import yaml
 
 from tests.fixtures.reader_path import executions, service
 from tests.fixtures.source_analysis import (
@@ -30,7 +29,6 @@ from tests.fixtures.source_analysis import (
 )
 
 GOLDEN = ROOT / "tests/fixtures/goldens/interfaces.json"
-COMPATIBILITY = ROOT / "docs/architecture/compatibility.yml"
 HOME = str(Path.home())
 SIMPLE_TYPES = (str, int, float, bool, type(None))
 
@@ -40,7 +38,6 @@ CLI_ENTRYPOINTS = {
     "synthran.results.archive_cli": "main",
     "synthran.cli": "main",
     "synthran.qualification.controller": "main",
-    "synthran.deployment_evidence": "main",
     "synthran.testbed.state": "main",
     "synthran.execution.path": "main",
     "synthran.agents.route": "main",
@@ -54,7 +51,7 @@ CLI_ENTRYPOINTS = {
     "synthran.testbed.support.stages": "main",
     "synthran.qualification.campaign.physical": "main",
     "synthran.testbed.support.provenance": "main",
-    "synthran.qualification": "main",
+    "synthran.qualification.matrix": "main",
     "synthran.testbed.reservation.pos": "main",
     "synthran.testbed.support.result_safety": "main",
     "synthran.testbed.support.runtime": "main",
@@ -102,9 +99,6 @@ COMMAND_CASES = {
     ],
     "synthran.cli": [[], ["workload", "validate", "--source", "absent"], ["results"]],
     "synthran.qualification.controller": [[]],
-    "synthran.deployment_evidence": [
-        ["--candidate", "absent.json", "--evidence", "absent.json"]
-    ],
     "synthran.testbed.state": [
         ["resolve"],
         ["resolve", "--source", "absent.yml", "--output", "out.yml"],
@@ -129,7 +123,7 @@ COMMAND_CASES = {
     ],
     "synthran.testbed.inventory": [["absent.yml", "run"]],
     "synthran.testbed.support.phase_timing": [[]],
-    "synthran.qualification": [
+    "synthran.qualification.matrix": [
         ["--row-id", "absent-row"],
         ["--github-matrix", "--row-id", "x"],
         ["--github-matrix"],
@@ -270,19 +264,16 @@ def _describe(name: str, value) -> dict | None:
     return None
 
 
-def _aliases() -> set[str]:
-    """Former paths that are the same module object as their target."""
-
-    record = yaml.safe_load(COMPATIBILITY.read_text(encoding="utf-8"))
-    return set(record["aliases"])
+# The testbed scenario module under the import path frozen code uses; its
+# names are recorded once, under synthran.testbed.scenario.
+FROZEN_IMPORT_PATHS = {"synthran.scenario"}
 
 
 def _exports() -> dict:
     private = referenced_private_names()
     result = {}
-    aliases = _aliases()
     for module_name in non_frozen_modules():
-        if module_name in aliases:
+        if module_name in FROZEN_IMPORT_PATHS:
             continue
         module = importlib.import_module(module_name)
         # Names in __all__ count even when the module provides them lazily.
@@ -503,7 +494,7 @@ def _failure_records() -> dict:
 
 
 def _matrix() -> dict:
-    from synthran.qualification import github_matrix
+    from synthran.qualification.matrix import github_matrix
 
     decisions = {row["id"]: row["expected"] for row in github_matrix()["include"]}
     return {

@@ -27,8 +27,6 @@ DELEGATED = [
 OWN_PROGRAM = {"synthran.testbed.teardown.controller": "./teardown.sh"}
 # Command modules that synthran runs itself rather than through their main.
 NATIVE = {"synthran.cli", "synthran.execution.runner"}
-# Entrypoints that run another module's main.
-SAME_MAIN = {"synthran.qualification": "synthran.qualification.matrix"}
 
 
 def _run(*argv, cwd=None):
@@ -70,13 +68,7 @@ def test_every_package_command_has_one_synthran_spelling():
             "modules"
         ].items()
     }
-    for name, owner in SAME_MAIN.items():
-        assert importlib.import_module(name).main is importlib.import_module(owner).main
-    package_commands = {
-        SAME_MAIN.get(name, name)
-        for name in CLI_ENTRYPOINTS
-        if layers[name] not in {"agents", "compatibility"}
-    }
+    package_commands = {name for name in CLI_ENTRYPOINTS if layers[name] != "agents"}
     assert package_commands == set(owners) | NATIVE
 
 

@@ -4,12 +4,12 @@ description: >-
   module-inventory.yml; synthran/model and synthran/ambient_iot are the frozen
   layers. Absolute, relative and function-local imports all count. Every
   current crossing outside these rules is listed under exceptions with the
-  owner that resolves it. Compatibility paths (compatibility.yml) may import
-  their target; no layer imports them, apart from the frozen edges recorded
-  here. allowed_modules names the single modules a layer may import outside
-  its rules: the read-only testbed attachment (execution) and validation
-  (results) facades, and the frozen loader that alone composes the
-  Ambient-IoT reader scenario (execution). tests/test_import_layers.py fails
+  owner that resolves it. allowed_modules names the single modules a layer
+  may import outside its rules: the read-only testbed attachment (execution)
+  and validation (results) facades, the frozen loader that alone composes the
+  Ambient-IoT reader scenario (execution), and the reader composition and
+  testbed scenario paths the frozen Ambient-IoT code imports (recorded under
+  frozen_edges). tests/test_import_layers.py fails
   on a new crossing and on an exception that no longer exists.
 allowed:
   package: [core, testbed, composition, workload, services, execution, agents, results, qualification]
@@ -22,7 +22,6 @@ allowed:
   agents: []
   results: [core, workload]
   qualification: [core, testbed]
-  compatibility: [core, testbed, composition, workload, services, execution, agents, results, qualification]
   frozen-model: []
   frozen-ambient-iot: [frozen-model]
 allowed_modules:

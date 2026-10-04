@@ -17,7 +17,6 @@ from pathlib import Path
 from typing import Any
 
 
-TUNNEL_PATTERN = re.compile(r"^(tun_srsue\d+|uesimtun\d*|oaitun_[A-Za-z0-9_.-]+)$")
 _SECRET_PATTERN = re.compile(
     r"(?i)\b(password|passwd|token|secret|fullkey|full_key|opc)\b\s*[:=]\s*([^\s,;]+)"
 )
@@ -274,107 +273,6 @@ def _write_failure(path: str | None, evidence: dict[str, Any]) -> None:
     )
 
 
-def discover(namespace: str) -> list[dict]:
-    """Compatibility discovery used by existing source-level contract tests."""
-    pods = json.loads(
-        subprocess.check_output(
-            [
-                "kubectl",
-                "get",
-                "pods",
-                "-n",
-                namespace,
-                "--field-selector=status.phase=Running",
-                "-o",
-                "json",
-            ],
-            text=True,
-        )
-    )
-    found: list[dict] = []
-    seen: set[tuple[str, str, str]] = set()
-    for pod in pods.get("items", []):
-        metadata = pod.get("metadata", {})
-        name = str(metadata.get("name", ""))
-        labels = metadata.get("labels", {}) or {}
-        for container in pod.get("spec", {}).get("containers", []) or []:
-            cname = str(container.get("name", ""))
-            result = _run(
-                [
-                    "kubectl",
-                    "exec",
-                    "-n",
-                    namespace,
-                    name,
-                    "-c",
-                    cname,
-                    "--",
-                    "ip",
-                    "-o",
-                    "link",
-                    "show",
-                ]
-            )
-            if result.returncode:
-                continue
-            for line in result.stdout.splitlines():
-                parts = line.split(":", 2)
-                if len(parts) < 2:
-                    continue
-                interface = parts[1].strip().split("@", 1)[0]
-                identity = (namespace, name, interface)
-                if not TUNNEL_PATTERN.fullmatch(interface) or identity in seen:
-                    continue
-                address_result = _run(
-                    [
-                        "kubectl",
-                        "exec",
-                        "-n",
-                        namespace,
-                        name,
-                        "-c",
-                        cname,
-                        "--",
-                        "ip",
-                        "-4",
-                        "-o",
-                        "addr",
-                        "show",
-                        "dev",
-                        interface,
-                    ]
-                )
-                addresses = re.findall(r"\binet\s+([0-9.]+)/", address_result.stdout)
-                if len(addresses) == 1:
-                    seen.add(identity)
-                    found.append(
-                        {
-                            "namespace": namespace,
-                            "pod": name,
-                            "container": cname,
-                            "interface": interface,
-                            "address": addresses[0],
-                            "pod_labels": labels,
-                        }
-                    )
-    return found
-
-
-def _matches(candidate: dict, selector: dict) -> bool:
-    if candidate["namespace"] != selector.get("namespace"):
-        return False
-    if candidate["interface"] != selector.get("interface"):
-        return False
-    prefix = selector.get("pod_name_prefix")
-    if prefix and not candidate["pod"].startswith(prefix):
-        return False
-    labels = selector.get("pod_labels", {})
-    return all(
-        candidate.get("pod_labels", {}).get(key) == value
-        for key, value in labels.items()
-    )
-
-
 def _read_remote_config(candidate: dict, path: str) -> str:
     result = _run(
         [
@@ -510,22 +408,20 @@ def _verify_oai_upf_probe(namespace: str, probe: dict, device: str) -> dict:
 
 
 def _probe_user_plane(candidate: dict, ue: dict) -> dict:
-    probe = ue.get("user_plane_probe", {})
-    target = (str(probe.get("address", "")) if isinstance(probe, dict) else "") or str(
-        ue.get("user_plane_target", "")
-    )
+    probe = ue.get("user_plane_probe")
+    if not isinstance(probe, dict) or not probe.get("kind"):
+        raise ValueError(
+            f"deployment contract for {ue['device']} has no user-plane probe"
+        )
+    target = str(probe.get("address", ""))
     try:
         ipaddress.ip_address(target)
     except ValueError as exc:
         raise ValueError(
             f"invalid user-plane target in deployment contract for {ue['device']}: {target!r}"
         ) from exc
-    target_kind = (
-        str(probe.get("kind", "legacy-user-plane-target"))
-        if isinstance(probe, dict)
-        else "legacy-user-plane-target"
-    )
-    target_interface = probe.get("interface") if isinstance(probe, dict) else None
+    target_kind = str(probe["kind"])
+    target_interface = probe.get("interface")
     target_runtime = None
     if target_kind == "oai-upf-tun0":
         target_runtime = _verify_oai_upf_probe(
@@ -614,44 +510,6 @@ def _validate_candidate(
         "software_verified": True,
         "user_plane": user_plane,
     }
-
-
-def resolve_bindings(
-    manifest: dict,
-    discovered: list[dict],
-    device: str | None = None,
-) -> list[dict]:
-    """Compatibility resolver for pre-discovered live tunnels."""
-    deployment = manifest.get("deployment", {})
-    if deployment.get("platform") != "rfsim":
-        raise ValueError("software UE validation requires an rfsim deployment")
-    expected = deployment.get("ues", [])
-    if not expected:
-        raise ValueError("deployment identity contains no UEs")
-    if device is not None:
-        expected = [ue for ue in expected if str(ue.get("device")) == device]
-        if len(expected) != 1:
-            raise ValueError(
-                f"deployment identity must contain exactly one selected UE named {device!r}"
-            )
-    bindings: list[dict] = []
-    used: set[tuple[str, str, str]] = set()
-
-    for ue in expected:
-        matches = [
-            candidate for candidate in discovered if _matches(candidate, ue["tunnel"])
-        ]
-        if len(matches) != 1:
-            locations = [
-                f"{item['namespace']}/{item['pod']}:{item['interface']}"
-                for item in matches
-            ]
-            raise ValueError(
-                f"expected exactly one live tunnel for {ue['device']} "
-                f"({ue['tunnel']}), found {len(matches)}: {locations}"
-            )
-        bindings.append(_validate_candidate(ue, matches[0], used))
-    return bindings
 
 
 def _select_expected(

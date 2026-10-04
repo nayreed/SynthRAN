@@ -58,9 +58,9 @@ def test_cellular_reader_intent_contract():
     }
     assert cellular_reader_intent(aggregation)["allow_shared_ue"] is True
 
-    legacy = {"devices": {"tag-001": {"gateway": "qhat01"}}}
-    assert cellular_reader_intent(legacy) is None
-    assert composition_mode(legacy) == LEGACY_SENSOR_GATEWAY_MODE
+    sensor_gateway = {"devices": {"tag-001": {"gateway": "qhat01"}}}
+    assert cellular_reader_intent(sensor_gateway) is None
+    assert composition_mode(sensor_gateway) == LEGACY_SENSOR_GATEWAY_MODE
 
     mixed = composed()
     mixed["devices"]["tag-001"]["gateway"] = "qhat01"

@@ -431,7 +431,7 @@ class FailureMetadataTests(unittest.TestCase):
             "detail": errors.failure_detail(ValueError("x")),
         }
         self.assertEqual(errors.read_failure(current), current["detail"])
-        legacy = {
+        without_detail = {
             "runner": ({"status": "failed", "error": "boom"}, (None, "boom", None)),
             "campaign": (
                 {"phase": "deployment", "reason": "rc 2"},
@@ -446,7 +446,7 @@ class FailureMetadataTests(unittest.TestCase):
                 (None, "timeout", "namespace"),
             ),
         }
-        for name, (record, (kind, message, stage)) in legacy.items():
+        for name, (record, (kind, message, stage)) in without_detail.items():
             with self.subTest(shape=name):
                 detail = errors.read_failure(record)
                 self.assertEqual(

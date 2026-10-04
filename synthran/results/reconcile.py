@@ -222,7 +222,7 @@ def reconcile(
             broker_records,
         ),
         "endpoint": "receiving-application callback entry",
-        "legacy_transport_lost_semantics": "publication accepted but not observed by collection end; not proven radio loss",
+        "transport_lost_semantics": "publication accepted but not observed by collection end; not proven radio loss",
         "ambient_iot": ambient,
         "five_g": {
             "input": len(expected_ids),

@@ -1,9 +1,8 @@
 # Package layout and commands
 
-The `synthran` package after the restructuring. `module-inventory.yml` lists
+The `synthran` package. `module-inventory.yml` lists
 every module with its layer, `import-layers.yml` the allowed imports between
-layers and `compatibility.yml` the former module paths;
-`tests/test_command_line.py` checks the command map below.
+layers; `tests/test_command_line.py` checks the command map below.
 
 ## Packages
 
@@ -21,8 +20,9 @@ layers and `compatibility.yml` the former module paths;
 | `synthran.qualification` | qualification | The deployment matrix and the controller, software and physical qualifications |
 | `synthran.cli`, `synthran.commands`, `synthran.__main__` | package | The `synthran` command and the owners it delegates to |
 
-Modules directly under `synthran/` other than `cli.py`, `commands.py`,
-`__main__.py` and `__init__.py` are former paths kept by `compatibility.yml`.
+Directly under `synthran/` there are only `cli.py`, `commands.py`,
+`__main__.py`, `__init__.py` and `scenario.py`, the frozen import path described
+below.
 
 ## Commands
 
@@ -64,13 +64,9 @@ The deployment scripts, Ansible tasks, nox sessions and documentation use these
 spellings. The host agents keep their own `python -m` invocations because they
 run outside the package runtime.
 
-## Former module paths
+## Frozen import paths
 
-The protected qualification workflow runs `python -m synthran.qualification`,
-`synthran.controller_qualification`, `synthran.software_baseline`,
-`synthran.software_campaign` and `synthran.physical_campaign` from its control
-revision against a target checkout that may predate the move, so those paths
-stay without a warning. `synthran.scenario` is permanent for the frozen code.
-Every other former path warns with a `DeprecationWarning` on import and prints
-a notice naming its replacement when run; `compatibility.yml` records when it
-may be removed.
+The byte-frozen Ambient-IoT code imports `synthran.scenario` and
+`synthran.composition.readers`. `synthran/scenario.py` makes the first path the
+`synthran.testbed.scenario` module itself; `tests/test_frozen_snapshot.py`
+checks it. Every other module has exactly one import path.

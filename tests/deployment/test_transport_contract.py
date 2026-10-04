@@ -33,9 +33,7 @@ def require(text: str, needle: str, context: str) -> None:
 
 def forbid(text: str, needle: str, context: str) -> None:
     if needle in text:
-        fail(
-            f"{context}: forbidden duplicate/legacy transport text remains: {needle!r}"
-        )
+        fail(f"{context}: forbidden duplicate transport text: {needle!r}")
 
 
 def read(path: str) -> str:
@@ -517,7 +515,7 @@ def validate_consumers() -> None:
     if (
         ROOT / "deployment/roles/5g/ueransim/shared/templates/nad-ovs-gnb.yaml.j2"
     ).exists():
-        fail("UERANSIM duplicate manual OAI N3 NAD owner must stay retired")
+        fail("the pinned UERANSIM chart is the only owner of the OAI N3 NAD")
 
     site = read("deployment/playbooks/site.yml")
     if site.index("network.yml") >= site.index("attest_transport.yml"):

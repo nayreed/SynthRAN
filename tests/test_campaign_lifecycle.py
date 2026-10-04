@@ -493,8 +493,11 @@ def _assert_failed(campaign: Campaign, phase: str, reason: str | None, row: bool
     assert detail == failure["detail"]
     assert detail["schema"] == "synthran/failure-detail/v1"
     assert (detail["stage"], detail["message"]) == (phase, failure["reason"])
-    legacy = {key: value for key, value in failure.items() if key != "detail"}
-    assert (read_failure(legacy)["stage"], read_failure(legacy)["message"]) == (
+    without_detail = {key: value for key, value in failure.items() if key != "detail"}
+    assert (
+        read_failure(without_detail)["stage"],
+        read_failure(without_detail)["message"],
+    ) == (
         phase,
         failure["reason"],
     )

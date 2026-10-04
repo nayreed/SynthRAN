@@ -22,7 +22,7 @@
 <!-- List commands/runs actually performed. Do not claim checks that were not run. -->
 
 - [ ] `bash -n deploy.sh` when deployment shell control flow changed
-- [ ] `python -m unittest discover -s tests -v` and `python tools/check_retirement.py`
+- [ ] `python -m unittest discover -s tests -v` (or `nox -s quality tests contracts deployment`)
 - [ ] `python3 -m compileall -q synthran tests tools` when Python changed
 - [ ] Relevant deployment `--dry-run` when infrastructure configuration changed
 - [ ] Reader composition, route ownership and remote delivery contracts

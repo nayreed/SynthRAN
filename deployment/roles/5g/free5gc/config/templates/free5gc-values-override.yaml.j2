@@ -33,8 +33,7 @@ global:
     cidr: "{{ chart_networks.n2.cidr }}"
     gatewayIP: ""
 {% else %}
-    # The legacy role edited the pinned chart in place for this case. Keep the
-    # same behavior in the one authoritative rendered values adapter instead.
+    # A single-node deployment leaves the N2 gateway empty.
     gatewayIP: ""
 {% endif %}
   n3network:

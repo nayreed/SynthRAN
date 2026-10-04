@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compatibility entrypoint for SynthRAN's authoritative reservation layer."""
+"""Reserve a scenario's POS nodes, reporting the POS image an alias resolves to."""
 
 from pathlib import Path
 import sys

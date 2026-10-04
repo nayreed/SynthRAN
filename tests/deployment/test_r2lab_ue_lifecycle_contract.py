@@ -594,6 +594,11 @@ def check_identity_fixtures() -> None:
         "QMI proof omitted S-NSSAI",
     )
 
+    empty["user_plane_target"] = "12.1.1.1"
+    empty["user_plane_probe"] = {
+        "kind": "session-network-gateway",
+        "address": "12.1.1.1",
+    }
     proved = copy.deepcopy(empty_binding)
     proved["user_plane"] = {
         "verified": True,
@@ -601,6 +606,7 @@ def check_identity_fixtures() -> None:
         "source_interface": "wwan0",
         "source_address": "12.1.1.11",
         "target_address": "12.1.1.1",
+        "target_kind": "session-network-gateway",
         "observed_at": "2026-09-17T12:00:00Z",
     }
     require(

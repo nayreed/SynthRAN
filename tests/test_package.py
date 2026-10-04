@@ -69,9 +69,9 @@ def test_archive_boundary_rejects_deployment_leak():
         assert_wheel_payload(payload, {}, metadata_dir)
 
 
-def test_archive_boundary_rejects_retired_module_and_changed_bytes():
+def test_archive_boundary_rejects_untracked_module_and_changed_bytes():
     with pytest.raises(AssertionError, match="unexpected"):
-        assert_package_payload({"synthran/campaign.py": b"retired"}, {})
+        assert_package_payload({"synthran/untracked.py": b"untracked"}, {})
     with pytest.raises(AssertionError, match="bytes differ"):
         assert_package_payload(
             {"synthran/cli.py": b"stale"}, {"synthran/cli.py": b"current"}

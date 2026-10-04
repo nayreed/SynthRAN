@@ -8,7 +8,7 @@ How SynthRAN code raises, records and reports failures.
 Package exception classes keep the ancestry their callers catch and add
 `synthran.core.errors.SynthranError` as a second base (**checked**). Existing
 `except RuntimeError`, `except ValueError` and domain `except` clauses keep
-matching, and class identity is the same under every compatibility path.
+matching, and each class is defined once in the module that owns it.
 
 | Class | Module | Ancestry |
 |---|---|---|
@@ -59,8 +59,8 @@ explicit cause, or the implicit context when it is not suppressed.
 ## Failure records
 
 Every failure record keeps its existing fields and adds one `detail` object
-(**checked**). `read_failure(record)` returns the detail of a current record
-and derives the same fields from a record written before `detail` existed.
+(**checked**). `read_failure(record)` returns that detail, and derives the same
+fields from a record that has no `detail`.
 
 | Record | Producer | Existing fields | `detail.stage` |
 |---|---|---|---|
@@ -131,7 +131,7 @@ record in place until a supported recovery has run:
   `${HOME}/.synthran/live-r2lab-qualification`, outside every checkout it
   cleans. It removes only the disposable paths of its own run, and only the
   controller layer removes the checkout-local `.synthran`
-  (`tests/test_workflow_migration.py`).
+  (`tests/test_workflows.py`).
 
 ## Command-line behavior
 

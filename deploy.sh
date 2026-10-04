@@ -706,8 +706,9 @@ dep['reservation'] = {
     'image': pos_image,
 }
 dep['r2lab_reservation'] = {'enabled': r2_reserve == 'true', 'duration_minutes': int(r2_duration)}
-for legacy in ('profile', 'profile_file', 'ue_profiles', 'r2lab_experiment_nodes'):
-    dep.pop(legacy, None)
+# The scenario loader rejects these fields; the wizard does not copy them over.
+for unsupported in ('profile', 'profile_file', 'ue_profiles', 'r2lab_experiment_nodes'):
+    dep.pop(unsupported, None)
 if r2lab_username:
     dep['r2lab_username'] = r2lab_username
 else:

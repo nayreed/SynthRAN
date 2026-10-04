@@ -13,7 +13,8 @@ from jinja2 import Environment, StrictUndefined
 import pytest
 import yaml
 
-from synthran import qualification
+from synthran.testbed import candidates
+from synthran.qualification import matrix as qualification_matrix
 from synthran.testbed import scenario
 from synthran.testbed.state import (
     build_manifest,
@@ -404,7 +405,7 @@ def _assert_supported_row(row: dict, matrix: dict, temporary: Path) -> None:
     source = _write_scenario(temporary, row, matrix)
     resolved = scenario.load_scenario(source, deployment_only=True)
     deployment = resolved["deployment"]
-    selected = qualification.deployment_row(
+    selected = candidates.deployment_row(
         deployment["core"],
         deployment["ran"],
         deployment["platform"],
@@ -469,7 +470,7 @@ def _assert_unsupported_row(row: dict, matrix: dict, temporary: Path) -> None:
 
 
 def test_canonical_source_resolution(matrix_row):
-    matrix = qualification.load_matrix()
+    matrix = candidates.load_matrix()
     with tempfile.TemporaryDirectory(prefix="synthran-source-row-") as temporary:
         root = Path(temporary)
         if matrix_row["state"] == "unsupported":
@@ -482,7 +483,7 @@ def test_local_owned_render_surfaces(matrix_row):
     if matrix_row["state"] == "unsupported":
         return
 
-    matrix = qualification.load_matrix()
+    matrix = candidates.load_matrix()
     with tempfile.TemporaryDirectory(prefix="synthran-render-row-") as temporary:
         source = _write_scenario(Path(temporary), matrix_row, matrix)
         resolved = scenario.load_scenario(source, deployment_only=True)
@@ -519,11 +520,11 @@ def test_selected_row_contract_accounting(matrix_row):
 
 
 def test_github_matrix_rows_round_trip_to_canonical_rows():
-    generated = qualification.github_matrix()["include"]
-    canonical = qualification.load_matrix()["rows"]
+    generated = qualification_matrix.github_matrix()["include"]
+    canonical = candidates.load_matrix()["rows"]
     assert [entry["id"] for entry in generated] == [row["id"] for row in canonical]
     for entry in generated:
-        row = qualification.deployment_row_by_id(entry["id"])
+        row = candidates.deployment_row_by_id(entry["id"])
         assert entry["core"] == row["core"]
         assert entry["ran"] == row["ran"]
         assert entry["platform"] == row["platform"]
@@ -546,6 +547,8 @@ def test_github_matrix_rows_round_trip_to_canonical_rows():
 
 
 def test_matrix_selector_never_serializes_secrets():
-    serialized = json.dumps(qualification.github_matrix(), sort_keys=True).lower()
+    serialized = json.dumps(
+        qualification_matrix.github_matrix(), sort_keys=True
+    ).lower()
     for forbidden in ("full_key", "opc", "password", "private_key", "credential"):
         assert forbidden not in serialized

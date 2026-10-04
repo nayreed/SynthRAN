@@ -22,10 +22,8 @@
 - name: Resolve the R2Lab transport and user-plane probe from the deployment contract
   ansible.builtin.set_fact:
     synthran_r2lab_interface: "{{ synthran_r2lab_contract_ue.tunnel.interface }}"
-    synthran_r2lab_user_plane_address: "{{ synthran_r2lab_contract_ue.user_plane_target }}"
-    synthran_r2lab_user_plane_kind: >-
-      {{ synthran_r2lab_contract_ue.user_plane_probe.kind
-         | default('legacy-user-plane-target') }}
+    synthran_r2lab_user_plane_address: "{{ synthran_r2lab_contract_ue.user_plane_probe.address }}"
+    synthran_r2lab_user_plane_kind: "{{ synthran_r2lab_contract_ue.user_plane_probe.kind }}"
     synthran_r2lab_user_plane_interface: >-
       {{ synthran_r2lab_contract_ue.user_plane_probe.interface
          | default(none) }}

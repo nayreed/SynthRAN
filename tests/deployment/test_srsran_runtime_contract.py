@@ -13,7 +13,7 @@ DEPLOY_MAIN = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/main.yml"
 PREPARE_RFSIM_CHART = (
     ROOT / "deployment/roles/5g/srsRAN/config/tasks/prepare_rfsim_chart.yml"
 )
-LEGACY_DEPLOY_PATCH = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/patch_charts.yml"
+DEPLOY_STAGE_PATCH = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/patch_charts.yml"
 RFSIM_VERIFY = (
     ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/verify_rfsim_ue_runtime.yml"
 )
@@ -23,7 +23,7 @@ RFSIM_HARDEN = (
 RFSIM_CONFIGMAP = (
     ROOT / "deployment/roles/5g/srsRAN/config/templates/srsue_configmap.yaml.j2"
 )
-LEGACY_DEPLOY_CONFIGMAP = (
+DEPLOY_STAGE_CONFIGMAP = (
     ROOT / "deployment/roles/5g/srsRAN/deploy/templates/srsue_configmap.yaml.j2"
 )
 START_BROKER = ROOT / "deployment/roles/5g/srsRAN/deploy/tasks/start_broker.yml"
@@ -56,11 +56,11 @@ def test_srsran_runtime_contract() -> None:
         "duplicate deploy-stage RFSIM hardening owner returned",
     )
     require(
-        not LEGACY_DEPLOY_PATCH.exists(),
+        not DEPLOY_STAGE_PATCH.exists(),
         "deploy-stage RFSIM chart mutation owner returned",
     )
     require(
-        not LEGACY_DEPLOY_CONFIGMAP.exists(),
+        not DEPLOY_STAGE_CONFIGMAP.exists(),
         "deploy-owned RFSIM chart template returned",
     )
 

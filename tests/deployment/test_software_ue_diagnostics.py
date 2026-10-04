@@ -55,6 +55,10 @@ def manifest() -> dict[str, Any]:
                     "dnn": "internet",
                     "address_cidr": "12.1.1.0/24",
                     "user_plane_target": "12.1.1.1",
+                    "user_plane_probe": {
+                        "kind": "session-network-gateway",
+                        "address": "12.1.1.1",
+                    },
                     "tunnel": {
                         "namespace": "oai",
                         "interface": "oaitun_ue1",

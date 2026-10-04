@@ -25,7 +25,7 @@ def require(text: str, needle: str, context: str) -> None:
 
 def forbid(text: str, needle: str, context: str) -> None:
     if needle in text:
-        fail(f"{context}: forbidden legacy/bootstrap text remains: {needle!r}")
+        fail(f"{context}: forbidden contract text: {needle!r}")
 
 
 def _when_text(entry: dict) -> str:

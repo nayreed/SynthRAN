@@ -1,7 +1,5 @@
-"""Require explicit ownership and same-commit proof before workflow retirement."""
+"""GitHub Actions workflows: ownership, runners, pins and the qualification layers."""
 
-import ast
-import hashlib
 from pathlib import Path
 import re
 import unittest
@@ -27,67 +25,8 @@ CI_RUNNER_INPUT_WORKFLOWS = {
 }
 
 
-class WorkflowMigrationTests(unittest.TestCase):
-    def test_every_legacy_workflow_has_executable_replacement_owners(self):
-        baseline = yaml.safe_load((ROOT / "docs/ci/baseline-inventory.yml").read_text())
-        expected = {
-            entry["path"]
-            for entry in baseline["entries"]
-            if entry["path"].startswith(".github/workflows/")
-        }
-        expected -= {".github/workflows/ci.yml", ".github/workflows/codeql.yml"}
-        expected.add(".github/workflows/legacy-ci.yml")
-        migration = yaml.safe_load(
-            (ROOT / "docs/ci/workflow-migration.yml").read_text()
-        )
-        self.assertEqual({row["path"] for row in migration["workflows"]}, expected)
-        self.assertEqual(len(migration["workflows"]), len(expected))
-        sessions = {
-            node.name
-            for node in ast.parse((ROOT / "noxfile.py").read_text()).body
-            if isinstance(node, ast.FunctionDef)
-        }
-        for row in migration["workflows"]:
-            self.assertTrue((ROOT / row["replacement_workflow"]).is_file())
-            self.assertTrue(row["owners"])
-            for owner in row["owners"]:
-                self.assertTrue((ROOT / owner).is_file(), owner)
-            self.assertTrue(set(row["sessions"]) <= sessions)
-            self.assertTrue(row["steps"])
-            path = ROOT / row["path"]
-            if row["retired"]:
-                self.assertFalse(path.exists())
-                evidence = migration["equivalence"]
-                self.assertRegex(evidence["source_sha"], r"^[0-9a-f]{40}$")
-                runs = {run["name"]: run for run in evidence["runs"]}
-                self.assertEqual(len(runs), len(evidence["runs"]))
-                self.assertEqual(
-                    set(runs),
-                    {item["name"] for item in migration["workflows"]}
-                    | {"CI", "CodeQL"},
-                )
-                for name in (row["name"], "CI", "CodeQL"):
-                    self.assertEqual(runs[name]["conclusion"], "success")
-                    self.assertEqual(runs[name]["head_sha"], evidence["source_sha"])
-                    self.assertRegex(
-                        runs[name]["url"],
-                        r"^https://github.com/nayreed/SynthRAN/actions/runs/[0-9]+$",
-                    )
-                for name in (
-                    "Deployment / External source contracts",
-                    "Deployment / Disposable host bootstrap",
-                ):
-                    self.assertIn(name, evidence["successful_replacement_jobs"])
-            else:
-                self.assertEqual(
-                    hashlib.sha256(path.read_bytes()).hexdigest(),
-                    row["baseline_file_sha256"],
-                )
-
-    def test_consolidated_workflows_keep_logic_in_versioned_owners(self):
-        migration = yaml.safe_load(
-            (ROOT / "docs/ci/workflow-migration.yml").read_text()
-        )
+class WorkflowTests(unittest.TestCase):
+    def test_workflows_keep_logic_in_versioned_owners(self):
         expected = {
             "ci.yml",
             "codeql.yml",
@@ -102,8 +41,7 @@ class WorkflowMigrationTests(unittest.TestCase):
             "integration-rfsim.yml",
         }
         workflows = ROOT / ".github/workflows"
-        if all(row["retired"] for row in migration["workflows"]):
-            self.assertEqual({path.name for path in workflows.glob("*.yml")}, expected)
+        self.assertEqual({path.name for path in workflows.glob("*.yml")}, expected)
         self.assertFalse((ROOT / ".ansible-lint-ignore").exists())
         for name in expected:
             workflow = yaml.safe_load((workflows / name).read_text())
@@ -137,6 +75,33 @@ class WorkflowMigrationTests(unittest.TestCase):
                     self.assertNotIn("<<", command, (name, step.get("name")))
                     self.assertNotRegex(command, r"python(?:3)?\s+-c\b")
 
+    def test_external_github_actions_are_pinned_to_full_commits(self):
+        action_line = re.compile(r"^\s*(?:-\s*)?uses:\s*(\S+)(?:\s+#\s*(.+))?$")
+        immutable = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
+        checked = 0
+        for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+            for line_number, line in enumerate(
+                path.read_text(encoding="utf-8").splitlines(), start=1
+            ):
+                match = action_line.match(line)
+                if match is None:
+                    continue
+                checked += 1
+                target, version_comment = match.groups()
+                if target.startswith("./"):
+                    continue
+                self.assertRegex(
+                    target,
+                    immutable,
+                    f"{path.relative_to(ROOT)}:{line_number}: external action is not pinned",
+                )
+                self.assertTrue(
+                    version_comment,
+                    f"{path.relative_to(ROOT)}:{line_number}: pinned action needs a version comment",
+                )
+
+        self.assertGreater(checked, 0, "action pin scan must inspect uses entries")
+
     def _qualification_command(self, step_name):
         workflow = yaml.safe_load(
             (ROOT / ".github/workflows/_qualification.yml").read_text()
@@ -168,7 +133,7 @@ class WorkflowMigrationTests(unittest.TestCase):
         command = self._qualification_command(
             "Start canonical protected software campaign"
         )
-        self.assertIn("-m synthran.software_campaign", command)
+        self.assertIn("-m synthran.qualification.campaign.software", command)
         self.assertIn("--stage start", command)
         self.assertNotIn("--no-reservation", command)
         self.assertIn("--minimum-remaining-minutes", command)
@@ -251,7 +216,7 @@ class WorkflowMigrationTests(unittest.TestCase):
         command = self._qualification_command(
             "Run canonical protected physical campaign"
         )
-        self.assertIn("-m synthran.physical_campaign", command)
+        self.assertIn("-m synthran.qualification.campaign.physical", command)
         self.assertIn("--radio-unit", command)
         self.assertIn("--minimum-remaining-minutes", command)
         self.assertIn("--row-id", command)
