@@ -176,3 +176,76 @@ def test_ueransim_deploy_role_resolves_the_chart_path(tmp_path):
     assert result.returncode == 0, output
     for role in ("config", "deploy"):
         assert f"{role}=/root/free5gc-helm/charts/ueransim" in output, output
+
+
+def test_failed_ueransim_release_reports_its_pod_evidence(tmp_path):
+    evidence = (
+        ROOT / "deployment/roles/5g/ueransim/deploy/tasks/helm_failure_evidence.yml"
+    )
+    play = tmp_path / "helm-failure.yml"
+    play.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "hosts": "localhost",
+                    "gather_facts": False,
+                    "tasks": [
+                        {
+                            "block": [
+                                {
+                                    "ansible.builtin.fail": {
+                                        "msg": "Error: context deadline exceeded"
+                                    }
+                                }
+                            ],
+                            "rescue": [
+                                {
+                                    "ansible.builtin.include_tasks": str(evidence),
+                                    "vars": {
+                                        "helm_failure": "{{ ansible_failed_result }}",
+                                        "evidence_release": "ueransim-gnb",
+                                        "evidence_selector": "app=ueransim,component=gnb",
+                                        "evidence_namespace": "oai",
+                                    },
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ]
+        )
+    )
+    result = subprocess.run(
+        ["ansible-playbook", "-i", "localhost,", "-c", "local", str(play)],
+        cwd=ROOT,
+        env=fixture_environment(tmp_path),
+        text=True,
+        capture_output=True,
+    )
+    output = result.stdout + result.stderr
+    assert result.returncode != 0, output
+    assert (
+        "Helm release ueransim-gnb did not become ready: "
+        "Error: context deadline exceeded"
+    ) in output, output
+    for section in ("--- pods in oai ---", "--- recent events in oai ---"):
+        assert section in output, output
+
+
+def test_every_ueransim_helm_install_reports_a_failed_release():
+    tasks = ROOT / "deployment/roles/5g/ueransim/deploy/tasks"
+    for name in (
+        "deploy_oai.yml",
+        "deploy_free5gc.yml",
+        "sequential_ue_deploy_oai.yml",
+        "sequential_ue_deploy_free5gc.yml",
+    ):
+        for task in yaml.safe_load((tasks / name).read_text(encoding="utf-8")):
+            inner = task.get("block", [task])
+            if any("kubernetes.core.helm" in step for step in inner):
+                rescue = task.get("rescue", [])
+                assert any(
+                    step.get("ansible.builtin.include_tasks")
+                    == "helm_failure_evidence.yml"
+                    for step in rescue
+                ), f"{name}: Helm install without failure evidence"

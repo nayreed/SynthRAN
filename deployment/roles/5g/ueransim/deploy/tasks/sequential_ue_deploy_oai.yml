@@ -1,14 +1,24 @@
 ---
-- name: "Deploy ueransim-{{ ue_item.key | lower }} via Helm"
-  kubernetes.core.helm:
-    name: "ueransim-{{ ue_item.key | lower }}"
-    chart_ref: "{{ ueransim_chart_path }}"
-    release_namespace: "{{ ran_ns | default('oai') }}"
-    state: present
-    wait: true
-    timeout: 120s
-    values_files:
-      - "{{ ueransim_chart_path }}/overrides/values-{{ ue_item.key | lower }}-override.yaml"
+- name: "Deploy ueransim-{{ ue_item.key | lower }} via Helm and report a failed release"
+  block:
+    - name: "Deploy ueransim-{{ ue_item.key | lower }} via Helm"
+      kubernetes.core.helm:
+        name: "ueransim-{{ ue_item.key | lower }}"
+        chart_ref: "{{ ueransim_chart_path }}"
+        release_namespace: "{{ ran_ns | default('oai') }}"
+        state: present
+        wait: true
+        timeout: 120s
+        values_files:
+          - "{{ ueransim_chart_path }}/overrides/values-{{ ue_item.key | lower }}-override.yaml"
+  rescue:
+    - name: Report why the release did not become ready
+      ansible.builtin.include_tasks: helm_failure_evidence.yml
+      vars:
+        helm_failure: "{{ ansible_failed_result }}"
+        evidence_release: "ueransim-{{ ue_item.key | lower }}"
+        evidence_selector: app=ueransim,component=ue
+        evidence_namespace: "{{ ran_ns | default('oai') }}"
 
 - name: "Wait for {{ ue_item.key }} pod to be Ready"
   kubernetes.core.k8s_info:

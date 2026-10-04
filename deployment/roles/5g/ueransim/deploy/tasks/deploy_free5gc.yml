@@ -38,16 +38,26 @@
     label: "{{ item.item.key }}"
 
 # -- Deploy gNB --
-- name: Deploy ueransim gNB via Helm
-  kubernetes.core.helm:
-    name: ueransim-gnb
-    chart_ref: "{{ ueransim_chart_path }}"
-    release_namespace: "{{ ran_ns | default('free5gc') }}"
-    state: present
-    wait: true
-    timeout: 120s
-    values_files:
-      - "{{ ueransim_chart_path }}/overrides/values-gnb-override.yaml"
+- name: Deploy ueransim gNB via Helm and report a failed release
+  block:
+    - name: Deploy ueransim gNB via Helm
+      kubernetes.core.helm:
+        name: ueransim-gnb
+        chart_ref: "{{ ueransim_chart_path }}"
+        release_namespace: "{{ ran_ns | default('free5gc') }}"
+        state: present
+        wait: true
+        timeout: 120s
+        values_files:
+          - "{{ ueransim_chart_path }}/overrides/values-gnb-override.yaml"
+  rescue:
+    - name: Report why the release did not become ready
+      ansible.builtin.include_tasks: helm_failure_evidence.yml
+      vars:
+        helm_failure: "{{ ansible_failed_result }}"
+        evidence_release: ueransim-gnb
+        evidence_selector: app=ueransim,component=gnb
+        evidence_namespace: "{{ ran_ns | default('free5gc') }}"
 
 - name: Wait for gNB pod to be Ready
   kubernetes.core.k8s_info:
