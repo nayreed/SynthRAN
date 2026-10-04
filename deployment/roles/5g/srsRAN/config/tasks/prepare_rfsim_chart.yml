@@ -162,9 +162,3 @@
                 configMap:
                   name: {{ '{{' }} include "srsran-ue.fullname" . {{ '}}' }}-{{ '{{' }} .Release.Name {{ '}}' }}-ue-config
                   defaultMode: 0755
-
-- name: Set RFSIM gNB log level to info
-  ansible.builtin.replace:
-    path: "{{ repo_dest_abs }}/charts/srsran-gnb/values-rfsim.yaml"
-    regexp: 'all_level:\s*warning'
-    replace: 'all_level: info'

@@ -382,14 +382,28 @@ def test_pinned_oai_chart_source_and_render(matrix_row, request, tmp_path):
         assert plugin["ipam"]["addresses"] == [{"address": "192.168.235.120/24"}]
 
 
-def _rfsim_ue_patch_expression() -> str:
+def _rfsim_ue_task(prefix: str) -> dict:
     tasks = yaml.safe_load(RFSIM_UE_CONTRACT.read_text(encoding="utf-8"))
-    (task,) = [
-        task
-        for task in tasks
-        if task["name"].startswith("Apply the sealed subscriber identity")
-    ]
+    (task,) = [task for task in tasks if task["name"].startswith(prefix)]
+    return task
+
+
+def _rfsim_ue_patch_expression() -> str:
+    task = _rfsim_ue_task("Apply the sealed subscriber identity")
     return task["ansible.builtin.command"]["argv"][3]
+
+
+def _patch_rfsim_ue_sd_template(template: Path) -> None:
+    """Apply the contract's replace task to the configmap template."""
+    task = _rfsim_ue_task("Render the selected OAI RFSIM PDU session SD")
+    replace = task["ansible.builtin.replace"]
+    replacement = (
+        replace["replace"].removeprefix("{% raw %}").removesuffix("{% endraw %}")
+    )
+    text = template.read_text(encoding="utf-8")
+    template.write_text(
+        re.sub(replace["regexp"], lambda _: replacement, text), encoding="utf-8"
+    )
 
 
 def test_rfsim_ue_identity_reaches_pinned_nr_ue_conf(matrix_row, request, tmp_path):
@@ -406,6 +420,9 @@ def test_rfsim_ue_identity_reaches_pinned_nr_ue_conf(matrix_row, request, tmp_pa
     # the patch writes no config key the template ignores.
     template_config = set(re.findall(r"\.Values\.config\.(\w+)", template))
     template_session = set(re.findall(r"\$pdu\.(\w+)", template))
+    # The UE reads nssai_sd as an unsigned integer and ignores a string, so the
+    # pinned template's quoted SD is what the contract rewrites.
+    assert 'nssai_sd = "{{ $pdu.sd }}";' in template
     written_config = set(re.findall(r"\.config\.(\w+) =", expression))
     written_session = set(re.findall(r'"(\w+)":', expression))
     assert template_config == {"imsi", "key", "opc", "pdu_sessions"}
@@ -423,6 +440,7 @@ def test_rfsim_ue_identity_reaches_pinned_nr_ue_conf(matrix_row, request, tmp_pa
     helm = _helm_binary(request)
     chart = tmp_path / "oai-nr-ue"
     shutil.copytree(chart_source, chart)
+    _patch_rfsim_ue_sd_template(chart / "templates/configmap.yaml")
     values = chart / "values.yaml"
     identity = {
         "SYNTHRAN_RFSIM_UE_REPOSITORY": "docker.io/oaisoftwarealliance/oai-nr-ue",
@@ -468,7 +486,7 @@ def test_rfsim_ue_identity_reaches_pinned_nr_ue_conf(matrix_row, request, tmp_pa
         'opc = "ffeeddccbbaa99887766554433221100";',
         'dnn = "streaming";',
         "nssai_sst = 1;",
-        'nssai_sd = "1048576";',
+        "nssai_sd = 1048576;",
         'type = "IPv4";',
     ):
         assert line in conf, conf
