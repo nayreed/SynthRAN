@@ -121,9 +121,11 @@ follows the same switch. Delete the variable to return to hosted runners.
   unavailable.
 - Duckburg runs one job at a time, so CI jobs queue behind each other and
   behind any running qualification.
-- The CI jobs use `actions/setup-python`, which installs Python 3.11 and, on
-  `main`, 3.12 and 3.13 into the runner's tool cache. The authorize job needs
-  `curl` and `jq` on the runner.
+- `actions/setup-python` has no builds for Duckburg's Debian 12, so each job
+  there runs from a virtual environment made with the native `python3.11`,
+  as the qualification pipeline does. Only the Python 3.11 suite runs; the
+  3.12 and 3.13 suites need hosted runners. The authorize job needs `curl`
+  and `jq` on the runner.
 
 Protected qualification (`_qualification.yml`) accepts a pull-request CI run
 only in debug mode. Qualification mode requires a successful `push` or
