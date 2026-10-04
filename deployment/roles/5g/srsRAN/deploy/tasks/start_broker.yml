@@ -266,7 +266,7 @@
     {{ kubectl_bin }} -n {{ ran_ns }} exec {{ ue_pod_name }} -- tail -n 160 /var/log/gnu_multi_ue.log 2>&1 || true
     echo '--- gNB relevant events ---'
     {{ kubectl_bin }} -n {{ ran_ns }} exec {{ synthran_gnb_logging_pod }} -c gnb -- /bin/sh -lc \
-      "grep -Ei 'RACH|RNTI|RRC|NGAP|PDU|UE|reject|fail|error' /var/log/gnb.log | tail -n 300" 2>&1 || true
+      "grep -Ei 'RACH|RNTI|RRC|NGAP|PDU|UE|reject|fail|error' /var/log/gnb.log | grep -Fv '[METRICS' | tail -n 300" 2>&1 || true
     echo '--- core AMF/SMF candidates ---'
     {{ kubectl_bin }} get pods -A --no-headers -o custom-columns='NS:.metadata.namespace,NAME:.metadata.name' 2>/dev/null |
     while read ns pod; do

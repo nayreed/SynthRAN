@@ -27,7 +27,8 @@ from synthran.qualification.policy.software import (
     coverage_minutes,
     live_scenario,
     read_record,
-    reservation_identity,
+    reservation_changed_message,
+    same_reservation,
     software_rows,
     workspace_lock,
     write_record,
@@ -238,11 +239,9 @@ def run_row(
             assert_source(source, target_sha)
             document = live_scenario(row, minimum_minutes)
             reservation = check_coverage(document, campaign["last_reservation"])
-            if reservation_identity(reservation) != reservation_identity(
-                campaign["reservation"]
-            ):
+            if not same_reservation(campaign["reservation"], reservation):
                 raise SoftwareCampaignError(
-                    "operator reservation identity changed during the campaign"
+                    reservation_changed_message(campaign["reservation"], reservation)
                 )
             campaign["last_reservation"] = reservation
             scenario = _write_scenario(source, row, minimum_minutes)

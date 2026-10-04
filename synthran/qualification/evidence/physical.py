@@ -20,7 +20,11 @@ from synthran.testbed.identity import validate_current_cluster_runtime
 from synthran.testbed.state import (
     content_hash,
 )
-from synthran.qualification.policy.common import read_record, reservation_identity
+from synthran.qualification.policy.common import (
+    read_record,
+    reservation_identity,
+    same_reservation,
+)
 from synthran.qualification.policy.physical import (
     AUTHORITY_SNAPSHOT_SCHEMA,
     CANONICAL_REJECTION,
@@ -614,7 +618,9 @@ def validate_radio_campaign(root: Path) -> dict[str, Any]:
         )
         row_record = read_record(run / "qualification-row.json")
         require(
-            row_record["authority"]["pos"] == campaign["authority"]["pos"]
+            same_reservation(
+                campaign["authority"]["pos"], row_record["authority"]["pos"]
+            )
             and row_record["authority"]["r2lab"] == campaign["authority"]["r2lab"],
             "scarce-resource authority changed between physical rows",
         )

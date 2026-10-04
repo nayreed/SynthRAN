@@ -12,7 +12,9 @@ from synthran.qualification.policy import common
 from synthran.qualification.policy.common import (
     assert_source as assert_source,
     read_record as read_record,
+    reservation_changed_message as reservation_changed_message,
     reservation_identity as reservation_identity,
+    same_reservation as same_reservation,
     write_record as write_record,
 )
 from synthran.testbed.candidates import load_matrix
@@ -69,10 +71,8 @@ def check_coverage(document: dict, previous: dict | None = None) -> dict:
     )
     if calendar.get("status") != "required-existing":
         raise ValueError("POS authority was not an existing operator reservation")
-    if previous is not None and reservation_identity(calendar) != reservation_identity(
-        previous
-    ):
-        raise ValueError("operator reservation identity changed during the campaign")
+    if previous is not None and not same_reservation(previous, calendar):
+        raise ValueError(reservation_changed_message(previous, calendar))
     return calendar
 
 

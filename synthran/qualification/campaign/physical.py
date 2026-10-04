@@ -22,6 +22,7 @@ from synthran.qualification.policy.common import (
     assert_idle,
     assert_source,
     campaign_lock,
+    same_reservation,
     write_record,
 )
 from synthran.qualification.evidence.physical import (
@@ -321,7 +322,7 @@ def run_campaign(
                     previous=campaign["authority"],
                 )
                 if (
-                    authority["pos"] != campaign["authority"]["pos"]
+                    not same_reservation(campaign["authority"]["pos"], authority["pos"])
                     or authority["r2lab"] != campaign["authority"]["r2lab"]
                 ):
                     raise PhysicalCampaignError(

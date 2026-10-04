@@ -152,6 +152,22 @@ def test_srsran_runtime_contract() -> None:
         "RFSIM chart preparation must not raise the common gNB log level",
     )
 
+    config_main = text(CONFIG_MAIN)
+    for needle in (
+        ".gnbConfig.cell_cfg.prach.total_nof_ra_preambles = 60",
+        ".gnbConfig.cell_cfg.prach.nof_cb_preambles_per_ssb = 60",
+        "synthran_srsran_rfsim_preambles.stdout | trim == '60,60'",
+    ):
+        require(
+            needle in config_main,
+            "RFSIM srsUEs would all send preamble 0 and collide: " + needle,
+        )
+    # Executor metrics match the UE pattern and would fill the gNB evidence.
+    require(
+        "grep -Fv '[METRICS'" in text(START_BROKER),
+        "RFSIM gNB failure evidence keeps executor metrics lines",
+    )
+
     configmap = text(RFSIM_CONFIGMAP)
     for forbidden in (
         "add_route.sh",

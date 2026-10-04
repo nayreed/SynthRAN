@@ -153,11 +153,17 @@ def check_open5gs(repo: Path, downstream: Path) -> None:
     }
     for marker, explanation in forbidden.items():
         require(marker not in deploy, explanation)
+    # Software qualification re-images the nodes and deploys in bootstrap
+    # mode, so the subscriber runtime must be installed there too.
+    require(
+        "synthran_host_preparation == 'fresh'" not in deploy,
+        "Open5GS subscriber runtime is skipped on bootstrap hosts",
+    )
 
     for marker in (
         "synthran_topology.transport.endpoints.amf_ngap_ip",
         "synthran_topology.transport.bridges.core",
-        "synthran_host_preparation == 'fresh'",
+        "synthran_host_preparation in ['fresh', 'bootstrap']",
         "no_log: true",
     ):
         require(
