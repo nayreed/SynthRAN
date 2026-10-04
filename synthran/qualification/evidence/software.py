@@ -21,7 +21,7 @@ from synthran.qualification.policy.software import (
     CAMPAIGN_SCHEMA,
     live_scenario,
     read_record,
-    reservation_identity,
+    same_reservation,
     software_rows,
 )
 from synthran.qualification.controller import validate_target_sha
@@ -135,7 +135,7 @@ def validate_row(
         "operator reservation was not preserved",
     )
     require(
-        reservation_identity(calendar) == reservation_identity(record["reservation"]),
+        same_reservation(record["reservation"], calendar),
         "deployment changed reservation identity",
     )
     require(
@@ -297,8 +297,7 @@ def validate_campaign(root: Path) -> dict:
         hashes.add(result["deployment_hash"])
         row_record = read_record(run / "qualification-row.json")
         require(
-            reservation_identity(row_record["reservation"])
-            == reservation_identity(campaign["reservation"]),
+            same_reservation(campaign["reservation"], row_record["reservation"]),
             "reservation changed between rows",
         )
         if previous is not None:

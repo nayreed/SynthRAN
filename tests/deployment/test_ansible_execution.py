@@ -1,6 +1,7 @@
 """Execute production profile assertions and fixture-backed syntax/task plans."""
 
 import copy
+import shutil
 import subprocess
 
 import pytest
@@ -110,3 +111,68 @@ def test_teardown_secret_boundary():
     assert "SYNTHRAN_R2LAB_PASSWORD_FD" in shell
     assert "set -a" not in shell
     assert 'os.environ.pop("SYNTHRAN_R2LAB_PASSWORD_FD"' in release
+
+
+def test_ueransim_deploy_role_resolves_the_chart_path(tmp_path):
+    # network.yml loads both roles with include_role, which keeps role
+    # defaults private; run the real defaults, vars and meta in that shape.
+    roles = tmp_path / "roles"
+    source = ROOT / "deployment/roles/5g/ueransim"
+    target = roles / "5g/ueransim"
+    for part in (
+        "defaults",
+        "config/defaults",
+        "config/vars",
+        "config/meta",
+        "deploy/meta",
+    ):
+        if (source / part).is_dir():
+            shutil.copytree(source / part, target / part)
+    for role in ("config", "deploy"):
+        tasks = target / role / "tasks"
+        tasks.mkdir(parents=True)
+        (tasks / "main.yml").write_text(
+            yaml.safe_dump(
+                [
+                    {
+                        "ansible.builtin.debug": {
+                            "msg": f"{role}={{{{ ueransim_chart_path }}}}"
+                        }
+                    }
+                ]
+            )
+        )
+    play = tmp_path / "ueransim.yml"
+    play.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "hosts": "localhost",
+                    "gather_facts": False,
+                    "tasks": [
+                        {
+                            "ansible.builtin.include_role": {
+                                "name": "5g/ueransim/config"
+                            }
+                        },
+                        {
+                            "ansible.builtin.include_role": {
+                                "name": "5g/ueransim/deploy"
+                            }
+                        },
+                    ],
+                }
+            ]
+        )
+    )
+    result = subprocess.run(
+        ["ansible-playbook", "-i", "localhost,", "-c", "local", str(play)],
+        cwd=ROOT,
+        env={**fixture_environment(tmp_path), "ANSIBLE_ROLES_PATH": str(roles)},
+        text=True,
+        capture_output=True,
+    )
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    for role in ("config", "deploy"):
+        assert f"{role}=/root/free5gc-helm/charts/ueransim" in output, output

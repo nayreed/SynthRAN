@@ -58,6 +58,34 @@ def reservation_identity(calendar: dict) -> dict:
     return {key: calendar[key] for key in ("id", "owner", "nodes", "start", "end")}
 
 
+# The POS event id, owner, nodes and start identify the operator reservation.
+# Its end is coverage, which every row checks again, so the operator may
+# extend the event while a campaign runs.
+RESERVATION_AUTHORITY = ("id", "owner", "nodes", "start")
+
+
+def reservation_changes(previous: dict, current: dict) -> list[str]:
+    """Describe how ``current`` is a different reservation from ``previous``."""
+    changes = []
+    for key in RESERVATION_AUTHORITY:
+        before, after = previous.get(key), current.get(key)
+        if key == "nodes":
+            before, after = sorted(before or []), sorted(after or [])
+        if before != after:
+            changes.append(f"{key} {before!r} -> {after!r}")
+    return changes
+
+
+def same_reservation(previous: dict, current: dict) -> bool:
+    return not reservation_changes(previous, current)
+
+
+def reservation_changed_message(previous: dict, current: dict) -> str:
+    return "operator reservation identity changed during the campaign: " + "; ".join(
+        reservation_changes(previous, current)
+    )
+
+
 def write_record(path: Path, value: dict) -> None:
     write_json_atomic(path, value)
 

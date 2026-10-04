@@ -2,6 +2,11 @@
 repo_ueransim_dest: "/root/open5gs-k8s"
 ueransim_root: "{{ repo_ueransim_dest }}/ueransim"
 
+# Free5GC and OAI cores deploy UERANSIM from the Free5GC chart tree. Both the
+# config and the deploy role read this path, and include_role keeps role
+# defaults private, so it lives in the role both depend on.
+ueransim_chart_path: "/root/free5gc-helm/charts/ueransim"
+
 yq_version: "v4.45.1"
 yq_bin_path: "/usr/local/bin/yq"
 yq_url: "https://github.com/mikefarah/yq/releases/download/{{ yq_version }}/yq_linux_amd64"

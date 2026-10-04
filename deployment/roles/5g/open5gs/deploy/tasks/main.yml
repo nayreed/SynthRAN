@@ -127,7 +127,7 @@
   delay: 5
   changed_when: false
 
-- name: Install Open5GS subscriber runtime on a fresh host
+- name: Install Open5GS subscriber runtime on a newly imaged host
   ansible.builtin.apt:
     name:
       - python3-venv
@@ -136,9 +136,9 @@
       - python3-wheel
     state: present
   become: true
-  when: synthran_host_preparation == 'fresh'
+  when: synthran_host_preparation in ['fresh', 'bootstrap']
 
-- name: Create the Open5GS subscriber virtual environment on a fresh host
+- name: Create the Open5GS subscriber virtual environment on a newly imaged host
   ansible.builtin.command:
     argv:
       - python3
@@ -147,9 +147,9 @@
       - "{{ repo_dest }}/venv"
     creates: "{{ repo_dest }}/venv/bin/python"
   become: true
-  when: synthran_host_preparation == 'fresh'
+  when: synthran_host_preparation in ['fresh', 'bootstrap']
 
-- name: Install pinned-source Open5GS subscriber requirements on a fresh host
+- name: Install pinned-source Open5GS subscriber requirements on a newly imaged host
   ansible.builtin.command:
     argv:
       - "{{ repo_dest }}/venv/bin/pip"
@@ -161,7 +161,7 @@
   changed_when: >-
     'Successfully installed' in (open5gs_requirements_install.stdout | default('')) or
     'Successfully installed' in (open5gs_requirements_install.stderr | default(''))
-  when: synthran_host_preparation == 'fresh'
+  when: synthran_host_preparation in ['fresh', 'bootstrap']
 
 - name: Require a prepared Open5GS subscriber runtime
   ansible.builtin.command:

@@ -128,9 +128,39 @@
       .gnbConfig.cell_cfg.channel_bandwidth_MHz = 20 |
       .gnbConfig.cell_cfg.pdcch.common.coreset0_index = 12 |
       .gnbConfig.cell_cfg.pdcch.common.ss0_index = 0 |
+      .gnbConfig.cell_cfg.prach.total_nof_ra_preambles = 60 |
+      .gnbConfig.cell_cfg.prach.nof_cb_preambles_per_ssb = 60 |
       .gnbConfig.ru_sdr.srate = 23.04 |
       .gnbConfig.ru_sdr.device_args = "tx_port=tcp://{{ srsran_network.n3.gnb_ip }}:2000,rx_port=tcp://{{ srsran_network.n3.ue_ips[0] }}:2001,base_srate=23.04e6"
     ' "{{ values_file }}"
+  when: rru == 'rfsim'
+
+# srsUE draws a random RA preamble only when SIB1 carries
+# totalNumberOfRA-Preambles, and the gNB sends it only when the total is not
+# 64. Without it every srsUE sends preamble 0; the UEs behind the GNU Radio
+# broker start in lockstep, so their Msg3s collide on every attempt.
+- name: Read the RFSIM gNB random access preamble settings
+  ansible.builtin.command:
+    argv:
+      - "{{ yq_bin_path }}"
+      - eval
+      - -r
+      - >-
+        [.gnbConfig.cell_cfg.prach.total_nof_ra_preambles,
+        .gnbConfig.cell_cfg.prach.nof_cb_preambles_per_ssb] | join(",")
+      - "{{ values_file }}"
+  register: synthran_srsran_rfsim_preambles
+  changed_when: false
+  when: rru == 'rfsim'
+
+- name: Require RFSIM UEs to draw distinct random access preambles
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - synthran_srsran_rfsim_preambles.stdout | trim == '60,60'
+    fail_msg: >-
+      The RFSIM gNB must advertise 60 contention-based RA preambles so that
+      srsUE randomizes its preamble; got {{ synthran_srsran_rfsim_preambles.stdout | trim }}.
   when: rru == 'rfsim'
 
 - name: Configure srsRAN interoperability with an OAI core

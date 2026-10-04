@@ -5107,6 +5107,11 @@
           "kind": "function",
           "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
+        "same_reservation": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(previous: 'dict', current: 'dict') -> 'bool'"
+        },
         "unsupported_rows": {
           "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
@@ -5269,10 +5274,10 @@
           "kind": "function",
           "signature": "(path: 'Path') -> 'dict'"
         },
-        "reservation_identity": {
+        "reservation_changed_message": {
           "defined_in": "synthran.qualification.policy.common",
           "kind": "function",
-          "signature": "(calendar: 'dict') -> 'dict'"
+          "signature": "(previous: 'dict', current: 'dict') -> 'str'"
         },
         "restore_fresh_nodes": {
           "defined_in": "synthran.qualification.baseline",
@@ -5293,6 +5298,11 @@
           "defined_in": "synthran.qualification.campaign.software",
           "kind": "function",
           "signature": "(*, live_root: 'Path', row_id: 'str', export_dir: 'Path | None' = None) -> 'dict[str, Any]'"
+        },
+        "same_reservation": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(previous: 'dict', current: 'dict') -> 'bool'"
         },
         "software_rows": {
           "defined_in": "synthran.qualification.policy.software",
@@ -5707,6 +5717,11 @@
           "kind": "function",
           "signature": "(calendar: 'dict') -> 'dict'"
         },
+        "same_reservation": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(previous: 'dict', current: 'dict') -> 'bool'"
+        },
         "timestamp": {
           "defined_in": "synthran.qualification.evidence.physical",
           "kind": "function",
@@ -5803,10 +5818,10 @@
           "kind": "function",
           "signature": "(condition: 'bool', message: 'str') -> 'None'"
         },
-        "reservation_identity": {
+        "same_reservation": {
           "defined_in": "synthran.qualification.policy.common",
           "kind": "function",
-          "signature": "(calendar: 'dict') -> 'dict'"
+          "signature": "(previous: 'dict', current: 'dict') -> 'bool'"
         },
         "software_rows": {
           "defined_in": "synthran.qualification.policy.software",
@@ -5887,6 +5902,15 @@
     "synthran.qualification.policy.common": {
       "all": null,
       "names": {
+        "RESERVATION_AUTHORITY": {
+          "kind": "value",
+          "value": [
+            "id",
+            "owner",
+            "nodes",
+            "start"
+          ]
+        },
         "TERMINAL_STATUSES": {
           "kind": "value",
           "value": {
@@ -5936,10 +5960,25 @@
           "kind": "function",
           "signature": "(path: 'Path') -> 'dict'"
         },
+        "reservation_changed_message": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(previous: 'dict', current: 'dict') -> 'str'"
+        },
+        "reservation_changes": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(previous: 'dict', current: 'dict') -> 'list[str]'"
+        },
         "reservation_identity": {
           "defined_in": "synthran.qualification.policy.common",
           "kind": "function",
           "signature": "(calendar: 'dict') -> 'dict'"
+        },
+        "same_reservation": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(previous: 'dict', current: 'dict') -> 'bool'"
         },
         "validate_target_sha": {
           "defined_in": "synthran.qualification.controller",
@@ -6162,10 +6201,20 @@
           "kind": "function",
           "signature": "(path: 'Path') -> 'dict'"
         },
+        "reservation_changed_message": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(previous: 'dict', current: 'dict') -> 'str'"
+        },
         "reservation_identity": {
           "defined_in": "synthran.qualification.policy.common",
           "kind": "function",
           "signature": "(calendar: 'dict') -> 'dict'"
+        },
+        "same_reservation": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(previous: 'dict', current: 'dict') -> 'bool'"
         },
         "software_rows": {
           "defined_in": "synthran.qualification.policy.software",
