@@ -264,10 +264,25 @@ class WorkflowTests(unittest.TestCase):
             {
                 "Ensure SOP baseline before counted campaign": rfsim,
                 **{name: rfsim for name in software_steps},
+                "Ensure SOP baseline before physical campaign": {
+                    "${HOME}/.synthran/live-r2lab-qualification"
+                },
                 "Run canonical protected physical campaign": {
                     "${HOME}/.synthran/live-r2lab-qualification"
                 },
             },
+        )
+        baselines = {
+            step["name"]: step["run"]
+            for step in steps
+            if "synthran.qualification.baseline" in step.get("run", "")
+        }
+        self.assertIn(
+            "--layer physical",
+            baselines["Ensure SOP baseline before physical campaign"],
+        )
+        self.assertNotIn(
+            "--layer", baselines["Ensure SOP baseline before counted campaign"]
         )
         for step in steps:
             if step.get("uses", "").startswith("actions/checkout@"):
@@ -281,6 +296,7 @@ class WorkflowTests(unittest.TestCase):
             sorted(
                 [
                     '"${bootstrap}"',
+                    '"${evidence_root}"',
                     '"${evidence_root}"',
                     '"${QUALIFICATION_BOOTSTRAP_ROOT:-}"',
                     '"${GITHUB_WORKSPACE}/target/.synthran"',

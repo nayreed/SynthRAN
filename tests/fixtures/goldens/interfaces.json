@@ -1225,6 +1225,22 @@
       "arguments": [
         {
           "action": "_StoreAction",
+          "choices": [
+            "physical",
+            "software"
+          ],
+          "const": null,
+          "default": "software",
+          "dest": "layer",
+          "nargs": null,
+          "options": [
+            "--layer"
+          ],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
           "choices": null,
           "const": null,
           "default": null,
@@ -4482,6 +4498,31 @@
           "kind": "value",
           "value": "synthran/software-campaign/v1"
         },
+        "LAYERS": {
+          "kind": "value",
+          "value": {
+            "physical": {
+              "type": "Layer"
+            },
+            "software": {
+              "type": "Layer"
+            }
+          }
+        },
+        "Layer": {
+          "bases": [
+            "builtins.object"
+          ],
+          "defined_in": "synthran.qualification.baseline",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, name: 'str', campaign_schema: 'str', workspace: 'common.WorkspacePolicy', archive: 'str', document: 'Callable[[int], dict[str, Any]]') -> None"
+          }
+        },
+        "PHYSICAL_CAMPAIGN_SCHEMA": {
+          "kind": "value",
+          "value": "synthran/physical-campaign/v1"
+        },
         "RECOVERABLE_PHASES": {
           "kind": "value",
           "value": {
@@ -4522,12 +4563,12 @@
         "_archive_failed_campaign": {
           "defined_in": "synthran.qualification.baseline",
           "kind": "function",
-          "signature": "(live_root: 'Path', campaign_id: 'str', evidence_dir: 'Path', *, target_sha: 'str', workflow_control_sha: 'str') -> 'Path'"
+          "signature": "(live_root: 'Path', campaign_id: 'str', evidence_dir: 'Path', *, layer: 'Layer', target_sha: 'str', workflow_control_sha: 'str') -> 'Path'"
         },
         "_recovery_campaign": {
           "defined_in": "synthran.qualification.baseline",
           "kind": "function",
-          "signature": "(live_root: 'Path') -> 'str | None'"
+          "signature": "(live_root: 'Path', layer: 'Layer') -> 'str | None'"
         },
         "_run_fresh": {
           "defined_in": "synthran.qualification.baseline",
@@ -4538,11 +4579,6 @@
           "defined_in": "synthran.qualification.baseline",
           "kind": "function",
           "signature": "(node: 'str') -> 'bool'"
-        },
-        "assert_idle": {
-          "defined_in": "synthran.qualification.policy.software",
-          "kind": "function",
-          "signature": "(root: 'Path') -> 'None'"
         },
         "assert_source": {
           "defined_in": "synthran.qualification.policy.common",
@@ -4557,7 +4593,7 @@
         "execute": {
           "defined_in": "synthran.qualification.baseline",
           "kind": "function",
-          "signature": "(*, source: 'Path', live_root: 'Path', target_sha: 'str', workflow_control_sha: 'str', minimum_remaining_minutes: 'int', evidence_dir: 'Path') -> 'dict[str, Any]'"
+          "signature": "(*, source: 'Path', live_root: 'Path', target_sha: 'str', workflow_control_sha: 'str', minimum_remaining_minutes: 'int', evidence_dir: 'Path', layer: 'str' = 'software') -> 'dict[str, Any]'"
         },
         "live_scenario": {
           "defined_in": "synthran.qualification.policy.software",
@@ -4573,6 +4609,16 @@
           "defined_in": "synthran.core.ssh",
           "kind": "function",
           "signature": "(*, connect_timeout: 'int' = 5) -> 'list[str]'"
+        },
+        "physical_rows": {
+          "defined_in": "synthran.qualification.policy.physical",
+          "kind": "function",
+          "signature": "(radio_unit: 'str', mode: 'str', row_id: 'str' = '') -> 'list[dict[str, Any]]'"
+        },
+        "physical_scenario": {
+          "defined_in": "synthran.qualification.policy.physical",
+          "kind": "function",
+          "signature": "(row: 'dict[str, Any]', minimum_remaining_minutes: 'int', policy: 'dict[str, Any] | None' = None) -> 'dict[str, Any]'"
         },
         "read_record": {
           "defined_in": "synthran.qualification.policy.common",
@@ -4603,11 +4649,6 @@
           "defined_in": "synthran.qualification.policy.software",
           "kind": "function",
           "signature": "(mode: 'str', row_id: 'str' = '') -> 'list[dict]'"
-        },
-        "workspace_lock": {
-          "defined_in": "synthran.qualification.policy.software",
-          "kind": "function",
-          "signature": "(root: 'Path') -> 'Iterator[None]'"
         },
         "write_record": {
           "defined_in": "synthran.qualification.policy.common",

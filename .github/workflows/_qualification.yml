@@ -197,7 +197,10 @@ jobs:
               ;;
             physical)
               evidence_name="physical-qualification-${TARGET_SHA}-${RADIO_UNIT}-${MODE}"
-              evidence_paths=("target/artifacts/physical-qualification")
+              evidence_paths=(
+                "artifacts/physical-baseline"
+                "target/artifacts/physical-qualification"
+              )
               ;;
           esac
 
@@ -533,7 +536,28 @@ jobs:
             --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
 
       # Physical layer: sequential R2Lab N300/N320 campaign on the
-      # operator-owned POS reservation and R2Lab lease.
+      # operator-owned POS reservation and R2Lab lease. The baseline
+      # reconciles a campaign that failed before acceptance and re-images the
+      # SOP nodes when they are not caller-owned Jammy hosts, so the
+      # campaign's bootstrap preparation starts from a supported image.
+      - name: Ensure SOP baseline before physical campaign
+        if: ${{ inputs.layer == 'physical' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence_root="${GITHUB_WORKSPACE}/artifacts/physical-baseline"
+          rm -rf "${evidence_root}"
+          mkdir -p "${evidence_root}"
+
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.baseline \
+            --layer physical \
+            --source "${GITHUB_WORKSPACE}/target" \
+            --live-root "${HOME}/.synthran/live-r2lab-qualification" \
+            --target-sha "${TARGET_SHA}" \
+            --workflow-control-sha "${WORKFLOW_CONTROL_SHA}" \
+            --minimum-remaining-minutes "${MINIMUM_REMAINING_MINUTES}" \
+            --evidence-dir "${evidence_root}"
+
       - name: Run canonical protected physical campaign
         if: ${{ inputs.layer == 'physical' }}
         shell: bash

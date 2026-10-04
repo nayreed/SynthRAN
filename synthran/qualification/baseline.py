@@ -3,25 +3,31 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import datetime as dt
 import json
 from pathlib import Path
 import shutil
 import subprocess
 import sys
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 import yaml
 
+from synthran.qualification.evidence.physical import (
+    CAMPAIGN_SCHEMA as PHYSICAL_CAMPAIGN_SCHEMA,
+)
+from synthran.qualification.campaign.physical import PHYSICAL_WORKSPACE
+from synthran.qualification.policy import common
+from synthran.qualification.policy.physical import physical_rows, physical_scenario
 from synthran.qualification.policy.software import (
     CAMPAIGN_SCHEMA,
-    assert_idle,
+    SOFTWARE_WORKSPACE,
     assert_source,
     check_coverage,
     live_scenario,
     read_record,
     software_rows,
-    workspace_lock,
     write_record,
 )
 from synthran.testbed.reservation.images import resolve_scenario_pos_image
@@ -42,7 +48,46 @@ RECOVERABLE_PHASES = frozenset(
 
 
 class SoftwareBaselineError(RuntimeError, SynthranError):
-    """The protected software baseline could not be established safely."""
+    """The protected SOP baseline could not be established safely."""
+
+
+@dataclass(frozen=True)
+class Layer:
+    """The live workspace and campaign journal one baseline serves."""
+
+    name: str
+    campaign_schema: str
+    workspace: common.WorkspacePolicy
+    archive: str
+    document: Callable[[int], dict[str, Any]]
+
+
+def _software_document(minimum_minutes: int) -> dict[str, Any]:
+    return live_scenario(software_rows("qualification")[0], minimum_minutes)
+
+
+def _physical_document(minimum_minutes: int) -> dict[str, Any]:
+    # Every physical row uses the same SOP placement; the radio does not
+    # change which nodes the baseline prepares.
+    return physical_scenario(physical_rows("n320", "qualification")[0], minimum_minutes)
+
+
+LAYERS = {
+    "software": Layer(
+        name="software",
+        campaign_schema=CAMPAIGN_SCHEMA,
+        workspace=SOFTWARE_WORKSPACE,
+        archive="recovered-live-rfsim",
+        document=_software_document,
+    ),
+    "physical": Layer(
+        name="physical",
+        campaign_schema=PHYSICAL_CAMPAIGN_SCHEMA,
+        workspace=PHYSICAL_WORKSPACE,
+        archive="recovered-live-r2lab",
+        document=_physical_document,
+    ),
+}
 
 
 def _selected_nodes(document: dict[str, Any]) -> list[str]:
@@ -98,24 +143,25 @@ def _ssh_jammy_ready(node: str) -> bool:
     return result.returncode == 0
 
 
-def _recovery_campaign(live_root: Path) -> str | None:
+def _recovery_campaign(live_root: Path, layer: Layer) -> str | None:
     active_path = live_root / "active.json"
     if active_path.is_symlink():
-        raise SoftwareBaselineError("software active journal cannot be a symlink")
+        raise SoftwareBaselineError(f"{layer.name} active journal cannot be a symlink")
     if not active_path.exists():
-        assert_idle(live_root)
+        common.assert_idle(live_root, layer.workspace)
         return None
 
     active = read_record(active_path)
     campaign_id = active.get("campaign_id")
     if active.get("status") != "failed":
         raise SoftwareBaselineError(
-            "existing software active state is not failed; refusing automatic recovery"
+            f"existing {layer.name} active state is not failed; "
+            "refusing automatic recovery"
         )
     failure = active.get("failure")
     if not isinstance(failure, dict) or failure.get("phase") not in RECOVERABLE_PHASES:
         raise SoftwareBaselineError(
-            "existing software failure did not stop before or between deployments"
+            f"existing {layer.name} failure did not stop before or between deployments"
         )
     if (
         not isinstance(campaign_id, str)
@@ -123,7 +169,9 @@ def _recovery_campaign(live_root: Path) -> str | None:
         or campaign_id in {".", ".."}
         or Path(campaign_id).name != campaign_id
     ):
-        raise SoftwareBaselineError("failed software journal has invalid campaign_id")
+        raise SoftwareBaselineError(
+            f"failed {layer.name} journal has invalid campaign_id"
+        )
 
     campaign_dir = live_root / "campaigns" / campaign_id
     campaign_path = campaign_dir / "campaign.json"
@@ -137,11 +185,13 @@ def _recovery_campaign(live_root: Path) -> str | None:
         if path.is_symlink():
             raise SoftwareBaselineError("failed campaign authority cannot be a symlink")
     if not campaign_path.is_file():
-        raise SoftwareBaselineError("failed software campaign journal is incomplete")
+        raise SoftwareBaselineError(
+            f"failed {layer.name} campaign journal is incomplete"
+        )
     campaign = read_record(campaign_path)
     if (
-        active.get("schema") != CAMPAIGN_SCHEMA
-        or campaign.get("schema") != CAMPAIGN_SCHEMA
+        active.get("schema") != layer.campaign_schema
+        or campaign.get("schema") != layer.campaign_schema
         or campaign.get("campaign_id") != campaign_id
         or campaign.get("target_source_sha") != active.get("target_source_sha")
         or campaign.get("failure") != failure
@@ -150,7 +200,9 @@ def _recovery_campaign(live_root: Path) -> str | None:
     if campaign.get("status") != "failed":
         raise SoftwareBaselineError("campaign journal is not terminally failed")
     if not isinstance(campaign.get("rows"), list):
-        raise SoftwareBaselineError("failed software campaign journal is incomplete")
+        raise SoftwareBaselineError(
+            f"failed {layer.name} campaign journal is incomplete"
+        )
     endpoint = campaign_dir / "source/.synthran/active-deployment.json"
     if endpoint.is_symlink():
         raise SoftwareBaselineError("failed campaign authority cannot be a symlink")
@@ -244,6 +296,7 @@ def _archive_failed_campaign(
     campaign_id: str,
     evidence_dir: Path,
     *,
+    layer: Layer,
     target_sha: str,
     workflow_control_sha: str,
 ) -> Path:
@@ -274,7 +327,7 @@ def _archive_failed_campaign(
     if fresh.is_dir():
         shutil.copytree(fresh, live_root / "fresh-baseline-recovery-evidence")
 
-    archive_root = live_root.parent / "recovered-live-rfsim"
+    archive_root = live_root.parent / layer.archive
     archive_root.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     archive = archive_root / f"{stamp}-{campaign_id}"
@@ -286,7 +339,7 @@ def _archive_failed_campaign(
     # recreate the workspace and acquire a different lock during archival.
     archive.mkdir()
     for path in live_root.iterdir():
-        if path.name not in {"campaign.lock", "active.json"}:
+        if path.name not in {layer.workspace.lock_name, "active.json"}:
             path.replace(archive / path.name)
     (live_root / "active.json").replace(archive / "active.json")
     (evidence_dir / "recovered-campaign-archive.txt").write_text(
@@ -303,6 +356,7 @@ def _execute_locked(
     workflow_control_sha: str,
     minimum_remaining_minutes: int,
     evidence_dir: Path,
+    layer: Layer,
 ) -> dict[str, Any]:
     source = source.resolve()
     live_root = live_root.expanduser()
@@ -310,8 +364,7 @@ def _execute_locked(
     evidence_dir.mkdir(parents=True, exist_ok=True)
 
     assert_source(source, target_sha)
-    row = software_rows("qualification")[0]
-    document = live_scenario(row, minimum_remaining_minutes)
+    document = layer.document(minimum_remaining_minutes)
     calendar = check_coverage(document)
     write_record(evidence_dir / "reservation-coverage.json", calendar)
 
@@ -320,7 +373,7 @@ def _execute_locked(
     if not owner:
         raise SoftwareBaselineError("POS calendar authority has no owner")
 
-    recovery_campaign_id = _recovery_campaign(live_root)
+    recovery_campaign_id = _recovery_campaign(live_root, layer)
     healthy = recovery_campaign_id is None
     if healthy:
         for node in selected:
@@ -353,13 +406,18 @@ def _execute_locked(
             live_root,
             recovery_campaign_id,
             evidence_dir,
+            layer=layer,
             target_sha=target_sha,
             workflow_control_sha=workflow_control_sha,
         )
-        print(f"Archived reconciled failed software campaign at {archive}", flush=True)
+        print(
+            f"Archived reconciled failed {layer.name} campaign at {archive}",
+            flush=True,
+        )
 
     result: dict[str, Any] = {
         "schema": BASELINE_SCHEMA,
+        "layer": layer.name,
         "status": status,
         "target_source_sha": target_sha,
         "workflow_control_sha": workflow_control_sha,
@@ -381,9 +439,11 @@ def execute(
     workflow_control_sha: str,
     minimum_remaining_minutes: int,
     evidence_dir: Path,
+    layer: str = "software",
 ) -> dict[str, Any]:
+    selected_layer = LAYERS[layer]
     live_root = live_root.expanduser()
-    with workspace_lock(live_root):
+    with common.workspace_lock(live_root, selected_layer.workspace):
         return _execute_locked(
             source=source,
             live_root=live_root,
@@ -391,6 +451,7 @@ def execute(
             workflow_control_sha=workflow_control_sha,
             minimum_remaining_minutes=minimum_remaining_minutes,
             evidence_dir=evidence_dir,
+            layer=selected_layer,
         )
 
 
@@ -399,9 +460,10 @@ def _parser() -> argparse.ArgumentParser:
         prog="synthran qualify baseline",
         description=(
             "Prepare or reconcile the protected SOP baseline before a counted "
-            "software qualification campaign."
+            "software or physical qualification campaign."
         ),
     )
+    parser.add_argument("--layer", choices=sorted(LAYERS), default="software")
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--live-root", type=Path, required=True)
     parser.add_argument("--target-sha", required=True)
@@ -421,6 +483,7 @@ def _main(argv: Sequence[str] | None = None) -> int:
             workflow_control_sha=args.workflow_control_sha,
             minimum_remaining_minutes=args.minimum_remaining_minutes,
             evidence_dir=args.evidence_dir,
+            layer=args.layer,
         )
     except (SoftwareBaselineError, OSError, ValueError, yaml.YAMLError) as exc:
         raise SystemExit(str(exc)) from exc

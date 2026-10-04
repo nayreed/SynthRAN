@@ -8,6 +8,7 @@ import unittest
 import pytest
 from unittest import mock
 
+from synthran.qualification.evidence import physical as physical_evidence
 from synthran.qualification.policy import software as live_policy
 from synthran.qualification import baseline as software_baseline
 
@@ -57,7 +58,9 @@ class SoftwareBaselineTests(unittest.TestCase):
             )
 
             self.assertEqual(
-                software_baseline._recovery_campaign(root),
+                software_baseline._recovery_campaign(
+                    root, software_baseline.LAYERS["software"]
+                ),
                 campaign_id,
             )
 
@@ -96,7 +99,9 @@ class SoftwareBaselineTests(unittest.TestCase):
                 software_baseline.SoftwareBaselineError,
                 "accepted deployment authority",
             ):
-                software_baseline._recovery_campaign(root)
+                software_baseline._recovery_campaign(
+                    root, software_baseline.LAYERS["software"]
+                )
 
     @mock.patch("synthran.qualification.baseline._ssh_jammy_ready", return_value=True)
     @mock.patch("synthran.qualification.baseline._allocation_ready", return_value=True)
@@ -413,6 +418,45 @@ def test_authority_loss_after_fresh_preserves_failed_journal(baseline_runtime):
     assert (root / "active.json").is_file()
     assert not arguments["evidence_dir"].joinpath("baseline-result.json").exists()
     assert not root.parent.joinpath("recovered-live-rfsim").exists()
+
+
+def test_physical_layer_reconciles_failed_r2lab_campaign(baseline_runtime, monkeypatch):
+    arguments, fresh = baseline_runtime
+    monkeypatch.setattr(
+        software_baseline, "physical_scenario", mock.Mock(return_value=_document())
+    )
+    root = arguments["live_root"]
+    active = {
+        "schema": physical_evidence.CAMPAIGN_SCHEMA,
+        "status": "failed",
+        "campaign_id": "failed-r2lab",
+        "target_source_sha": "c" * 40,
+        "failure": {"phase": "deployment"},
+    }
+    _write(root / "active.json", active)
+    _write(root / "campaigns/failed-r2lab/campaign.json", {**active, "rows": []})
+
+    result = software_baseline.execute(**arguments, layer="physical")
+
+    fresh.assert_called_once()
+    assert result["layer"] == "physical"
+    assert result["status"] == "fresh-prepared"
+    assert result["recovered_campaign_id"] == "failed-r2lab"
+    assert list(root.iterdir()) == [root / "physical.lock"]
+    archive = Path(result["recovered_campaign_archive"])
+    assert archive.parent == root.parent / "recovered-live-r2lab"
+    assert (archive / "active.json").is_file()
+
+
+def test_physical_layer_refuses_a_software_journal(baseline_runtime, monkeypatch):
+    arguments, fresh = baseline_runtime
+    monkeypatch.setattr(
+        software_baseline, "physical_scenario", mock.Mock(return_value=_document())
+    )
+    _failed_campaign(arguments["live_root"])
+    with pytest.raises(software_baseline.SoftwareBaselineError):
+        software_baseline.execute(**arguments, layer="physical")
+    fresh.assert_not_called()
 
 
 if __name__ == "__main__":
