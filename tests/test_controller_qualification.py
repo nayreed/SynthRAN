@@ -243,7 +243,8 @@ def test_qualification_pipeline_is_private_gated_and_exact_sha_bound():
     assert workflow["permissions"] == {}
 
     authorize = workflow["jobs"]["authorize"]
-    assert authorize["runs-on"] == "ubuntu-24.04"
+    assert "SYNTHRAN_CI_RUNNER" in authorize["runs-on"]
+    assert not any("uses" in step for step in authorize["steps"])
     assert authorize["permissions"] == {"actions": "read", "contents": "read"}
     authorize_source = "\n".join(step.get("run", "") for step in authorize["steps"])
     assert "refs/heads/main" in authorize_source
@@ -355,6 +356,8 @@ def test_only_reviewed_manual_workflows_can_target_self_hosted_runner():
     workflows = sorted((ROOT / ".github/workflows").glob("*.yml"))
     self_hosted_jobs = []
 
+    switch_jobs = []
+
     for path in workflows:
         workflow = _workflow(path)
         for job_name, job in workflow.get("jobs", {}).items():
@@ -362,8 +365,16 @@ def test_only_reviewed_manual_workflows_can_target_self_hosted_runner():
             labels = [runs_on] if isinstance(runs_on, str) else list(runs_on or [])
             if "self-hosted" in labels:
                 self_hosted_jobs.append((path, job_name, labels))
+            elif "duckburg" in str(runs_on):
+                switch_jobs.append((path.name, job_name))
 
     assert self_hosted_jobs == [(QUALIFICATION_WORKFLOW, "qualify", DUCKBURG_LABELS)]
+    # Source CI and the authorize job reach Duckburg only through the
+    # SYNTHRAN_CI_RUNNER switch, pinned in tests/test_workflow_migration.py.
+    assert sorted(switch_jobs) == [
+        ("_qualification.yml", "authorize"),
+        ("ci.yml", "required"),
+    ]
     assert set(_workflow(QUALIFICATION_WORKFLOW)["on"]) == {"workflow_call"}
     for path in LAUNCHER_LAYERS:
         assert set(_workflow(path)["on"]) == {"workflow_dispatch"}

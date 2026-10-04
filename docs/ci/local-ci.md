@@ -103,6 +103,28 @@ therefore keeps every check but runs them in few jobs:
 - CodeQL scans `main` on every push and weekly, not each pull-request push.
 - One `Required` job aggregates the blocks.
 
+### Duckburg fallback
+
+Self-hosted runners are not billed. When hosted minutes are unavailable (a
+failed payment or a reached spending limit stops hosted jobs before they
+start), set the repository variable `SYNTHRAN_CI_RUNNER` to `duckburg` under
+Settings → Secrets and variables → Actions → Variables, and bring the Duckburg
+runner online. `ci.yml` then passes the Duckburg labels to every source CI job
+and runs `Required` there, and the qualification `Authorize exact source` job
+follows the same switch. Delete the variable to return to hosted runners.
+
+- Pull requests from forks always stay on hosted runners.
+- `Disposable host bootstrap` mutates the machine it runs on, so it runs only
+  on a hosted runner and is skipped while the fallback is on; `Required`
+  treats the skipped job as part of a successful `Deployment` block.
+- CodeQL stays on hosted runners and does not run while hosted minutes are
+  unavailable.
+- Duckburg runs one job at a time, so CI jobs queue behind each other and
+  behind any running qualification.
+- The CI jobs use `actions/setup-python`, which installs Python 3.11 and, on
+  `main`, 3.12 and 3.13 into the runner's tool cache. The authorize job needs
+  `curl` and `jq` on the runner.
+
 Protected qualification (`_qualification.yml`) accepts a pull-request CI run
 only in debug mode. Qualification mode requires a successful `push` or
 `workflow_dispatch` CI run on the exact target SHA, which is the full CI that

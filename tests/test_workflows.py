@@ -7,6 +7,22 @@ import unittest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+# The one expression that may move CI onto the self-hosted Duckburg runner:
+# only when the repository variable asks for it, and never for a fork PR.
+CI_RUNNER_SWITCH = (
+    "vars.SYNTHRAN_CI_RUNNER == 'duckburg' && (github.event_name != 'pull_request' "
+    "|| github.event.pull_request.head.repo.full_name == github.repository) "
+    '&& \'["self-hosted","linux","x64","duckburg-controller"]\' '
+    "|| '\"ubuntu-24.04\"'"
+)
+CI_RUNNER_SWITCH_JOBS = {("ci.yml", "required"), ("_qualification.yml", "authorize")}
+CI_RUNNER_INPUT_WORKFLOWS = {
+    "_quality.yml",
+    "_python.yml",
+    "_contracts.yml",
+    "_deployment.yml",
+    "_package.yml",
+}
 
 
 class WorkflowTests(unittest.TestCase):
@@ -40,6 +56,12 @@ class WorkflowTests(unittest.TestCase):
                             "x64",
                             "duckburg-controller",
                         ]
+                    elif (name, job_name) in CI_RUNNER_SWITCH_JOBS:
+                        expected_runner = "${{ fromJSON(" + CI_RUNNER_SWITCH + ") }}"
+                    elif name in CI_RUNNER_INPUT_WORKFLOWS and (
+                        (name, job_name) != ("_deployment.yml", "hosted_bootstrap")
+                    ):
+                        expected_runner = "${{ fromJSON(inputs.runner) }}"
                     self.assertEqual(
                         job["runs-on"], expected_runner, (name, job.get("name"))
                     )
@@ -271,6 +293,26 @@ class WorkflowTests(unittest.TestCase):
         )
         self.assertNotRegex(text, r"rm -rf[^\n]*(HOME|live)")
 
+    def test_ci_moves_to_duckburg_only_through_the_runner_switch(self):
+        ci = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+        for job_name in ("quality", "python", "contracts", "deployment", "package"):
+            self.assertEqual(
+                ci["jobs"][job_name]["with"]["runner"],
+                "${{ " + CI_RUNNER_SWITCH + " }}",
+                job_name,
+            )
+        for name in CI_RUNNER_INPUT_WORKFLOWS:
+            workflow = yaml.safe_load((ROOT / ".github/workflows" / name).read_text())
+            runner = workflow["on"]["workflow_call"]["inputs"]["runner"]
+            self.assertEqual(runner["type"], "string", name)
+            self.assertEqual(runner["default"], '"ubuntu-24.04"', name)
+        deployment = yaml.safe_load(
+            (ROOT / ".github/workflows/_deployment.yml").read_text()
+        )
+        bootstrap = deployment["jobs"]["hosted_bootstrap"]
+        self.assertEqual(bootstrap["runs-on"], "ubuntu-24.04")
+        self.assertEqual(bootstrap["if"], "${{ inputs.runner == '\"ubuntu-24.04\"' }}")
+
     def test_reusable_execution_preserves_hosted_and_external_boundaries(self):
         workflow = yaml.safe_load(
             (ROOT / ".github/workflows/_deployment.yml").read_text()
@@ -281,7 +323,12 @@ class WorkflowTests(unittest.TestCase):
             ("hosted_bootstrap", "hosted_bootstrap"),
         ):
             definition = workflow["jobs"][job]
-            self.assertEqual(definition["runs-on"], "ubuntu-24.04")
+            self.assertEqual(
+                definition["runs-on"],
+                "ubuntu-24.04"
+                if job == "hosted_bootstrap"
+                else "${{ fromJSON(inputs.runner) }}",
+            )
             self.assertTrue(
                 any(
                     step.get("run") == f"python -m nox -s {session}"
