@@ -26,7 +26,7 @@ def check_contract_matrix() -> None:
     require(
         host_preparation.EXECUTABLE_PREPARATION_MODES
         == frozenset({"preserve", "bootstrap", "fresh"}),
-        "bootstrap must be executable after Tasks 4-6",
+        "preserve, bootstrap and fresh must all be executable",
     )
 
     preserve = host_preparation.PREPARATION_CONTRACT["preserve"]
@@ -168,7 +168,16 @@ def check_deployment_identity_policy() -> None:
         "plmn": {"mcc": "001", "mnc": "01"},
         "slices": [],
     }
-    ue_map = [{"device": "uesim01", "user_plane_target": "12.1.1.1"}]
+    ue_map = [
+        {
+            "device": "uesim01",
+            "user_plane_target": "12.1.1.1",
+            "user_plane_probe": {
+                "kind": "session-network-gateway",
+                "address": "12.1.1.1",
+            },
+        }
+    ]
     topology = {"namespace": "open5gs"}
     for mode in ("preserve", "bootstrap", "fresh"):
         scenario = {

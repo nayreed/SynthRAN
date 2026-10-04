@@ -34,14 +34,15 @@ These choices are separate on purpose. Reusing a calendar or R2Lab lease never i
 
 `reservation.mode=disabled` requires `host_preparation=preserve`. Both `bootstrap` and `fresh` are mutating policies and therefore require proven POS calendar authority.
 
-Legacy source scenarios are deterministic rather than interactive:
+A reservation that sets only `enabled` (the interactive wizard writes the R2Lab
+one this way) resolves deterministically:
 
 - POS `enabled: true` becomes `mode: create` and defaults host preparation to `fresh`.
 - POS `enabled: false` becomes `mode: disabled` and defaults host preparation to `preserve`.
 - R2Lab `enabled: true` becomes `mode: book`; `enabled: false` becomes `disabled`.
-- A legacy `reservation.node_pool` is discarded because reservation handling is no longer allowed to substitute nodes.
 
-New or edited scenarios should use the explicit modes directly.
+`reservation.node_pool` is rejected: reservation handling never substitutes
+nodes. Hand-written scenarios should use the explicit modes.
 
 ## Exact-resource rule
 
@@ -112,7 +113,7 @@ Deployment latency evidence is retained separately in `results/<run>/phase-timin
 
 The accepted deployment identity also retains the canonical `reservation_mode` and `host_preparation` values; `pos_image` is bound only for the `fresh` path so preserve/bootstrap do not claim an unused image. Host runtime provenance records the preparation mode observed for the run.
 
-`pos-selection.json` remains as a compatibility/evidence surface for the deployment runner, including POS coverage end used to constrain an R2Lab lease window. It no longer carries remapped node identities because reservation handling cannot remap them.
+`pos-selection.json` is the evidence the deployment runner reads, including the POS coverage end used to constrain an R2Lab lease window. It carries the reserved role identities exactly, because reservation handling never remaps nodes.
 
 ## Downstream 5g-Ansible boundary
 
@@ -126,12 +127,12 @@ playbooks/deploy_r2lab.yml
 playbooks/run_pos.yml
 ```
 
-Downstream delegation is limited to task files explicitly reviewed in `third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json`. `tools/check_resource_authority_contract.py` proves both sides of this boundary: the original upstream still owns/reacquires external state through its full entrypoints, and SynthRAN runtime code does not invoke those entrypoints from the pinned checkout. This prevents a second provider, calendar, R2Lab, allocation or boot engine from becoming active later in the call graph.
+Downstream delegation is limited to task files explicitly reviewed in `third_party/sopnode-5g-ansible/EXECUTION_REFERENCE.json`. `tests/deployment/test_resource_authority_contract.py` proves both sides of this boundary: the original upstream still owns/reacquires external state through its full entrypoints, and SynthRAN runtime code does not invoke those entrypoints from the pinned checkout. This prevents a second provider, calendar, R2Lab, allocation or boot engine from becoming active later in the call graph.
 
 ## Validation boundary
 
 The reservation contract checks use fake command responses and no physical testbed. They cover provider create/existing/retry/failure, exact POS create/require-existing/unavailable/ambiguous coverage, active-calendar rerun reuse, resolved POS image identifiers, two-phase multi-node fresh ordering, guarded allocation conflict recovery, preserve zero-mutation behavior, explicit wizard policy selection, R2Lab reuse/extension/booking failure/ambiguity/disabled behavior, password stdin-only transport, the Faraday Ansible/ProxyCommand SSH contract, selected-resource cleanup, stdin-EOF safety and selected-node immutability.
 
-Task #124 also has a consolidated regression matrix covering preserve failure-before-R2Lab mutation, healthy preserve zero mutation, bootstrap in-place repairability, bootstrap explicit requires-fresh blocking, the fresh known-clean POS sequence, and multi-node fresh concurrency/evidence. Phase-timing behavior and instrumentation have their own contract check.
+`tests/deployment/test_host_preparation_regressions.py` is a consolidated regression matrix covering preserve failure-before-R2Lab mutation, healthy preserve zero mutation, bootstrap in-place repairability, bootstrap explicit requires-fresh blocking, the fresh known-clean POS sequence, and multi-node fresh concurrency/evidence. Phase-timing behavior and instrumentation have their own contract check.
 
-Passing these checks proves the local contract only. Physical correctness and experiment eligibility belong to the later integrated acceptance issue.
+Passing these checks proves the local contract only. Physical correctness belongs to the protected physical qualification described in [`ci/qualification.md`](ci/qualification.md).

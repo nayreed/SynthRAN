@@ -290,7 +290,7 @@ jobs:
         run: |
           set -euo pipefail
           "${QUALIFICATION_PYTHON}" \
-            -m synthran.controller_qualification preflight \
+            -m synthran.qualification.controller preflight \
             --output artifacts/controller/controller-preflight.json \
             --target-sha "${TARGET_SHA}" \
             --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
@@ -377,7 +377,7 @@ jobs:
         run: |
           set -euo pipefail
           "${QUALIFICATION_PYTHON}" \
-            -m synthran.controller_qualification qualify \
+            -m synthran.qualification.controller qualify \
             --output-root artifacts/controller \
             --target-sha "${TARGET_SHA}" \
             --workflow-control-sha "${WORKFLOW_CONTROL_SHA}"
@@ -393,7 +393,7 @@ jobs:
           rm -rf "${evidence_root}"
           mkdir -p "${evidence_root}"
 
-          "${QUALIFICATION_PYTHON}" -m synthran.software_baseline \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.baseline \
             --source "${GITHUB_WORKSPACE}/target" \
             --live-root "${HOME}/.synthran/live-rfsim-qualification" \
             --target-sha "${TARGET_SHA}" \
@@ -407,7 +407,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.campaign.software \
             --stage start \
             --source "${GITHUB_WORKSPACE}/target" \
             --live-root "${HOME}/.synthran/live-rfsim-qualification" \
@@ -427,7 +427,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.campaign.software \
             --stage row \
             --live-root "${HOME}/.synthran/live-rfsim-qualification" \
             --row-id oai-oai-rfsim \
@@ -438,7 +438,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.campaign.software \
             --stage row \
             --live-root "${HOME}/.synthran/live-rfsim-qualification" \
             --row-id oai-srsran-rfsim \
@@ -449,7 +449,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.campaign.software \
             --stage row \
             --live-root "${HOME}/.synthran/live-rfsim-qualification" \
             --row-id oai-ueransim-rfsim \
@@ -460,7 +460,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.campaign.software \
             --stage row \
             --live-root "${HOME}/.synthran/live-rfsim-qualification" \
             --row-id open5gs-oai-rfsim \
@@ -471,7 +471,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.campaign.software \
             --stage row \
             --live-root "${HOME}/.synthran/live-rfsim-qualification" \
             --row-id open5gs-srsran-rfsim \
@@ -482,7 +482,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.campaign.software \
             --stage row \
             --live-root "${HOME}/.synthran/live-rfsim-qualification" \
             --row-id open5gs-ueransim-rfsim \
@@ -493,7 +493,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.campaign.software \
             --stage row \
             --live-root "${HOME}/.synthran/live-rfsim-qualification" \
             --row-id free5gc-oai-rfsim \
@@ -504,7 +504,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.campaign.software \
             --stage row \
             --live-root "${HOME}/.synthran/live-rfsim-qualification" \
             --row-id free5gc-srsran-rfsim \
@@ -515,7 +515,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.campaign.software \
             --stage row \
             --live-root "${HOME}/.synthran/live-rfsim-qualification" \
             --row-id free5gc-ueransim-rfsim \
@@ -526,7 +526,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "${QUALIFICATION_PYTHON}" -m synthran.software_campaign \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.campaign.software \
             --stage finish \
             --live-root "${HOME}/.synthran/live-rfsim-qualification" \
             --export-dir "${GITHUB_WORKSPACE}/target/artifacts/software-qualification"
@@ -540,7 +540,7 @@ jobs:
           set -euo pipefail
           live_root="${HOME}/.synthran/live-r2lab-qualification"
           export_dir="${GITHUB_WORKSPACE}/target/artifacts/physical-qualification"
-          "${QUALIFICATION_PYTHON}" -m synthran.physical_campaign \
+          "${QUALIFICATION_PYTHON}" -m synthran.qualification.campaign.physical \
             --source "${GITHUB_WORKSPACE}/target" \
             --live-root "${live_root}" \
             --target-sha "${TARGET_SHA}" \

@@ -12,8 +12,8 @@ rather than declaring another support cross-product.
 
 The matrix records 27 coordinates: nine software-radio candidates, twelve
 physical-capable candidates split across N300/N320, and six explicitly
-unsupported UERANSIM/physical-radio coordinates. Gate 12 controller-qualified
-all 21 valid coordinates against exact source SHA `708b6a5c24ea40d5106ae1564910b4f66bbaa5f3`: hosted source
+unsupported UERANSIM/physical-radio coordinates. Controller qualification
+qualified all 21 valid coordinates against exact source SHA `708b6a5c24ea40d5106ae1564910b4f66bbaa5f3`: hosted source
 qualification passed in https://github.com/nayreed/SynthRAN/actions/runs/37002628867, and the real Duckburg controller run
 https://github.com/nayreed/SynthRAN/actions/runs/37003093094 reproduced source qualification, passed pinned external-source
 contracts, and accounted for the canonical matrix as 21 controller-qualified +
@@ -41,9 +41,9 @@ source revision and cleanup result; evidence for N320 never qualifies N300.
 The intended qualification is a target, not the current state. Evidence references
 must name exact source SHAs and run URLs; schema validation alone does not verify
 those run artifacts. Release/live validators must verify provenance, matrix
-identity and required claims before accepting evidence. The Gate 12 promotion
-therefore makes no live-deployment claim: SOP software-radio and R2Lab physical
-qualification remain later protected gates.
+identity and required claims before accepting evidence. Controller
+qualification therefore makes no live-deployment claim: SOP software-radio and
+R2Lab physical qualification are separate protected layers.
 
 Scenario validation consults the matrix before reservation-policy resolution,
 profile loading or inventory generation. Unsupported and deferred rows fail
@@ -83,17 +83,12 @@ dispatch inputs, their concurrency group and the literal `layer` they pass:
 
 | Launcher | `layer` | Layer-specific steps |
 | --- | --- | --- |
-| `controller-qualification.yml` | `controller` | native preflight, Duckburg source CI, pinned external sources, `synthran.controller_qualification qualify` |
-| `integration-rfsim.yml` | `software` | `synthran.software_baseline`, then `synthran.software_campaign` |
-| `hil-r2lab.yml` | `physical` | `synthran.physical_campaign` |
+| `controller-qualification.yml` | `controller` | native preflight, Duckburg source CI, pinned external sources, `synthran.qualification.controller qualify` |
+| `integration-rfsim.yml` | `software` | `synthran.qualification.baseline`, then `synthran.qualification.campaign.software` |
+| `hil-r2lab.yml` | `physical` | `synthran.qualification.campaign.physical` |
 
-The pipeline installs the target checkout and runs these commands from the
-workflow-control revision, which can differ from the target. It therefore
-keeps the stable module paths that every target provides; they are
-compatibility aliases of `synthran.qualification.controller`,
-`synthran.qualification.baseline`, `synthran.qualification.campaign.software`
-and `synthran.qualification.campaign.physical`
-(`docs/architecture/compatibility.yml`).
+The pipeline installs the target checkout and runs these modules from it with
+`python -m`; the authorized target must therefore be a revision that has them.
 
 Every layer runs the same sequence: hosted `Authorize exact source`, exact
 clean target checkout on Duckburg, native Python 3.11 bootstrap, the
@@ -423,8 +418,9 @@ For every supported row the controller:
 A pre-acceptance deployment failure stops immediately and leaves durable recovery
 state. If deployment reached accepted-testbed but artifact validation fails, the
 controller still attempts the bounded selected-resource teardown before
-surfacing the failure. General recovery of interrupted pre-acceptance physical
-runs belongs to the later recovery gate; Gate 14 deliberately fails closed.
+surfacing the failure. Interrupted pre-acceptance physical runs are not
+recovered automatically; the physical campaign fails closed and keeps its
+recovery state for the operator.
 
 ### Physical evidence contract
 

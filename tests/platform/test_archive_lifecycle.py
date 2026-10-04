@@ -1,4 +1,4 @@
-"""Archive lifecycle contracts formerly embedded in workflow orchestration."""
+"""Archive lifecycle contracts: export, verification and campaign archives."""
 
 from __future__ import annotations
 

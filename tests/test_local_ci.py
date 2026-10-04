@@ -4,6 +4,8 @@ import ast
 import re
 import tomllib
 import unittest
+
+import yaml
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,7 +80,6 @@ class LocalCIRunnerTests(unittest.TestCase):
 
         compile_at = quality.index('"compileall"')
         import_at = quality.index("from synthran.cli import parser")
-        retirement_at = quality.index('"tests.test_retirement_surface"')
         sanity_at = quality.index('"test_repository_sanity.py"')
         ruff_install_at = quality.index("session.install(*RUFF_DEPS)")
         ruff_at = quality.index('"ruff"', ruff_install_at)
@@ -87,14 +88,14 @@ class LocalCIRunnerTests(unittest.TestCase):
         ansible_install_at = quality.index("session.install(*ANSIBLE_QUALITY_DEPS)")
         ansible_lint_at = quality.index('"ansible-lint"', ansible_install_at)
 
-        for cheap_at in (compile_at, import_at, retirement_at, sanity_at):
+        for cheap_at in (compile_at, import_at, sanity_at):
             self.assertLess(cheap_at, ruff_install_at)
         self.assertLess(ruff_install_at, ruff_at)
         self.assertLess(ruff_at, source_install_at)
         self.assertLess(source_install_at, shellcheck_at)
         self.assertLess(shellcheck_at, ansible_install_at)
         self.assertLess(ansible_install_at, ansible_lint_at)
-        self.assertIn('"test_ci_inventory.py"', quality)
+        self.assertIn('"test_workflows.py"', quality)
         self.assertNotIn('".[model,deployment]"', quality)
 
         deployment_start = source.index("def deployment(")
@@ -102,8 +103,7 @@ class LocalCIRunnerTests(unittest.TestCase):
             "\n\n@nox.session(python=PYTHON)\ndef package", deployment_start
         )
         deployment = source[deployment_start:deployment_end]
-        self.assertNotIn("test_ci_inventory.py", deployment)
-        self.assertNotIn('"tools/check_retirement.py"', source)
+        self.assertNotIn("test_workflows.py", deployment)
 
     def test_documentation_exposes_the_same_full_source_ci_command(self) -> None:
         text = (ROOT / "docs/ci/local-ci.md").read_text(encoding="utf-8")
@@ -183,8 +183,11 @@ class LocalCIRunnerTests(unittest.TestCase):
 
         self.assertIn("name: Required", caller)
         self.assertIn("if: ${{ always() }}", caller)
-        # One status job; nothing outside the workflow requires a second one.
-        self.assertNotIn("Repository checks", caller)
+        jobs = set(yaml.safe_load(caller)["jobs"])
+        self.assertEqual(
+            jobs,
+            {"quality", "python", "contracts", "deployment", "package", "required"},
+        )
 
         for job in ("python", "contracts", "deployment", "package"):
             match = re.search(
@@ -193,8 +196,6 @@ class LocalCIRunnerTests(unittest.TestCase):
             )
             self.assertIsNotNone(match, job)
             self.assertIn("needs: quality", match.group("body"), job)
-
-        self.assertFalse((ROOT / ".github/workflows/legacy-ci.yml").exists())
 
 
 if __name__ == "__main__":

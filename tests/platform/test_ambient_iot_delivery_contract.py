@@ -43,8 +43,8 @@ def behavior(identity, packets):
     return SimpleNamespace(id=identity, rx_packets=packets)
 
 
-def legacy_reference(result, scenario):
-    """Frozen pre-Gate-2 bridge algorithm, used only as an equivalence oracle."""
+def reference_bridge(result, scenario):
+    """The bridge algorithm before reader observations, an equivalence oracle."""
 
     prefix = scenario["mqtt"].get("topic_prefix", "synthran")
     requested_bytes = int(scenario["mqtt"].get("payload_bytes", 0))
@@ -198,7 +198,7 @@ def main():
     }
     scenario = {
         "mqtt": {"topic_prefix": "synthran", "payload_bytes": 256},
-        "devices": {"tag-001": {"gateway": "legacy-ue-01"}},
+        "devices": {"tag-001": {"gateway": "gateway-ue-01"}},
     }
 
     observations = decoded_observations(result)
@@ -218,7 +218,7 @@ def main():
     current = decoded_events(result, scenario)
     direct = events_from_observations(observations, scenario)
     assert current == direct
-    frozen = legacy_reference(result, scenario)
+    frozen = reference_bridge(result, scenario)
     stripped = [
         {key: value for key, value in row.items() if key != "reader_id"}
         for row in current

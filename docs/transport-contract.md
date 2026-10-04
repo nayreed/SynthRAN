@@ -1,8 +1,8 @@
 # N2/N3/N4 transport contract
 
-Issue #54 makes `deployment/topology.yml` the static authority for SynthRAN's N2/N3/N4 transport. The selected `rans.<ran>.<core>` entry is copied into `synthran_topology`, included in the deployment fingerprint, and consumed by host transport roles and chart adapters. A transport change therefore changes deployment identity and cannot be silently reused.
+`deployment/topology.yml` is the static authority for SynthRAN's N2/N3/N4 transport. The selected `rans.<ran>.<core>` entry is copied into `synthran_topology`, included in the deployment fingerprint, and consumed by host transport roles and chart adapters. A transport change therefore changes deployment identity and cannot be silently reused.
 
-The pinned behavioral comparison source for this rework is the original `sopnode/5g_ansible` repository at `b73fccf87f55060484b3759e9cb347222253534b`. The repository-wide execution contract uses selective delegation rather than a fork-only machine API or full upstream playbook execution. Transport follows the reviewed upstream GRE/OVS and packet-path behavior where that behavior matches the selected chart contracts; SynthRAN retains the topology adapter where the generic upstream addresses or role ownership do not match the selected deployment.
+The pinned behavioral comparison source is the original `sopnode/5g_ansible` repository at `b73fccf87f55060484b3759e9cb347222253534b`. The repository-wide execution contract uses selective delegation rather than a fork-only machine API or full upstream playbook execution. Transport follows the reviewed upstream GRE/OVS and packet-path behavior where that behavior matches the selected chart contracts; SynthRAN retains the topology adapter where the generic upstream addresses or role ownership do not match the selected deployment.
 
 `bridge_enabled` is a placement-derived compatibility value, not an independent topology knob: it is `true` exactly when the selected core and RAN hosts differ and `false` when they are colocated. Pure upstream has no `fiveg_machine.py` normalizer; SynthRAN derives this value from its selected node placement and validates the resulting packet-path contract directly. A scenario may state the matching value for compatibility, but it cannot override the derived transport mode. The authoritative transport reconciler itself always runs; placement determines whether its selected contract contains GRE links.
 
@@ -53,4 +53,4 @@ Every deployment imports `deployment/playbooks/attest_transport.yml` immediately
 - all Kubernetes NetworkAttachmentDefinitions;
 - pod placement/address summary.
 
-Static checks and CI can prove that one configuration owner feeds the renderers, but they cannot prove the physical packet path. Issue #54 is physically complete only after an R2Lab run on the final SHA demonstrates the selected AMF/gNB endpoints and source-bound UE→N6 connectivity, with the generated `transport-evidence.json` attached or referenced.
+Static checks and CI can prove that one configuration owner feeds the renderers, but they cannot prove the physical packet path. The physical path is proven only by an R2Lab run that demonstrates the selected AMF/gNB endpoints and source-bound UE→N6 connectivity, with the generated `transport-evidence.json` retained as evidence.

@@ -10,7 +10,8 @@ from unittest.mock import patch
 from jsonschema import Draft202012Validator, ValidationError
 import yaml
 
-from synthran import qualification
+from synthran.testbed import candidates
+from synthran.qualification import matrix as qualification_matrix
 from synthran.testbed import scenario
 from synthran.testbed.state import build_ue_map
 from synthran.testbed.inventory import resolve_network_profile
@@ -20,11 +21,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class QualificationMatrixTests(unittest.TestCase):
     def setUp(self):
-        self.matrix = qualification.load_matrix()
+        self.matrix = candidates.load_matrix()
 
     def test_schema_is_valid_and_catalog_covers_declared_architecture(self):
         schema = json.loads(
-            (qualification.CONFIGS / "deployment-matrix.schema.json").read_text()
+            (candidates.CONFIGS / "deployment-matrix.schema.json").read_text()
         )
         Draft202012Validator.check_schema(schema)
         rows = self.matrix["rows"]
@@ -51,19 +52,19 @@ class QualificationMatrixTests(unittest.TestCase):
                 data = copy.deepcopy(self.matrix)
                 mutation(data)
                 with self.assertRaises((ValueError, ValidationError)):
-                    qualification.validate_matrix(data)
+                    candidates.validate_matrix(data)
 
     def test_stable_row_selector_and_github_matrix_use_canonical_rows(self):
         rows = self.matrix["rows"]
         for row in rows:
             self.assertEqual(
-                qualification.deployment_row_by_id(row["id"])["id"], row["id"]
+                candidates.deployment_row_by_id(row["id"])["id"], row["id"]
             )
         for invalid in ("", " ", "not-a-real-row"):
             with self.assertRaises(ValueError):
-                qualification.deployment_row_by_id(invalid)
+                candidates.deployment_row_by_id(invalid)
 
-        generated = qualification.github_matrix()["include"]
+        generated = qualification_matrix.github_matrix()["include"]
         self.assertEqual([entry["id"] for entry in generated], [r["id"] for r in rows])
         self.assertEqual(len(generated), 27)
         for entry, row in zip(generated, rows, strict=True):
@@ -110,15 +111,15 @@ class QualificationMatrixTests(unittest.TestCase):
             data = copy.deepcopy(self.matrix)
             data["rows"][0].update(changes)
             with self.assertRaises(ValueError):
-                qualification.validate_matrix(data)
+                candidates.validate_matrix(data)
 
     def test_claim_promotion_requires_evidence(self):
-        for level in qualification.LEVELS:
+        for level in candidates.LEVELS:
             data = copy.deepcopy(self.matrix)
             data["rows"][0]["state"] = level
             data["rows"][0]["evidence"] = []
             with self.assertRaises(ValueError):
-                qualification.validate_matrix(data)
+                candidates.validate_matrix(data)
 
     def test_valid_candidates_record_gate12_controller_evidence(self):
         source_sha = "708b6a5c24ea40d5106ae1564910b4f66bbaa5f3"
@@ -151,7 +152,7 @@ class QualificationMatrixTests(unittest.TestCase):
             data = copy.deepcopy(self.matrix)
             data["rows"][0].update(state=state, reason="")
             with self.assertRaises(ValidationError):
-                qualification.validate_matrix(data)
+                candidates.validate_matrix(data)
 
     def test_physical_ueransim_cannot_be_promoted(self):
         for row in self.matrix["rows"]:
@@ -159,7 +160,7 @@ class QualificationMatrixTests(unittest.TestCase):
                 self.assertEqual(row["state"], "unsupported")
                 self.assertEqual(row["required_live_evidence"], "none")
                 with self.assertRaisesRegex(ValueError, "cannot drive"):
-                    qualification.require_candidate(
+                    candidates.require_candidate(
                         row["core"], row["ran"], row["platform"], row["radio_unit"]
                     )
         data = copy.deepcopy(self.matrix)
@@ -167,7 +168,7 @@ class QualificationMatrixTests(unittest.TestCase):
             "declared"
         )
         with self.assertRaisesRegex(ValueError, "cannot drive"):
-            qualification.validate_matrix(data)
+            candidates.validate_matrix(data)
 
     def test_software_ue_contracts_match_production_resolver(self):
         for row in self.matrix["rows"]:

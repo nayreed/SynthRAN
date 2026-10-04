@@ -13,7 +13,7 @@ import sys
 
 import synthran
 from synthran.cli import parser
-from synthran.qualification import load_matrix
+from synthran.testbed.candidates import load_matrix
 
 
 mode, output = sys.argv[1:]
@@ -82,7 +82,7 @@ if mode == "extras":
             sys.executable,
             "-I",
             "-m",
-            "synthran.qualification",
+            "synthran.qualification.matrix",
             "--row-id",
             "oai-oai-rfsim",
         ],

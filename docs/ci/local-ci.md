@@ -13,7 +13,7 @@ The sessions are deliberately small and composable:
 
 | Session | Responsibility |
 | --- | --- |
-| `quality` | Fail-fast source boundary: dependency-free compilation/public import/Bash/retirement/presentation sanity first; Ruff next; ShellCheck/yamllint/actionlint/mypy/schema+CI inventory after that; ansible-lint last. |
+| `quality` | Fail-fast source boundary: dependency-free compilation/public import/Bash/presentation sanity first; Ruff next; ShellCheck/yamllint/actionlint/mypy/schema and workflow checks after that; ansible-lint last. |
 | `tests` | Authoritative Python 3.11 full source suite and coverage producer. On `main`, GitHub also runs the same source suite through `tests312` and `tests313` compatibility sessions without duplicating coverage artifacts. |
 | `contracts` | Permanent deterministic platform tests under `tests/platform/`. |
 | `deployment` | Portable qualification/inventory tests plus Ansible syntax checks for retained service playbooks. It does not claim SOP or RF qualification. |
@@ -25,10 +25,10 @@ own an implicit second toolchain.
 
 Quality deliberately stages its environment instead of installing the complete
 quality stack before doing work. Compilation, the public package/CLI import
-smoke, Bash syntax, retirement reachability, and repository-presentation sanity
-run before third-party quality tools are installed. Ruff is installed and run
-next. ShellCheck, yamllint, actionlint, the declared strict mypy scope, source
-configuration validation and CI migration accounting follow. The heavier
+smoke, Bash syntax and repository-presentation sanity run before third-party
+quality tools are installed. Ruff is installed and run next. ShellCheck,
+yamllint, actionlint, the declared strict mypy scope, source configuration
+validation and the workflow checks (`tests/test_workflows.py`) follow. The heavier
 Ansible quality stack is installed only after those checks pass, and
 `ansible-lint --profile=safety` remains mandatory. Full package-wide import
 smoke remains in `tests`, where the model/deployment extras are legitimately
@@ -37,9 +37,7 @@ available.
 ShellCheck is installed through the pinned `shellcheck-py` distribution, so the
 shared session does not depend on the host's ShellCheck version. Its scope covers
 the three shell entrypoints and versioned deployment fixture scripts. The cancellation callback has a narrow SC2329
-exception because it is invoked through signal traps. See
-[quality-tool research](quality-tool-research.md) for the measured findings,
-behavior-preserving fixes, and subsequent tool boundaries.
+exception because it is invoked through signal traps.
 
 YAML policy is versioned in `.yamllint.yml`. The session checks tracked YAML/CFF
 files, including workflows, scenarios, Ansible and CI inventories. Document-start
@@ -79,14 +77,9 @@ Seven workflow files own the complete GitHub source surface:
 | `codeql.yml` | Security analysis on every `main` push and weekly. |
 | `_qualification.yml` | Shared protected Duckburg pipeline called only by the manual `controller-qualification.yml`, `integration-rfsim.yml` and `hil-r2lab.yml` launchers. |
 
-The 13 legacy workflows were retired after all 15 old/new entry workflows and
-all 39 reusable CI jobs passed on `0678acabdaefa8960d96b137499f6a2d1cdadc95`.
-The [migration inventory](workflow-migration.yml) retains every old workflow's
-content/command hashes, replacement owners, exact-SHA run URLs and replacement
-job evidence. [CI run 36968025745](https://github.com/nayreed/SynthRAN/actions/runs/36968025745)
-is the replacement proof. Tests enforce the seven-file architecture, immutable
-Action pins, ownership accounting and the absence of embedded Python/heredoc
-assertions or historical issue/sub labels in active workflow steps.
+`tests/test_workflows.py` enforces this set of workflow files, immutable Action
+pins, the runner of every job and the absence of embedded Python/heredoc
+assertions or issue labels in workflow steps.
 
 Coverage policy is versioned in `docs/ci/coverage-baseline.json`. Python 3.11
 is the sole coverage authority and publishes XML/JSON evidence; the configured

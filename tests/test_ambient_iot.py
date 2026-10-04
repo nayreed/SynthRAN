@@ -1,4 +1,4 @@
-"""Authoritative model invariants formerly checked by study qualification."""
+"""Authoritative Ambient-IoT model invariants."""
 
 import hashlib
 import json

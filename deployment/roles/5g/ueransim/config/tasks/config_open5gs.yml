@@ -3,33 +3,20 @@
 # ueransim config for open5gs (kustomize static manifests)
 # ============================================================
 
-- name: Check if yq is already installed
+- name: Read the shared yq installed by host bootstrap
   ansible.builtin.stat:
     path: "{{ yq_bin_path }}"
   register: yq_bin
 
-- name: Download yq binary
-  ansible.builtin.shell: |
-    set -e
-    if command -v curl >/dev/null 2>&1; then
-      curl -L --fail "{{ yq_url }}" -o "{{ yq_bin_path }}"
-    elif command -v wget >/dev/null 2>&1; then
-      wget -O "{{ yq_bin_path }}" "{{ yq_url }}"
-    else
-      echo "Neither curl nor wget found" >&2
-      exit 1
-    fi
-  args:
-    creates: "{{ yq_bin_path }}"
-  when: not yq_bin.stat.exists
-  become: true
-
-- name: Ensure yq is executable
-  ansible.builtin.file:
-    path: "{{ yq_bin_path }}"
-    mode: '0755'
-    state: file
-  become: true
+- name: Require the shared yq installed by host bootstrap
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - yq_bin.stat.exists
+      - yq_bin.stat.xusr
+    fail_msg: >-
+      {{ yq_bin_path }} is missing; host bootstrap installs the checksum-pinned
+      yq before any 5G backend.
 
 - name: Build ueransim_slices list for open5gs gNB
   set_fact:

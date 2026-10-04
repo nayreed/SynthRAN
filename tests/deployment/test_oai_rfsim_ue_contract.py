@@ -191,11 +191,22 @@ def check_single_device_probe() -> None:
         },
         "observed_at": "fixture",
     }
-    binding = probe.resolve_bindings(
-        manifest,
-        discovered,
-        device="uesim02",
-    )
+    pods = [{"metadata": {"name": item["pod"]}} for item in discovered]
+    probe._run_json = lambda command, *, stage, device: {"items": pods}
+
+    def candidate_from_runtime(*, deployment, namespace, ue, pods):
+        prefix = ue["tunnel"]["pod_name_prefix"]
+        matches = [item for item in discovered if item["pod"].startswith(prefix)]
+        require(len(matches) == 1, f"fixture has no single pod for {prefix}")
+        require(
+            {pod["metadata"]["name"] for pod in pods}
+            == {item["pod"] for item in discovered},
+            "probe did not pass the listed pods to runtime discovery",
+        )
+        return dict(matches[0])
+
+    probe._candidate_from_runtime = candidate_from_runtime
+    binding = probe.probe_selected_bindings(manifest, device="uesim02")
     require(
         len(binding) == 1, "single-device readiness probe did not stay single-device"
     )
@@ -205,7 +216,7 @@ def check_single_device_probe() -> None:
         binding[0]["address"] == "12.1.1.12", "uesim02 readiness used wrong slice CIDR"
     )
 
-    all_bindings = probe.resolve_bindings(manifest, discovered)
+    all_bindings = probe.probe_selected_bindings(manifest)
     require(
         [item["device"] for item in all_bindings]
         == [item["device"] for item in ue_map],

@@ -11,7 +11,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from synthran.testbed import acceptance
-from synthran import deployment_evidence
 from synthran.testbed.acceptance import bind_prerequisite_evidence
 from synthran.testbed.cluster_identity import selected_cluster_runtime
 from synthran.testbed.identity import (
@@ -120,6 +119,10 @@ def deployment_fixture() -> dict:
                 "dnn": "internet",
                 "address_cidr": "12.1.1.0/24",
                 "user_plane_target": "12.1.1.1",
+                "user_plane_probe": {
+                    "kind": "session-network-gateway",
+                    "address": "12.1.1.1",
+                },
                 "tunnel": {"namespace": "open5gs", "interface": "tun_srsue1"},
             }
         ],
@@ -275,6 +278,7 @@ def test_acceptance_contract() -> None:
                 "source_interface": "tun_srsue1",
                 "source_address": "12.1.1.2",
                 "target_address": "12.1.1.1",
+                "target_kind": "session-network-gateway",
                 "observed_at": now,
             },
         }
@@ -306,23 +310,20 @@ def test_acceptance_contract() -> None:
 
         tampered = result / "tampered-evidence.json"
         write_json(tampered, {**accepted_evidence, "deployment_hash": "sha256:other"})
-        for entrypoint in (
-            lambda argv: acceptance.main(["validate-evidence", *argv]),
-            deployment_evidence.main,
-        ):
-            assert (
-                entrypoint([f"--candidate={identity}", f"--evidence={evidence}"])
-                is None
+
+        def validate(argv):
+            return acceptance.main(["validate-evidence", *argv])
+
+        assert validate([f"--candidate={identity}", f"--evidence={evidence}"]) is None
+        try:
+            validate([f"--candidate={identity}", f"--evidence={tampered}"])
+        except SystemExit as error:
+            assert str(error) == (
+                "live deployment evidence does not match the executable "
+                "deployment identity"
             )
-            try:
-                entrypoint([f"--candidate={identity}", f"--evidence={tampered}"])
-            except SystemExit as error:
-                assert str(error) == (
-                    "live deployment evidence does not match the executable "
-                    "deployment identity"
-                )
-            else:
-                raise AssertionError("tampered live evidence was accepted")
+        else:
+            raise AssertionError("tampered live evidence was accepted")
 
         requirements = {
             "core": "open5gs",

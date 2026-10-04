@@ -51,16 +51,16 @@ def main():
     assert sealed["local_binding_verified"] is True
     assert sealed["service_hash"].startswith("sha256:")
 
-    legacy = build_mqtt_service_intent(
+    schema_v1 = build_mqtt_service_intent(
         {"port": 1883, "topic_prefix": "synthran"},
         deployment(),
-        service_id="mqtt-legacy",
+        service_id="mqtt-schema-v1",
         deployment_hash="sha256:deployment",
         workload_schema_version=1,
     )
-    assert legacy["requested_endpoint"] is None
-    assert legacy["endpoint_authority"] == "legacy_runtime_default_ipv4"
-    assert legacy["composition_hash"] is None
+    assert schema_v1["requested_endpoint"] is None
+    assert schema_v1["endpoint_authority"] == "legacy_runtime_default_ipv4"
+    assert schema_v1["composition_hash"] is None
 
     expect_failure(
         lambda: build_mqtt_service_intent(

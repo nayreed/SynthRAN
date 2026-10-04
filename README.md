@@ -145,7 +145,7 @@ The existence of implementation code is not treated as proof that a combination 
 
 The [canonical qualification matrix](synthran/configs/deployment-matrix.yml) records each core/RAN/platform/radio candidate, its UE contract, current state, and required evidence. The 21 valid integration rows are controller-qualified on the real Duckburg controller after same-SHA hosted source qualification; the six UERANSIM + R2Lab physical-radio rows remain unsupported. Controller qualification proves native controller resolution and source contracts without remote infrastructure mutation—it does not claim protected SOP/software-radio or physical R2Lab qualification. See [qualification policy](docs/ci/qualification.md) for the distinction between controller checks and live support.
 
-For SOP host-preparation choices and the current physical validation procedure, see [`docs/host-preparation.md`](docs/host-preparation.md) and [`docs/issue124-r2lab-validation.md`](docs/issue124-r2lab-validation.md).
+For SOP host-preparation choices, see [`docs/host-preparation.md`](docs/host-preparation.md); for the protected physical R2Lab qualification and its validator, see [qualification policy](docs/ci/qualification.md).
 
 ### Upstream deployment foundation
 
@@ -248,7 +248,7 @@ Those remain runtime evidence.
 
 SynthRAN is pre-1.0 research software under active development. The package is currently versioned as `0.1.0`.
 
-Forward architecture belongs to [#111](https://github.com/nayreed/SynthRAN/issues/111), [#112](https://github.com/nayreed/SynthRAN/issues/112), [#113](https://github.com/nayreed/SynthRAN/issues/113), and [#123](https://github.com/nayreed/SynthRAN/issues/123).
+Forward architecture belongs to [#111](https://github.com/nayreed/SynthRAN/issues/111), [#112](https://github.com/nayreed/SynthRAN/issues/112), [#113](https://github.com/nayreed/SynthRAN/issues/113), and [#163](https://github.com/nayreed/SynthRAN/issues/163).
 
 <div align="center">
 <table>

@@ -675,7 +675,7 @@ printf '%s\\n' '{"status":"released","lease_id":77,"slice_name":"slice-ci","rema
                 "R2LAB_FARADAY_KNOWN_HOSTS": str(tmp / "known-hosts"),
             }
         )
-        release.state_path = lambda: tmp / "compat-pos-state.json"
+        release.state_path = lambda: tmp / "pos-state.json"
         now = dt.datetime.now().astimezone()
         event = {
             "id": "42",

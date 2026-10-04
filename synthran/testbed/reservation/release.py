@@ -128,18 +128,18 @@ def _read_r2lab_password() -> str:
             )
         return password
 
-    # Compatibility for direct/library callers. Pop before spawning ssh so even
-    # this fallback is not inherited by the provider child process.
+    # A direct `synthran testbed teardown` call reads R2LAB_PASSWORD. Pop it
+    # before spawning ssh so the provider child process does not inherit it.
     password = os.environ.pop("R2LAB_PASSWORD", "")
     if password:
         return password
     raise ReservationReleaseError(
-        "R2Lab password is required to release a booked lease; use teardown.sh or provide R2LAB_PASSWORD to a direct library call"
+        "R2Lab password is required to release a booked lease; use teardown.sh or set R2LAB_PASSWORD"
     )
 
 
 def _clear_matching_global_pos_state(record: Mapping[str, Any]) -> None:
-    """Remove only the compatibility state file that names this exact event."""
+    """Remove the managed POS state file only when it names this exact event."""
 
     path = state_path()
     try:

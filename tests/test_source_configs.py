@@ -9,7 +9,7 @@ import unittest
 from jsonschema import Draft202012Validator
 import yaml
 
-from synthran import qualification
+from synthran.testbed import candidates
 from synthran.testbed import scenario
 from synthran.testbed.profile_validation import (
     validate_network_profile,
@@ -24,7 +24,7 @@ class SourceConfigurationTests(unittest.TestCase):
         schema_path = ROOT / "synthran/configs/deployment-matrix.schema.json"
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
-        qualification.load_matrix()
+        candidates.load_matrix()
 
     def test_all_committed_network_profiles_are_valid(self) -> None:
         paths = sorted(

@@ -963,52 +963,6 @@
         "required": true
       }
     },
-    "synthran.deployment_evidence": {
-      "arguments": [
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "candidate",
-          "nargs": null,
-          "options": [
-            "--candidate"
-          ],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "evidence",
-          "nargs": null,
-          "options": [
-            "--evidence"
-          ],
-          "required": true,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": 300,
-          "dest": "max_age_seconds",
-          "nargs": null,
-          "options": [
-            "--max-age-seconds"
-          ],
-          "required": false,
-          "type": "int"
-        }
-      ],
-      "mutually_exclusive": [],
-      "prog": "python -m synthran.deployment_evidence",
-      "subcommands": {}
-    },
     "synthran.execution.path": {
       "arguments": [],
       "mutually_exclusive": [],
@@ -1266,44 +1220,6 @@
         "dest": "action",
         "required": true
       }
-    },
-    "synthran.qualification": {
-      "arguments": [
-        {
-          "action": "_StoreTrueAction",
-          "choices": null,
-          "const": true,
-          "default": false,
-          "dest": "github_matrix",
-          "nargs": 0,
-          "options": [
-            "--github-matrix"
-          ],
-          "required": false,
-          "type": null
-        },
-        {
-          "action": "_StoreAction",
-          "choices": null,
-          "const": null,
-          "default": null,
-          "dest": "row_id",
-          "nargs": null,
-          "options": [
-            "--row-id"
-          ],
-          "required": false,
-          "type": null
-        }
-      ],
-      "mutually_exclusive": [
-        [
-          "github_matrix",
-          "row_id"
-        ]
-      ],
-      "prog": "synthran qualify matrix",
-      "subcommands": {}
     },
     "synthran.qualification.baseline": {
       "arguments": [
@@ -1780,6 +1696,44 @@
         "dest": "command",
         "required": true
       }
+    },
+    "synthran.qualification.matrix": {
+      "arguments": [
+        {
+          "action": "_StoreTrueAction",
+          "choices": null,
+          "const": true,
+          "default": false,
+          "dest": "github_matrix",
+          "nargs": 0,
+          "options": [
+            "--github-matrix"
+          ],
+          "required": false,
+          "type": null
+        },
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "row_id",
+          "nargs": null,
+          "options": [
+            "--row-id"
+          ],
+          "required": false,
+          "type": null
+        }
+      ],
+      "mutually_exclusive": [
+        [
+          "github_matrix",
+          "row_id"
+        ]
+      ],
+      "prog": "synthran qualify matrix",
+      "subcommands": {}
     },
     "synthran.results.archive_cli": {
       "arguments": [
@@ -2810,30 +2764,6 @@
         "writes": []
       }
     ],
-    "synthran.deployment_evidence": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [
-          "--candidate",
-          "absent.json",
-          "--evidence",
-          "absent.json"
-        ],
-        "returncode": 1,
-        "stderr_last": "deployment identity is missing: absent.json",
-        "stdout_json": null,
-        "stdout_last": null,
-        "traceback": false,
-        "writes": []
-      }
-    ],
     "synthran.execution.path": [
       {
         "argv": [
@@ -2914,7 +2844,56 @@
         "writes": []
       }
     ],
-    "synthran.qualification": [
+    "synthran.qualification.baseline": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.qualification.campaign.physical": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.qualification.campaign.software": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.qualification.controller": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [],
+        "returncode": 2,
+        "stderr_last": "synthran qualify controller: error: the following arguments are required: command",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.qualification.matrix": [
       {
         "argv": [
           "--help"
@@ -3022,55 +3001,6 @@
           }
         },
         "stdout_last": "}",
-        "traceback": false,
-        "writes": []
-      }
-    ],
-    "synthran.qualification.baseline": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      }
-    ],
-    "synthran.qualification.campaign.physical": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      }
-    ],
-    "synthran.qualification.campaign.software": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      }
-    ],
-    "synthran.qualification.controller": [
-      {
-        "argv": [
-          "--help"
-        ],
-        "returncode": 0,
-        "traceback": false,
-        "writes": []
-      },
-      {
-        "argv": [],
-        "returncode": 2,
-        "stderr_last": "synthran qualify controller: error: the following arguments are required: command",
-        "stdout_json": null,
-        "stdout_last": null,
         "traceback": false,
         "writes": []
       }
@@ -4052,24 +3982,6 @@
       "all": null,
       "names": {}
     },
-    "synthran.deployment_evidence": {
-      "all": [
-        "main",
-        "validate_live_evidence"
-      ],
-      "names": {
-        "main": {
-          "defined_in": "synthran.deployment_evidence",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
-        },
-        "validate_live_evidence": {
-          "defined_in": "synthran.testbed.acceptance",
-          "kind": "function",
-          "signature": "(identity_path: 'str | Path', evidence_path: 'str | Path', *, max_age_seconds: 'int | None' = 300) -> 'dict[str, Any]'"
-        }
-      }
-    },
     "synthran.execution": {
       "all": [
         "LIVE_READER_EXECUTION_SCHEMA_VERSION",
@@ -4557,68 +4469,7 @@
     },
     "synthran.qualification": {
       "all": null,
-      "names": {
-        "CONFIGS": {
-          "kind": "value",
-          "value": {
-            "path": "<root>/synthran/configs"
-          }
-        },
-        "LEVELS": {
-          "kind": "value",
-          "value": [
-            "source-qualified",
-            "controller-qualified",
-            "software-qualified",
-            "physical-qualified"
-          ]
-        },
-        "deployment_row": {
-          "defined_in": "synthran.testbed.candidates",
-          "kind": "function",
-          "signature": "(core: 'str', ran: 'str', platform: 'str', radio: 'str | None' = None) -> 'dict'"
-        },
-        "deployment_row_by_id": {
-          "defined_in": "synthran.testbed.candidates",
-          "kind": "function",
-          "signature": "(row_id: 'str') -> 'dict'"
-        },
-        "github_matrix": {
-          "defined_in": "synthran.qualification.matrix",
-          "kind": "function",
-          "signature": "() -> 'dict'"
-        },
-        "load_matrix": {
-          "defined_in": "synthran.testbed.candidates",
-          "kind": "function",
-          "signature": "() -> 'dict'"
-        },
-        "main": {
-          "defined_in": "synthran.qualification.matrix",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
-        },
-        "require_candidate": {
-          "defined_in": "synthran.testbed.candidates",
-          "kind": "function",
-          "signature": "(core: 'str', ran: 'str', platform: 'str', radio: 'str | None' = None) -> 'dict'"
-        },
-        "validate_matrix": {
-          "defined_in": "synthran.testbed.candidates",
-          "kind": "function",
-          "signature": "(document: 'Any') -> 'dict'"
-        }
-      }
-    },
-    "synthran.qualification.__main__": {
-      "all": null,
-      "names": {
-        "main": {
-          "defined_in": "synthran.qualification.matrix",
-          "kind": "function",
-          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
-        }
-      }
+      "names": {}
     },
     "synthran.qualification.baseline": {
       "all": null,

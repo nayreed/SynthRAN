@@ -12,7 +12,7 @@ import yaml
 
 from synthran.qualification import controller as controller_qualification
 from synthran.qualification.policy.software import software_rows
-from synthran import qualification
+from synthran.testbed import candidates
 from synthran.testbed import scenario
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +35,7 @@ def _write_fixture(path: Path, document: dict) -> None:
 
 def test_controller_policy_uses_canonical_matrix_without_second_support_table():
     policy = controller_qualification.load_policy()
-    matrix = qualification.load_matrix()
+    matrix = candidates.load_matrix()
     assert len(matrix["rows"]) == 27
     assert sum(row["state"] != "unsupported" for row in matrix["rows"]) == 21
     assert sum(row["state"] == "unsupported" for row in matrix["rows"]) == 6
@@ -59,7 +59,7 @@ def test_controller_policy_uses_canonical_matrix_without_second_support_table():
 
 def test_controller_fixtures_cover_all_rows_with_deterministic_ue_policy():
     policy = controller_qualification.load_policy()
-    matrix = qualification.load_matrix()
+    matrix = candidates.load_matrix()
     catalog = yaml.safe_load(
         (ROOT / "deployment/group_vars/all/ue_catalog.yaml").read_text(encoding="utf-8")
     )["ues"]
@@ -95,9 +95,7 @@ def test_controller_fixtures_cover_all_rows_with_deterministic_ue_policy():
 def test_supported_controller_fixtures_pass_production_scenario_authority():
     policy = controller_qualification.load_policy()
     rows = [
-        row
-        for row in qualification.load_matrix()["rows"]
-        if row["state"] != "unsupported"
+        row for row in candidates.load_matrix()["rows"] if row["state"] != "unsupported"
     ]
     with tempfile.TemporaryDirectory(prefix="synthran-controller-supported-") as tmp:
         root = Path(tmp)
@@ -120,9 +118,7 @@ def test_supported_controller_fixtures_pass_production_scenario_authority():
 def test_physical_ueransim_rejects_before_reservation_normalization():
     policy = controller_qualification.load_policy()
     rows = [
-        row
-        for row in qualification.load_matrix()["rows"]
-        if row["state"] == "unsupported"
+        row for row in candidates.load_matrix()["rows"] if row["state"] == "unsupported"
     ]
     assert len(rows) == 6
 
@@ -306,9 +302,12 @@ def test_controller_layer_cannot_reach_live_campaign_entrypoints():
         "Remove disposable qualification bootstrap",
     }
     entrypoints = {
-        "controller": ("synthran.controller_qualification", "-m nox"),
-        "software": ("synthran.software_baseline", "synthran.software_campaign"),
-        "physical": ("synthran.physical_campaign",),
+        "controller": ("synthran.qualification.controller", "-m nox"),
+        "software": (
+            "synthran.qualification.baseline",
+            "synthran.qualification.campaign.software",
+        ),
+        "physical": ("synthran.qualification.campaign.physical",),
     }
     guarded: dict[str, list[str]] = {layer: [] for layer in entrypoints}
     for step in steps:
@@ -384,8 +383,8 @@ def test_physical_controller_row_executes_production_inventory_and_redacts_priva
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     policy = controller_qualification.load_policy()
-    row = qualification.deployment_row_by_id("open5gs-srsran-r2lab-n320")
-    identity = tmp_path / "gate12-test-identity"
+    row = candidates.deployment_row_by_id("open5gs-srsran-r2lab-n320")
+    identity = tmp_path / "controller-test-identity"
     identity.write_text("PRIVATE-KEY-SENTINEL\n", encoding="utf-8")
     monkeypatch.setenv("R2LAB_USERNAME", "controller-test-user")
     monkeypatch.setenv("R2LAB_IDENTITY_FILE", str(identity))

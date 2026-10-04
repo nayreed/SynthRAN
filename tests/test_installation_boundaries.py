@@ -15,7 +15,7 @@ import sys
 import pytest
 import yaml
 
-from synthran import qualification
+from synthran.testbed import candidates
 from synthran.core import paths
 from synthran.qualification import controller as controller_qualification
 from synthran.qualification.evidence import software as software_evidence
@@ -31,7 +31,7 @@ def _supported_fixture() -> dict:
     policy = controller_qualification.load_policy()
     row = next(
         row
-        for row in qualification.load_matrix()["rows"]
+        for row in candidates.load_matrix()["rows"]
         if row["state"] != "unsupported" and row["platform"] == "rfsim"
     )
     return controller_qualification.fixture_for_row(row, policy)

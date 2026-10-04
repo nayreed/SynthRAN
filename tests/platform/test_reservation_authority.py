@@ -65,22 +65,29 @@ def expect_error(call: Callable[[], Any], needle: str) -> str:
 
 
 def policy_checks() -> dict[str, str]:
-    legacy = {
+    enabled_only = {
         "platform": "r2lab",
         "reservation": {
             "enabled": True,
             "duration_minutes": 120,
             "image": "keep-me",
-            "node_pool": ["sopnode-f1"],
         },
         "r2lab_reservation": {"enabled": True, "duration_minutes": 90},
     }
-    _normalize_reservation_policy(legacy)
-    assert legacy["reservation"]["mode"] == "create"
-    assert legacy["reservation"]["host_preparation"] == "fresh"
-    assert legacy["reservation"]["image"] == "keep-me"
-    assert "node_pool" not in legacy["reservation"]
-    assert legacy["r2lab_reservation"]["mode"] == "book"
+    _normalize_reservation_policy(enabled_only)
+    assert enabled_only["reservation"]["mode"] == "create"
+    assert enabled_only["reservation"]["host_preparation"] == "fresh"
+    assert enabled_only["reservation"]["image"] == "keep-me"
+    assert enabled_only["r2lab_reservation"]["mode"] == "book"
+
+    node_pool = {
+        "platform": "r2lab",
+        "reservation": {"mode": "create", "node_pool": ["sopnode-f1"]},
+    }
+    expect_error(
+        lambda: _normalize_reservation_policy(node_pool),
+        "deployment.reservation.node_pool is not supported",
+    )
 
     explicit = {
         "platform": "r2lab",
@@ -125,7 +132,8 @@ def policy_checks() -> dict[str, str]:
         "fresh host preparation requires",
     )
     return {
-        "legacy_canonicalization": "passed",
+        "enabled_only_canonicalization": "passed",
+        "node_pool_rejected": "passed",
         "explicit_independent_policy": "passed",
         "bootstrap_policy": "passed",
         "invalid_policy_rejected": "passed",

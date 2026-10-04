@@ -140,24 +140,13 @@ def resolve_user_plane_targets(
 
 
 def expected_user_plane_target(contract: dict) -> str | None:
-    """Return the sealed user-plane target, with legacy-contract compatibility."""
+    """Return the sealed user-plane probe target, or None if there is none."""
 
     probe = contract.get("user_plane_probe")
-    target = probe.get("address") if isinstance(probe, dict) else None
-    target = target or contract.get("user_plane_target")
-    if target:
-        try:
-            return str(ipaddress.ip_address(str(target)))
-        except ValueError:
-            return None
-    cidr = str(contract.get("address_cidr", ""))
-    literal = cidr.split("/", 1)[0]
-    octets = literal.split(".")
-    if len(octets) != 4:
+    if not isinstance(probe, dict) or not probe.get("kind"):
         return None
     try:
-        ipaddress.ip_address(literal)
-        return str(ipaddress.ip_address(".".join(octets[:3] + ["1"])))
+        return str(ipaddress.ip_address(str(probe.get("address", ""))))
     except ValueError:
         return None
 
@@ -256,14 +245,13 @@ def _user_plane_matches_contract(contract: dict, live: dict) -> bool:
         return False
     if expected_target is None or user_plane.get("target_address") != expected_target:
         return False
-    probe = contract.get("user_plane_probe")
-    if isinstance(probe, dict):
-        if user_plane.get("target_kind") != probe.get("kind"):
-            return False
-        if probe.get("interface") is not None and user_plane.get(
-            "target_interface"
-        ) != probe.get("interface"):
-            return False
+    probe = contract["user_plane_probe"]
+    if user_plane.get("target_kind") != probe["kind"]:
+        return False
+    if probe.get("interface") is not None and user_plane.get(
+        "target_interface"
+    ) != probe.get("interface"):
+        return False
     return True
 
 

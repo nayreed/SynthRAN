@@ -99,47 +99,28 @@ immutable checkout path.
 For contract validation use:
 
 ```bash
-python tools/check_5g_ansible_contract.py --reference /path/to/sopnode-5g_ansible
-python tools/check_resource_authority_contract.py --reference /path/to/sopnode-5g_ansible
-python tools/check_host_bootstrap_contract.py --reference /path/to/sopnode-5g_ansible
+python -m pytest \
+  tests/deployment/test_5g_ansible_contract.py \
+  tests/deployment/test_resource_authority_contract.py \
+  tests/deployment/test_host_bootstrap_contract.py \
+  --reference-root "$(synthran testbed reference)"
 ```
+
+`nox -s deployment_sources` runs the same checks with every pinned source.
 
 A failure means the pinned upstream source or a SynthRAN ownership assumption no
 longer matches the reviewed contract. Re-audit the boundary instead of adding a
 fallback implementation.
 
-## Important differences from the superseded fork-based contract
+## Physical acceptance
 
-The former reference `nayreed/5g-Ansible@6c9cb3...` was a fork-derived merge tree
-that was ahead of pure upstream and introduced behavior not present in
-`sopnode/5g_ansible`, including the declarative `fiveg` machine interface and a
-POS-allocation suppression surface. Those fork-only behaviors are not part of the
-current authority contract.
-
-This changes several earlier assumptions:
-
-- node/UE/profile behavior is now checked directly against upstream inventory,
-  profiles, roles and playbooks rather than a machine normalizer;
-- full-playbook delegation is disallowed instead of relying on a synthetic
-  resource-suppression overlay;
-- srsRAN's pure-upstream physical retry task is used as the startup owner, while
-  SynthRAN's separate RAN-health verifier remains the acceptance owner;
-- physical revalidation is required where the pure-upstream task differs from
-  the former fork-derived task.
-
-## Current dependent gaps
-
-- **Sub 06 / #55 — OAI + N320:** implementation remains path-specific and still
-  needs physical OAI/N320 acceptance evidence.
-- **Sub 07 / #60 — srsRAN:** pure-upstream `deploy_with_check.yml` differs from
-  the former fork-derived task. Local RF/PHY/N2 acceptance remains authoritative;
-  a fresh physical srsRAN/N320 run is required.
-- **Sub 09 / #56 — physical UE lifecycle:** upstream `test-ue-connect.yml` is a
-  separate playbook and ignores individual connection failures. SynthRAN must
-  retain explicit selected-UE identity, fail-closed mutation and read-only
-  verification.
-- **Sub 10 / #57 — acceptance:** delegated provisioning completion must never
-  promote stale or incomplete state to experiment eligibility.
+OAI and srsRAN on N300/N320, the selected-UE lifecycle and accepted-testbed
+promotion are proven by the protected physical qualification described in
+[`ci/qualification.md`](ci/qualification.md), not by these source contracts.
+Upstream `deploy_with_check.yml` starts srsRAN, while SynthRAN's separate
+RAN-health verifier owns acceptance. Upstream `test-ue-connect.yml` ignores
+individual connection failures, so SynthRAN keeps explicit selected-UE
+identity, fail-closed mutation and read-only verification.
 
 ## Deletion rule
 

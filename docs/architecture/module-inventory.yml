@@ -1,7 +1,6 @@
 schema_version: 1
 baseline_commit: adffadaac9616e452fff3a4dfb21435d961fe288
-description: Owner layer and every external caller of each non-frozen synthran module; compatibility.yml
-  names the target of each former path. Computed fields (path, entrypoint, host_executed, callers, state_paths,
+description: Owner layer and every external caller of each non-frozen synthran module. Computed fields (path, entrypoint, host_executed, callers, state_paths,
   test_private_names) are checked against the source by tests/test_module_inventory.py.
 package_data:
   synthran:
@@ -28,14 +27,6 @@ modules:
   synthran.__main__:
     layer: package
     path: synthran/__main__.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.acceptance:
-    layer: compatibility
-    path: synthran/acceptance.py
     entrypoint: true
     host_executed: false
     callers: []
@@ -84,22 +75,6 @@ modules:
     - /run/lock/synthran-reader-wrong-route.lock
     test_private_names: []
     notes: Standalone host script copied as wrong_route.py for wrong-route qualification.
-  synthran.archive:
-    layer: compatibility
-    path: synthran/archive.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.archive_cli:
-    layer: compatibility
-    path: synthran/archive_cli.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
   synthran.cli:
     layer: package
     path: synthran/cli.py
@@ -113,14 +88,6 @@ modules:
     state_paths: []
     test_private_names: []
     notes: Staged to reader and MQTT hosts as part of the publisher/collector runtime.
-  synthran.cluster_identity:
-    layer: compatibility
-    path: synthran/cluster_identity.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
   synthran.commands:
     layer: package
     path: synthran/commands.py
@@ -146,23 +113,12 @@ modules:
     state_paths: []
     test_private_names: []
     notes: Imported by frozen Ambient-IoT modules; path and exported names are permanent.
-  synthran.controller_qualification:
-    layer: compatibility
-    path: synthran/controller_qualification.py
-    entrypoint: true
-    host_executed: false
-    callers:
-    - .github/workflows/_qualification.yml
-    - docs/ci/qualification.md
-    state_paths: []
-    test_private_names: []
   synthran.core:
     layer: core
     path: synthran/core/__init__.py
     entrypoint: false
     host_executed: false
-    callers:
-    - docs/ci/check-migration.yml
+    callers: []
     state_paths: []
     test_private_names: []
   synthran.core.errors:
@@ -254,32 +210,6 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
-  synthran.deployment_evidence:
-    layer: compatibility
-    path: synthran/deployment_evidence.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-    notes: Compatibility entrypoint for python -m synthran.testbed.acceptance validate-evidence; no in-tree
-      caller.
-  synthran.deployment_identity:
-    layer: compatibility
-    path: synthran/deployment_identity.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.deployment_state:
-    layer: compatibility
-    path: synthran/deployment_state.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
   synthran.execution:
     layer: execution
     path: synthran/execution/__init__.py
@@ -328,14 +258,6 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
-  synthran.execution.route:
-    layer: compatibility
-    path: synthran/execution/route.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
   synthran.execution.runner:
     layer: execution
     path: synthran/execution/runner.py
@@ -361,120 +283,6 @@ modules:
     - _run
     notes: Standalone script run on the core node by ansible.builtin.script; execution.evidence imports
       validate_translation.
-  synthran.execution.wrong_route:
-    layer: compatibility
-    path: synthran/execution/wrong_route.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.host_preparation:
-    layer: compatibility
-    path: synthran/host_preparation.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.image_digest:
-    layer: compatibility
-    path: synthran/image_digest.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.inventory:
-    layer: compatibility
-    path: synthran/inventory.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.live_evidence:
-    layer: compatibility
-    path: synthran/live_evidence.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.live_policy:
-    layer: compatibility
-    path: synthran/live_policy.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.mqtt_auth:
-    layer: compatibility
-    path: synthran/mqtt_auth.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.phase_timing:
-    layer: compatibility
-    path: synthran/phase_timing.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.physical_campaign:
-    layer: compatibility
-    path: synthran/physical_campaign.py
-    entrypoint: true
-    host_executed: false
-    callers:
-    - .github/workflows/_qualification.yml
-    - docs/ci/qualification.md
-    state_paths: []
-    test_private_names: []
-  synthran.physical_evidence:
-    layer: compatibility
-    path: synthran/physical_evidence.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.physical_policy:
-    layer: compatibility
-    path: synthran/physical_policy.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.pos_images:
-    layer: compatibility
-    path: synthran/pos_images.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.profile_validation:
-    layer: compatibility
-    path: synthran/profile_validation.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.provenance:
-    layer: compatibility
-    path: synthran/provenance.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
   synthran.qualification:
     layer: qualification
     path: synthran/qualification/__init__.py
@@ -482,18 +290,6 @@ modules:
     host_executed: false
     callers:
     - docs/ci/qualification.md
-    - noxfile.py
-    state_paths: []
-    test_private_names: []
-    stdout_consumers:
-    - noxfile.py
-    notes: Package keeping the former module's names; python -m synthran.qualification runs __main__.
-  synthran.qualification.__main__:
-    layer: qualification
-    path: synthran/qualification/__main__.py
-    entrypoint: true
-    host_executed: false
-    callers: []
     state_paths: []
     test_private_names: []
   synthran.qualification.baseline:
@@ -502,6 +298,7 @@ modules:
     entrypoint: true
     host_executed: false
     callers:
+    - .github/workflows/_qualification.yml
     - docs/ci/qualification.md
     state_paths:
     - campaign.lock
@@ -545,6 +342,7 @@ modules:
     entrypoint: true
     host_executed: false
     callers:
+    - .github/workflows/_qualification.yml
     - docs/ci/qualification.md
     state_paths:
     - .synthran/qualification/physical-scenarios
@@ -562,6 +360,7 @@ modules:
     entrypoint: true
     host_executed: false
     callers:
+    - .github/workflows/_qualification.yml
     - docs/ci/qualification.md
     state_paths:
     - .synthran/active-deployment.json
@@ -578,6 +377,7 @@ modules:
     entrypoint: true
     host_executed: false
     callers:
+    - .github/workflows/_qualification.yml
     - docs/ci/qualification.md
     state_paths:
     - .synthran/execution
@@ -629,8 +429,11 @@ modules:
     host_executed: false
     callers:
     - docs/ci/qualification.md
+    - noxfile.py
     state_paths: []
     test_private_names: []
+    stdout_consumers:
+    - noxfile.py
   synthran.qualification.policy:
     layer: qualification
     path: synthran/qualification/policy/__init__.py
@@ -669,46 +472,6 @@ modules:
     test_private_names: []
     notes: Software rows, POS coverage and the software workspace policy; the shared fencing mechanism
       is policy.common.
-  synthran.r2lab:
-    layer: compatibility
-    path: synthran/r2lab.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.reference_checkout:
-    layer: compatibility
-    path: synthran/reference_checkout.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.reservation:
-    layer: compatibility
-    path: synthran/reservation.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.reservation_release:
-    layer: compatibility
-    path: synthran/reservation_release.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.result_safety:
-    layer: compatibility
-    path: synthran/result_safety.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
   synthran.results:
     layer: results
     path: synthran/results/__init__.py
@@ -729,7 +492,7 @@ modules:
     - _mc_binary
     - _put_immutable
     - _sha256
-    notes: Immutable evidence archival retained by the experiment retirement decision.
+    notes: Immutable evidence archival.
   synthran.results.archive_cli:
     layer: results
     path: synthran/results/archive_cli.py
@@ -754,23 +517,15 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
-  synthran.runtime:
-    layer: compatibility
-    path: synthran/runtime.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
   synthran.scenario:
-    layer: compatibility
+    layer: testbed
     path: synthran/scenario.py
     entrypoint: false
     host_executed: false
     callers: []
     state_paths: []
     test_private_names: []
-    notes: 'Permanent alias: frozen synthran.ambient_iot.scenario imports this path.'
+    notes: The testbed scenario module under the import path the frozen synthran.ambient_iot.scenario uses.
   synthran.services:
     layer: services
     path: synthran/services/__init__.py
@@ -791,42 +546,6 @@ modules:
     layer: services
     path: synthran/services/mqtt_auth.py
     entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.software_baseline:
-    layer: compatibility
-    path: synthran/software_baseline.py
-    entrypoint: true
-    host_executed: false
-    callers:
-    - .github/workflows/_qualification.yml
-    - docs/ci/qualification.md
-    state_paths: []
-    test_private_names: []
-  synthran.software_campaign:
-    layer: compatibility
-    path: synthran/software_campaign.py
-    entrypoint: true
-    host_executed: false
-    callers:
-    - .github/workflows/_qualification.yml
-    - docs/ci/qualification.md
-    state_paths: []
-    test_private_names: []
-  synthran.teardown:
-    layer: compatibility
-    path: synthran/teardown.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
-  synthran.teardown_controller:
-    layer: compatibility
-    path: synthran/teardown_controller.py
-    entrypoint: true
     host_executed: false
     callers: []
     state_paths: []
@@ -866,7 +585,7 @@ modules:
     callers: []
     state_paths: []
     test_private_names: []
-    notes: Pure candidate-matrix contract; synthran.qualification re-exports it.
+    notes: Pure candidate-matrix contract.
   synthran.testbed.cluster_identity:
     layer: testbed
     path: synthran/testbed/cluster_identity.py
@@ -987,7 +706,7 @@ modules:
     - _topology_source
     - _ue_catalog_source
     - _validate_selected_topology
-    notes: Frozen synthran.ambient_iot.scenario imports it through the permanent synthran.scenario path.
+    notes: Frozen synthran.ambient_iot.scenario imports it through the synthran.scenario path.
   synthran.testbed.state:
     layer: testbed
     path: synthran/testbed/state.py
@@ -1135,14 +854,6 @@ modules:
     state_paths: []
     test_private_names: []
     notes: Read-only facade through which results.reconcile validates retained deployment evidence.
-  synthran.testbed_attachment:
-    layer: compatibility
-    path: synthran/testbed_attachment.py
-    entrypoint: false
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
   synthran.workload:
     layer: workload
     path: synthran/workload/__init__.py
@@ -1160,14 +871,6 @@ modules:
     state_paths: []
     test_private_names: []
     notes: Staged to reader hosts; validate_bundle and import_bundle run on the controller only.
-  synthran.workload.cleanup:
-    layer: compatibility
-    path: synthran/workload/cleanup.py
-    entrypoint: true
-    host_executed: false
-    callers: []
-    state_paths: []
-    test_private_names: []
   synthran.workload.replay:
     layer: workload
     path: synthran/workload/replay.py

@@ -11,7 +11,7 @@ from jinja2 import Environment, StrictUndefined
 import pytest
 import yaml
 
-from synthran import qualification
+from synthran.testbed import candidates
 from synthran.testbed import scenario
 from synthran.testbed.inventory import resolve_network_profile, resolve_topology
 
@@ -130,7 +130,7 @@ def _scenario_document(row: dict, matrix: dict) -> dict:
 
 
 def _resolved_inputs(row: dict, tmp_path: Path) -> tuple[dict, dict]:
-    matrix = qualification.load_matrix()
+    matrix = candidates.load_matrix()
     source = tmp_path / "scenario.yml"
     source.write_text(
         yaml.safe_dump(_scenario_document(row, matrix), sort_keys=False),

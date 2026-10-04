@@ -6,8 +6,8 @@ keeps matching. Metadata is attached to any exception without changing its
 type: ``annotate`` and ``failure_stage`` record the stage, an optional code and
 an evidence reference, and the innermost stage wins. ``failure_detail`` turns
 an exception into the versioned ``detail`` object that failure records carry
-next to their existing fields, and ``read_failure`` reads both the current and
-the earlier record shapes.
+next to their existing fields, and ``read_failure`` reads a record with or
+without that object.
 
 ``run_command`` is the boundary of a command-line entrypoint: an expected
 failure is reported as one ``<program>: error: <message>`` line on stderr with
@@ -138,12 +138,13 @@ def failure_detail(error: BaseException) -> dict[str, Any]:
 
 
 def read_failure(record: Mapping[str, Any]) -> dict[str, Any]:
-    """The failure detail of ``record``, in the current or an earlier shape.
+    """The failure detail of ``record``.
 
     ``record`` is the mapping that holds the failure: a reader-service failure
     record, a campaign ``failure`` object or a reservation ``failure`` object.
-    Records written before ``detail`` existed are described by their own
-    fields (``type``/``message``, ``phase``/``reason`` or ``status``/``error``).
+    A record without ``detail``, such as the acceptance and teardown records
+    the shell scripts write, is described by its own fields
+    (``type``/``message``, ``phase``/``reason`` or ``status``/``error``).
     """
 
     detail = record.get("detail")

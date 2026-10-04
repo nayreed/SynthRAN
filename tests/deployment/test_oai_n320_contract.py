@@ -17,7 +17,7 @@ N320_CHART = ROOT / "deployment/roles/5g/oai/ran/tasks/r2lab_n320_chart.yml"
 N320_READINESS = ROOT / "deployment/roles/5g/oai/ran/tasks/r2lab_n320_readiness.yml"
 N320_ATTEST = ROOT / "deployment/roles/5g/oai/ran/tasks/r2lab_n320_attest.yml"
 N320_NAD = ROOT / "deployment/roles/5g/oai/ran/files/r2lab_n320_ipvlan_nad.yaml"
-LEGACY_SWAP = ROOT / "deployment/roles/5g/oai/ran/n3xx_ip_swap"
+GENERIC_SWAP_ROLE = ROOT / "deployment/roles/5g/oai/ran/n3xx_ip_swap"
 
 
 def fail(message: str) -> None:
@@ -318,19 +318,17 @@ def validate_local_contract(pin: str) -> None:
         require(attest, needle, "N320 runtime attestation")
 
 
-def validate_legacy_absence() -> None:
-    if LEGACY_SWAP.exists():
-        fail(
-            "legacy generic n3xx_ip_swap role must not remain in the active deployment roles"
-        )
+def validate_no_generic_swap_role() -> None:
+    if GENERIC_SWAP_ROLE.exists():
+        fail("the generic n3xx_ip_swap role must not be an active deployment role")
 
     role_root = ROOT / "deployment/roles/5g/oai"
     for path in role_root.rglob("*"):
         if not path.is_file():
             continue
         body = path.read_text(encoding="utf-8", errors="replace")
-        forbid(body, "n3xx_ip_swap", f"legacy scan {path.relative_to(ROOT)}")
-        forbid(body, "deploy_nr_ue", f"legacy scan {path.relative_to(ROOT)}")
+        forbid(body, "n3xx_ip_swap", f"OAI role {path.relative_to(ROOT)}")
+        forbid(body, "deploy_nr_ue", f"OAI role {path.relative_to(ROOT)}")
 
 
 def test_helper(helper_root):
@@ -349,5 +347,5 @@ def test_local():
     validate_local_contract(helper_pin(text(DEFAULTS)))
 
 
-def test_legacy():
-    validate_legacy_absence()
+def test_no_generic_swap_role():
+    validate_no_generic_swap_role()

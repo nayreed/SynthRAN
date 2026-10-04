@@ -1178,8 +1178,8 @@ def execute(config_path: Path, run_dir: Path) -> dict[str, Any]:
         evidence["completed_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
         _write_json(evidence_path, evidence)
 
-        # Compatibility/evidence surface consumed by deploy.sh when constraining
-        # the R2Lab lease interval. It intentionally preserves role identities.
+        # Evidence deploy.sh reads to constrain the R2Lab lease interval. It
+        # keeps the role identities of the reserved nodes.
         pos_selection: dict[str, Any] = {
             "managed_by": "synthran",
             "nodes": role_nodes,

@@ -120,11 +120,11 @@ def helm(request):
 def pytest_generate_tests(metafunc):
     if "matrix_row" not in metafunc.fixturenames:
         return
-    from synthran import qualification
+    from synthran.testbed import candidates
 
     selected = metafunc.config.getoption("source_row")
     if selected:
-        rows = [qualification.deployment_row_by_id(selected)]
+        rows = [candidates.deployment_row_by_id(selected)]
     else:
-        rows = qualification.load_matrix()["rows"]
+        rows = candidates.load_matrix()["rows"]
     metafunc.parametrize("matrix_row", rows, ids=[row["id"] for row in rows])

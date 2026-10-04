@@ -1,6 +1,8 @@
-"""Compatibility import path for :mod:`synthran.testbed.scenario`.
+"""The testbed scenario module under the path frozen Ambient-IoT code imports.
 
-Importing this path returns that module object itself.
+``synthran.ambient_iot.scenario`` is byte-frozen (see
+``docs/architecture/frozen-snapshot.json``) and imports ``synthran.scenario``;
+importing this path returns :mod:`synthran.testbed.scenario` itself.
 """
 
 import sys

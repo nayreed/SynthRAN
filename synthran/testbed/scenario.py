@@ -260,7 +260,7 @@ def _mapping(value, label: str) -> dict:
     return dict(value)
 
 
-def _legacy_enabled(value, label: str, default: bool) -> bool:
+def _optional_flag(value, label: str, default: bool) -> bool:
     if value is None:
         return default
     if not isinstance(value, bool):
@@ -272,7 +272,7 @@ def _normalize_reservation_policy(deployment: dict) -> None:
     """Materialize all resource-acquisition choices before any remote mutation."""
 
     reservation = _mapping(deployment.get("reservation"), "deployment.reservation")
-    reservation_enabled = _legacy_enabled(
+    reservation_enabled = _optional_flag(
         reservation.get("enabled"), "deployment.reservation.enabled", True
     )
     mode = reservation.get("mode")
@@ -306,9 +306,11 @@ def _normalize_reservation_policy(deployment: dict) -> None:
     if not isinstance(image, str) or not image.strip():
         raise ValueError("deployment.reservation.image must be a non-empty string")
 
-    # node_pool belonged to the retired substitution policy. Resource identities
-    # now come exclusively from deployment.nodes and are immutable during acquisition.
-    reservation.pop("node_pool", None)
+    if "node_pool" in reservation:
+        raise ValueError(
+            "deployment.reservation.node_pool is not supported; the reserved "
+            "nodes are exactly deployment.nodes"
+        )
     reservation.update(
         {
             "mode": mode,
@@ -351,9 +353,10 @@ def _normalize_reservation_policy(deployment: dict) -> None:
     r2lab = _mapping(
         deployment.get("r2lab_reservation"), "deployment.r2lab_reservation"
     )
-    legacy_default = deployment.get("platform") == "r2lab"
-    r2lab_enabled = _legacy_enabled(
-        r2lab.get("enabled"), "deployment.r2lab_reservation.enabled", legacy_default
+    r2lab_enabled = _optional_flag(
+        r2lab.get("enabled"),
+        "deployment.r2lab_reservation.enabled",
+        deployment.get("platform") == "r2lab",
     )
     r2lab_mode = r2lab.get("mode")
     if r2lab_mode is None:
@@ -443,13 +446,13 @@ def load_scenario(path: str | Path, *, deployment_only: bool = False) -> dict:
         data = {"deployment": data["deployment"]}
     dep = data["deployment"]
 
-    legacy = sorted(
+    unsupported = sorted(
         key for key in ("profile", "profile_file", "ue_profiles") if key in dep
     )
-    if legacy:
+    if unsupported:
         raise ValueError(
-            "legacy deployment fields are no longer supported: "
-            + ", ".join(legacy)
+            "unsupported deployment fields: "
+            + ", ".join(unsupported)
             + "; use network_profile and explicit ue_slices"
         )
 

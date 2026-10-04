@@ -2,7 +2,7 @@
 
 Develop against current `main`. Preserve modeled Ambient-IoT behavior and keep
 reader identity, cellular UE identity, execution host and session identity distinct.
-The forward architecture is owned by issues #111, #112, #113 and #123.
+The forward architecture is owned by issues #111, #112, #113 and #163.
 
 Deployments own resource reservation, host preparation, network lifecycle and
 accepted-testbed authority. Reader services consume that authority, re-observe
@@ -20,7 +20,6 @@ Run applicable validation from the repository root:
 ```bash
 python -m pip install -e '.[model,deployment]'
 python -m unittest discover -s tests -v
-python tools/check_retirement.py
 python -m compileall -q synthran tools tests
 bash -n deploy.sh
 bash -n teardown.sh

@@ -89,6 +89,16 @@ class FrozenSnapshotTests(unittest.TestCase):
         self.assertEqual(origin["derived_path"], "synthran/model/")
         self.assertNotIn("files", origin)
 
+    def test_frozen_scenario_import_path_is_the_testbed_scenario(self) -> None:
+        # synthran.ambient_iot.scenario imports synthran.scenario and cannot
+        # change, so that path must stay the testbed scenario module itself.
+        import synthran.scenario
+        from synthran.testbed import scenario
+
+        self.assertIs(synthran.scenario, scenario)
+        source = (ROOT / "synthran/ambient_iot/scenario.py").read_text(encoding="utf-8")
+        self.assertIn("from synthran.scenario import load_scenario", source)
+
 
 if __name__ == "__main__":
     unittest.main()

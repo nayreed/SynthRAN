@@ -34,15 +34,14 @@ LAYERS = {
     "agents",
     "results",
     "qualification",
-    "compatibility",
 }
 _PATH_REFERENCE = re.compile(r"\bsynthran/[A-Za-z0-9_/]+\.py\b")
 _STATE_PATH = re.compile(r"(^|/)\.synthran(/|$)|^/run/lock|\.lock$")
 _HOST_EXECUTION = re.compile(
     r"synthran_source_root[^\n]*?/(synthran/[A-Za-z0-9_/]+\.py)"
 )
-# Records of what happened; module names there are history, not callers.
-_HISTORICAL = ("docs/roadmap/", "docs/architecture/", "docs/ci/baseline-inventory.yml")
+# The architecture records describe modules; they do not call them.
+_RECORDS = ("docs/architecture/",)
 _TEXT_SUFFIXES = {
     ".cfg",
     ".cff",
@@ -62,7 +61,7 @@ _TEXT_SUFFIXES = {
 def _caller_files() -> list[str]:
     files = []
     for relative in tracked_files("."):
-        if relative.startswith(("tests/", *_HISTORICAL, *FROZEN_PREFIXES)):
+        if relative.startswith(("tests/", *_RECORDS, *FROZEN_PREFIXES)):
             continue
         if relative.startswith("synthran/") and relative.endswith(".py"):
             continue

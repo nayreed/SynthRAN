@@ -111,7 +111,7 @@ Under `results/<run-id>/`:
 - `deployment-fingerprint.json` — final deployment identity;
 - `live-deployment-evidence.json` — UE/session/user-plane acceptance evidence.
 
-For the issue #124 physical acceptance procedure, see [`issue124-r2lab-validation.md`](issue124-r2lab-validation.md).
+Physical R2Lab acceptance runs through the protected qualification described in [`ci/qualification.md`](ci/qualification.md).
 
 ## Authority matrix
 
@@ -129,13 +129,6 @@ For the issue #124 physical acceptance procedure, see [`issue124-r2lab-validatio
 
 The implementation source of truth for this vocabulary and matrix is `synthran/testbed/reservation/host_preparation.py`.
 
-## Rollout boundary
-
-Issue #124 is intentionally incremental:
-
-1. Task 1 defines and validates this three-mode contract.
-2. Tasks 2-3 move viability checks before physical R2Lab mutation.
-3. Tasks 4-6 implement bounded reconciliation, boot-state handling, and repairability classification.
-4. Later tasks expose the mode in the interactive wizard, optimize fresh preparation, and physically validate the result.
+## Ordering
 
 The classifier and its evidence run before any R2Lab cleanup, RRU power cycle, or selected-UE preparation.
