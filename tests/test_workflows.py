@@ -17,6 +17,7 @@ CI_RUNNER_SWITCH = (
 )
 CI_RUNNER_SWITCH_JOBS = {("ci.yml", "required"), ("_qualification.yml", "authorize")}
 CI_RUNNER_INPUT_WORKFLOWS = {
+    "_security.yml",
     "_quality.yml",
     "_python.yml",
     "_contracts.yml",
@@ -30,6 +31,8 @@ class WorkflowTests(unittest.TestCase):
         expected = {
             "ci.yml",
             "codeql.yml",
+            "security.yml",
+            "_security.yml",
             "_quality.yml",
             "_python.yml",
             "_contracts.yml",
@@ -317,6 +320,11 @@ class WorkflowTests(unittest.TestCase):
                 "${{ " + CI_RUNNER_SWITCH + " }}",
                 job_name,
             )
+        security = yaml.safe_load((ROOT / ".github/workflows/security.yml").read_text())
+        self.assertEqual(
+            security["jobs"]["audit"]["with"]["runner"],
+            "${{ " + CI_RUNNER_SWITCH + " }}",
+        )
         for name in CI_RUNNER_INPUT_WORKFLOWS:
             workflow = yaml.safe_load((ROOT / ".github/workflows" / name).read_text())
             runner = workflow["on"]["workflow_call"]["inputs"]["runner"]

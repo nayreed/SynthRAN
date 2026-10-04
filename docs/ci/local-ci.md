@@ -74,7 +74,8 @@ Seven workflow files own the complete GitHub source surface:
 | `_contracts.yml` | Deterministic platform contracts. |
 | `_deployment.yml` | Portable contracts; one job running all 27 canonical source rows (`deployment_rows`) and the pinned external-source contracts; disposable-host bootstrap. |
 | `_package.yml` | Independent built-package qualification and artifacts. |
-| `codeql.yml` | Security analysis on every `main` push and weekly. |
+| `codeql.yml` | CodeQL on every `main` push and weekly; retains the SARIF and fails on unreviewed high-severity findings ([security.md](security.md)). |
+| `security.yml` / `_security.yml` | Dependency vulnerability and secret audit (`nox -s security`) on every PR, `main` push and weekly; Scorecard on `main` and weekly. |
 | `_qualification.yml` | Shared protected Duckburg pipeline called only by the manual `controller-qualification.yml`, `integration-rfsim.yml` and `hil-r2lab.yml` launchers. |
 
 `tests/test_workflows.py` enforces this set of workflow files, immutable Action

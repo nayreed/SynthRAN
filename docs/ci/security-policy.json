@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "codeql_blocking_security_severity": 7.0,
+  "python_vulnerabilities": [],
+  "codeql_findings": []
+}
