@@ -119,8 +119,10 @@
     echo "release=$RELEASE"
     echo "launch_rc=$SYNTHRAN_LAUNCH_RC"
     echo "probe_rc=$SYNTHRAN_PROBE_RC"
+    # Plain status omits the rendered manifest, whose configmap carries the
+    # subscriber key and OPc.
     echo "=== helm status ==="
-    helm status "$RELEASE" --namespace "$NS" --output json 2>&1
+    helm status "$RELEASE" --namespace "$NS" 2>&1
     echo "=== selected pods ==="
     kubectl get pods --namespace "$NS"       --selector "app.kubernetes.io/instance=$RELEASE" -o wide 2>&1
     POD="$(kubectl get pods --namespace "$NS"       --selector "app.kubernetes.io/instance=$RELEASE"       -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)"

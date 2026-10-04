@@ -5,10 +5,12 @@
       {{ 'oai-nr-ue'
          if (synthran_rfsim_ue.index | int) == 1
          else 'oai-nr-ue' ~ (synthran_rfsim_ue.index | string) }}
+    # The pinned chart renders nssai_sd verbatim into nr-ue.conf; its default
+    # is the decimal string 16777215 (0xFFFFFF, no SD).
     synthran_oai_rfsim_expected_sd: >-
-      {{ 16777215
+      {{ '16777215'
          if (synthran_rfsim_ue.sd | string | upper) == 'EMPTY'
-         else '0x' ~ (synthran_rfsim_ue.sd | string) }}
+         else (synthran_rfsim_ue.sd | string | int(base=16)) | string }}
 
 - name: Require the selected OAI RFSIM chart to exist
   ansible.builtin.stat:
@@ -27,7 +29,11 @@
       Selected UE {{ synthran_rfsim_ue.device }} does not map to the expected
       pinned OAI RFSIM chart slot {{ synthran_oai_rfsim_release }}.
 
-- name: Apply the sealed IMSI DNN and SST to the selected OAI RFSIM chart
+# The pinned oai-nr-ue chart renders uicc0 from config.imsi, config.key,
+# config.opc and config.pdu_sessions. The helper still writes the older
+# fullImsi/fullKey/dnn/sst/sd keys, which that chart ignores; they are removed
+# so the values file holds only what reaches nr-ue.conf.
+- name: Apply the sealed subscriber identity and PDU session to the selected OAI RFSIM chart
   ansible.builtin.command:
     argv:
       - "{{ yq_bin_path }}"
@@ -36,54 +42,46 @@
       - >-
         .nfimage.repository = strenv(SYNTHRAN_RFSIM_UE_REPOSITORY) |
         .nfimage.version = strenv(SYNTHRAN_RFSIM_UE_VERSION) |
-        .config.fullImsi = strenv(SYNTHRAN_UE_IMSI) |
-        .config.dnn = strenv(SYNTHRAN_UE_DNN) |
-        .config.sst = strenv(SYNTHRAN_UE_SST)
+        del(.config.fullImsi, .config.fullKey, .config.dnn, .config.sst, .config.sd) |
+        .config.imsi = strenv(SYNTHRAN_UE_IMSI) |
+        .config.key = strenv(SYNTHRAN_UE_KEY) |
+        .config.opc = strenv(SYNTHRAN_UE_OPC) |
+        .config.pdu_sessions = [{"dnn": strenv(SYNTHRAN_UE_DNN), "sst": env(SYNTHRAN_UE_SST), "sd": strenv(SYNTHRAN_UE_SD), "type": "IPv4"}]
       - >-
         {{ charts_base }}/oai-5g-ran/{{ synthran_oai_rfsim_release }}/values.yaml
   environment:
     SYNTHRAN_RFSIM_UE_REPOSITORY: "{{ synthran_oai_rfsim_ue_repository }}"
     SYNTHRAN_RFSIM_UE_VERSION: "{{ synthran_oai_rfsim_runtime_release }}@{{ synthran_oai_rfsim_ue_index_digest }}"
     SYNTHRAN_UE_IMSI: "{{ synthran_rfsim_ue.imsi }}"
+    SYNTHRAN_UE_KEY: "{{ security['full_key'] }}"
+    SYNTHRAN_UE_OPC: "{{ security['opc'] }}"
     SYNTHRAN_UE_DNN: "{{ synthran_rfsim_ue.dnn }}"
-    SYNTHRAN_UE_SST: "{{ synthran_rfsim_ue.sst | string }}"
+    SYNTHRAN_UE_SST: "{{ synthran_rfsim_ue.sst | int }}"
+    SYNTHRAN_UE_SD: "{{ synthran_oai_rfsim_expected_sd }}"
   changed_when: true
-
-- name: Apply empty SD semantics to the selected OAI RFSIM chart
-  ansible.builtin.command:
-    argv:
-      - "{{ yq_bin_path }}"
-      - eval
-      - -i
-      - '.config.sd = 16777215'
-      - >-
-        {{ charts_base }}/oai-5g-ran/{{ synthran_oai_rfsim_release }}/values.yaml
-  changed_when: true
-  when: (synthran_rfsim_ue.sd | string | upper) == 'EMPTY'
-
-- name: Apply explicit SD semantics to the selected OAI RFSIM chart
-  ansible.builtin.command:
-    argv:
-      - "{{ yq_bin_path }}"
-      - eval
-      - -i
-      - '.config.sd = strenv(SYNTHRAN_UE_SD)'
-      - >-
-        {{ charts_base }}/oai-5g-ran/{{ synthran_oai_rfsim_release }}/values.yaml
-  environment:
-    SYNTHRAN_UE_SD: "0x{{ synthran_rfsim_ue.sd }}"
-  changed_when: true
-  when: (synthran_rfsim_ue.sd | string | upper) != 'EMPTY'
 
 - name: Read back the selected OAI RFSIM chart configuration
   ansible.builtin.command:
     argv:
       - "{{ yq_bin_path }}"
       - -o=json
-      - '.config'
+      - '.config | del(.key, .opc)'
       - >-
         {{ charts_base }}/oai-5g-ran/{{ synthran_oai_rfsim_release }}/values.yaml
   register: synthran_oai_rfsim_config
+  changed_when: false
+
+- name: Compare the selected OAI RFSIM chart credentials without printing them
+  ansible.builtin.command:
+    argv:
+      - "{{ yq_bin_path }}"
+      - '.config.key == strenv(SYNTHRAN_UE_KEY) and .config.opc == strenv(SYNTHRAN_UE_OPC)'
+      - >-
+        {{ charts_base }}/oai-5g-ran/{{ synthran_oai_rfsim_release }}/values.yaml
+  environment:
+    SYNTHRAN_UE_KEY: "{{ security['full_key'] }}"
+    SYNTHRAN_UE_OPC: "{{ security['opc'] }}"
+  register: synthran_oai_rfsim_credentials
   changed_when: false
 
 - name: Decode the selected OAI RFSIM chart configuration
@@ -109,10 +107,14 @@
   ansible.builtin.assert:
     quiet: true
     that:
-      - synthran_oai_rfsim_rendered.fullImsi | string == synthran_rfsim_ue.imsi | string
-      - synthran_oai_rfsim_rendered.dnn | string == synthran_rfsim_ue.dnn | string
-      - synthran_oai_rfsim_rendered.sst | string == synthran_rfsim_ue.sst | string
-      - synthran_oai_rfsim_rendered.sd | string == synthran_oai_rfsim_expected_sd | string
+      - synthran_oai_rfsim_rendered.imsi | string == synthran_rfsim_ue.imsi | string
+      - synthran_oai_rfsim_credentials.stdout | trim == 'true'
+      - synthran_oai_rfsim_rendered.pdu_sessions | length == 1
+      - synthran_oai_rfsim_rendered.pdu_sessions[0].dnn | string == synthran_rfsim_ue.dnn | string
+      - synthran_oai_rfsim_rendered.pdu_sessions[0].sst | string == synthran_rfsim_ue.sst | int | string
+      - synthran_oai_rfsim_rendered.pdu_sessions[0].sd | string == synthran_oai_rfsim_expected_sd
+      - synthran_oai_rfsim_rendered.pdu_sessions[0].type == 'IPv4'
+      - "'fullImsi' not in synthran_oai_rfsim_rendered"
       - synthran_oai_rfsim_image.repository == synthran_oai_rfsim_ue_repository
       - synthran_oai_rfsim_image.version | string == synthran_oai_rfsim_runtime_release ~ '@' ~ synthran_oai_rfsim_ue_index_digest
     fail_msg: >-
@@ -133,7 +135,7 @@
              'dnn': synthran_rfsim_ue.dnn,
              'sst': synthran_rfsim_ue.sst | string,
              'sd': synthran_rfsim_ue.sd | string,
-             'rendered_sd': synthran_oai_rfsim_rendered.sd | string,
+             'rendered_sd': synthran_oai_rfsim_rendered.pdu_sessions[0].sd | string,
              'image_repository': synthran_oai_rfsim_image.repository,
              'image_version': synthran_oai_rfsim_image.version | string,
              'image_index_digest': synthran_oai_rfsim_ue_index_digest,

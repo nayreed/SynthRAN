@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -17,6 +19,9 @@ NETWORK = ROOT / "deployment/playbooks/network.yml"
 OAI_DEFAULTS = ROOT / "deployment/roles/5g/oai/common/defaults/main.yml"
 N320_NAD = ROOT / "deployment/roles/5g/oai/ran/files/r2lab_n320_ipvlan_nad.yaml"
 RADIO_ENV_PATCHER = ROOT / "deployment/roles/5g/oai/setup/files/patch_oai_radio_env.py"
+RFSIM_UE_CONTRACT = (
+    ROOT / "deployment/roles/5g/oai/setup/tasks/rfsim_ue_contract_one.yml"
+)
 CORE_OVS_NAD_PATCHER = (
     ROOT / "deployment/roles/5g/oai/setup/files/patch_oai_core_ovs_nad.py"
 )
@@ -375,3 +380,96 @@ def test_pinned_oai_chart_source_and_render(matrix_row, request, tmp_path):
         assert plugin["master"] == "r2lab_usrp"
         assert plugin["mode"] == "l2"
         assert plugin["ipam"]["addresses"] == [{"address": "192.168.235.120/24"}]
+
+
+def _rfsim_ue_patch_expression() -> str:
+    tasks = yaml.safe_load(RFSIM_UE_CONTRACT.read_text(encoding="utf-8"))
+    (task,) = [
+        task
+        for task in tasks
+        if task["name"].startswith("Apply the sealed subscriber identity")
+    ]
+    return task["ansible.builtin.command"]["argv"][3]
+
+
+def test_rfsim_ue_identity_reaches_pinned_nr_ue_conf(matrix_row, request, tmp_path):
+    if matrix_row["ran"] != "oai" or matrix_row["platform"] != "rfsim":
+        pytest.skip("row does not launch OAI RFSIM UEs")
+
+    source = _fixture_root(request)
+    _assert_pinned_checkout(source)
+    chart_source = source / "oai-5g-ran/oai-nr-ue"
+    template = (chart_source / "templates/configmap.yaml").read_text(encoding="utf-8")
+    expression = _rfsim_ue_patch_expression()
+
+    # Every uicc0 value the pinned template reads is written by the patch, and
+    # the patch writes no config key the template ignores.
+    template_config = set(re.findall(r"\.Values\.config\.(\w+)", template))
+    template_session = set(re.findall(r"\$pdu\.(\w+)", template))
+    written_config = set(re.findall(r"\.config\.(\w+) =", expression))
+    written_session = set(re.findall(r'"(\w+)":', expression))
+    assert template_config == {"imsi", "key", "opc", "pdu_sessions"}
+    assert written_config == template_config
+    assert written_session == template_session
+
+    yq = shutil.which("yq")
+    version = (
+        subprocess.run([yq, "--version"], text=True, capture_output=True).stdout
+        if yq
+        else ""
+    )
+    if "mikefarah" not in version:
+        pytest.skip("rendering the patched RFSIM UE chart requires mikefarah yq v4")
+    helm = _helm_binary(request)
+    chart = tmp_path / "oai-nr-ue"
+    shutil.copytree(chart_source, chart)
+    values = chart / "values.yaml"
+    identity = {
+        "SYNTHRAN_RFSIM_UE_REPOSITORY": "docker.io/oaisoftwarealliance/oai-nr-ue",
+        "SYNTHRAN_RFSIM_UE_VERSION": "2026.w33@sha256:" + "0" * 64,
+        "SYNTHRAN_UE_IMSI": "001010000001123",
+        "SYNTHRAN_UE_KEY": "00112233445566778899aabbccddeeff",
+        "SYNTHRAN_UE_OPC": "ffeeddccbbaa99887766554433221100",
+        "SYNTHRAN_UE_DNN": "streaming",
+        "SYNTHRAN_UE_SST": "1",
+        "SYNTHRAN_UE_SD": "1048576",
+    }
+    subprocess.run(
+        [yq, "eval", "-i", expression, str(values)],
+        check=True,
+        env={**os.environ, **identity},
+    )
+    rendered = subprocess.run(
+        [
+            helm,
+            "template",
+            "oai-nr-ue",
+            str(chart),
+            "--namespace",
+            "oai",
+            "--show-only",
+            "templates/configmap.yaml",
+        ],
+        text=True,
+        capture_output=True,
+    )
+    assert rendered.returncode == 0, rendered.stdout + rendered.stderr
+    # The template starts with its own document separator, so Helm emits an
+    # empty document before the ConfigMap.
+    (configmap,) = [
+        doc
+        for doc in yaml.safe_load_all(rendered.stdout)
+        if doc and doc.get("kind") == "ConfigMap"
+    ]
+    conf = configmap["data"]["nr-ue.conf"]
+    for line in (
+        'imsi = "001010000001123";',
+        'key = "00112233445566778899aabbccddeeff";',
+        'opc = "ffeeddccbbaa99887766554433221100";',
+        'dnn = "streaming";',
+        "nssai_sst = 1;",
+        'nssai_sd = "1048576";',
+        'type = "IPv4";',
+    ):
+        assert line in conf, conf
+    assert conf.count("dnn =") == 1, conf
