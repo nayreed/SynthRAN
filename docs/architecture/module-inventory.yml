@@ -481,12 +481,12 @@ modules:
     entrypoint: false
     host_executed: false
     callers:
-    - .github/workflows/_deployment.yml
     - docs/ci/qualification.md
+    - noxfile.py
     state_paths: []
     test_private_names: []
     stdout_consumers:
-    - .github/workflows/_deployment.yml
+    - noxfile.py
     notes: Package keeping the former module's names; python -m synthran.qualification runs __main__.
   synthran.qualification.__main__:
     layer: qualification

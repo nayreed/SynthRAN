@@ -152,6 +152,28 @@ class WorkflowMigrationTests(unittest.TestCase):
         self.assertIn("--minimum-remaining-minutes", command)
         self.assertIn("--row-id", command)
 
+    def test_qualification_needs_full_ci_and_codeql_scans_main(self):
+        workflow = yaml.safe_load(
+            (ROOT / ".github/workflows/_qualification.yml").read_text()
+        )
+        authorize = next(
+            step["run"]
+            for step in workflow["jobs"]["authorize"]["steps"]
+            if step.get("id") == "authorize"
+        )
+        # Pull-request CI runs Python 3.11 only, so it can authorize a debug
+        # run but never qualification evidence.
+        self.assertIn('if [[ "${MODE}" == "qualification" ]]; then', authorize)
+        self.assertIn('ci_events=\'["push", "workflow_dispatch"]\'', authorize)
+        self.assertIn(
+            'ci_events=\'["push", "workflow_dispatch", "pull_request"]\'',
+            authorize,
+        )
+        self.assertIn("select(.event as $event | $events | index($event))", authorize)
+        codeql = yaml.safe_load((ROOT / ".github/workflows/codeql.yml").read_text())
+        self.assertEqual(set(codeql["on"]), {"push", "schedule"})
+        self.assertEqual(codeql["on"]["push"]["branches"], ["main"])
+
     def test_rfsim_campaign_runs_each_canonical_row_as_its_own_step(self):
         from synthran.qualification.policy.software import software_rows
 
@@ -289,6 +311,7 @@ class WorkflowMigrationTests(unittest.TestCase):
             (ROOT / ".github/workflows/_deployment.yml").read_text()
         )
         for job, session in (
+            ("sources", "deployment_rows"),
             ("sources", "deployment_sources"),
             ("hosted_bootstrap", "hosted_bootstrap"),
         ):
@@ -300,7 +323,11 @@ class WorkflowMigrationTests(unittest.TestCase):
                     for step in definition["steps"]
                 )
             )
-        for job_name in ("source_row", "sources"):
+        # One job runs every canonical row; no per-row matrix job remains.
+        self.assertEqual(
+            set(workflow["jobs"]), {"deployment", "sources", "hosted_bootstrap"}
+        )
+        for job_name in ("sources",):
             for step in workflow["jobs"][job_name]["steps"]:
                 inputs = step.get("with", {})
                 if step.get("uses", "").startswith("actions/checkout@") and inputs.get(
@@ -313,11 +340,10 @@ class WorkflowMigrationTests(unittest.TestCase):
                     )
         oai_fetch_steps = [
             step
-            for job_name in ("source_row", "sources")
-            for step in workflow["jobs"][job_name]["steps"]
+            for step in workflow["jobs"]["sources"]["steps"]
             if step.get("name") == "Fetch pinned OAI helper"
         ]
-        self.assertEqual(len(oai_fetch_steps), 2)
+        self.assertEqual(len(oai_fetch_steps), 1)
         for step in oai_fetch_steps:
             command = step.get("run", "")
             self.assertIn("fetch_pinned_public_source.sh", command)

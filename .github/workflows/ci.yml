@@ -24,6 +24,9 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/_python.yml
+    with:
+      # Python 3.12 and 3.13 run on main, whose CI qualification relies on.
+      full: ${{ github.event_name != 'pull_request' }}
 
   contracts:
     needs: quality
@@ -73,21 +76,5 @@ jobs:
                 "$DEPLOYMENT_RESULT" != "success" ||
                 "$PACKAGE_RESULT" != "success" ]]; then
             echo "One or more required source CI blocks did not succeed" >&2
-            exit 1
-          fi
-
-  repository-checks:
-    name: Repository checks
-    if: ${{ always() }}
-    needs: [required]
-    runs-on: ubuntu-24.04
-    permissions: {}
-    steps:
-      - name: Mirror required source CI status
-        env:
-          REQUIRED_RESULT: ${{ needs.required.result }}
-        run: |
-          if [[ "$REQUIRED_RESULT" != "success" ]]; then
-            echo "CI / Required did not succeed: $REQUIRED_RESULT" >&2
             exit 1
           fi

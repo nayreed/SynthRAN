@@ -1,9 +1,9 @@
 name: CodeQL
 
+# Every change reaches main, so main and a weekly scan cover all code without
+# scanning each pull-request push again.
 'on':
   push:
-    branches: [main]
-  pull_request:
     branches: [main]
   schedule:
     - cron: "23 4 * * 1"

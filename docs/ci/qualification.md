@@ -209,7 +209,8 @@ Keep the repository-level Duckburg runner offline except for an intentional
 qualification window. On the runner host, provide the required native tools and
 configure `R2LAB_USERNAME` plus a readable `R2LAB_IDENTITY_FILE`. Bring the
 runner online, open the **Controller qualification** workflow on `main`, and
-dispatch it with the exact commit SHA whose hosted CI is already green.
+dispatch it with the exact commit SHA whose full hosted CI on `main` is
+already green.
 
 The workflow does not create a POS allocation or R2Lab lease. Existing
 reservation availability may be observed, but it is not controller
@@ -226,8 +227,11 @@ is `workflow_dispatch` only and must live on `main` before use. It calls the
 shared qualification pipeline with `layer: software`, whose hosted
 authorization job requires a private repository, an exact 40-character
 `target_sha` that resolves in the repository, and a successful normal hosted
-CI run for that exact source SHA. The reviewed workflow-control SHA is retained
-separately from the source revision under test.
+CI run for that exact source SHA. Qualification mode needs the full CI that
+runs on `main` (a `push` or `workflow_dispatch` run); a pull-request CI run,
+which runs Python 3.11 only, authorizes debug runs. The reviewed
+workflow-control SHA is retained separately from the source revision under
+test.
 
 Qualification mode has no arbitrary scenario input. It always selects the nine
 canonical RFSIM rows in matrix order. Debug mode may select exactly one
@@ -343,7 +347,9 @@ workflow-run events. It calls the shared qualification pipeline with
 `layer: physical`, whose hosted authorization job requires a private repository,
 dispatch from `main`, an exact lowercase 40-character `target_sha`, and a
 successful normal hosted `CI` run for that exact source revision before the
-Duckburg live job can become eligible.
+Duckburg live job can become eligible. As for the software layer, qualification
+mode needs the full `main` CI run, and a pull-request CI run authorizes debug
+mode only.
 
 The physical support cross-product is not duplicated in the workflow.
 `synthran.qualification.policy.physical` derives the six supported rows and three
