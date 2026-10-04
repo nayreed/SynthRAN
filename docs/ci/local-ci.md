@@ -76,6 +76,7 @@ Seven workflow files own the complete GitHub source surface:
 | `_package.yml` | Independent built-package qualification and artifacts. |
 | `codeql.yml` | CodeQL on every `main` push and weekly; retains the SARIF and fails on unreviewed high-severity findings ([security.md](security.md)). |
 | `security.yml` / `_security.yml` | Dependency vulnerability and secret audit (`nox -s security`) on every PR, `main` push and weekly; Scorecard on `main` and weekly. |
+| `release.yml` | Manual release of the current `main` commit with SBOM, provenance and checksums ([release.md](release.md)). |
 | `_qualification.yml` | Shared protected Duckburg pipeline called only by the manual `controller-qualification.yml`, `integration-rfsim.yml` and `hil-r2lab.yml` launchers. |
 
 `tests/test_workflows.py` enforces this set of workflow files, immutable Action

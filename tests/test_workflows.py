@@ -15,7 +15,11 @@ CI_RUNNER_SWITCH = (
     '&& \'["self-hosted","linux","x64","duckburg-controller"]\' '
     "|| '\"ubuntu-24.04\"'"
 )
-CI_RUNNER_SWITCH_JOBS = {("ci.yml", "required"), ("_qualification.yml", "authorize")}
+CI_RUNNER_SWITCH_JOBS = {
+    ("ci.yml", "required"),
+    ("_qualification.yml", "authorize"),
+    ("release.yml", "release"),
+}
 CI_RUNNER_INPUT_WORKFLOWS = {
     "_security.yml",
     "_quality.yml",
@@ -33,6 +37,7 @@ class WorkflowTests(unittest.TestCase):
             "codeql.yml",
             "security.yml",
             "_security.yml",
+            "release.yml",
             "_quality.yml",
             "_python.yml",
             "_contracts.yml",

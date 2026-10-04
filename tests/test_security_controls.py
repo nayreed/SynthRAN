@@ -130,15 +130,22 @@ def test_gate_refuses_an_empty_report(tmp_path):
 
 
 def test_workflows_request_only_read_permissions():
+    # Publishing a release is the one operation that writes to the repository.
+    writers = {("release.yml", "release"): {"contents"}}
     for path in sorted(WORKFLOWS.glob("*.yml")):
         workflow = yaml.safe_load(path.read_text(encoding="utf-8"))
         assert "permissions" in workflow, path.name
-        blocks = [workflow["permissions"]] + [
-            job.get("permissions", {}) for job in workflow["jobs"].values()
+        blocks = [(None, workflow["permissions"])] + [
+            (name, job.get("permissions", {})) for name, job in workflow["jobs"].items()
         ]
-        for block in blocks:
-            values = block.values() if isinstance(block, dict) else [block]
-            assert all(value in ("read", "none") for value in values), path.name
+        for job, block in blocks:
+            if not isinstance(block, dict):
+                assert block in ("read-all", {}), path.name
+                continue
+            allowed = writers.get((path.name, job), set())
+            for scope, value in block.items():
+                expected = {"read", "none"} | ({"write"} if scope in allowed else set())
+                assert value in expected, (path.name, job, scope)
 
 
 def test_dependabot_watches_python_and_action_pins():
