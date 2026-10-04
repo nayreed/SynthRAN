@@ -268,10 +268,30 @@ An accepted row is not allowed to bleed into the next row. The campaign invokes
 the real `teardown.sh --delete-namespace --keep-reservations`, requires the
 RFSIM resource phase to be skipped, requires exact selected-namespace deletion,
 requires operator reservations to remain preserved, and validates both terminal
-`torn-down` state and retained namespace-absence proof before advancing. If a
-deployment fails before acceptance, the campaign stops immediately and retains a
-failed journal for explicit recovery. If post-acceptance artifact validation
-fails, cleanup is still attempted before the campaign is failed.
+`torn-down` state and retained namespace-absence proof before advancing.
+
+The workflow runs the campaign as separate steps: `--stage start` opens the
+journal and clones the source, one step per canonical row runs
+`--stage row --row-id <row>` in matrix order, and `--stage finish` validates
+the result. Each row step runs even when an earlier row failed, so one run
+reports every row. A failed row is recorded in `row_results` with its phase,
+reason, failure detail and retained run under `failed-rows/`, and the testbed
+is returned to a clean state before the next row:
+
+| Failed row | Cleanup before the next row |
+|---|---|
+| Deployment failed before acceptance (no accepted endpoint was published) | `sopnode-f2` and `sopnode-f3` are re-imaged with the same `require-existing + fresh` preparation the baseline uses; allocation ownership and Jammy SSH are rechecked |
+| Accepted evidence or torn-down evidence invalid, teardown completed | None; the deployment is already torn down |
+| Teardown failed, or an accepted deployment is still owned | None possible; the campaign stops |
+
+The campaign also stops, fencing the workspace with a failed journal, when the
+re-image fails, a row's preflight refuses (source drift, coverage below the
+minimum, reservation identity change), or a row step ended without recording
+its result (phase `interrupted`). Every later row step then reports that
+it was not run and why. A campaign whose rows all ran but at least one failed
+ends as `rows-failed`: the testbed is clean, the workspace is released for the
+next campaign, and the run fails. The step summary lists every row with its
+result, duration, phase timings and run.
 
 Before the counted campaign, `synthran.qualification.baseline` proves that the selected
 SOP nodes are actually allocated to the calendar owner and provide root SSH on
@@ -285,16 +305,20 @@ rechecked before a successful baseline result or recovery archive is published.
 Baseline preparation holds the same workspace lock as the counted campaign
 through inspection, preparation and archival. Missing `active.json` does not
 bypass inspection of retained campaign journals. Automatic recovery is restricted
-to matching failed active/campaign journals, failure during deployment, zero
-completed rows, and no accepted deployment endpoint. Other retained state needs
-explicit operator reconciliation. Failed-campaign evidence is archived intact
+to matching failed active/campaign journals that stopped in deployment, in the
+re-image between rows, in a row preflight or after an interrupted row, with no
+accepted deployment
+endpoint left (absent or `torn-down`). Rows that completed before the stop do
+not block it; the archive records how many there were. A stop after a failed
+teardown needs explicit operator reconciliation. Failed-campaign evidence is archived intact
 under the adjacent `recovered-live-rfsim` directory; the lock file stays at its
 original path so archival cannot open a competing lock on a replacement inode.
 
 The final qualifying campaign uses `bootstrap` for every counted row and never
-silently escalates to `fresh`. If a counted row still requires fresh recovery,
-the campaign stops; after baseline reconciliation, the final nine-row campaign
-starts again on the exact source SHA using `bootstrap`. A code change after any
+silently escalates to `fresh`. A re-image after a failed row happens between
+rows and never changes how the next row deploys; because that campaign already
+has a failed row it cannot qualify, and the final nine-row campaign starts
+again on the exact source SHA using `bootstrap`. A code change after any
 counted row likewise requires a new nine-row qualification campaign. Previously
 retained hosted/controller evidence for an older SHA cannot qualify the new one.
 

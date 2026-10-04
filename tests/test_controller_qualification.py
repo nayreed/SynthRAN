@@ -11,6 +11,7 @@ import pytest
 import yaml
 
 from synthran.qualification import controller as controller_qualification
+from synthran.qualification.policy.software import software_rows
 from synthran import qualification
 from synthran.testbed import scenario
 
@@ -199,6 +200,24 @@ def _layer_guard(layer: str) -> str:
     return "${{ inputs.layer == '" + layer + "' }}"
 
 
+def _guarded_by(condition: object, layer: str) -> bool:
+    """The step runs only for ``layer``, whatever else its condition requires."""
+    if not isinstance(condition, str):
+        return False
+    prefix = "${{ inputs.layer == '" + layer + "'"
+    if condition == _layer_guard(layer):
+        return True
+    if not (condition.startswith(prefix + " && ") and condition.endswith(" }}")):
+        return False
+    # A top-level || would let another layer through despite the prefix.
+    depth = 0
+    for index, character in enumerate(condition):
+        depth += {"(": 1, ")": -1}.get(character, 0)
+        if depth == 0 and condition.startswith("||", index):
+            return False
+    return True
+
+
 def test_launchers_are_manual_thin_callers_of_one_qualification_pipeline():
     for path, layer in LAUNCHER_LAYERS.items():
         workflow = _workflow(path)
@@ -300,7 +319,7 @@ def test_controller_layer_cannot_reach_live_campaign_entrypoints():
                 assert not any(module in step.get("run", "") for module in modules)
             continue
         layer = next(
-            (layer for layer in entrypoints if step.get("if") == _layer_guard(layer)),
+            (layer for layer in entrypoints if _guarded_by(step.get("if"), layer)),
             None,
         )
         assert layer is not None, f"layer-specific step {name!r} lacks a layer guard"
@@ -313,7 +332,12 @@ def test_controller_layer_cannot_reach_live_campaign_entrypoints():
     assert "Controller-qualify all canonical rows" in guarded["controller"]
     assert guarded["software"] == [
         "Ensure SOP baseline before counted campaign",
-        "Run canonical protected software campaign",
+        "Start canonical protected software campaign",
+        *(
+            f"RFSIM row {index}/9: {row['id']}"
+            for index, row in enumerate(software_rows("qualification"), 1)
+        ),
+        "Finish canonical protected software campaign",
     ]
     assert guarded["physical"] == ["Run canonical protected physical campaign"]
 

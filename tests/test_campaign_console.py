@@ -102,25 +102,27 @@ def test_console_outside_actions_prints_plain_lines(tmp_path, monkeypatch):
     )
 
 
+_RUN = {
+    "target_sha": "a" * 40,
+    "mode": "qualification",
+    "row_id": "",
+    "minimum_remaining_minutes": 40,
+    "workflow_control_sha": "b" * 40,
+    "hosted_ci_run_url": "https://github.com/nayreed/SynthRAN/actions/runs/1",
+}
+
+
 def test_software_campaign_prints_each_row_and_writes_summary(
     tmp_path, monkeypatch, capsys
 ):
     summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     source = tmp_path / "checkout"
     source.mkdir()
     _patch_software_campaign_runtime(monkeypatch)
 
-    software_campaign.run_campaign(
-        source=source,
-        live_root=tmp_path / "live",
-        target_sha="a" * 40,
-        mode="qualification",
-        row_id="",
-        minimum_remaining_minutes=30,
-        workflow_control_sha="b" * 40,
-        hosted_ci_run_url="https://github.com/nayreed/SynthRAN/actions/runs/1",
-    )
+    software_campaign.run_campaign(source=source, live_root=tmp_path / "live", **_RUN)
 
     rows = [row["id"] for row in live_policy.software_rows("qualification")]
     text = capsys.readouterr().out
@@ -128,14 +130,18 @@ def test_software_campaign_prints_each_row_and_writes_summary(
         for phase in ("row-preflight", "deployment", "teardown", "torn-down-evidence"):
             assert f"Row {index}/9 {row} > {phase}" in text
         assert f"Row {index}/9 {row} accepted, torn down and retained" in text
+        assert "::notice title=Software campaign" in text
     assert "] campaign-validation" in text
-    assert "software-qualified in" in text
+    assert ": software-qualified" in text
     table = summary.read_text(encoding="utf-8")
+    assert table.count("### Software campaign") == 1
     assert ": software-qualified\n" in table
-    assert table.count("| torn down |") == 9
+    assert table.count("| passed |") == 9
 
 
-def test_failed_software_campaign_names_row_and_phase(tmp_path, monkeypatch, capsys):
+def test_failed_row_is_annotated_and_the_table_lists_every_row(
+    tmp_path, monkeypatch, capsys
+):
     summary = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
@@ -145,24 +151,55 @@ def test_failed_software_campaign_names_row_and_phase(tmp_path, monkeypatch, cap
 
     with pytest.raises(software_campaign.SoftwareCampaignError):
         software_campaign.run_campaign(
-            source=source,
-            live_root=tmp_path / "live",
-            target_sha="a" * 40,
-            mode="qualification",
-            row_id="",
-            minimum_remaining_minutes=30,
-            workflow_control_sha="b" * 40,
-            hosted_ci_run_url="https://github.com/nayreed/SynthRAN/actions/runs/1",
+            source=source, live_root=tmp_path / "live", **_RUN
         )
 
     first = live_policy.software_rows("qualification")[0]["id"]
     text = capsys.readouterr().out
     assert "deploy.sh exited with status 17" in text
-    assert "::error title=Software campaign" in text
-    assert f"Row 1/9 {first}, phase deployment: " in text
+    assert (
+        "::error title=Software campaign" in text
+        and f"Row 1/9 {first} failed in phase deployment: " in text
+        and "(nodes re-imaged; the next row still runs)" in text
+    )
     table = summary.read_text(encoding="utf-8")
-    assert f"| 1 | `{first}` | failed in deployment |" in table
-    assert table.count("| not reached |") == 8
+    assert table.count("### Software campaign") == 1
+    assert ": rows-failed\n" in table
+    assert (
+        f"| 1 | `{first}` | failed in deployment: "
+        "production deployment failed with status 17 |"
+    ) in table
+    assert table.count("| passed |") == 8
+
+
+def test_stopped_campaign_table_marks_the_rows_that_did_not_run(
+    tmp_path, monkeypatch, capsys
+):
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    source = tmp_path / "checkout"
+    source.mkdir()
+    _patch_software_campaign_runtime(monkeypatch, deploy_status=17)
+
+    def broken_restore(*_args):
+        raise software_campaign.SoftwareCampaignError("POS re-image failed")
+
+    monkeypatch.setattr(software_campaign, "restore_fresh_nodes", broken_restore)
+
+    with pytest.raises(software_campaign.SoftwareCampaignError, match="re-image"):
+        software_campaign.run_campaign(
+            source=source, live_root=tmp_path / "live", **_RUN
+        )
+
+    first = live_policy.software_rows("qualification")[0]["id"]
+    text = capsys.readouterr().out
+    assert f"Row 1/9 {first}, phase recovery: POS re-image failed" in text
+    table = summary.read_text(encoding="utf-8")
+    assert table.count("### Software campaign") == 1
+    assert ": stopped\n" in table
+    assert f"| 1 | `{first}` | stopped in recovery | | | |" in table
+    assert table.count("| not run |") == 8
 
 
 ANSIBLE = """\

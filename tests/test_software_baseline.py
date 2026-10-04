@@ -259,6 +259,34 @@ def _failed_campaign(root):
     return active, campaign
 
 
+def test_campaign_stopped_between_rows_is_recovered_and_counted(baseline_runtime):
+    arguments, fresh = baseline_runtime
+    root = arguments["live_root"]
+    active, campaign = _failed_campaign(root)
+    failure = {"phase": "recovery", "row_id": "oai-srsran-rfsim"}
+    active["failure"] = campaign["failure"] = failure
+    campaign["rows"] = [{"row_id": "oai-oai-rfsim", "run_id": "run-1"}]
+    _write(root / "active.json", active)
+    directory = root / "campaigns/failed-campaign"
+    _write(directory / "campaign.json", campaign)
+    _write(
+        directory / "source/.synthran/active-deployment.json",
+        {"status": "torn-down"},
+    )
+
+    result = software_baseline.execute(**arguments)
+
+    assert result["recovered_campaign_id"] == "failed-campaign"
+    fresh.assert_called_once()
+    recovery = json.loads(
+        (arguments["evidence_dir"] / "reconciled-failed-campaign.json").read_text()
+    )
+    assert recovery["completed_rows"] == 1
+    assert recovery["accepted_testbed_reached"] is True
+    assert recovery["deployment_endpoint_published"] is True
+    assert not (root / "active.json").exists()
+
+
 def test_baseline_holds_campaign_lock_through_fresh_and_archive(
     baseline_runtime, monkeypatch
 ):
@@ -329,7 +357,8 @@ def test_unreconciled_workspace_blocks_fresh_preparation(baseline_runtime, state
         "source",
         "failure",
         "schema",
-        "completed-row",
+        "rows-journal",
+        "owned-endpoint",
         "accepted-endpoint",
     ],
 )
@@ -349,8 +378,13 @@ def test_inconsistent_or_accepted_recovery_authority_blocks_fresh(
         campaign["failure"] = {"phase": "teardown"}
     elif defect == "schema":
         campaign.pop("schema")
-    elif defect == "completed-row":
-        campaign["rows"] = [{"status": "torn-down"}]
+    elif defect == "rows-journal":
+        campaign.pop("rows")
+    elif defect == "owned-endpoint":
+        _write(
+            directory / "source/.synthran/active-deployment.json",
+            {"status": "stopping"},
+        )
     else:
         _write(
             directory / "source/.synthran/active-deployment.json",

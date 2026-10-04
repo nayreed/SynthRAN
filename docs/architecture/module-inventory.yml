@@ -564,11 +564,14 @@ modules:
     callers:
     - docs/ci/qualification.md
     state_paths:
+    - .synthran/active-deployment.json
     - .synthran/qualification/scenarios
+    - .synthran/reader-service-claim.json
     test_private_names:
     - _clone_source
     - _invoke_deploy
     - _invoke_teardown
+    - _main
   synthran.qualification.controller:
     layer: qualification
     path: synthran/qualification/controller.py

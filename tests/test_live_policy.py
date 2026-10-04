@@ -228,7 +228,13 @@ def _software_reservation():
 
 
 def _patch_software_campaign_runtime(monkeypatch, *, deploy_status=0):
-    calls = {"coverage": [], "deploy": [], "teardown": [], "validate": []}
+    calls = {
+        "coverage": [],
+        "deploy": [],
+        "teardown": [],
+        "validate": [],
+        "recovery": [],
+    }
     reservation = _software_reservation()
 
     monkeypatch.setattr(software_campaign, "assert_source", lambda *args: None)
@@ -245,6 +251,8 @@ def _patch_software_campaign_runtime(monkeypatch, *, deploy_status=0):
     monkeypatch.setattr(software_campaign, "check_coverage", check_coverage)
 
     def deploy(source, scenario_path):
+        # deploy.sh invalidates the previous endpoint before it starts.
+        (source / ".synthran/active-deployment.json").unlink(missing_ok=True)
         index = len(calls["deploy"])
         run = source / "results" / f"run-{index}"
         run.mkdir(parents=True)
@@ -262,6 +270,12 @@ def _patch_software_campaign_runtime(monkeypatch, *, deploy_status=0):
         return 0
 
     monkeypatch.setattr(software_campaign, "_invoke_teardown", teardown)
+
+    def restore_fresh_nodes(source, document, minimum, evidence_dir, owner):
+        calls["recovery"].append((evidence_dir.name, minimum, owner))
+        return ["sopnode-f2", "sopnode-f3"]
+
+    monkeypatch.setattr(software_campaign, "restore_fresh_nodes", restore_fresh_nodes)
 
     def validate_row(run, row_id, target_sha, *, require_teardown=True):
         calls["validate"].append((run.name, row_id, target_sha, require_teardown))
@@ -327,9 +341,22 @@ def test_software_campaign_runs_nine_rows_in_order_and_clears_active_marker(
     assert campaign["target_source_sha"] == "a" * 40
 
 
-def test_software_campaign_failure_stops_without_starting_another_row(
-    tmp_path, monkeypatch
-):
+_CAMPAIGN = {
+    "target_sha": "a" * 40,
+    "mode": "qualification",
+    "row_id": "",
+    "minimum_remaining_minutes": 40,
+    "workflow_control_sha": "b" * 40,
+    "hosted_ci_run_url": "https://github.com/nayreed/SynthRAN/actions/runs/1",
+}
+
+
+def _only_campaign(live_root):
+    (campaign_dir,) = (live_root / "campaigns").iterdir()
+    return campaign_dir, live_policy.read_record(campaign_dir / "campaign.json")
+
+
+def test_failed_row_is_cleaned_and_every_later_row_still_runs(tmp_path, monkeypatch):
     source = tmp_path / "checkout"
     source.mkdir()
     live_root = tmp_path / "live"
@@ -337,27 +364,218 @@ def test_software_campaign_failure_stops_without_starting_another_row(
 
     with pytest.raises(
         software_campaign.SoftwareCampaignError,
-        match="deployment failed with status 17",
+        match="1 of 9 rows failed: oai-oai-rfsim",
     ):
-        software_campaign.run_campaign(
-            source=source,
-            live_root=live_root,
-            target_sha="a" * 40,
-            mode="qualification",
-            row_id="",
-            minimum_remaining_minutes=30,
-            workflow_control_sha="b" * 40,
-            hosted_ci_run_url="https://github.com/nayreed/SynthRAN/actions/runs/1",
-        )
+        software_campaign.run_campaign(source=source, live_root=live_root, **_CAMPAIGN)
+
+    expected = [row["id"] for row in live_policy.software_rows("qualification")]
+    assert len(calls["deploy"]) == 9
+    assert len(calls["teardown"]) == 8
+    assert calls["recovery"] == [("oai-oai-rfsim", 40, "operator")]
+    campaign_dir, campaign = _only_campaign(live_root)
+    assert campaign["status"] == "rows-failed"
+    results = campaign["row_results"]
+    assert [result["row_id"] for result in results] == expected
+    assert [result["status"] for result in results] == ["failed"] + ["passed"] * 8
+    assert results[0]["phase"] == "deployment"
+    assert results[0]["recovery"] == "fresh-reimage"
+    assert "status 17" in results[0]["reason"]
+    assert [row["row_id"] for row in campaign["rows"]] == expected[1:]
+    assert (campaign_dir / "failed-rows/run-0").is_dir()
+    # Every row ran and the testbed is clean, so a new campaign may start.
+    assert not (live_root / "active.json").exists()
+    live_policy.assert_idle(live_root)
+
+
+def test_failed_last_row_leaves_an_idle_workspace_after_reimage(tmp_path, monkeypatch):
+    source = tmp_path / "checkout"
+    source.mkdir()
+    live_root = tmp_path / "live"
+    calls = _patch_software_campaign_runtime(monkeypatch)
+    deploy = software_campaign._invoke_deploy
+
+    def fail_last(source_dir, scenario_path):
+        status, run = deploy(source_dir, scenario_path)
+        return (2 if len(calls["deploy"]) == 9 else status), run
+
+    monkeypatch.setattr(software_campaign, "_invoke_deploy", fail_last)
+
+    with pytest.raises(
+        software_campaign.SoftwareCampaignError,
+        match="1 of 9 rows failed: free5gc-ueransim-rfsim",
+    ):
+        software_campaign.run_campaign(source=source, live_root=live_root, **_CAMPAIGN)
+
+    campaign_dir, campaign = _only_campaign(live_root)
+    assert campaign["status"] == "rows-failed"
+    assert not (campaign_dir / "source/.synthran/active-deployment.json").exists()
+    live_policy.assert_idle(live_root)
+
+
+def test_campaign_stops_when_the_reimage_fails(tmp_path, monkeypatch):
+    source = tmp_path / "checkout"
+    source.mkdir()
+    live_root = tmp_path / "live"
+    calls = _patch_software_campaign_runtime(monkeypatch, deploy_status=17)
+
+    def broken_restore(*_args):
+        raise software_campaign.SoftwareCampaignError("POS re-image failed")
+
+    monkeypatch.setattr(software_campaign, "restore_fresh_nodes", broken_restore)
+
+    with pytest.raises(
+        software_campaign.SoftwareCampaignError,
+        match="POS re-image failed",
+    ):
+        software_campaign.run_campaign(source=source, live_root=live_root, **_CAMPAIGN)
 
     assert len(calls["deploy"]) == 1
-    assert calls["teardown"] == []
     active = live_policy.read_record(live_root / "active.json")
     assert active["status"] == "failed"
-    campaign_dir = next((live_root / "campaigns").iterdir())
-    campaign = live_policy.read_record(campaign_dir / "campaign.json")
-    assert campaign["status"] == "failed"
-    assert campaign["failure"]["phase"] == "deployment"
+    assert active["failure"]["phase"] == "recovery"
+    assert active["failure"]["row_id"] == "oai-oai-rfsim"
+    # No accepted deployment remains, so the baseline may reconcile it.
+    from synthran.qualification import baseline
+
+    _, campaign = _only_campaign(live_root)
+    assert baseline._recovery_campaign(live_root) == campaign["campaign_id"]
+
+
+def test_campaign_stops_when_teardown_leaves_the_deployment_owned(
+    tmp_path, monkeypatch
+):
+    source = tmp_path / "checkout"
+    source.mkdir()
+    live_root = tmp_path / "live"
+    calls = _patch_software_campaign_runtime(monkeypatch)
+
+    def broken_teardown(source_dir):
+        calls["teardown"].append(source_dir)
+        live_policy.write_record(
+            source_dir / ".synthran/active-deployment.json", {"status": "stopping"}
+        )
+        return 1
+
+    monkeypatch.setattr(software_campaign, "_invoke_teardown", broken_teardown)
+
+    with pytest.raises(
+        software_campaign.SoftwareCampaignError,
+        match="teardown failed with status 1",
+    ):
+        software_campaign.run_campaign(source=source, live_root=live_root, **_CAMPAIGN)
+
+    assert len(calls["deploy"]) == 1
+    assert calls["recovery"] == []
+    active = live_policy.read_record(live_root / "active.json")
+    assert active["failure"]["phase"] == "teardown"
+    from synthran.qualification import baseline
+
+    with pytest.raises(baseline.SoftwareBaselineError):
+        baseline._recovery_campaign(live_root)
+
+
+def test_invalid_accepted_evidence_fails_the_row_after_teardown_and_continues(
+    tmp_path, monkeypatch
+):
+    source = tmp_path / "checkout"
+    source.mkdir()
+    live_root = tmp_path / "live"
+    calls = _patch_software_campaign_runtime(monkeypatch)
+    validate = software_campaign.validate_row
+
+    def reject_first_accepted(run, row_id, target_sha, *, require_teardown=True):
+        if run.name == "run-0" and not require_teardown:
+            raise ValueError("UE binding evidence is missing")
+        return validate(run, row_id, target_sha, require_teardown=require_teardown)
+
+    monkeypatch.setattr(software_campaign, "validate_row", reject_first_accepted)
+
+    with pytest.raises(software_campaign.SoftwareCampaignError, match="1 of 9"):
+        software_campaign.run_campaign(source=source, live_root=live_root, **_CAMPAIGN)
+
+    assert len(calls["deploy"]) == len(calls["teardown"]) == 9
+    assert calls["recovery"] == []
+    _, campaign = _only_campaign(live_root)
+    first = campaign["row_results"][0]
+    assert first["status"] == "failed"
+    assert first["recovery"] == "torn-down"
+    assert "UE binding evidence is missing" in first["reason"]
+
+
+def test_staged_campaign_runs_each_row_as_its_own_command(
+    tmp_path, monkeypatch, capsys
+):
+    source = tmp_path / "checkout"
+    source.mkdir()
+    live_root = tmp_path / "live"
+    calls = _patch_software_campaign_runtime(monkeypatch, deploy_status=17)
+    rows = [row["id"] for row in live_policy.software_rows("qualification")]
+    main = software_campaign._main
+    common = ["--live-root", str(live_root)]
+
+    assert (
+        main(
+            [
+                "--stage",
+                "start",
+                "--source",
+                str(source),
+                *common,
+                "--target-sha",
+                "a" * 40,
+                "--workflow-control-sha",
+                "b" * 40,
+                "--hosted-ci-run-url",
+                "https://github.com/nayreed/SynthRAN/actions/runs/1",
+                "--mode",
+                "qualification",
+                "--minimum-remaining-minutes",
+                "40",
+            ]
+        )
+        == 0
+    )
+    assert calls["deploy"] == []
+    # Rows run in the canonical order only.
+    assert main(["--stage", "row", *common, "--row-id", rows[1]]) == 1
+    assert "out of order" in capsys.readouterr().err
+    # The failed first row exits non-zero; the next rows still run and pass.
+    assert main(["--stage", "row", *common, "--row-id", rows[0]]) == 1
+    for row_id in rows[1:]:
+        assert main(["--stage", "row", *common, "--row-id", row_id]) == 0
+    capsys.readouterr()
+    assert main(["--stage", "finish", *common]) == 1
+    assert "1 of 9 rows failed: oai-oai-rfsim" in capsys.readouterr().err
+    assert len(calls["deploy"]) == 9
+
+
+def test_rows_after_a_stop_report_that_they_were_not_run(tmp_path, monkeypatch, capsys):
+    source = tmp_path / "checkout"
+    source.mkdir()
+    live_root = tmp_path / "live"
+    calls = _patch_software_campaign_runtime(monkeypatch, deploy_status=17)
+
+    def broken_restore(*_args):
+        raise software_campaign.SoftwareCampaignError("POS re-image failed")
+
+    monkeypatch.setattr(software_campaign, "restore_fresh_nodes", broken_restore)
+    rows = [row["id"] for row in live_policy.software_rows("qualification")]
+    software_campaign.start_campaign(source=source, live_root=live_root, **_CAMPAIGN)
+    common = ["--live-root", str(live_root)]
+
+    assert (
+        software_campaign._main(["--stage", "row", *common, "--row-id", rows[0]]) == 1
+    )
+    capsys.readouterr()
+    assert (
+        software_campaign._main(["--stage", "row", *common, "--row-id", rows[1]]) == 1
+    )
+    assert (
+        f"{rows[1]} was not run: the campaign stopped at {rows[0]}"
+        in capsys.readouterr().err
+    )
+    assert software_campaign._main(["--stage", "finish", *common]) == 1
+    assert len(calls["deploy"]) == 1
 
 
 def test_debug_software_campaign_cannot_emit_qualification_result(
@@ -424,3 +642,40 @@ def test_software_campaign_invokes_only_production_deploy_and_selected_teardown(
         "--delete-namespace",
         "--keep-reservations",
     ]
+
+
+def test_an_interrupted_row_stops_the_campaign_before_any_deploy(
+    tmp_path, monkeypatch, capsys
+):
+    source = tmp_path / "checkout"
+    source.mkdir()
+    live_root = tmp_path / "live"
+    calls = _patch_software_campaign_runtime(monkeypatch)
+    rows = [row["id"] for row in live_policy.software_rows("qualification")]
+    software_campaign.start_campaign(source=source, live_root=live_root, **_CAMPAIGN)
+    active = live_policy.read_record(live_root / "active.json")
+    # The first row step was killed after its preflight marked it current.
+    live_policy.write_record(
+        live_root / "active.json", {**active, "current_row_id": rows[0]}
+    )
+
+    with pytest.raises(software_campaign.SoftwareCampaignError, match="interrupted"):
+        software_campaign.run_row(live_root=live_root, row_id=rows[0])
+
+    assert calls["deploy"] == []
+    stopped = live_policy.read_record(live_root / "active.json")
+    assert stopped["status"] == "failed"
+    assert stopped["failure"]["phase"] == "interrupted"
+    assert stopped["failure"]["row_id"] == rows[0]
+    from synthran.qualification import baseline
+
+    # Interrupted before acceptance: no endpoint, so the baseline re-images.
+    campaign_dir, campaign = _only_campaign(live_root)
+    assert baseline._recovery_campaign(live_root) == campaign["campaign_id"]
+    # Interrupted while an accepted deployment is owned: explicit recovery.
+    live_policy.write_record(
+        campaign_dir / "source/.synthran/active-deployment.json",
+        {"status": "accepted"},
+    )
+    with pytest.raises(baseline.SoftwareBaselineError, match="accepted deployment"):
+        baseline._recovery_campaign(live_root)
