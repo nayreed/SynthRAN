@@ -348,6 +348,34 @@ class WorkflowMigrationTests(unittest.TestCase):
         self.assertEqual(bootstrap["runs-on"], "ubuntu-24.04")
         self.assertEqual(bootstrap["if"], "${{ inputs.runner == '\"ubuntu-24.04\"' }}")
 
+    def test_duckburg_jobs_use_its_native_python(self):
+        hosted = "${{ inputs.runner == '\"ubuntu-24.04\"' }}"
+        native = "${{ inputs.runner != '\"ubuntu-24.04\"' }}"
+        for name in CI_RUNNER_INPUT_WORKFLOWS:
+            workflow = yaml.safe_load((ROOT / ".github/workflows" / name).read_text())
+            for job_name, job in workflow["jobs"].items():
+                steps = job["steps"]
+                names = [step.get("name", "") for step in steps]
+                setup = [
+                    index
+                    for index, step in enumerate(steps)
+                    if "actions/setup-python" in step.get("uses", "")
+                ]
+                self.assertEqual(len(setup), 1, (name, job_name))
+                index = setup[0]
+                if job_name == "hosted_bootstrap":
+                    self.assertNotIn("Use native Python 3.11 on Duckburg", names)
+                    continue
+                self.assertEqual(steps[index]["if"], hosted, (name, job_name))
+                native_step = steps[index + 1]
+                self.assertEqual(
+                    native_step["name"], "Use native Python 3.11 on Duckburg"
+                )
+                self.assertEqual(native_step["if"], native, (name, job_name))
+                self.assertIn("python3.11 -m venv", native_step["run"])
+        python = (ROOT / ".github/workflows/_python.yml").read_text()
+        self.assertIn("inputs.full && inputs.runner == '\"ubuntu-24.04\"' && ", python)
+
     def test_reusable_execution_preserves_hosted_and_external_boundaries(self):
         workflow = yaml.safe_load(
             (ROOT / ".github/workflows/_deployment.yml").read_text()
