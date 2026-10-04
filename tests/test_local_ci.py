@@ -189,6 +189,18 @@ class LocalCIRunnerTests(unittest.TestCase):
             {"quality", "python", "contracts", "deployment", "package", "required"},
         )
 
+        workflow = yaml.safe_load(caller)
+        self.assertIn("workflow_dispatch", workflow["on"])
+        for job in ("contracts", "deployment", "package"):
+            self.assertEqual(
+                workflow["jobs"][job]["if"],
+                "${{ github.event_name != 'pull_request' }}",
+            )
+        self.assertNotIn("if", workflow["jobs"]["python"])
+        required = workflow["jobs"]["required"]["steps"][0]["run"]
+        self.assertIn('if [[ "$EVENT" == "pull_request" ]]; then', required)
+        self.assertIn("full_ok=skipped", required)
+
         for job in ("python", "contracts", "deployment", "package"):
             match = re.search(
                 rf"(?ms)^  {job}:\n(?P<body>.*?)(?=^  [a-z0-9_-]+:|\Z)",
