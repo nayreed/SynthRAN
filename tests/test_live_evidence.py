@@ -281,7 +281,10 @@ def test_valid_retained_row_is_offline_and_historical(tmp_path, monkeypatch):
             "reservation-authority.json",
             lambda x: x["policies"].update(pos_calendar="create"),
         ),
-        ("reservation-authority.json", lambda x: x["pos_calendar"].update(id="other")),
+        (
+            "reservation-authority.json",
+            lambda x: x["pos_calendar"].update(owner="other"),
+        ),
         ("phase-timings.json", lambda x: x["records"].pop()),
         ("phase-timings.json", lambda x: x["records"][0].update(status="failed")),
         (
