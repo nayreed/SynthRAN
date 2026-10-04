@@ -31,6 +31,7 @@ ANSIBLE_QUALITY_DEPS = (
     "ansible-lint==26.9.0",
 )
 SECURITY_DEPS = ("pip-audit==2.10.1", "detect-secrets==1.5.0")
+RELEASE_DEPS = ("cyclonedx-bom==7.5.0",)
 
 nox.options.sessions = ["quality", "tests", "contracts", "deployment", "package"]
 nox.options.error_on_missing_interpreters = True
@@ -339,9 +340,8 @@ def package(session: nox.Session) -> None:
             session.run(python, "-I", smoke, "extras", str(output), external=True)
 
 
-@nox.session(python=PYTHON)
-def security(session: nox.Session) -> None:
-    """Audit every pinned dependency set and the tracked files for secrets."""
+def _frozen_dependencies(session: nox.Session) -> Path:
+    """Install every pinned dependency group and freeze the resolved set."""
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
         "project"
     ]
@@ -356,6 +356,13 @@ def security(session: nox.Session) -> None:
         "".join(f"{line}\n" for line in frozen.splitlines() if line.strip()),
         encoding="utf-8",
     )
+    return requirements
+
+
+@nox.session(python=PYTHON)
+def security(session: nox.Session) -> None:
+    """Audit every pinned dependency set and the tracked files for secrets."""
+    requirements = _frozen_dependencies(session)
     session.install(*SECURITY_DEPS)
     policy = json.loads(
         (ROOT / "docs/ci/security-policy.json").read_text(encoding="utf-8")
@@ -386,6 +393,45 @@ def security(session: nox.Session) -> None:
         "--baseline",
         ".secrets.baseline",
         *filter(None, tracked),
+    )
+
+
+@nox.session(python=PYTHON)
+def release(session: nox.Session) -> None:
+    """Write the SBOM, provenance and checksums for the packages built by `package`.
+
+    Arguments after `--` are passed to tools/release_provenance.py, which needs
+    `--sha` and `--version`.
+    """
+    dist = ROOT / "artifacts/package"
+    output = ROOT / "artifacts/release"
+    shutil.rmtree(output, ignore_errors=True)
+    output.mkdir(parents=True)
+    requirements = _frozen_dependencies(session)
+    session.install(*RELEASE_DEPS)
+    sbom = output / "sbom.cdx.json"
+    session.run(
+        "cyclonedx-py",
+        "requirements",
+        "--of",
+        "JSON",
+        "--output-reproducible",
+        "-o",
+        str(sbom),
+        str(requirements),
+    )
+    session.run(
+        "python",
+        "tools/release_provenance.py",
+        *session.posargs,
+        "--dist",
+        str(dist),
+        "--requirements",
+        str(requirements),
+        "--sbom",
+        str(sbom),
+        "--output",
+        str(output),
     )
 
 

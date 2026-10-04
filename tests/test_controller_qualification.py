@@ -383,6 +383,7 @@ def test_only_reviewed_manual_workflows_can_target_self_hosted_runner():
     assert sorted(switch_jobs) == [
         ("_qualification.yml", "authorize"),
         ("ci.yml", "required"),
+        ("release.yml", "release"),
     ]
     assert set(_workflow(QUALIFICATION_WORKFLOW)["on"]) == {"workflow_call"}
     for path in LAUNCHER_LAYERS:
