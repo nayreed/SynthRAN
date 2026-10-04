@@ -7,6 +7,11 @@ name: CI
 
 permissions: {}
 
+# Every job runs on a GitHub-hosted runner unless the repository variable
+# SYNTHRAN_CI_RUNNER is set to duckburg, which moves them to the self-hosted
+# Duckburg runner when hosted minutes are unavailable. Pull requests from forks
+# stay on hosted runners.
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -17,6 +22,8 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/_quality.yml
+    with:
+      runner: ${{ vars.SYNTHRAN_CI_RUNNER == 'duckburg' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","duckburg-controller"]' || '"ubuntu-24.04"' }}
 
   python:
     needs: quality
@@ -27,6 +34,7 @@ jobs:
     with:
       # Python 3.12 and 3.13 run on main, whose CI qualification relies on.
       full: ${{ github.event_name != 'pull_request' }}
+      runner: ${{ vars.SYNTHRAN_CI_RUNNER == 'duckburg' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","duckburg-controller"]' || '"ubuntu-24.04"' }}
 
   contracts:
     needs: quality
@@ -34,6 +42,8 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/_contracts.yml
+    with:
+      runner: ${{ vars.SYNTHRAN_CI_RUNNER == 'duckburg' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","duckburg-controller"]' || '"ubuntu-24.04"' }}
 
   deployment:
     needs: quality
@@ -41,6 +51,8 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/_deployment.yml
+    with:
+      runner: ${{ vars.SYNTHRAN_CI_RUNNER == 'duckburg' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","duckburg-controller"]' || '"ubuntu-24.04"' }}
 
   package:
     needs: quality
@@ -48,12 +60,14 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/_package.yml
+    with:
+      runner: ${{ vars.SYNTHRAN_CI_RUNNER == 'duckburg' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","duckburg-controller"]' || '"ubuntu-24.04"' }}
 
   required:
     name: Required
     if: ${{ always() }}
     needs: [quality, python, contracts, deployment, package]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(vars.SYNTHRAN_CI_RUNNER == 'duckburg' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","duckburg-controller"]' || '"ubuntu-24.04"') }}
     permissions: {}
     steps:
       - name: Require all source CI blocks

@@ -112,25 +112,29 @@ pipeline is resolved from the same reviewed `main` commit as the launcher.
 
 ### Trusted launch boundary
 
-The hosted `Authorize exact source` job runs before a Duckburg job can be
-scheduled. It requires all of the following:
+The `Authorize exact source` job runs before a Duckburg job can be
+scheduled. It runs on a GitHub-hosted runner, or on Duckburg itself while the
+`SYNTHRAN_CI_RUNNER` fallback described in [local-ci.md](local-ci.md) is on;
+it checks out no source in either case. It requires all of the following:
 
 1. the dispatch is from `main`;
 2. the repository reports itself as private;
 3. `target_sha` is an exact lowercase 40-character commit SHA that resolves in
    this repository;
-4. the normal hosted `CI` workflow has a successful run whose `head_sha`
-   equals that exact target SHA.
+4. the normal `CI` workflow has a successful run whose `head_sha` equals that
+   exact target SHA.
 
 The authorization job records the reviewed workflow-control SHA separately from
 the target-source SHA. The Duckburg job checks out only the target SHA with Git
 credentials disabled after checkout and verifies `git rev-parse HEAD` before
 executing source qualification.
 
-Only the shared pipeline's `qualify` job may target
-`[self-hosted, linux, x64, duckburg-controller]`, and only the three reviewed
-`workflow_dispatch` launchers may call that pipeline. No push, pull-request,
-schedule, or workflow-run trigger is allowed to select that runner.
+Only the shared pipeline's `qualify` job names
+`[self-hosted, linux, x64, duckburg-controller]` directly, and only the three
+reviewed `workflow_dispatch` launchers may call that pipeline. Source CI and the
+authorize job reach that runner only through the `SYNTHRAN_CI_RUNNER` fallback,
+which never applies to a pull request from a fork. No schedule or workflow-run
+trigger selects it.
 
 ### Native controller evidence
 
@@ -206,7 +210,7 @@ the same target-source SHA.
 ### Operator procedure
 
 Keep the repository-level Duckburg runner offline except for an intentional
-qualification window. On the runner host, provide the required native tools and
+qualification window or while the `SYNTHRAN_CI_RUNNER` fallback is on. On the runner host, provide the required native tools and
 configure `R2LAB_USERNAME` plus a readable `R2LAB_IDENTITY_FILE`. Bring the
 runner online, open the **Controller qualification** workflow on `main`, and
 dispatch it with the exact commit SHA whose full hosted CI on `main` is
