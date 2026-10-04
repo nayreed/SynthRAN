@@ -85,7 +85,7 @@ dispatch inputs, their concurrency group and the literal `layer` they pass:
 | --- | --- | --- |
 | `controller-qualification.yml` | `controller` | native preflight, Duckburg source CI, pinned external sources, `synthran.qualification.controller qualify` |
 | `integration-rfsim.yml` | `software` | `synthran.qualification.baseline`, then `synthran.qualification.campaign.software` |
-| `hil-r2lab.yml` | `physical` | `synthran.qualification.campaign.physical` |
+| `hil-r2lab.yml` | `physical` | `synthran.qualification.baseline --layer physical`, then `synthran.qualification.campaign.physical` |
 
 The pipeline installs the target checkout and runs these modules from it with
 `python -m`; the authorized target must therefore be a revision that has them.
@@ -397,9 +397,15 @@ operator-owned POS event or R2Lab lease.
 ### Sequential physical execution
 
 The persistent live workspace is
-`~/.synthran/live-r2lab-qualification`. An active, failed, unfinished, or
-non-terminal prior physical campaign blocks a new one and requires explicit
-recovery rather than guessed cleanup. Rows execute serially under a host lock.
+`~/.synthran/live-r2lab-qualification`. Before the campaign,
+`synthran.qualification.baseline --layer physical` runs the same SOP baseline
+as the software layer against that workspace and its `physical.lock`: a prior
+physical campaign that failed before acceptance is re-imaged and archived under
+`~/.synthran/recovered-live-r2lab`, and `sopnode-f2` and `sopnode-f3` are
+re-imaged fresh whenever they are not caller-owned, SSH-ready Ubuntu Jammy
+hosts. The counted campaign then prepares them with `bootstrap`. Any other
+active, unfinished or non-terminal prior physical campaign still blocks a new
+one and requires explicit recovery. Rows execute serially under a host lock.
 
 For every supported row the controller:
 
@@ -422,9 +428,9 @@ For every supported row the controller:
 A pre-acceptance deployment failure stops immediately and leaves durable recovery
 state. If deployment reached accepted-testbed but artifact validation fails, the
 controller still attempts the bounded selected-resource teardown before
-surfacing the failure. Interrupted pre-acceptance physical runs are not
-recovered automatically; the physical campaign fails closed and keeps its
-recovery state for the operator.
+surfacing the failure. The physical campaign itself fails closed and keeps its
+recovery state; the next run's baseline reconciles it only when the failure
+stopped before or between deployments with no accepted endpoint left owned.
 
 ### Physical evidence contract
 

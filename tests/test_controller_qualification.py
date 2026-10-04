@@ -308,7 +308,10 @@ def test_controller_layer_cannot_reach_live_campaign_entrypoints():
             "synthran.qualification.baseline",
             "synthran.qualification.campaign.software",
         ),
-        "physical": ("synthran.qualification.campaign.physical",),
+        "physical": (
+            "synthran.qualification.baseline",
+            "synthran.qualification.campaign.physical",
+        ),
     }
     guarded: dict[str, list[str]] = {layer: [] for layer in entrypoints}
     for step in steps:
@@ -325,9 +328,12 @@ def test_controller_layer_cannot_reach_live_campaign_entrypoints():
         assert layer is not None, f"layer-specific step {name!r} lacks a layer guard"
         guarded[layer].append(name)
         command = step.get("run", "")
+        own = set(entrypoints[layer])
         for other, modules in entrypoints.items():
             if other != layer:
-                assert not any(module in command for module in modules), name
+                assert not any(
+                    module in command for module in modules if module not in own
+                ), name
 
     assert "Controller-qualify all canonical rows" in guarded["controller"]
     assert guarded["software"] == [
@@ -339,7 +345,10 @@ def test_controller_layer_cannot_reach_live_campaign_entrypoints():
         ),
         "Finish canonical protected software campaign",
     ]
-    assert guarded["physical"] == ["Run canonical protected physical campaign"]
+    assert guarded["physical"] == [
+        "Ensure SOP baseline before physical campaign",
+        "Run canonical protected physical campaign",
+    ]
 
 
 def test_qualification_pipeline_is_only_reachable_from_reviewed_launchers():

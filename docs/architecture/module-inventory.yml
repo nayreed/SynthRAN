@@ -301,7 +301,6 @@ modules:
     - .github/workflows/_qualification.yml
     - docs/ci/qualification.md
     state_paths:
-    - campaign.lock
     - source/.synthran
     - source/.synthran/active-deployment.json
     test_private_names:
