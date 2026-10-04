@@ -101,7 +101,10 @@ therefore keeps every check but runs them in few jobs:
   session fails at the end. The same session runs locally with the pinned
   external sources checked out at the workflow paths, optionally limited to
   rows given as positional arguments.
-- Pull requests run Python 3.11 only; pushes to `main` add 3.12 and 3.13.
+- Pull requests run Quality and the Python 3.11 suite only. Pushes to `main`,
+  and a manual run of the CI workflow on any branch, also run Contracts,
+  Deployment, Package and Python 3.12/3.13. `Required` accepts those blocks
+  as skipped only on a pull request.
 - CodeQL scans `main` on every push and weekly, not each pull-request push.
 - One `Required` job aggregates the blocks.
 
