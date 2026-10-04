@@ -316,6 +316,189 @@ def _check_config(ue: dict, candidate: dict) -> None:
         )
 
 
+_NR_CLI_REPORT = (
+    'cli="$1"; '
+    'for node in $("$cli" --dump); do '
+    'printf "### node %s\\n### status\\n" "$node"; '
+    '"$cli" "$node" -e status; '
+    'printf "\\n### ps-list\\n"; '
+    '"$cli" "$node" -e ps-list; '
+    'printf "\\n"; '
+    "done; "
+    'printf "### addresses\\n"; '
+    "ip -4 -o addr show"
+)
+
+
+def _parse_nr_cli_report(text: str) -> dict[str, Any]:
+    nodes: dict[str, dict[str, Any]] = {}
+    addresses: list[tuple[str, str]] = []
+    node: dict[str, Any] | None = None
+    section = ""
+    session: dict[str, str] | None = None
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        if line.startswith("### node "):
+            name = line[len("### node ") :].strip()
+            node = nodes.setdefault(name, {"status": {}, "sessions": {}})
+            section = ""
+            continue
+        if line in ("### status", "### ps-list"):
+            section = line[4:]
+            session = None
+            continue
+        if line == "### addresses":
+            node = None
+            section = "addresses"
+            continue
+        if not line.strip():
+            continue
+        if section == "addresses":
+            match = re.match(r"^\d+:\s+(\S+)\s+inet\s+([0-9.]+)/", line)
+            if match:
+                addresses.append((match.group(1), match.group(2)))
+            continue
+        if node is None:
+            continue
+        if section == "status" and not line.startswith(" ") and ":" in line:
+            key, _, value = line.partition(":")
+            node["status"][key.strip()] = value.strip()
+        elif section == "ps-list":
+            if not line.startswith(" "):
+                header = re.fullmatch(r"PDU Session(\d+):", line.strip())
+                session = None
+                if header:
+                    session = node["sessions"].setdefault(int(header.group(1)), {})
+            elif session is not None and not line.startswith("  ") and ":" in line:
+                key, _, value = line.strip().partition(":")
+                session[key.strip()] = value.strip()
+    return {"nodes": nodes, "addresses": addresses}
+
+
+def _nr_cli_report(candidate: dict, cli: str, device: str) -> dict[str, Any]:
+    command = [
+        "kubectl",
+        "exec",
+        "-n",
+        candidate["namespace"],
+        candidate["pod"],
+        "-c",
+        candidate["container"],
+        "--",
+        "sh",
+        "-c",
+        _NR_CLI_REPORT,
+        "sh",
+        cli,
+    ]
+    result = _run(command)
+    if result.returncode:
+        raise ProbeFailure(
+            stage="identity-query-failed",
+            device=device,
+            detail=(
+                f"cannot read UERANSIM node state with {cli} in "
+                f"{candidate['pod']}/{candidate['container']}"
+            ),
+            evidence={
+                "command": command[:9] + [cli],
+                "returncode": result.returncode,
+                "stdout": _bounded(result.stdout),
+                "stderr": _bounded(result.stderr),
+            },
+        )
+    report = _parse_nr_cli_report(result.stdout)
+    report["output"] = _bounded(result.stdout)
+    return report
+
+
+def _verify_nr_cli_identity(
+    ue: dict[str, Any],
+    candidate: dict[str, Any],
+    reports: dict[tuple[str, str, str], dict[str, Any]],
+) -> dict[str, Any] | None:
+    tunnel = ue["tunnel"]
+    cli = tunnel.get("identity_cli")
+    if not cli:
+        return None
+    device = str(ue["device"])
+    node_name = str(tunnel["identity_node"])
+    key = (candidate["namespace"], candidate["pod"], candidate["container"])
+    if key not in reports:
+        reports[key] = _nr_cli_report(candidate, str(cli), device)
+    report = reports[key]
+    evidence = {"node": node_name, "report": report["output"]}
+
+    node = report["nodes"].get(node_name)
+    if node is None:
+        raise ProbeFailure(
+            stage="identity-absent",
+            device=device,
+            detail=f"UERANSIM node {node_name} is not running in {candidate['pod']}",
+            evidence={**evidence, "nodes": sorted(report["nodes"])},
+        )
+    rm_state = node["status"].get("rm-state")
+    if rm_state != "RM-REGISTERED":
+        raise ProbeFailure(
+            stage="identity-not-registered",
+            device=device,
+            detail=f"UERANSIM node {node_name} is {rm_state or 'in an unknown state'}",
+            evidence={**evidence, "status": node["status"]},
+        )
+    active = {
+        psi: session
+        for psi, session in node["sessions"].items()
+        if session.get("state") == "PS-ACTIVE"
+    }
+    if len(active) != 1:
+        raise ProbeFailure(
+            stage="session-absent" if not active else "session-ambiguous",
+            device=device,
+            detail=(
+                f"UERANSIM node {node_name} has {len(active)} active PDU sessions, "
+                "expected exactly one"
+            ),
+            evidence={**evidence, "sessions": node["sessions"]},
+        )
+    psi, session = next(iter(active.items()))
+    if session.get("apn") != str(ue["dnn"]):
+        raise ProbeFailure(
+            stage="session-mismatch",
+            device=device,
+            detail=(
+                f"UERANSIM node {node_name} PDU session {psi} uses DNN "
+                f"{session.get('apn')!r}, expected {ue['dnn']!r}"
+            ),
+            evidence={**evidence, "session": session},
+        )
+    address = session.get("address")
+    holders = [name for name, value in report["addresses"] if value == address]
+    if address != candidate["address"] or holders != [candidate["interface"]]:
+        raise ProbeFailure(
+            stage="identity-address-mismatch",
+            device=device,
+            detail=(
+                f"UERANSIM node {node_name} PDU address {address} is not the "
+                f"{candidate['interface']} address {candidate['address']}"
+            ),
+            evidence={
+                **evidence,
+                "session": session,
+                "address_holders": holders,
+            },
+        )
+    return {
+        "method": "nr-cli",
+        "node": node_name,
+        "rm_state": rm_state,
+        "cm_state": node["status"].get("cm-state"),
+        "pdu_session": psi,
+        "dnn": session.get("apn"),
+        "address": address,
+        "interface": candidate["interface"],
+    }
+
+
 def _verify_oai_upf_probe(namespace: str, probe: dict, device: str) -> dict:
     target = str(probe.get("address", ""))
     interface = str(probe.get("interface", "tun0"))
@@ -471,6 +654,7 @@ def _validate_candidate(
     ue: dict[str, Any],
     candidate: dict[str, Any],
     used: set[tuple[str, str, str]],
+    reports: dict[tuple[str, str, str], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     identity = (candidate["namespace"], candidate["pod"], candidate["interface"])
     if identity in used:
@@ -490,9 +674,12 @@ def _validate_candidate(
             f"outside its expected slice network {network}"
         )
     _check_config(ue, candidate)
+    ue_identity = _verify_nr_cli_identity(
+        ue, candidate, reports if reports is not None else {}
+    )
     user_plane = _probe_user_plane(candidate, ue)
     used.add(identity)
-    return {
+    binding = {
         "device": ue["device"],
         "index": ue["index"],
         "imsi": ue["imsi"],
@@ -510,6 +697,9 @@ def _validate_candidate(
         "software_verified": True,
         "user_plane": user_plane,
     }
+    if ue_identity is not None:
+        binding["identity"] = ue_identity
+    return binding
 
 
 def _select_expected(
@@ -750,6 +940,7 @@ def probe_selected_bindings(
 
     bindings: list[dict[str, Any]] = []
     used: set[tuple[str, str, str]] = set()
+    reports: dict[tuple[str, str, str], dict[str, Any]] = {}
     for ue in expected:
         try:
             candidate = _candidate_from_runtime(
@@ -759,7 +950,9 @@ def probe_selected_bindings(
                 pods=pods,
             )
             try:
-                binding = _validate_candidate(ue, candidate, used)
+                binding = _validate_candidate(ue, candidate, used, reports)
+            except ProbeFailure:
+                raise
             except ValueError as exc:
                 detail = str(exc)
                 if "outside its expected slice network" in detail:

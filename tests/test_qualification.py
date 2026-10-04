@@ -194,6 +194,29 @@ class QualificationMatrixTests(unittest.TestCase):
                 )
                 self.assertEqual(ue["tunnel"]["namespace"], row["core"])
 
+    def test_chart_ueransim_ues_seal_their_nr_cli_identity(self):
+        selected = ["uesim01", "uesim02", "uesim03"]
+        for core in ("oai", "free5gc", "open5gs"):
+            dep = {
+                "core": core,
+                "ran": "ueransim",
+                "platform": "rfsim",
+                "network_profile": "default",
+                "ues": selected,
+                "ue_slices": {name: "slice1" for name in selected},
+                "nodes": {"core": "core", "ran": "ran"},
+            }
+            profile, _ = resolve_network_profile(dep)
+            for ue in build_ue_map({"deployment": dep}, profile):
+                with self.subTest(core=core, device=ue["device"]):
+                    tunnel = ue["tunnel"]
+                    if core == "open5gs":
+                        self.assertNotIn("identity_cli", tunnel)
+                        self.assertNotIn("identity_node", tunnel)
+                    else:
+                        self.assertEqual(tunnel["identity_cli"], "/ueransim/nr-cli")
+                        self.assertEqual(tunnel["identity_node"], f"imsi-{ue['imsi']}")
+
     def test_ueransim_selectors_name_each_deployed_ue_pod(self):
         selected = ["uesim01", "uesim02", "uesim03"]
         for core in ("oai", "free5gc", "open5gs"):

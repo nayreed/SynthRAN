@@ -258,3 +258,224 @@ def test_software_ue_diagnostics() -> None:
     stage_checks()
     playbook_checks()
     print("Software UE diagnostic acceptance checks passed")
+
+
+UERANSIM_NODE = "imsi-001010000001121"
+
+
+def ueransim_manifest() -> dict[str, Any]:
+    document = manifest()
+    document["deployment"]["ran"] = "ueransim"
+    ue = document["deployment"]["ues"][0]
+    ue["imsi"] = "001010000001121"
+    ue["tunnel"] = {
+        "namespace": "oai",
+        "interface": "uesimtun0",
+        "pod_labels": {
+            "app": "ueransim",
+            "component": "ue",
+            "app.kubernetes.io/instance": "ueransim-uesim01",
+        },
+        "identity_cli": "/ueransim/nr-cli",
+        "identity_node": UERANSIM_NODE,
+    }
+    return document
+
+
+def ueransim_pod() -> dict[str, Any]:
+    value = pod()
+    value["metadata"] = {
+        "name": "ueransim-uesim01-ue-7d9f",
+        "labels": {
+            "app": "ueransim",
+            "component": "ue",
+            "app.kubernetes.io/instance": "ueransim-uesim01",
+        },
+    }
+    value["spec"] = {"containers": [{"name": "ue"}]}
+    value["status"]["containerStatuses"][0]["name"] = "ue"
+    return value
+
+
+def nr_cli_report(
+    *,
+    node: str = UERANSIM_NODE,
+    rm_state: str = "RM-REGISTERED",
+    sessions: tuple[tuple[int, str, str, str], ...] = (
+        (1, "PS-ACTIVE", "internet", "12.1.1.2"),
+    ),
+    tunnel_address: str = "12.1.1.2",
+) -> str:
+    lines = [
+        f"### node {node}",
+        "### status",
+        "cm-state: CM-CONNECTED",
+        f"rm-state: {rm_state}",
+        "mm-state: MM-REGISTERED/NORMAL-SERVICE",
+        "5u-state: 5U1-UPDATED",
+        "sim-inserted: true",
+        "selected-plmn: 001/01",
+        "current-cell: 1",
+        "current-plmn: 001/01",
+        "current-tac: 1",
+        "last-tai: PLMN[001/01] TAC[1]",
+        "stored-suci: no-identity",
+        "stored-guti:",
+        " plmn: 001/01",
+        " amf-region-id: 0x01",
+        "has-emergency: false",
+        "",
+        "### ps-list",
+    ]
+    for psi, state, apn, address in sessions:
+        lines += [
+            f"PDU Session{psi}:",
+            f" state: {state}",
+            " session-type: IPv4",
+            f" apn: {apn}",
+            " s-nssai:",
+            "  sst: 0x01",
+            "  sd: 0xffffff",
+            " emergency: false",
+            f" address: {address}",
+            " ambr: up[20Mb/s] down[40Mb/s]",
+            " data-pending: false",
+        ]
+    lines += [
+        "",
+        "### addresses",
+        "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever",
+        "3: eth0    inet 10.244.1.7/24 brd 10.244.1.255 scope global eth0\\       "
+        "valid_lft forever",
+        f"5: uesimtun0    inet {tunnel_address}/32 scope global uesimtun0\\       "
+        "valid_lft forever",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def ueransim_router(case: str) -> Callable[[list[str]], subprocess.CompletedProcess]:
+    reports = {
+        "identity-absent": nr_cli_report(node="imsi-001010000001122"),
+        "identity-not-registered": nr_cli_report(rm_state="RM-DEREGISTERED"),
+        "session-absent": nr_cli_report(sessions=()),
+        "session-ambiguous": nr_cli_report(
+            sessions=(
+                (1, "PS-ACTIVE", "internet", "12.1.1.2"),
+                (2, "PS-ACTIVE", "internet", "12.1.1.3"),
+            )
+        ),
+        "session-mismatch": nr_cli_report(
+            sessions=((1, "PS-ACTIVE", "streaming", "12.1.1.2"),)
+        ),
+        "identity-address-mismatch": nr_cli_report(
+            sessions=((1, "PS-ACTIVE", "internet", "12.1.1.9"),)
+        ),
+    }
+
+    def run(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        command = list(argv)
+        if command[:4] == ["kubectl", "get", "pods", "-n"]:
+            return done(command, out=json.dumps({"items": [ueransim_pod()]}))
+        if command[:2] == ["helm", "status"]:
+            require(
+                command[2] == "ueransim-uesim01", f"wrong release probed: {command}"
+            )
+            return done(command, out=json.dumps({"info": {"status": "deployed"}}))
+        if command[:2] == ["kubectl", "exec"]:
+            if command[-2:] == ["sh", "/ueransim/nr-cli"]:
+                if case == "identity-query-failed":
+                    return done(command, rc=127, err="nr-cli: not found")
+                return done(command, out=reports.get(case, nr_cli_report()))
+            if command[-4:] == ["ip", "-o", "link", "show"]:
+                return done(
+                    command,
+                    out="1: lo: <LOOPBACK> mtu 65536\n5: uesimtun0: <POINTOPOINT,UP> mtu 1400\n",
+                )
+            if "addr" in command and "dev" in command:
+                return done(
+                    command,
+                    out="5: uesimtun0    inet 12.1.1.2/32 scope global uesimtun0\n",
+                )
+            if "ping" in command:
+                return done(command, out="1 packets transmitted, 1 received")
+            if command[-5:-1] == ["ip", "-4", "-o", "addr"]:
+                return done(command, out="")
+        if command[:2] == ["kubectl", "logs"]:
+            return done(command, out="normal UE log line\n")
+        raise CheckError(f"unhandled command for {case}: {command}")
+
+    return run
+
+
+def test_ueransim_node_identity_diagnostics() -> None:
+    probe = load_probe()
+    for case in (
+        "identity-query-failed",
+        "identity-absent",
+        "identity-not-registered",
+        "session-absent",
+        "session-ambiguous",
+        "session-mismatch",
+        "identity-address-mismatch",
+    ):
+        probe._run = ueransim_router(case)
+        with tempfile.TemporaryDirectory(prefix="synthran-ueransim-identity-") as value:
+            evidence = Path(value) / "failure.json"
+            try:
+                probe.probe_selected_bindings(
+                    ueransim_manifest(), evidence_path=str(evidence)
+                )
+            except probe.ProbeFailure as exc:
+                require(exc.stage == case, f"{case}: got stage {exc.stage!r}")
+            else:
+                raise CheckError(f"{case}: probe unexpectedly succeeded")
+            document = json.loads(evidence.read_text(encoding="utf-8"))
+            require(document["stage"] == case, f"{case}: evidence stage mismatch")
+
+    probe._run = ueransim_router("success")
+    bindings = probe.probe_selected_bindings(ueransim_manifest())
+    require(len(bindings) == 1, "UERANSIM success case did not return one binding")
+    require(
+        bindings[0]["identity"]
+        == {
+            "method": "nr-cli",
+            "node": UERANSIM_NODE,
+            "rm_state": "RM-REGISTERED",
+            "cm_state": "CM-CONNECTED",
+            "pdu_session": 1,
+            "dnn": "internet",
+            "address": "12.1.1.2",
+            "interface": "uesimtun0",
+        },
+        f"unexpected identity proof: {bindings[0].get('identity')}",
+    )
+
+
+def test_nr_cli_report_parser_reads_every_node_in_one_pod() -> None:
+    probe = load_probe()
+    first = nr_cli_report()
+    second = nr_cli_report(
+        node="imsi-001010000001122",
+        sessions=((1, "PS-ACTIVE", "internet", "12.1.1.3"),),
+        tunnel_address="12.1.1.3",
+    )
+    text = first.split("### addresses")[0] + second
+    report = probe._parse_nr_cli_report(
+        text.replace("uesimtun0    inet 12.1.1.3", "uesimtun1    inet 12.1.1.3")
+    )
+    require(
+        sorted(report["nodes"]) == [UERANSIM_NODE, "imsi-001010000001122"],
+        f"parser lost a node: {sorted(report['nodes'])}",
+    )
+    require(
+        report["nodes"][UERANSIM_NODE]["sessions"][1]["address"] == "12.1.1.2",
+        "parser misread the first node's PDU address",
+    )
+    require(
+        report["nodes"][UERANSIM_NODE]["status"]["rm-state"] == "RM-REGISTERED",
+        "parser misread the registration state",
+    )
+    require(
+        ("uesimtun1", "12.1.1.3") in report["addresses"],
+        f"parser misread pod addresses: {report['addresses']}",
+    )

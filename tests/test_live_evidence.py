@@ -89,28 +89,38 @@ def fixture(run: Path, row_id="open5gs-srsran-rfsim", *, offset=0):
             ipaddress.ip_network(ue["address_cidr"], strict=False)[ue["index"] + 1]
         )
         interface = ue["tunnel"]["interface"]
-        bindings.append(
-            {
-                **{
-                    key: ue[key]
-                    for key in ("device", "index", "imsi", "slice", "sst", "sd", "dnn")
-                },
-                "namespace": namespace,
-                "interface": interface,
+        binding = {
+            **{
+                key: ue[key]
+                for key in ("device", "index", "imsi", "slice", "sst", "sd", "dnn")
+            },
+            "namespace": namespace,
+            "interface": interface,
+            "address": address,
+            "software_verified": True,
+            "user_plane": {
+                "verified": True,
+                "method": "icmp_echo",
+                "source_interface": interface,
+                "source_address": address,
+                "target_address": ue["user_plane_target"],
+                "target_kind": ue.get("user_plane_probe", {}).get("kind"),
+                "target_interface": ue.get("user_plane_probe", {}).get("interface"),
+                "observed_at": stamp(20),
+            },
+        }
+        if ue["tunnel"].get("identity_cli"):
+            binding["identity"] = {
+                "method": "nr-cli",
+                "node": ue["tunnel"]["identity_node"],
+                "rm_state": "RM-REGISTERED",
+                "cm_state": "CM-CONNECTED",
+                "pdu_session": 1,
+                "dnn": ue["dnn"],
                 "address": address,
-                "software_verified": True,
-                "user_plane": {
-                    "verified": True,
-                    "method": "icmp_echo",
-                    "source_interface": interface,
-                    "source_address": address,
-                    "target_address": ue["user_plane_target"],
-                    "target_kind": ue.get("user_plane_probe", {}).get("kind"),
-                    "target_interface": ue.get("user_plane_probe", {}).get("interface"),
-                    "observed_at": stamp(20),
-                },
+                "interface": interface,
             }
-        )
+        bindings.append(binding)
     live = {
         key: identity[key]
         for key in (
@@ -305,6 +315,26 @@ def test_invalid_evidence_is_rejected(tmp_path, name, action):
     mutate(tmp_path, name, action)
     with pytest.raises(ValueError):
         live_evidence.validate_row(tmp_path, "open5gs-srsran-rfsim", SHA)
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        lambda x: x["bindings"][0].pop("identity"),
+        lambda x: x["bindings"][0]["identity"].update(method="pod-label"),
+        lambda x: x["bindings"][0]["identity"].update(node="imsi-001010000009999"),
+        lambda x: x["bindings"][0]["identity"].update(rm_state="RM-DEREGISTERED"),
+        lambda x: x["bindings"][0]["identity"].update(dnn="streaming"),
+        lambda x: x["bindings"][0]["identity"].update(address="12.1.1.250"),
+        lambda x: x["bindings"][0]["identity"].update(interface="uesimtun1"),
+    ],
+)
+def test_ueransim_binding_requires_its_node_identity_proof(tmp_path, action):
+    fixture(tmp_path, "oai-ueransim-rfsim")
+    live_evidence.validate_row(tmp_path, "oai-ueransim-rfsim", SHA)
+    mutate(tmp_path, "live-deployment-evidence.json", action)
+    with pytest.raises(ValueError):
+        live_evidence.validate_row(tmp_path, "oai-ueransim-rfsim", SHA)
 
 
 def test_full_campaign_requires_one_sha_canonical_order_and_cleanup(tmp_path):

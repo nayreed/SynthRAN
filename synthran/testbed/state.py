@@ -18,6 +18,7 @@ from synthran.core.errors import run_command
 
 
 SCHEMA_VERSION = 2
+_UERANSIM_CHART_CLI = "/ueransim/nr-cli"
 
 
 def _canonical(value: Any) -> bytes:
@@ -151,7 +152,7 @@ def expected_user_plane_target(contract: dict) -> str | None:
         return None
 
 
-def _software_tunnel(ran: str, core: str, device: str, index: int) -> dict:
+def _software_tunnel(ran: str, core: str, device: str, index: int, imsi: str) -> dict:
     if ran == "srsran":
         return {
             "namespace": core,
@@ -164,17 +165,21 @@ def _software_tunnel(ran: str, core: str, device: str, index: int) -> dict:
         if not match or not 1 <= int(match.group(1)) <= 3:
             raise ValueError("the UERANSIM backend supports uesim01 through uesim03")
         if core == "open5gs":
-            labels = {"component": "ue", "name": f"ue{int(match.group(1))}"}
-        else:
-            labels = {
-                "app": "ueransim",
-                "component": "ue",
-                "app.kubernetes.io/instance": f"ueransim-{device.lower()}",
+            return {
+                "namespace": core,
+                "interface": "uesimtun0",
+                "pod_labels": {"component": "ue", "name": f"ue{int(match.group(1))}"},
             }
         return {
             "namespace": core,
             "interface": "uesimtun0",
-            "pod_labels": labels,
+            "pod_labels": {
+                "app": "ueransim",
+                "component": "ue",
+                "app.kubernetes.io/instance": f"ueransim-{device.lower()}",
+            },
+            "identity_cli": _UERANSIM_CHART_CLI,
+            "identity_node": f"imsi-{imsi}",
         }
     if ran == "oai":
         release = "oai-nr-ue" if index == 1 else f"oai-nr-ue{index}"
@@ -320,7 +325,7 @@ def build_ue_map(scenario: dict, network_profile: dict) -> list[dict]:
             "address_cidr": _address_cidr(core, selected_slice),
         }
         if platform == "rfsim":
-            entry["tunnel"] = _software_tunnel(ran, core, device, index)
+            entry["tunnel"] = _software_tunnel(ran, core, device, index, entry["imsi"])
         elif platform == "r2lab":
             entry["tunnel"] = _r2lab_tunnel(device, ue)
         else:

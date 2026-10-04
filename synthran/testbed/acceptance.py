@@ -149,6 +149,25 @@ def _parse_observed_at(
     return parsed.astimezone(dt.timezone.utc)
 
 
+def _validate_cli_identity(contract: dict[str, Any], binding: dict[str, Any]) -> None:
+    device = str(contract.get("device"))
+    proof = binding.get("identity")
+    if not isinstance(proof, dict) or proof.get("method") != "nr-cli":
+        raise ValueError(f"software UE {device} has no UERANSIM node identity proof")
+    expected = {
+        "node": contract["tunnel"].get("identity_node"),
+        "rm_state": "RM-REGISTERED",
+        "dnn": contract.get("dnn"),
+        "address": binding.get("address"),
+        "interface": binding.get("interface"),
+    }
+    for field, value in expected.items():
+        if value is None or proof.get(field) != value:
+            raise ValueError(
+                f"software UE {device} identity proof {field} does not match its binding"
+            )
+
+
 def _validate_binding_proofs(
     deployment: dict[str, Any], bindings: list[dict[str, Any]]
 ) -> None:
@@ -165,6 +184,9 @@ def _validate_binding_proofs(
             raise ValueError(
                 f"software UE {device} has no verified live software binding"
             )
+        tunnel = contract.get("tunnel") or {}
+        if tunnel.get("identity_cli"):
+            _validate_cli_identity(contract, binding)
         user_plane = binding.get("user_plane")
         if not isinstance(user_plane, dict):
             raise ValueError(f"UE {device} has no source-bound user-plane evidence")
