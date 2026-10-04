@@ -5,8 +5,8 @@
       {{ 'oai-nr-ue'
          if (synthran_rfsim_ue.index | int) == 1
          else 'oai-nr-ue' ~ (synthran_rfsim_ue.index | string) }}
-    # The pinned chart renders nssai_sd verbatim into nr-ue.conf; its default
-    # is the decimal string 16777215 (0xFFFFFF, no SD).
+    # nssai_sd is the decimal value of the 24-bit SD; 16777215 (0xFFFFFF)
+    # means no SD.
     synthran_oai_rfsim_expected_sd: >-
       {{ '16777215'
          if (synthran_rfsim_ue.sd | string | upper) == 'EMPTY'
@@ -29,6 +29,37 @@
       Selected UE {{ synthran_rfsim_ue.device }} does not map to the expected
       pinned OAI RFSIM chart slot {{ synthran_oai_rfsim_release }}.
 
+# The pinned configmap template quotes nssai_sd, but the UE reads it as an
+# unsigned integer: libconfig rejects the string and the UE silently falls back
+# to 0xFFFFFF (no SD), so a slice with an SD is never requested. Render it as
+# a number instead.
+- name: Render the selected OAI RFSIM PDU session SD as a number
+  ansible.builtin.replace:
+    path: >-
+      {{ charts_base }}/oai-5g-ran/{{ synthran_oai_rfsim_release }}/templates/configmap.yaml
+    regexp: 'nssai_sd = "\{\{ \$pdu\.sd \}\}";'
+    replace: '{% raw %}nssai_sd = {{ $pdu.sd }};{% endraw %}'
+
+- name: Read back the selected OAI RFSIM configmap template
+  ansible.builtin.slurp:
+    src: >-
+      {{ charts_base }}/oai-5g-ran/{{ synthran_oai_rfsim_release }}/templates/configmap.yaml
+  register: synthran_oai_rfsim_configmap_template
+
+- name: Require the selected OAI RFSIM PDU session SD to render as a number
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - >-
+        (synthran_oai_rfsim_configmap_template.content | b64decode)
+        is search('nssai_sd = \{\{ \$pdu\.sd \}\};')
+      - >-
+        (synthran_oai_rfsim_configmap_template.content | b64decode)
+        is not search('nssai_sd = "')
+    fail_msg: >-
+      OAI RFSIM chart {{ synthran_oai_rfsim_release }} would still render
+      nssai_sd as a string, which the UE ignores.
+
 # The pinned oai-nr-ue chart renders uicc0 from config.imsi, config.key,
 # config.opc and config.pdu_sessions. The helper still writes the older
 # fullImsi/fullKey/dnn/sst/sd keys, which that chart ignores; they are removed
@@ -46,7 +77,7 @@
         .config.imsi = strenv(SYNTHRAN_UE_IMSI) |
         .config.key = strenv(SYNTHRAN_UE_KEY) |
         .config.opc = strenv(SYNTHRAN_UE_OPC) |
-        .config.pdu_sessions = [{"dnn": strenv(SYNTHRAN_UE_DNN), "sst": env(SYNTHRAN_UE_SST), "sd": strenv(SYNTHRAN_UE_SD), "type": "IPv4"}]
+        .config.pdu_sessions = [{"dnn": strenv(SYNTHRAN_UE_DNN), "sst": env(SYNTHRAN_UE_SST), "sd": env(SYNTHRAN_UE_SD), "type": "IPv4"}]
       - >-
         {{ charts_base }}/oai-5g-ran/{{ synthran_oai_rfsim_release }}/values.yaml
   environment:
