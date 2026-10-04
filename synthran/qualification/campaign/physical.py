@@ -14,6 +14,7 @@ from typing import Any, Iterator
 import yaml
 
 from synthran.qualification.campaign import base
+from synthran.qualification.campaign.console import Console
 from synthran.qualification.controller import fixture_for_row, validate_target_sha
 from synthran.core.timeutil import utc_now_iso
 from synthran.qualification.policy.common import (
@@ -254,7 +255,21 @@ def run_campaign(
             "rows": [],
         }
         base.open_campaign(live_root, campaign_dir, campaign, PHYSICAL)
-        progress = base.Progress("unsupported-rejections")
+        console = Console(
+            f"Physical campaign {campaign_id}",
+            tuple(str(row["id"]) for row in rows),
+        )
+        console.begin(
+            [
+                ("Mode", mode),
+                ("Radio unit", radio_unit),
+                ("Target source", target_sha),
+                ("Minimum remaining coverage", f"{minimum_minutes} min"),
+                ("Live root", str(live_root)),
+            ]
+        )
+        progress = base.Progress("unsupported-rejections", console=console)
+        console.enter(progress.phase, None)
 
         try:
             campaign["rejections"] = _prove_rejections(
@@ -264,11 +279,11 @@ def run_campaign(
                 workflow_control_sha=workflow_control_sha,
             )
 
-            progress.phase = "resource-discovery"
+            progress.enter("resource-discovery")
             initial_discovery = discover_resources()
             campaign["resource_discovery"] = initial_discovery
 
-            progress.phase = "dual-authority"
+            progress.enter("dual-authority")
             first_document = physical_scenario(rows[0], minimum_minutes)
             initial_authority = authority_snapshot(
                 first_document,
@@ -281,12 +296,12 @@ def run_campaign(
             }
             write_record(campaign_dir / "campaign.json", campaign)
 
-            progress.phase = "source-clone"
+            progress.enter("source-clone")
             _clone_source(source, target_sha, campaign_source)
 
             for index, row in enumerate(rows):
-                current_row = progress.row_id = str(row["id"])
-                progress.phase = "row-preflight"
+                current_row = str(row["id"])
+                progress.enter("row-preflight", current_row)
                 if index:
                     base.require_previous_torn_down(campaign_source, PHYSICAL)
                 assert_source(campaign_source, target_sha)
@@ -342,7 +357,7 @@ def run_campaign(
                     validate_row=validate_row,
                 )
 
-            progress.phase = "campaign-validation"
+            progress.enter("campaign-validation")
             campaign["status"] = "completed"
             campaign["completed_at"] = _now()
             write_record(campaign_dir / "campaign.json", campaign)
@@ -371,8 +386,10 @@ def run_campaign(
                 directories=PHYSICAL.export_directories,
             )
             (live_root / "active.json").unlink()
+            console.completed(validation)
             return validation
         except Exception as error:
+            console.failed(progress.phase, progress.row_id, str(error))
             base.fail_campaign(
                 root=live_root,
                 campaign_dir=campaign_dir,

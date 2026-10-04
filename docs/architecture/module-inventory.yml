@@ -531,6 +531,14 @@ modules:
     - .synthran/active-deployment.json
     - .synthran/reader-service-claim.json
     test_private_names: []
+  synthran.qualification.campaign.console:
+    layer: qualification
+    path: synthran/qualification/campaign/console.py
+    entrypoint: false
+    host_executed: false
+    callers: []
+    state_paths: []
+    test_private_names: []
   synthran.qualification.campaign.physical:
     layer: qualification
     path: synthran/qualification/campaign/physical.py

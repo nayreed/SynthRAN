@@ -17,6 +17,25 @@ files). The workspace fencing is shared through
 `synthran.qualification.policy.common`. Everything else stays in the
 campaign's own module.
 
+## Live output
+
+`synthran.qualification.campaign.console` reports progress for both
+campaigns. Each phase change prints a timestamped `Row i/N <row> > <phase>`
+line with the time the previous phase took. The `deploy.sh` and
+`teardown.sh` exit statuses are printed too, and so is the run identity.
+Under GitHub Actions:
+
+- Each Ansible play from `deploy.sh` is a collapsible log group, folded by
+  `deployment/scripts/filter_ansible_output.py`.
+- The `teardown.sh` output is one group per row.
+- A failed or unreachable Ansible host and a failed campaign each raise an
+  error annotation naming the play and task, or the row and phase.
+- The campaign appends a row table to `GITHUB_STEP_SUMMARY`: result,
+  duration, time per phase and retained run for every row, with rows after
+  a failure marked not reached.
+
+This output reports progress only. The campaign journals stay the record.
+
 ## Steps
 
 | # | Step | Software | Physical | Shared |

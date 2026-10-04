@@ -12,6 +12,7 @@ from typing import Any
 import yaml
 
 from synthran.qualification.campaign import base
+from synthran.qualification.campaign.console import Console
 from synthran.qualification.controller import validate_target_sha
 from synthran.core.timeutil import utc_now_iso
 from synthran.qualification.evidence.software import validate_campaign, validate_row
@@ -156,15 +157,28 @@ def run_campaign(
             "rows": [],
         }
         base.open_campaign(live_root, campaign_dir, campaign, SOFTWARE)
-        progress = base.Progress("source-clone")
+        console = Console(
+            f"Software campaign {campaign_id}",
+            tuple(str(row["id"]) for row in rows),
+        )
+        console.begin(
+            [
+                ("Mode", mode),
+                ("Target source", target_sha),
+                ("Minimum remaining coverage", f"{minimum_minutes} min"),
+                ("Live root", str(live_root)),
+            ]
+        )
+        progress = base.Progress("source-clone", console=console)
+        console.enter(progress.phase, None)
 
         try:
             _clone_source(source, target_sha, campaign_source)
             previous_reservation = initial_reservation
 
             for index, row in enumerate(rows):
-                current_row = progress.row_id = str(row["id"])
-                progress.phase = "row-preflight"
+                current_row = str(row["id"])
+                progress.enter("row-preflight", current_row)
                 if index:
                     base.require_previous_torn_down(campaign_source, SOFTWARE)
                 assert_source(campaign_source, target_sha)
@@ -207,7 +221,7 @@ def run_campaign(
                     validate_row=validate_row,
                 )
 
-            progress.phase = "campaign-validation"
+            progress.enter("campaign-validation")
             campaign["status"] = "completed"
             campaign["completed_at"] = _now()
             write_record(campaign_dir / "campaign.json", campaign)
@@ -234,8 +248,10 @@ def run_campaign(
                 directories=SOFTWARE.export_directories,
             )
             (live_root / "active.json").unlink()
+            console.completed(validation)
             return validation
         except Exception as error:
+            console.failed(progress.phase, progress.row_id, str(error))
             base.fail_campaign(
                 root=live_root,
                 campaign_dir=campaign_dir,

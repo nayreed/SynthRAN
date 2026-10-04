@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 4
-  platform-contract: 63
+  platform-contract: 64
   deployment-source-render-contract: 20
   external-reference-contract: 8
   retained-live-artifact-validator: 3
@@ -1351,5 +1351,12 @@ entries:
   purpose: Former module paths are the moved module objects, run the same entrypoints and are used only by recorded callers.
   owner: tests
   destination: tests/test_compatibility_paths.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_campaign_console.py
+  category: platform-contract
+  purpose: Campaigns print each row and phase with its duration, annotate the failing row and phase, append the row table to the job summary, and the Ansible output filter folds each play into a log group.
+  owner: tests
+  destination: tests/test_campaign_console.py
   disposition: retain
   execution_layer: local-and-github-hosted

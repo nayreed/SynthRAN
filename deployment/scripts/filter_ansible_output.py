@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Render Ansible plays, nested roles, tasks and host results as a live hierarchy."""
+"""Render Ansible plays, nested roles, tasks and host results as a live hierarchy.
+
+Under GitHub Actions each play is a collapsible log group and every failed or
+unreachable host is also raised as an error annotation.
+"""
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 
@@ -23,9 +28,17 @@ def label(part: str) -> str:
     return NAMES.get(part, part.replace("_", " ").replace("-", " "))
 
 
+def escape(text: str) -> str:
+    return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
 class Progress:
-    def __init__(self, output):
+    def __init__(self, output, actions=False):
         self.output = output
+        self.actions = actions
+        self.grouped = False
+        self.play_name = ""
+        self.task_name = ""
         self.play = None
         self.task = None
         self.role = ()
@@ -38,10 +51,21 @@ class Progress:
     def emit(self, text="", depth=0):
         print("  " * depth + text, file=self.output, flush=True)
 
+    def close_group(self):
+        if self.grouped:
+            self.emit("::endgroup::")
+            self.grouped = False
+
     def heading(self):
         if self.play is not None:
-            self.emit()
-            self.emit(self.play)
+            if self.actions:
+                self.close_group()
+                self.emit(f"::group::{escape(self.play)}")
+                self.grouped = True
+            else:
+                self.emit()
+                self.emit(self.play)
+            self.play_name = self.play
             self.play = None
             self.role = ()
         if self.task is None:
@@ -58,7 +82,8 @@ class Progress:
             self.emit(label(parts[index]), index + 1)
         self.role = parts
         self.depth = len(parts) + 1
-        self.emit(task if separator else role, self.depth)
+        self.task_name = task if separator else role
+        self.emit(self.task_name, self.depth)
         self.task = None
 
     def flush_diagnostic(self):
@@ -93,8 +118,17 @@ class Progress:
         else:
             status = "UNREACHABLE" if "UNREACHABLE!" in detail else "FAILED"
         self.emit(f"{host}: {status}", self.depth + 1)
-        for text in self.failure_message(detail).splitlines():
+        message = self.failure_message(detail)
+        for text in message.splitlines():
             self.emit(text, self.depth + 2)
+        if self.actions and not ignored:
+            title = (
+                f"{self.play_name}: {self.task_name}" if self.play_name else "Ansible"
+            )
+            self.emit(
+                f"::error title={escape(title)}::"
+                + escape(f"{host} {status}: {message}")
+            )
         self.hide_detail = True
 
     def feed(self, raw):
@@ -157,6 +191,7 @@ class Progress:
             return
         if line.startswith("PLAY RECAP"):
             self.flush_diagnostic()
+            self.close_group()
             self.play = self.task = None
             self.hide_detail = False
             self.emit("\nRun summary")
@@ -178,10 +213,11 @@ class Progress:
         # Syntax/inventory errors may terminate Ansible without a fatal result.
         self.flush_failure(ignored=False)
         self.flush_diagnostic()
+        self.close_group()
 
 
 def main():
-    progress = Progress(sys.stdout)
+    progress = Progress(sys.stdout, os.environ.get("GITHUB_ACTIONS") == "true")
     for line in sys.stdin:
         progress.feed(line)
     progress.finish()
