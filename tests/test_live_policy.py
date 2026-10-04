@@ -455,7 +455,10 @@ def test_campaign_stops_when_the_reimage_fails(tmp_path, monkeypatch):
     from synthran.qualification import baseline
 
     _, campaign = _only_campaign(live_root)
-    assert baseline._recovery_campaign(live_root) == campaign["campaign_id"]
+    assert (
+        baseline._recovery_campaign(live_root, baseline.LAYERS["software"])
+        == campaign["campaign_id"]
+    )
 
 
 def test_campaign_stops_when_teardown_leaves_the_deployment_owned(
@@ -488,7 +491,7 @@ def test_campaign_stops_when_teardown_leaves_the_deployment_owned(
     from synthran.qualification import baseline
 
     with pytest.raises(baseline.SoftwareBaselineError):
-        baseline._recovery_campaign(live_root)
+        baseline._recovery_campaign(live_root, baseline.LAYERS["software"])
 
 
 def test_invalid_accepted_evidence_fails_the_row_after_teardown_and_continues(
@@ -688,14 +691,17 @@ def test_an_interrupted_row_stops_the_campaign_before_any_deploy(
 
     # Interrupted before acceptance: no endpoint, so the baseline re-images.
     campaign_dir, campaign = _only_campaign(live_root)
-    assert baseline._recovery_campaign(live_root) == campaign["campaign_id"]
+    assert (
+        baseline._recovery_campaign(live_root, baseline.LAYERS["software"])
+        == campaign["campaign_id"]
+    )
     # Interrupted while an accepted deployment is owned: explicit recovery.
     live_policy.write_record(
         campaign_dir / "source/.synthran/active-deployment.json",
         {"status": "accepted"},
     )
     with pytest.raises(baseline.SoftwareBaselineError, match="accepted deployment"):
-        baseline._recovery_campaign(live_root)
+        baseline._recovery_campaign(live_root, baseline.LAYERS["software"])
 
 
 def test_reservation_authority_is_owner_and_nodes():
