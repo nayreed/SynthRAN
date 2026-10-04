@@ -60,7 +60,9 @@
     argv:
       - "{{ ansible_playbook_python }}"
       - -m
-      - synthran.testbed.support.image_digest
+      - synthran
+      - testbed
+      - image-digest
       - --repository
       - "{{ synthran_srsran_image_repository.stdout | trim }}"
       - --tag

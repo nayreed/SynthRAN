@@ -54,7 +54,7 @@ source = ["synthran"]
 [tool.coverage.report]
 show_missing = true
 precision = 2
-fail_under = 36.73
+fail_under = 67.41
 
 [tool.ruff]
 target-version = "py311"

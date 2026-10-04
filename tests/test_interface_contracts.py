@@ -50,6 +50,8 @@ CLI_ENTRYPOINTS = {
     "synthran.testbed.support.image_digest": "main",
     "synthran.testbed.inventory": "main",
     "synthran.testbed.support.phase_timing": "main",
+    "synthran.testbed.support.reference_checkout": "main",
+    "synthran.testbed.support.stages": "main",
     "synthran.qualification.campaign.physical": "main",
     "synthran.testbed.support.provenance": "main",
     "synthran.qualification": "main",
@@ -62,7 +64,7 @@ CLI_ENTRYPOINTS = {
     "synthran.agents.publisher_cleanup": "main",
 }
 # Executed as `python -m`, but without command-line arguments.
-ARGUMENTLESS_ENTRYPOINTS = {"synthran.testbed.support.reference_checkout"}
+ARGUMENTLESS_ENTRYPOINTS: set[str] = set()
 
 # Characterized command outcomes: argv relative to an empty working directory.
 COMMAND_CASES = {
@@ -137,6 +139,7 @@ COMMAND_CASES = {
         ["--run-dir", "absent", "--private-dir", "absent"]
     ],
     "synthran.testbed.support.runtime": [[], ["deployment"]],
+    "synthran.testbed.support.stages": [["--run-dir", "absent"]],
     "synthran.agents.publisher_cleanup": [["--marker", "relative/publisher.jsonl"]],
 }
 
@@ -282,8 +285,11 @@ def _exports() -> dict:
         if module_name in aliases:
             continue
         module = importlib.import_module(module_name)
-        names = {name for name in vars(module) if not name.startswith("_")} | set(
-            private.get(module_name, [])
+        # Names in __all__ count even when the module provides them lazily.
+        names = (
+            {name for name in vars(module) if not name.startswith("_")}
+            | set(getattr(module, "__all__", ()))
+            | set(private.get(module_name, []))
         )
         exported = {}
         for name in sorted(names):

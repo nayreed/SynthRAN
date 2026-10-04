@@ -27,12 +27,14 @@ from synthran.qualification.policy.software import (
 from synthran.testbed.reservation.images import resolve_scenario_pos_image
 from synthran.core.process import run_text
 from synthran.core.ssh import node_probe_options
+from synthran.core.errors import SynthranError
+from synthran.core.errors import run_command
 
 BASELINE_SCHEMA = "synthran/software-baseline/v1"
 RECOVERY_SCHEMA = "synthran/operator-recovery/v1"
 
 
-class SoftwareBaselineError(RuntimeError):
+class SoftwareBaselineError(RuntimeError, SynthranError):
     """The protected software baseline could not be established safely."""
 
 
@@ -369,7 +371,7 @@ def execute(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="python -m synthran.software_baseline",
+        prog="synthran qualify baseline",
         description=(
             "Prepare or reconcile the protected SOP baseline before a counted "
             "software qualification campaign."
@@ -384,7 +386,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def _main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         execute(
@@ -398,6 +400,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (SoftwareBaselineError, OSError, ValueError, yaml.YAMLError) as exc:
         raise SystemExit(str(exc)) from exc
     return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran qualify baseline")
 
 
 if __name__ == "__main__":

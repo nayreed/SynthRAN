@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import chdir, contextmanager
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import subprocess
@@ -15,7 +15,6 @@ import yaml
 
 from synthran.qualification.campaign import base
 from synthran.qualification.controller import fixture_for_row, validate_target_sha
-from synthran.core.paths import SOURCE_ROOT
 from synthran.core.timeutil import utc_now_iso
 from synthran.qualification.policy.common import (
     WorkspacePolicy,
@@ -40,11 +39,13 @@ from synthran.qualification.policy.physical import (
     unsupported_rows,
 )
 from synthran.testbed.scenario import load_scenario
+from synthran.core.errors import SynthranError
+from synthran.core.errors import run_command
 
 DEBUG_VALIDATION_SCHEMA = "synthran/physical-debug-validation/v1"
 
 
-class PhysicalCampaignError(RuntimeError):
+class PhysicalCampaignError(RuntimeError, SynthranError):
     """The protected physical qualification campaign cannot safely continue."""
 
 
@@ -132,8 +133,7 @@ def _prove_rejections(
                 encoding="utf-8",
             )
             try:
-                with chdir(SOURCE_ROOT):
-                    load_scenario(source, deployment_only=True)
+                load_scenario(source, deployment_only=True)
             except ValueError as error:
                 reason = str(error)
             else:
@@ -382,6 +382,7 @@ def run_campaign(
                 row_id=progress.row_id,
                 export_dir=export_dir,
                 kind=PHYSICAL,
+                error=error,
             )
             if isinstance(error, PhysicalCampaignError):
                 raise
@@ -390,7 +391,7 @@ def run_campaign(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="python -m synthran.physical_campaign",
+        prog="synthran qualify physical",
         description=(
             "Run one protected canonical SOP/R2Lab campaign using production "
             "deployment and selected teardown controllers."
@@ -409,7 +410,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         result = run_campaign(
@@ -434,6 +435,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran qualify physical")
 
 
 if __name__ == "__main__":

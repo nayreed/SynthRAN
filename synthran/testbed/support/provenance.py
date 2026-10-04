@@ -13,6 +13,7 @@ import sys
 from synthran.core.hashing import file_sha256
 from synthran.core.paths import SOURCE_ROOT
 from synthran.core.process import run_text
+from synthran.core.errors import run_command
 
 ROOT = SOURCE_ROOT
 HOME = Path.home()
@@ -115,11 +116,18 @@ def collect(run_dir: Path) -> Path:
     return output
 
 
-def main(argv=None) -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+def _main(argv=None) -> None:
+    parser = argparse.ArgumentParser(
+        prog="synthran testbed provenance", description=__doc__
+    )
     parser.add_argument("--run-dir", type=Path, required=True)
     args = parser.parse_args(argv)
     print(collect(args.run_dir.resolve()))
+
+
+def main(argv=None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed provenance")
 
 
 if __name__ == "__main__":

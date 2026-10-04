@@ -100,7 +100,8 @@ def test_supported_controller_fixtures_pass_production_scenario_authority():
     ]
     with tempfile.TemporaryDirectory(prefix="synthran-controller-supported-") as tmp:
         root = Path(tmp)
-        with chdir(ROOT):
+        # Checkout defaults resolve whatever the working directory is.
+        with chdir(root):
             for row in rows:
                 source = root / f"{row['id']}.yml"
                 _write_fixture(
@@ -126,7 +127,8 @@ def test_physical_ueransim_rejects_before_reservation_normalization():
 
     with tempfile.TemporaryDirectory(prefix="synthran-controller-reject-") as tmp:
         root = Path(tmp)
-        with chdir(ROOT):
+        # Checkout defaults resolve whatever the working directory is.
+        with chdir(root):
             for row in rows:
                 source = root / f"{row['id']}.yml"
                 _write_fixture(

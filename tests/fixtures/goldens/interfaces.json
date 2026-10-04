@@ -204,6 +204,47 @@
               "required": true
             }
           },
+          "qualify": {
+            "arguments": [],
+            "mutually_exclusive": [],
+            "prog": "synthran qualify",
+            "subcommands": {
+              "commands": {
+                "baseline": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran qualify baseline",
+                  "subcommands": {}
+                },
+                "controller": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran qualify controller",
+                  "subcommands": {}
+                },
+                "matrix": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran qualify matrix",
+                  "subcommands": {}
+                },
+                "physical": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran qualify physical",
+                  "subcommands": {}
+                },
+                "software": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran qualify software",
+                  "subcommands": {}
+                }
+              },
+              "dest": "command",
+              "required": true
+            }
+          },
           "reader": {
             "arguments": [],
             "mutually_exclusive": [],
@@ -228,6 +269,12 @@
                   ],
                   "mutually_exclusive": [],
                   "prog": "synthran reader cleanup",
+                  "subcommands": {}
+                },
+                "path": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran reader path",
                   "subcommands": {}
                 },
                 "qualify-wrong-route": {
@@ -307,6 +354,12 @@
             "prog": "synthran results",
             "subcommands": {
               "commands": {
+                "archive": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran results archive",
+                  "subcommands": {}
+                },
                 "reconcile": {
                   "arguments": [
                     {
@@ -390,6 +443,89 @@
                   ],
                   "mutually_exclusive": [],
                   "prog": "synthran results reconcile",
+                  "subcommands": {}
+                }
+              },
+              "dest": "command",
+              "required": true
+            }
+          },
+          "testbed": {
+            "arguments": [],
+            "mutually_exclusive": [],
+            "prog": "synthran testbed",
+            "subcommands": {
+              "commands": {
+                "acceptance": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed acceptance",
+                  "subcommands": {}
+                },
+                "image-digest": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed image-digest",
+                  "subcommands": {}
+                },
+                "inventory": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed inventory",
+                  "subcommands": {}
+                },
+                "provenance": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed provenance",
+                  "subcommands": {}
+                },
+                "reference": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed reference",
+                  "subcommands": {}
+                },
+                "reserve": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed reserve",
+                  "subcommands": {}
+                },
+                "result-safety": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed result-safety",
+                  "subcommands": {}
+                },
+                "runtime": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed runtime",
+                  "subcommands": {}
+                },
+                "stages": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed stages",
+                  "subcommands": {}
+                },
+                "state": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed state",
+                  "subcommands": {}
+                },
+                "teardown": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed teardown",
+                  "subcommands": {}
+                },
+                "timing": {
+                  "arguments": [],
+                  "mutually_exclusive": [],
+                  "prog": "synthran testbed timing",
                   "subcommands": {}
                 }
               },
@@ -876,7 +1012,7 @@
     "synthran.execution.path": {
       "arguments": [],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.execution.path",
+      "prog": "synthran reader path",
       "subcommands": {
         "commands": {
           "prepare": {
@@ -948,7 +1084,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.execution.path prepare",
+            "prog": "synthran reader path prepare",
             "subcommands": {}
           }
         },
@@ -986,7 +1122,7 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.execution.runner",
+      "prog": "synthran reader run",
       "subcommands": {}
     },
     "synthran.execution.translation": {
@@ -1166,7 +1302,7 @@
           "row_id"
         ]
       ],
-      "prog": "synthran.qualification",
+      "prog": "synthran qualify matrix",
       "subcommands": {}
     },
     "synthran.qualification.baseline": {
@@ -1251,7 +1387,7 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.software_baseline",
+      "prog": "synthran qualify baseline",
       "subcommands": {}
     },
     "synthran.qualification.campaign.physical": {
@@ -1394,7 +1530,7 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.physical_campaign",
+      "prog": "synthran qualify physical",
       "subcommands": {}
     },
     "synthran.qualification.campaign.software": {
@@ -1521,13 +1657,13 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.software_campaign",
+      "prog": "synthran qualify software",
       "subcommands": {}
     },
     "synthran.qualification.controller": {
       "arguments": [],
       "mutually_exclusive": [],
-      "prog": "synthran.qualification.controller",
+      "prog": "synthran qualify controller",
       "subcommands": {
         "commands": {
           "preflight": {
@@ -1573,7 +1709,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "synthran.qualification.controller preflight",
+            "prog": "synthran qualify controller preflight",
             "subcommands": {}
           },
           "qualify": {
@@ -1619,7 +1755,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "synthran.qualification.controller qualify",
+            "prog": "synthran qualify controller qualify",
             "subcommands": {}
           }
         },
@@ -1720,13 +1856,13 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.results.archive_cli",
+      "prog": "synthran results archive",
       "subcommands": {}
     },
     "synthran.testbed.acceptance": {
       "arguments": [],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.acceptance",
+      "prog": "synthran testbed acceptance",
       "subcommands": {
         "commands": {
           "accept": {
@@ -1811,7 +1947,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.acceptance accept",
+            "prog": "synthran testbed acceptance accept",
             "subcommands": {}
           },
           "fail": {
@@ -1870,7 +2006,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.acceptance fail",
+            "prog": "synthran testbed acceptance fail",
             "subcommands": {}
           },
           "provisioning-complete": {
@@ -1929,7 +2065,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.acceptance provisioning-complete",
+            "prog": "synthran testbed acceptance provisioning-complete",
             "subcommands": {}
           },
           "validate-evidence": {
@@ -1975,7 +2111,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.acceptance validate-evidence",
+            "prog": "synthran testbed acceptance validate-evidence",
             "subcommands": {}
           }
         },
@@ -2009,7 +2145,7 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.testbed.inventory",
+      "prog": "synthran testbed inventory",
       "subcommands": {}
     },
     "synthran.testbed.reservation.pos": {
@@ -2038,13 +2174,13 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.testbed.reservation.pos",
+      "prog": "synthran testbed reserve",
       "subcommands": {}
     },
     "synthran.testbed.state": {
       "arguments": [],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.deployment_state",
+      "prog": "synthran testbed state",
       "subcommands": {
         "commands": {
           "invalidate": {
@@ -2077,7 +2213,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.deployment_state invalidate",
+            "prog": "synthran testbed state invalidate",
             "subcommands": {}
           },
           "resolve": {
@@ -2110,7 +2246,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.deployment_state resolve",
+            "prog": "synthran testbed state resolve",
             "subcommands": {}
           }
         },
@@ -2161,13 +2297,13 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.testbed.support.image_digest",
+      "prog": "synthran testbed image-digest",
       "subcommands": {}
     },
     "synthran.testbed.support.phase_timing": {
       "arguments": [],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.phase_timing",
+      "prog": "synthran testbed timing",
       "subcommands": {
         "commands": {
           "close-open": {
@@ -2216,7 +2352,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.phase_timing close-open",
+            "prog": "synthran testbed timing close-open",
             "subcommands": {}
           },
           "finish": {
@@ -2280,7 +2416,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.phase_timing finish",
+            "prog": "synthran testbed timing finish",
             "subcommands": {}
           },
           "start": {
@@ -2326,7 +2462,7 @@
               }
             ],
             "mutually_exclusive": [],
-            "prog": "python -m synthran.phase_timing start",
+            "prog": "synthran testbed timing start",
             "subcommands": {}
           }
         },
@@ -2351,7 +2487,13 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.testbed.support.provenance",
+      "prog": "synthran testbed provenance",
+      "subcommands": {}
+    },
+    "synthran.testbed.support.reference_checkout": {
+      "arguments": [],
+      "mutually_exclusive": [],
+      "prog": "synthran testbed reference",
       "subcommands": {}
     },
     "synthran.testbed.support.result_safety": {
@@ -2384,7 +2526,7 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "python -m synthran.result_safety",
+      "prog": "synthran testbed result-safety",
       "subcommands": {}
     },
     "synthran.testbed.support.runtime": {
@@ -2415,7 +2557,40 @@
         }
       ],
       "mutually_exclusive": [],
-      "prog": "synthran.testbed.support.runtime",
+      "prog": "synthran testbed runtime",
+      "subcommands": {}
+    },
+    "synthran.testbed.support.stages": {
+      "arguments": [
+        {
+          "action": "_StoreAction",
+          "choices": null,
+          "const": null,
+          "default": null,
+          "dest": "run_dir",
+          "nargs": null,
+          "options": [
+            "--run-dir"
+          ],
+          "required": true,
+          "type": "Path"
+        },
+        {
+          "action": "_AppendAction",
+          "choices": null,
+          "const": null,
+          "default": [],
+          "dest": "operation",
+          "nargs": null,
+          "options": [
+            "--operation"
+          ],
+          "required": false,
+          "type": "Path"
+        }
+      ],
+      "mutually_exclusive": [],
+      "prog": "synthran testbed stages",
       "subcommands": {}
     },
     "synthran.testbed.teardown.controller": {
@@ -2550,10 +2725,10 @@
           "absent"
         ],
         "returncode": 1,
-        "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: '<cwd>/absent/source-manifest.json'",
+        "stderr_last": "synthran workload validate: error: [Errno 2] No such file or directory: '<cwd>/absent/source-manifest.json'",
         "stdout_json": null,
         "stdout_last": null,
-        "traceback": true,
+        "traceback": false,
         "writes": []
       },
       {
@@ -2665,10 +2840,10 @@
           "out"
         ],
         "returncode": 1,
-        "stderr_last": "ValueError: live reader executions is unreadable: absent: [Errno 2] No such file or directory: 'absent'",
+        "stderr_last": "synthran reader path: error: live reader executions is unreadable: absent: [Errno 2] No such file or directory: 'absent'",
         "stdout_json": null,
         "stdout_last": null,
-        "traceback": true,
+        "traceback": false,
         "writes": []
       },
       {
@@ -2686,7 +2861,7 @@
           "plan.json"
         ],
         "returncode": 0,
-        "stderr_last": "<frozen runpy>: RuntimeWarning: 'synthran.execution.path' found in sys.modules after import of package 'synthran.execution', but prior to execution of 'synthran.execution.path'; this may result in unpredictable behaviour",
+        "stderr_last": null,
         "stdout_json": {
           "keys": [
             "path_plan_hash",
@@ -2736,10 +2911,10 @@
           "absent-row"
         ],
         "returncode": 1,
-        "stderr_last": "ValueError: unknown deployment matrix row: absent-row",
+        "stderr_last": "synthran qualify matrix: error: unknown deployment matrix row: absent-row",
         "stdout_json": null,
         "stdout_last": null,
-        "traceback": true,
+        "traceback": false,
         "writes": []
       },
       {
@@ -2749,7 +2924,7 @@
           "x"
         ],
         "returncode": 2,
-        "stderr_last": "__main__.py: error: argument --row-id: not allowed with argument --github-matrix",
+        "stderr_last": "synthran qualify matrix: error: argument --row-id: not allowed with argument --github-matrix",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -2875,7 +3050,7 @@
       {
         "argv": [],
         "returncode": 2,
-        "stderr_last": "controller.py: error: the following arguments are required: command",
+        "stderr_last": "synthran qualify controller: error: the following arguments are required: command",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -2921,7 +3096,7 @@
           "provisioning-complete"
         ],
         "returncode": 2,
-        "stderr_last": "python -m synthran.acceptance provisioning-complete: error: the following arguments are required: --candidate, --evidence, --run-dir, --private-dir",
+        "stderr_last": "synthran testbed acceptance provisioning-complete: error: the following arguments are required: --candidate, --evidence, --run-dir, --private-dir",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -2981,10 +3156,10 @@
           "run"
         ],
         "returncode": 1,
-        "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: 'absent.yml'",
+        "stderr_last": "synthran testbed inventory: error: [Errno 2] No such file or directory: 'absent.yml'",
         "stdout_json": null,
         "stdout_last": null,
-        "traceback": true,
+        "traceback": false,
         "writes": []
       }
     ],
@@ -3012,7 +3187,7 @@
           "resolve"
         ],
         "returncode": 2,
-        "stderr_last": "python -m synthran.deployment_state resolve: error: the following arguments are required: --source, --output",
+        "stderr_last": "synthran testbed state resolve: error: the following arguments are required: --source, --output",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -3027,10 +3202,10 @@
           "out.yml"
         ],
         "returncode": 1,
-        "stderr_last": "FileNotFoundError: [Errno 2] No such file or directory: '<cwd>/absent.yml'",
+        "stderr_last": "synthran testbed state: error: [Errno 2] No such file or directory: '<cwd>/absent.yml'",
         "stdout_json": null,
         "stdout_last": null,
-        "traceback": true,
+        "traceback": false,
         "writes": []
       }
     ],
@@ -3051,10 +3226,10 @@
           "v1"
         ],
         "returncode": 1,
-        "stderr_last": "ValueError: unsupported public image repository: 'Not A Repository'",
+        "stderr_last": "synthran testbed image-digest: error: unsupported public image repository: 'Not A Repository'",
         "stdout_json": null,
         "stdout_last": null,
-        "traceback": true,
+        "traceback": false,
         "writes": []
       }
     ],
@@ -3070,7 +3245,7 @@
       {
         "argv": [],
         "returncode": 2,
-        "stderr_last": "python -m synthran.phase_timing: error: the following arguments are required: command",
+        "stderr_last": "synthran testbed timing: error: the following arguments are required: command",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -3087,7 +3262,16 @@
         "writes": []
       }
     ],
-    "synthran.testbed.support.reference_checkout": [],
+    "synthran.testbed.support.reference_checkout": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      }
+    ],
     "synthran.testbed.support.result_safety": [
       {
         "argv": [
@@ -3139,7 +3323,7 @@
       {
         "argv": [],
         "returncode": 2,
-        "stderr_last": "runtime.py: error: the following arguments are required: action",
+        "stderr_last": "synthran testbed runtime: error: the following arguments are required: action",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -3150,7 +3334,29 @@
           "deployment"
         ],
         "returncode": 2,
-        "stderr_last": "runtime.py: error: --log is required when preparing a runtime extra",
+        "stderr_last": "synthran testbed runtime: error: --log is required when preparing a runtime extra",
+        "stdout_json": null,
+        "stdout_last": null,
+        "traceback": false,
+        "writes": []
+      }
+    ],
+    "synthran.testbed.support.stages": [
+      {
+        "argv": [
+          "--help"
+        ],
+        "returncode": 0,
+        "traceback": false,
+        "writes": []
+      },
+      {
+        "argv": [
+          "--run-dir",
+          "absent"
+        ],
+        "returncode": 1,
+        "stderr_last": "synthran testbed stages: error: deployment run directory not found: absent",
         "stdout_json": null,
         "stdout_last": null,
         "traceback": false,
@@ -3172,6 +3378,16 @@
     "synthran": {
       "all": null,
       "names": {}
+    },
+    "synthran.__main__": {
+      "all": null,
+      "names": {
+        "main": {
+          "defined_in": "synthran.cli",
+          "kind": "function",
+          "signature": "(argv=None)"
+        }
+      }
     },
     "synthran.agents": {
       "all": null,
@@ -3268,6 +3484,105 @@
     "synthran.cli": {
       "all": null,
       "names": {
+        "DELEGATED": {
+          "kind": "value",
+          "value": {
+            "qualify": {
+              "baseline": [
+                "synthran.qualification.baseline",
+                "prepare the protected SOP baseline or reconcile a failed run"
+              ],
+              "controller": [
+                "synthran.qualification.controller",
+                "qualify the deployment controller without remote mutation"
+              ],
+              "matrix": [
+                "synthran.qualification.matrix",
+                "print the canonical deployment matrix or one row"
+              ],
+              "physical": [
+                "synthran.qualification.campaign.physical",
+                "run the protected physical R2Lab qualification"
+              ],
+              "software": [
+                "synthran.qualification.campaign.software",
+                "run the protected software RFSIM qualification"
+              ]
+            },
+            "reader": {
+              "path": [
+                "synthran.execution.path",
+                "prepare a reader transport path plan"
+              ]
+            },
+            "results": {
+              "archive": [
+                "synthran.results.archive_cli",
+                "archive a completed result directory (opt-in)"
+              ]
+            },
+            "testbed": {
+              "acceptance": [
+                "synthran.testbed.acceptance",
+                "record provisioning, acceptance or failure and validate live evidence"
+              ],
+              "image-digest": [
+                "synthran.testbed.support.image_digest",
+                "resolve a public image tag to its digest"
+              ],
+              "inventory": [
+                "synthran.testbed.inventory",
+                "render the deployment inventory of a resolved scenario"
+              ],
+              "provenance": [
+                "synthran.testbed.support.provenance",
+                "record the sanitized runtime provenance of a run"
+              ],
+              "reference": [
+                "synthran.testbed.support.reference_checkout",
+                "print the verified pinned execution reference checkout"
+              ],
+              "reserve": [
+                "synthran.testbed.reservation.pos",
+                "apply the SLICES/POS reservation and host-preparation policy"
+              ],
+              "result-safety": [
+                "synthran.testbed.support.result_safety",
+                "sanitize the shareable artifacts of a run"
+              ],
+              "runtime": [
+                "synthran.testbed.support.runtime",
+                "create the shared runtime and install optional extras"
+              ],
+              "stages": [
+                "synthran.testbed.support.stages",
+                "write the stage ledger of a deployment run"
+              ],
+              "state": [
+                "synthran.testbed.state",
+                "resolve a scenario or invalidate the active deployment"
+              ],
+              "teardown": [
+                "synthran.testbed.teardown.controller",
+                "tear down the accepted testbed"
+              ],
+              "timing": [
+                "synthran.testbed.support.phase_timing",
+                "record deployment phase timing"
+              ]
+            }
+          }
+        },
+        "delegated_owner": {
+          "defined_in": "synthran.cli",
+          "kind": "function",
+          "signature": "(argv)"
+        },
+        "failure_stage": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(stage: 'str', *, code: 'str | None' = None, evidence: 'str | None' = None) -> 'Iterator[None]'"
+        },
         "main": {
           "defined_in": "synthran.cli",
           "kind": "function",
@@ -3277,6 +3592,21 @@
           "defined_in": "synthran.cli",
           "kind": "function",
           "signature": "()"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        }
+      }
+    },
+    "synthran.commands": {
+      "all": null,
+      "names": {
+        "owner_main": {
+          "defined_in": "synthran.commands",
+          "kind": "function",
+          "signature": "(owner: 'str') -> 'Callable[..., Any]'"
         }
       }
     },
@@ -3391,6 +3721,107 @@
       "all": null,
       "names": {}
     },
+    "synthran.core.errors": {
+      "all": null,
+      "names": {
+        "CREDENTIAL_ENVIRONMENT": {
+          "kind": "value",
+          "value": [
+            "GITHUB_TOKEN",
+            "POS_PASSWORD",
+            "POS_TOKEN",
+            "R2LAB_IDENTITY_FILE",
+            "R2LAB_PASSWORD",
+            "R2LAB_USERNAME"
+          ]
+        },
+        "EXPECTED_FAILURES": {
+          "kind": "value",
+          "value": [
+            {
+              "type": "type"
+            },
+            {
+              "type": "type"
+            },
+            {
+              "type": "type"
+            }
+          ]
+        },
+        "FAILURE_DETAIL_SCHEMA": {
+          "kind": "value",
+          "value": "synthran/failure-detail/v1"
+        },
+        "LOG_LEVEL_ENVIRONMENT": {
+          "kind": "value",
+          "value": "SYNTHRAN_LOG_LEVEL"
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
+        },
+        "annotate": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'ErrorT', *, stage: 'str', code: 'str | None' = None, evidence: 'str | None' = None) -> 'ErrorT'"
+        },
+        "configure_diagnostics": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "() -> 'logging.Logger'"
+        },
+        "environment_values": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(names: 'Iterable[str]') -> 'list[str]'"
+        },
+        "failure_detail": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'dict[str, Any]'"
+        },
+        "failure_stage": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(stage: 'str', *, code: 'str | None' = None, evidence: 'str | None' = None) -> 'Iterator[None]'"
+        },
+        "raised_in": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'str | None'"
+        },
+        "read_failure": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(record: 'Mapping[str, Any]') -> 'dict[str, Any]'"
+        },
+        "redact": {
+          "defined_in": "synthran.core.process",
+          "kind": "function",
+          "signature": "(text: 'str', secrets: 'Iterable[str]') -> 'str'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
+        "safe_text": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(text: 'str') -> 'str'"
+        },
+        "stage_of": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'str | None'"
+        }
+      }
+    },
     "synthran.core.hashing": {
       "all": null,
       "names": {
@@ -3478,6 +3909,10 @@
     "synthran.core.paths": {
       "all": null,
       "names": {
+        "CHECKOUT_MARKER": {
+          "kind": "value",
+          "value": "deployment/ansible.cfg"
+        },
         "PACKAGE_ROOT": {
           "kind": "value",
           "value": {
@@ -3489,6 +3924,11 @@
           "value": {
             "path": "<root>"
           }
+        },
+        "checkout_root": {
+          "defined_in": "synthran.core.paths",
+          "kind": "function",
+          "signature": "(purpose: 'str') -> 'Path'"
         },
         "require_checkout": {
           "defined_in": "synthran.core.paths",
@@ -3754,6 +4194,11 @@
           "kind": "function",
           "signature": "(*, executions_path: 'str | Path', service_intent_path: 'str | Path', service_observation_path: 'str | Path', service_output_path: 'str | Path', plan_output_path: 'str | Path') -> 'dict[str, Any]'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "seal_mqtt_service_endpoint": {
           "defined_in": "synthran.services.mqtt",
           "kind": "function",
@@ -3837,6 +4282,9 @@
           "value": [
             "__init__.py",
             "cli.py",
+            "core/__init__.py",
+            "core/errors.py",
+            "core/process.py",
             "workload/__init__.py",
             "workload/replay.py",
             "workload/bundle.py"
@@ -3846,6 +4294,11 @@
           "defined_in": "synthran.core.locks",
           "kind": "function",
           "signature": "(stream: 'IO[str]', *, blocking: 'bool' = False) -> 'None'"
+        },
+        "annotate": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'ErrorT', *, stage: 'str', code: 'str | None' = None, evidence: 'str | None' = None) -> 'ErrorT'"
         },
         "attach_active_deployment": {
           "defined_in": "synthran.testbed.attachment",
@@ -3886,6 +4339,11 @@
           "defined_in": "synthran.execution.runner",
           "kind": "function",
           "signature": "(config, output)"
+        },
+        "failure_detail": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'dict[str, Any]'"
         },
         "load_scenario": {
           "defined_in": "synthran.ambient_iot.scenario",
@@ -3976,6 +4434,11 @@
           "defined_in": "synthran.execution.readers",
           "kind": "function",
           "signature": "(resolved_readers: 'dict[str, Any]', live_evidence: 'dict[str, Any]') -> 'dict[str, Any]'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
         "stage_runtime": {
           "defined_in": "synthran.execution.runner",
@@ -4115,7 +4578,7 @@
         "main": {
           "defined_in": "synthran.qualification.matrix",
           "kind": "function",
-          "signature": "() -> 'None'"
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
         },
         "require_candidate": {
           "defined_in": "synthran.testbed.candidates",
@@ -4135,7 +4598,7 @@
         "main": {
           "defined_in": "synthran.qualification.matrix",
           "kind": "function",
-          "signature": "() -> 'None'"
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
         }
       }
     },
@@ -4156,9 +4619,18 @@
         },
         "SoftwareBaselineError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.qualification.baseline",
+          "kind": "class",
+          "methods": {}
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
           "kind": "class",
           "methods": {}
         },
@@ -4232,6 +4704,11 @@
           "kind": "function",
           "signature": "(path: 'str | Path') -> 'tuple[str, str]'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "run_text": {
           "defined_in": "synthran.core.process",
           "kind": "function",
@@ -4286,6 +4763,11 @@
           "kind": "function",
           "signature": "(campaign: 'dict[str, Any]', kind: 'CampaignKind', row_id: 'str | None' = None) -> 'dict[str, Any]'"
         },
+        "annotate": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'ErrorT', *, stage: 'str', code: 'str | None' = None, evidence: 'str | None' = None) -> 'ErrorT'"
+        },
         "campaign_id": {
           "defined_in": "synthran.qualification.campaign.base",
           "kind": "function",
@@ -4309,7 +4791,12 @@
         "fail_campaign": {
           "defined_in": "synthran.qualification.campaign.base",
           "kind": "function",
-          "signature": "(*, root: 'Path', campaign_dir: 'Path', campaign: 'dict[str, Any]', phase: 'str', reason: 'str', row_id: 'str | None', export_dir: 'Path | None', kind: 'CampaignKind') -> 'None'"
+          "signature": "(*, root: 'Path', campaign_dir: 'Path', campaign: 'dict[str, Any]', phase: 'str', reason: 'str', row_id: 'str | None', export_dir: 'Path | None', kind: 'CampaignKind', error: 'BaseException | None' = None) -> 'None'"
+        },
+        "failure_detail": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'dict[str, Any]'"
         },
         "invoke_deploy": {
           "defined_in": "synthran.qualification.campaign.base",
@@ -4380,7 +4867,8 @@
         },
         "PhysicalCampaignError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.qualification.campaign.physical",
           "kind": "class",
@@ -4394,11 +4882,13 @@
           "kind": "value",
           "value": "synthran/physical-row/v1"
         },
-        "SOURCE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
         },
         "WorkspacePolicy": {
           "bases": [
@@ -4495,6 +4985,11 @@
           "kind": "function",
           "signature": "(*, source: 'Path', live_root: 'Path', target_sha: 'str', radio_unit: 'str', mode: 'str', row_id: 'str', minimum_remaining_minutes: 'int', workflow_control_sha: 'str', hosted_ci_run_url: 'str', export_dir: 'Path | None' = None) -> 'dict[str, Any]'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "unsupported_rows": {
           "defined_in": "synthran.qualification.policy.physical",
           "kind": "function",
@@ -4544,9 +5039,18 @@
         },
         "SoftwareCampaignError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.qualification.campaign.software",
+          "kind": "class",
+          "methods": {}
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
           "kind": "class",
           "methods": {}
         },
@@ -4604,6 +5108,11 @@
           "defined_in": "synthran.qualification.campaign.software",
           "kind": "function",
           "signature": "(*, source: 'Path', live_root: 'Path', target_sha: 'str', mode: 'str', row_id: 'str', minimum_remaining_minutes: 'int', workflow_control_sha: 'str', hosted_ci_run_url: 'str', export_dir: 'Path | None' = None) -> 'dict[str, Any]'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
         "software_rows": {
           "defined_in": "synthran.qualification.policy.software",
@@ -4815,6 +5324,11 @@
           "kind": "function",
           "signature": "(source: 'str | Path', output: 'str | Path') -> 'dict'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "run_preflight": {
           "defined_in": "synthran.qualification.controller",
           "kind": "function",
@@ -4844,12 +5358,6 @@
     "synthran.qualification.evidence.common": {
       "all": null,
       "names": {
-        "SOURCE_ROOT": {
-          "kind": "value",
-          "value": {
-            "path": "<root>"
-          }
-        },
         "aware_timestamp": {
           "defined_in": "synthran.qualification.evidence.common",
           "kind": "function",
@@ -5173,7 +5681,12 @@
         "main": {
           "defined_in": "synthran.qualification.matrix",
           "kind": "function",
-          "signature": "() -> 'None'"
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         }
       }
     },
@@ -5499,9 +6012,18 @@
         },
         "ArchiveError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.results.archive",
+          "kind": "class",
+          "methods": {}
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
           "kind": "class",
           "methods": {}
         },
@@ -5558,7 +6080,12 @@
         "main": {
           "defined_in": "synthran.results.archive_cli",
           "kind": "function",
-          "signature": "() -> 'None'"
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         }
       }
     },
@@ -5776,6 +6303,11 @@
           "kind": "function",
           "signature": "(path: 'str | Path') -> 'dict'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "seal_provisioning": {
           "defined_in": "synthran.testbed.acceptance",
           "kind": "function",
@@ -5823,7 +6355,8 @@
         },
         "AttachmentError": {
           "bases": [
-            "builtins.ValueError"
+            "builtins.ValueError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.attachment",
           "kind": "class",
@@ -5844,6 +6377,14 @@
           "value": {
             "path": "<root>"
           }
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
         },
         "attach_active_deployment": {
           "defined_in": "synthran.testbed.attachment",
@@ -6048,6 +6589,11 @@
     "synthran.testbed.inventory": {
       "all": null,
       "names": {
+        "_main": {
+          "defined_in": "synthran.testbed.inventory",
+          "kind": "function",
+          "signature": "(argv=None)"
+        },
         "_ssh_common_args": {
           "defined_in": "synthran.core.ssh",
           "kind": "function",
@@ -6072,6 +6618,11 @@
           "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict') -> 'list[dict]'"
+        },
+        "checkout_root": {
+          "defined_in": "synthran.core.paths",
+          "kind": "function",
+          "signature": "(purpose: 'str') -> 'Path'"
         },
         "content_hash": {
           "defined_in": "synthran.core.hashing",
@@ -6107,6 +6658,11 @@
           "defined_in": "synthran.testbed.state",
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
         "ssh_options": {
           "defined_in": "synthran.testbed.reservation.r2lab",
@@ -6384,7 +6940,8 @@
         },
         "ReservationError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.reservation.pos",
           "kind": "class",
@@ -6395,6 +6952,14 @@
           "value": {
             "path": ".synthran/pos-reservation.json"
           }
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
         },
         "_output": {
           "defined_in": "synthran.testbed.reservation.pos",
@@ -6426,6 +6991,16 @@
           "kind": "function",
           "signature": "(reservation: 'Mapping[str, Any]', *, selected: 'Sequence[str]', owner: 'str', now: 'dt.datetime') -> 'dict[str, Any]'"
         },
+        "annotate": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'ErrorT', *, stage: 'str', code: 'str | None' = None, evidence: 'str | None' = None) -> 'ErrorT'"
+        },
+        "checkout_root": {
+          "defined_in": "synthran.core.paths",
+          "kind": "function",
+          "signature": "(purpose: 'str') -> 'Path'"
+        },
         "dumps_document": {
           "defined_in": "synthran.core.jsonio",
           "kind": "function",
@@ -6435,6 +7010,11 @@
           "defined_in": "synthran.testbed.reservation.pos",
           "kind": "function",
           "signature": "(config_path: 'Path', run_dir: 'Path') -> 'dict[str, Any]'"
+        },
+        "failure_detail": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(error: 'BaseException') -> 'dict[str, Any]'"
         },
         "main": {
           "defined_in": "synthran.testbed.reservation.pos",
@@ -6466,6 +7046,11 @@
           "kind": "function",
           "signature": "(argv: 'Sequence[str]', *, check: 'bool' = True, stdin: 'str | None' = None, echo: 'bool' = False) -> 'subprocess.CompletedProcess[str]'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "run_text": {
           "defined_in": "synthran.core.process",
           "kind": "function",
@@ -6480,6 +7065,11 @@
           "defined_in": "synthran.testbed.reservation.pos",
           "kind": "function",
           "signature": "(value: 'str') -> 'dt.datetime'"
+        },
+        "state_path": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "() -> 'Path'"
         },
         "validate_preparation_mode": {
           "defined_in": "synthran.testbed.reservation.host_preparation",
@@ -6522,7 +7112,8 @@
         },
         "ReservationError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.reservation.pos",
           "kind": "class",
@@ -6530,17 +7121,20 @@
         },
         "ReservationReleaseError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.reservation.release",
           "kind": "class",
           "methods": {}
         },
-        "STATE_PATH": {
-          "kind": "value",
-          "value": {
-            "path": ".synthran/pos-reservation.json"
-          }
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
         },
         "_remote": {
           "defined_in": "synthran.testbed.reservation.release",
@@ -6551,6 +7145,11 @@
           "defined_in": "synthran.testbed.reservation.r2lab",
           "kind": "function",
           "signature": "(deployment: 'dict') -> 'dict[str, str]'"
+        },
+        "checkout_root": {
+          "defined_in": "synthran.core.paths",
+          "kind": "function",
+          "signature": "(purpose: 'str') -> 'Path'"
         },
         "read_json_object": {
           "defined_in": "synthran.core.jsonio",
@@ -6586,6 +7185,11 @@
           "defined_in": "synthran.testbed.reservation.pos",
           "kind": "function",
           "signature": "(value: 'str') -> 'dt.datetime'"
+        },
+        "state_path": {
+          "defined_in": "synthran.testbed.reservation.pos",
+          "kind": "function",
+          "signature": "() -> 'Path'"
         }
       }
     },
@@ -6678,15 +7282,35 @@
             ]
           }
         },
+        "_network_profile_source": {
+          "defined_in": "synthran.testbed.scenario",
+          "kind": "function",
+          "signature": "(deployment: 'dict') -> 'Path'"
+        },
         "_normalize_reservation_policy": {
           "defined_in": "synthran.testbed.scenario",
           "kind": "function",
           "signature": "(deployment: 'dict') -> 'None'"
         },
+        "_topology_source": {
+          "defined_in": "synthran.testbed.scenario",
+          "kind": "function",
+          "signature": "(deployment: 'dict') -> 'Path'"
+        },
+        "_ue_catalog_source": {
+          "defined_in": "synthran.testbed.scenario",
+          "kind": "function",
+          "signature": "(deployment: 'dict') -> 'Path'"
+        },
         "_validate_selected_topology": {
           "defined_in": "synthran.testbed.scenario",
           "kind": "function",
           "signature": "(deployment: 'dict') -> 'None'"
+        },
+        "checkout_root": {
+          "defined_in": "synthran.core.paths",
+          "kind": "function",
+          "signature": "(purpose: 'str') -> 'Path'"
         },
         "load_scenario": {
           "defined_in": "synthran.testbed.scenario",
@@ -6797,6 +7421,11 @@
           "kind": "function",
           "signature": "(scenario: 'dict', network_profile: 'dict', ue_map: 'list[dict]', topology: 'dict') -> 'list[dict]'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "utc_now_iso": {
           "defined_in": "synthran.core.timeutil",
           "kind": "function",
@@ -6825,6 +7454,11 @@
           "defined_in": "synthran.testbed.support.image_digest",
           "kind": "function",
           "signature": "(reference_repository: 'str', tag: 'str', timeout: 'float' = 20.0) -> 'str'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         }
       }
     },
@@ -6837,7 +7471,8 @@
         },
         "PhaseTimingError": {
           "bases": [
-            "builtins.ValueError"
+            "builtins.ValueError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.support.phase_timing",
           "kind": "class",
@@ -6846,6 +7481,14 @@
         "SCHEMA": {
           "kind": "value",
           "value": "synthran/phase-timings/v1"
+        },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
         },
         "acquire_exclusive": {
           "defined_in": "synthran.core.locks",
@@ -6886,6 +7529,11 @@
           "defined_in": "synthran.core.locks",
           "kind": "function",
           "signature": "(stream: 'IO[str]') -> 'None'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
         "start": {
           "defined_in": "synthran.testbed.support.phase_timing",
@@ -6945,6 +7593,11 @@
           "kind": "function",
           "signature": "(argv=None) -> 'None'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "run_text": {
           "defined_in": "synthran.core.process",
           "kind": "function",
@@ -6983,6 +7636,16 @@
           "defined_in": "synthran.testbed.support.reference_checkout",
           "kind": "function",
           "signature": "() -> 'Path'"
+        },
+        "main": {
+          "defined_in": "synthran.testbed.support.reference_checkout",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         }
       }
     },
@@ -7044,6 +7707,11 @@
           "kind": "function",
           "signature": "(argv: 'list[str] | None' = None) -> 'None'"
         },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
         "sanitize_results": {
           "defined_in": "synthran.testbed.support.result_safety",
           "kind": "function",
@@ -7091,12 +7759,195 @@
         "main": {
           "defined_in": "synthran.testbed.support.runtime",
           "kind": "function",
-          "signature": "() -> 'None'"
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         },
         "shared_python": {
           "defined_in": "synthran.testbed.support.runtime",
           "kind": "function",
           "signature": "() -> 'Path'"
+        }
+      }
+    },
+    "synthran.testbed.support.stages": {
+      "all": null,
+      "names": {
+        "ARTIFACT": {
+          "kind": "value",
+          "value": "deployment-stages.json"
+        },
+        "EVIDENCE": {
+          "kind": "value",
+          "value": {
+            "acceptance": [
+              "deployment-fingerprint.json",
+              "live-deployment-evidence.json",
+              "acceptance-cluster.json"
+            ],
+            "cleanup": [
+              "teardown-result.json",
+              "namespace-absence.json"
+            ],
+            "prepare": [
+              "bootstrap-evidence.json"
+            ],
+            "reserve": [
+              "reservation-authority.json",
+              "pos-selection.json",
+              "r2lab-lease.json"
+            ]
+          }
+        },
+        "EXECUTION_ORDER": {
+          "kind": "value",
+          "value": [
+            "reserve",
+            "prepare",
+            "ue",
+            "bootstrap",
+            "transport",
+            "core",
+            "ran",
+            "acceptance",
+            "workload",
+            "cleanup"
+          ]
+        },
+        "SCHEMA": {
+          "kind": "value",
+          "value": "synthran/deployment-stages/v1"
+        },
+        "STAGES": {
+          "kind": "value",
+          "value": [
+            "reserve",
+            "prepare",
+            "bootstrap",
+            "transport",
+            "core",
+            "ran",
+            "ue",
+            "acceptance",
+            "workload",
+            "cleanup"
+          ]
+        },
+        "TIMING": {
+          "kind": "value",
+          "value": {
+            "acceptance": [
+              [
+                "verification",
+                null
+              ]
+            ],
+            "bootstrap": [
+              [
+                "kubernetes_bootstrap",
+                null
+              ]
+            ],
+            "core": [
+              [
+                "stack_deployment",
+                "core"
+              ]
+            ],
+            "prepare": [
+              [
+                "pos_image_staging",
+                null
+              ],
+              [
+                "pos_reset",
+                null
+              ],
+              [
+                "ssh_readiness",
+                null
+              ],
+              [
+                "boot_parameter_mutation",
+                null
+              ],
+              [
+                "bootstrap_reboot",
+                null
+              ]
+            ],
+            "ran": [
+              [
+                "stack_deployment",
+                "ran"
+              ],
+              [
+                "r2lab_rru_setup",
+                null
+              ]
+            ],
+            "reserve": [
+              [
+                "reservation",
+                null
+              ]
+            ],
+            "transport": [
+              [
+                "stack_deployment",
+                "transport"
+              ]
+            ],
+            "ue": [
+              [
+                "ue_setup",
+                null
+              ]
+            ]
+          }
+        },
+        "build": {
+          "defined_in": "synthran.testbed.support.stages",
+          "kind": "function",
+          "signature": "(run_dir: 'str | Path', operations: 'list[str | Path] | None' = None) -> 'dict[str, Any]'"
+        },
+        "dumps_document": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(value: 'Any') -> 'str'"
+        },
+        "file_sha256": {
+          "defined_in": "synthran.core.hashing",
+          "kind": "function",
+          "signature": "(path: 'Path') -> 'str'"
+        },
+        "main": {
+          "defined_in": "synthran.testbed.support.stages",
+          "kind": "function",
+          "signature": "(argv: 'list[str] | None' = None) -> 'None'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
+        "utc_now_iso": {
+          "defined_in": "synthran.core.timeutil",
+          "kind": "function",
+          "signature": "() -> 'str'"
+        },
+        "write": {
+          "defined_in": "synthran.testbed.support.stages",
+          "kind": "function",
+          "signature": "(run_dir: 'str | Path', operations: 'list[str | Path] | None' = None) -> 'dict[str, Any]'"
+        },
+        "write_text_atomic": {
+          "defined_in": "synthran.core.jsonio",
+          "kind": "function",
+          "signature": "(path: 'Path', text: 'str', *, parents: 'bool' = True) -> 'None'"
         }
       }
     },
@@ -7121,7 +7972,8 @@
         },
         "ReservationReleaseError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.reservation.release",
           "kind": "class",
@@ -7133,9 +7985,18 @@
             "path": "<root>"
           }
         },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
+        },
         "TeardownControllerError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.teardown.controller",
           "kind": "class",
@@ -7143,11 +8004,27 @@
         },
         "TeardownError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.teardown.state",
           "kind": "class",
           "methods": {}
+        },
+        "_refresh_stage_ledger": {
+          "defined_in": "synthran.testbed.teardown.controller",
+          "kind": "function",
+          "signature": "(run_dir: 'Path') -> 'None'"
+        },
+        "_release_pos": {
+          "defined_in": "synthran.testbed.teardown.controller",
+          "kind": "function",
+          "signature": "(context: 'dict[str, Any]', *, keep_reservations: 'bool') -> 'int'"
+        },
+        "_release_r2lab": {
+          "defined_in": "synthran.testbed.teardown.controller",
+          "kind": "function",
+          "signature": "(context: 'dict[str, Any]', *, keep_reservations: 'bool') -> 'int'"
         },
         "acquire_exclusive": {
           "defined_in": "synthran.core.locks",
@@ -7198,6 +8075,11 @@
           "defined_in": "synthran.testbed.reservation.release",
           "kind": "function",
           "signature": "(run_dir: 'str | Path', private_dir: 'str | Path') -> 'dict[str, Any]'"
+        },
+        "run_command": {
+          "defined_in": "synthran.core.errors",
+          "kind": "function",
+          "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
         }
       }
     },
@@ -7214,7 +8096,8 @@
         },
         "AttachmentError": {
           "bases": [
-            "builtins.ValueError"
+            "builtins.ValueError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.attachment",
           "kind": "class",
@@ -7224,13 +8107,22 @@
           "kind": "value",
           "value": 2
         },
+        "SynthranError": {
+          "bases": [
+            "builtins.Exception"
+          ],
+          "defined_in": "synthran.core.errors",
+          "kind": "class",
+          "methods": {}
+        },
         "TEARDOWN_SCHEMA": {
           "kind": "value",
           "value": "synthran/testbed-teardown/v1"
         },
         "TeardownError": {
           "bases": [
-            "builtins.RuntimeError"
+            "builtins.RuntimeError",
+            "synthran.core.errors.SynthranError"
           ],
           "defined_in": "synthran.testbed.teardown.state",
           "kind": "class",
@@ -7480,6 +8372,45 @@
     }
   },
   "failure_records": {
+    "synthran.core.errors:failure_detail": {
+      "assigned_keys": [
+        "cause"
+      ],
+      "record_keys": [
+        [
+          "code",
+          "evidence",
+          "message",
+          "raised_in",
+          "schema",
+          "stage",
+          "type"
+        ],
+        [
+          "message",
+          "raised_in",
+          "type"
+        ]
+      ]
+    },
+    "synthran.core.errors:failure_stage": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.core.errors:read_failure": {
+      "assigned_keys": [],
+      "record_keys": [
+        [
+          "code",
+          "evidence",
+          "message",
+          "raised_in",
+          "schema",
+          "stage",
+          "type"
+        ]
+      ]
+    },
     "synthran.core.process:record_failure": {
       "assigned_keys": [],
       "record_keys": []
@@ -7519,11 +8450,13 @@
     },
     "synthran.execution.runner:_execute": {
       "assigned_keys": [
+        "failed_stage",
         "synthran_mqtt_service_intent_file",
         "synthran_replay_horizon_seconds"
       ],
       "record_keys": [
         [
+          "detail",
           "error",
           "status"
         ],
@@ -7598,6 +8531,7 @@
     },
     "synthran.qualification.campaign.base:fail_campaign": {
       "assigned_keys": [
+        "detail",
         "failed_at",
         "failure",
         "row_id",
@@ -7643,6 +8577,7 @@
           "status"
         ],
         [
+          "detail",
           "message",
           "type"
         ]
@@ -7663,6 +8598,11 @@
           "coverage_end",
           "coverage_start",
           "event_id"
+        ],
+        [
+          "detail",
+          "message",
+          "type"
         ],
         [
           "host_preparation",
@@ -7694,10 +8634,6 @@
           "selected_resources",
           "started_at",
           "status"
-        ],
-        [
-          "message",
-          "type"
         ],
         [
           "mode"
@@ -7741,6 +8677,30 @@
         "status"
       ],
       "record_keys": []
+    },
+    "synthran.testbed.support.stages:_acceptance": {
+      "assigned_keys": [],
+      "record_keys": []
+    },
+    "synthran.testbed.support.stages:_outcome": {
+      "assigned_keys": [
+        "failure"
+      ],
+      "record_keys": [
+        [
+          "exit_code",
+          "status"
+        ]
+      ]
+    },
+    "synthran.testbed.support.stages:_workload": {
+      "assigned_keys": [],
+      "record_keys": [
+        [
+          "path",
+          "sha256"
+        ]
+      ]
     },
     "synthran.testbed.teardown.controller:_record_failure": {
       "assigned_keys": [],

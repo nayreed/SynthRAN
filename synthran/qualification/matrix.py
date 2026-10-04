@@ -6,6 +6,7 @@ import argparse
 import json
 
 from synthran.testbed.candidates import deployment_row_by_id, load_matrix
+from synthran.core.errors import run_command
 
 
 def github_matrix() -> dict:
@@ -42,18 +43,25 @@ def github_matrix() -> dict:
     return {"include": include}
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+def _main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(
+        prog="synthran qualify matrix", description=__doc__
+    )
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--github-matrix", action="store_true")
     selection.add_argument("--row-id")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.github_matrix:
         print(json.dumps(github_matrix()))
     elif args.row_id:
         print(json.dumps(deployment_row_by_id(args.row_id), indent=2))
     else:
         print(json.dumps(load_matrix(), indent=2))
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran qualify matrix")
 
 
 if __name__ == "__main__":

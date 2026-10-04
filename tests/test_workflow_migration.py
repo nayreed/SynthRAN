@@ -185,6 +185,67 @@ class WorkflowMigrationTests(unittest.TestCase):
             self.assertNotRegex(text, r"(?m)^\s*(?:pos|rhubarbe)\s+")
             self.assertNotIn("--mode book", text)
 
+    def test_live_layers_keep_state_outside_every_cleaned_workspace(self):
+        workflows = {
+            path.name: path.read_text(encoding="utf-8")
+            for path in (ROOT / ".github/workflows").glob("*.yml")
+        }
+        for name, text in workflows.items():
+            with self.subTest(workflow=name):
+                self.assertNotRegex(text, r"git\s+clean|git\s+reset\s+--hard")
+                self.assertNotIn("clean: false", text)
+        text = workflows["_qualification.yml"]
+        steps = [
+            step
+            for job in yaml.safe_load(text)["jobs"].values()
+            for step in job.get("steps", [])
+        ]
+        live_roots = {
+            step["name"]: set(
+                re.findall(r'(?:--live-root |live_root=)"([^"]+)"', step["run"])
+            )
+            - {"${live_root}"}
+            for step in steps
+            if "--live-root" in step.get("run", "")
+        }
+        self.assertEqual(
+            live_roots,
+            {
+                "Ensure SOP baseline before counted campaign": {
+                    "${HOME}/.synthran/live-rfsim-qualification"
+                },
+                "Run canonical protected software campaign": {
+                    "${HOME}/.synthran/live-rfsim-qualification"
+                },
+                "Run canonical protected physical campaign": {
+                    "${HOME}/.synthran/live-r2lab-qualification"
+                },
+            },
+        )
+        for step in steps:
+            if step.get("uses", "").startswith("actions/checkout@"):
+                path = step["with"]["path"]
+                self.assertTrue(path == "target" or path.startswith("target/"))
+        # Every removal is a disposable path of this run; only the controller
+        # layer removes the checkout-local state directory.
+        removals = re.findall(r"rm -rf (\S+)", text)
+        self.assertEqual(
+            sorted(removals),
+            sorted(
+                [
+                    '"${bootstrap}"',
+                    '"${evidence_root}"',
+                    '"${QUALIFICATION_BOOTSTRAP_ROOT:-}"',
+                    '"${GITHUB_WORKSPACE}/target/.synthran"',
+                ]
+            ),
+        )
+        guarded = text[: text.index('rm -rf "${GITHUB_WORKSPACE}/target/.synthran"')]
+        self.assertTrue(
+            guarded.rstrip().endswith('if [[ "${LAYER}" == "controller" ]]; then')
+        )
+        self.assertNotRegex(text, r"rm -rf[^\n]*(HOME|live)")
+
     def test_reusable_execution_preserves_hosted_and_external_boundaries(self):
         workflow = yaml.safe_load(
             (ROOT / ".github/workflows/_deployment.yml").read_text()

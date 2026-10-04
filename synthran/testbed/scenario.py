@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 import yaml
 
+from synthran.core.paths import checkout_root
 from synthran.core.redaction import redacted as redacted
 
 from synthran.testbed.reservation.host_preparation import (
@@ -35,21 +36,32 @@ _SAFE_PROVIDER_CONTEXT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")
 _DURATION = re.compile(r"[1-9][0-9]*(?:m|h)\Z")
 
 
+# Explicit files are resolved against the scenario's directory by the loader;
+# the defaults are the source checkout's deployment assets.
 def _network_profile_source(deployment: dict) -> Path:
     if deployment.get("network_profile_file"):
         return Path(deployment["network_profile_file"])
     name = str(deployment.get("network_profile", ""))
-    return Path("deployment/group_vars/all") / f"network_profile_{name}.yaml"
+    return (
+        checkout_root("the default network profile")
+        / "deployment/group_vars/all"
+        / f"network_profile_{name}.yaml"
+    )
 
 
 def _ue_catalog_source(deployment: dict) -> Path:
-    return Path(
-        deployment.get("ue_catalog_file") or "deployment/group_vars/all/ue_catalog.yaml"
+    if deployment.get("ue_catalog_file"):
+        return Path(deployment["ue_catalog_file"])
+    return (
+        checkout_root("the default UE catalog")
+        / "deployment/group_vars/all/ue_catalog.yaml"
     )
 
 
 def _topology_source(deployment: dict) -> Path:
-    return Path(deployment.get("topology_file") or "deployment/topology.yml")
+    if deployment.get("topology_file"):
+        return Path(deployment["topology_file"])
+    return checkout_root("the default topology") / "deployment/topology.yml"
 
 
 def _validate_selected_transport(

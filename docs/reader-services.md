@@ -1,7 +1,7 @@
 # Cellular Ambient-IoT Reader service execution
 
 The supported platform entrypoint is `synthran reader run --config FILE --output NEW_DIR`
-(or `python -m synthran.cli` with the same arguments). Install the `model` and
+(or `python -m synthran` with the same arguments). Install the `model` and
 `deployment` extras first. This adapter performs a single workload replay against
 an already accepted deployment. It does not manage provider reservations, repair
 infrastructure, or choose a scientific design.
@@ -100,7 +100,7 @@ clocks; this freshness guard does not establish one-way-delay accuracy.
 Retry exact cleanup against the same accepted deployment:
 
 ```bash
-python -m synthran.cli reader cleanup --output results/reader-service-001
+synthran reader cleanup --output results/reader-service-001
 ```
 
 This command verifies the retained operation claim and path plan, recovers only

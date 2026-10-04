@@ -7,7 +7,7 @@ baseline: docs/ci/baseline-inventory.yml
 gate1_sha: 74e1d7c782f0a8afb43489ef0a7b4451c059bc9d
 category_counts:
   unit-behavior: 4
-  platform-contract: 58
+  platform-contract: 63
   deployment-source-render-contract: 20
   external-reference-contract: 8
   retained-live-artifact-validator: 3
@@ -1309,6 +1309,41 @@ entries:
   purpose: Software and physical campaigns follow the documented step order, journals and failure outcomes, and refuse a held or unreconciled workspace.
   owner: tests
   destination: tests/test_campaign_lifecycle.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_failure_reporting.py
+  category: platform-contract
+  purpose: Package exceptions share the failure base with their ancestry, every package command runs inside the failure boundary and every failure record producer adds its detail.
+  owner: tests
+  destination: tests/test_failure_reporting.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_teardown_ownership.py
+  category: platform-contract
+  purpose: Teardown records operator-kept reservations without releasing them, releases only through the accepted run's own authority, never releases a retained success again and fences only the unchanged resolved endpoint.
+  owner: tests
+  destination: tests/test_teardown_ownership.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_command_line.py
+  category: platform-contract
+  purpose: Every package command has one synthran spelling that its owner parses and reports failures under, delegated commands load only when run, and the owner's exit status reaches the caller.
+  owner: tests
+  destination: tests/test_command_line.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_installation_boundaries.py
+  category: platform-contract
+  purpose: Production code never changes the working directory, checkout assets and state resolve through the source checkout, explicit scenario files stay relative to the scenario, sealed deployments hold no local locations, model, workload and results commands run outside the checkout and checkout-only operations fail clearly outside a checkout.
+  owner: tests
+  destination: tests/test_installation_boundaries.py
+  disposition: retain
+  execution_layer: local-and-github-hosted
+- path: tests/test_deployment_stages.py
+  category: platform-contract
+  purpose: The deployment stage ledger names the failed, not-reached, skipped and pending stages from retained evidence, records evidence digests without changing the evidence, and is written by the controller exit and teardown.
+  owner: tests
+  destination: tests/test_deployment_stages.py
   disposition: retain
   execution_layer: local-and-github-hosted
 - path: tests/test_compatibility_paths.py

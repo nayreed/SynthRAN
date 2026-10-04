@@ -22,6 +22,7 @@ from synthran.testbed.acceptance import (
 from synthran.testbed.identity import validate_retained_execution_context
 from synthran.testbed.state import SCHEMA_VERSION, content_hash
 from synthran.testbed.attachment import AttachmentError, attach_active_deployment
+from synthran.core.errors import SynthranError
 
 TEARDOWN_SCHEMA = "synthran/testbed-teardown/v1"
 _ACCEPTED_STATUS = "accepted-testbed"
@@ -38,7 +39,7 @@ _SUCCESS_PHASE_STATES = {
 _REQUIRED_PHASES = ("resources", "namespace", "pos_calendar", "r2lab")
 
 
-class TeardownError(RuntimeError):
+class TeardownError(RuntimeError, SynthranError):
     """The selected accepted-testbed teardown contract cannot be proven."""
 
 

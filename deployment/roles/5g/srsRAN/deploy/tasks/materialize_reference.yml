@@ -24,7 +24,9 @@
     argv:
       - "{{ ansible_playbook_python }}"
       - -m
-      - synthran.testbed.support.reference_checkout
+      - synthran
+      - testbed
+      - reference
   register: synthran_srsran_reference_checkout
   changed_when: false
   delegate_to: localhost

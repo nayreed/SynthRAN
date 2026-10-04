@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from synthran.core.errors import read_failure
 from synthran.execution import runner
 from synthran.testbed.state import content_hash
 from tests.fixtures.reader_path import executions, service
@@ -341,7 +342,9 @@ class TranslationContextTests(unittest.TestCase):
 
 
 class OperationLifecycleTests(unittest.TestCase):
-    def exercise(self, failure=None, qualification=None, unwritable=None):
+    def exercise(
+        self, failure=None, qualification=None, unwritable=None, retained=None
+    ):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
@@ -462,13 +465,32 @@ class OperationLifecycleTests(unittest.TestCase):
                 if qualification == "wrong-route"
                 else runner.execute
             )
-            if failure:
+            if retained is not None:
+                runner.write_json(
+                    root / ".synthran/reader-service-claim.json", retained
+                )
+                with self.assertRaises(ValueError) as raised:
+                    action("unused.yml", run)
+                self.raised = raised.exception
+            elif failure:
                 with self.assertRaises(RuntimeError) as raised:
                     action("unused.yml", run)
                 self.raised = raised.exception
             else:
                 action("unused.yml", run)
         return root, run, calls
+
+    def test_a_retained_claim_refuses_a_new_operation_until_recovery(self):
+        retained = {"operation_id": "op-retained", "output": "/retained/run"}
+        root, run, calls = self.exercise(retained=retained)
+        self.assertIn(
+            "a prior reader service requires cleanup/recovery", str(self.raised)
+        )
+        self.assertEqual(calls, [])
+        self.assertEqual(
+            runner.read_json(root / ".synthran/reader-service-claim.json"), retained
+        )
+        self.assertFalse((run / "operation.json").exists())
 
     def test_success_releases_claim_after_reader_and_service_cleanup(self):
         root, run, calls = self.exercise()
@@ -499,23 +521,43 @@ class OperationLifecycleTests(unittest.TestCase):
         self.assertEqual(calls[-2:], ["recover.yml", "cleanup.yml"])
         self.assertTrue((root / ".synthran/reader-service-claim.json").exists())
         self.assertFalse((run / "delivery-evidence.json").exists())
+        failure = runner.read_json(run / "failure.json")
+        self.assertEqual(failure["status"], "failed")
+        self.assertEqual(read_failure(failure)["stage"], "publish")
+        self.assertEqual(failure["detail"]["message"], failure["error"])
+        operation = runner.read_json(run / "operation.json")
+        self.assertEqual(
+            (operation["status"], operation["failed_stage"]),
+            ("recovery-required", "publish"),
+        )
 
     def test_reader_cleanup_failure_still_cleans_service_and_fences_deployment(self):
         root, run, calls = self.exercise("recover.yml")
         self.assertEqual(calls[-1], "cleanup.yml")
         self.assertTrue((root / ".synthran/reader-service-claim.json").exists())
-        self.assertTrue((run / "reader-cleanup-failure.json").exists())
+        record = runner.read_json(run / "reader-cleanup-failure.json")
+        self.assertEqual(record["status"], "recovery-required")
+        self.assertEqual(read_failure(record)["stage"], "reader-recovery")
+        operation = runner.read_json(run / "operation.json")
+        self.assertEqual(operation["status"], "recovery-required")
+        self.assertNotIn("failed_stage", operation)
 
     def test_service_cleanup_failure_retains_claim(self):
         root, run, _ = self.exercise("cleanup.yml")
         self.assertTrue((root / ".synthran/reader-service-claim.json").exists())
-        self.assertTrue((run / "cleanup-failure.json").exists())
+        record = runner.read_json(run / "cleanup-failure.json")
+        self.assertEqual(read_failure(record)["stage"], "service-cleanup")
 
     def test_failure_before_remote_acquisition_does_not_leak_claim(self):
         root, run, calls = self.exercise("model")
         self.assertEqual(calls, [])
         self.assertFalse((root / ".synthran/reader-service-claim.json").exists())
-        self.assertTrue((run / "failure.json").exists())
+        failure = runner.read_json(run / "failure.json")
+        self.assertEqual(read_failure(failure)["stage"], "model")
+        self.assertEqual(failure["error"], "injected model failure")
+        self.assertEqual(
+            runner.read_json(run / "operation.json")["failed_stage"], "model"
+        )
 
     def test_unwritable_failure_record_does_not_replace_the_failure(self):
         root, run, calls = self.exercise("model", unwritable="failure.json")
@@ -540,6 +582,114 @@ class OperationLifecycleTests(unittest.TestCase):
         self.assertEqual(
             runner.read_json(run / "operation.json")["status"], "recovery-required"
         )
+
+
+class RecoveryOwnershipTests(unittest.TestCase):
+    """Recovery cleans only what the retained claim's own operation acquired."""
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.private = self.root / "private"
+        for operation in ("op-owned", "op-other"):
+            secrets = self.private / "reader-services" / operation
+            secrets.mkdir(parents=True)
+            (secrets / "mqtt-secrets.yml").write_text("password: x\n")
+        (self.root / ".synthran").mkdir()
+        self.run = self.root / "run"
+        self.run.mkdir()
+        self.plan = fixture()[0]
+        self.deployment_hash = self.plan["deployment_hash"]
+        runner.write_json(
+            self.run / "accepted-testbed.json",
+            {"deployment_hash": self.deployment_hash},
+        )
+        runner.write_json(self.run / "reader-path-plan.json", self.plan)
+        (self.run / "service-vars.yml").write_text("synthran_operation_id: op-owned\n")
+        self.claim = self.root / ".synthran/reader-service-claim.json"
+        runner.write_json(
+            self.claim, {"operation_id": "op-owned", "output": str(self.run)}
+        )
+        self.calls = []
+
+    def recover(self):
+        attachment = {
+            "private_execution_dir": str(self.private),
+            "deployment_hash": self.deployment_hash,
+            "deployment": {},
+        }
+
+        def playbook(name, *args, **kwargs):
+            self.calls.append((name, args[2]["synthran_operation_id"]))
+
+        with ExitStack() as stack:
+            for name, value in {
+                "ROOT": self.root,
+                "attach_active_deployment": lambda _: attachment,
+                "publisher_inventory": lambda *a: "inventory.yml",
+                "playbook": playbook,
+            }.items():
+                stack.enter_context(patch.object(runner, name, value))
+            return runner.recover(self.run)
+
+    def assert_refused(self, message):
+        claim = self.claim.read_bytes()
+        with self.assertRaisesRegex(ValueError, message):
+            self.recover()
+        self.assertEqual(self.calls, [])
+        self.assertEqual(self.claim.read_bytes(), claim)
+        self.assertFalse((self.run / "recovery.json").exists())
+        for operation in ("op-owned", "op-other"):
+            self.assertTrue(
+                (
+                    self.private / "reader-services" / operation / "mqtt-secrets.yml"
+                ).exists()
+            )
+
+    def test_recovery_releases_only_the_owned_operation(self):
+        record = self.recover()
+        self.assertEqual(
+            self.calls, [("recover.yml", "op-owned"), ("cleanup.yml", "op-owned")]
+        )
+        self.assertFalse(self.claim.exists())
+        self.assertFalse(
+            (self.private / "reader-services/op-owned/mqtt-secrets.yml").exists()
+        )
+        self.assertTrue(
+            (self.private / "reader-services/op-other/mqtt-secrets.yml").exists()
+        )
+        self.assertEqual(
+            runner.read_json(record), {"operation_id": "op-owned", "status": "cleaned"}
+        )
+
+    def test_recovery_refuses_another_output(self):
+        runner.write_json(
+            self.claim,
+            {"operation_id": "op-owned", "output": str(self.root / "other-run")},
+        )
+        self.assert_refused("does not own the retained deployment claim")
+
+    def test_recovery_refuses_another_operation(self):
+        (self.run / "service-vars.yml").write_text("synthran_operation_id: op-other\n")
+        self.assert_refused("differ from the retained operation")
+
+    def test_recovery_refuses_a_changed_path_plan(self):
+        runner.write_json(
+            self.run / "reader-path-plan.json", {**self.plan, "operation_id": "x"}
+        )
+        self.assert_refused("path_plan_hash integrity check failed")
+
+    def test_recovery_refuses_another_deployment(self):
+        self.deployment_hash = "sha256:" + "0" * 64
+        self.assert_refused("belongs to another deployment")
+
+    def test_recovery_without_a_retained_claim_changes_nothing(self):
+        self.claim.unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.recover()
+        self.assertEqual(self.calls, [])
+        self.assertFalse((self.run / "recovery.json").exists())
 
 
 if __name__ == "__main__":

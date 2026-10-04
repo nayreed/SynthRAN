@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
   "authority": "python-3.11",
-  "measurement_sha": "15a534f753def5625ab630c7d588e6b96030951b",
-  "tests_passed": 96,
-  "imported_synthran_modules": 70,
+  "measurement_sha": "75261e67b21dfb01cf7edd228bdae908eccd423f",
+  "tests_passed": 492,
+  "imported_synthran_modules": 142,
   "totals": {
-    "num_statements": 7974,
-    "covered_lines": 3171,
-    "missing_lines": 4803,
-    "num_branches": 3044,
-    "covered_branches": 877,
-    "missing_branches": 2167,
-    "num_partial_branches": 429,
-    "percent_covered": 36.73988019604284
+    "num_statements": 10471,
+    "covered_lines": 7540,
+    "missing_lines": 2931,
+    "num_branches": 3668,
+    "covered_branches": 1992,
+    "missing_branches": 1676,
+    "num_partial_branches": 784,
+    "percent_covered": 67.41636607963788
   },
   "policy": {
     "precision": 2,
-    "minimum_percent": 36.73,
+    "minimum_percent": 67.41,
     "rule": "non-decreasing-ratchet"
   }
 }

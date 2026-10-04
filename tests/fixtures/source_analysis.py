@@ -164,16 +164,29 @@ def internal_target(name: str) -> str | None:
 
 
 _MODULE_REFERENCE = re.compile(r"\bsynthran(?:\.[A-Za-z_][A-Za-z0-9_]*)+")
+# ``synthran AREA COMMAND`` in shell or prose, or as YAML argv list items.
+_COMMAND_REFERENCE = re.compile(
+    r"\bsynthran(?:\s+-\s+|\s+)([a-z]+)(?:\s+-\s+|\s+)([a-z][a-z-]*)\b"
+)
 
 
 def module_references(text: str) -> set[str]:
-    """Package module names mentioned in text such as YAML argv or shell."""
+    """Package modules named in text such as YAML argv, shell or prose.
+
+    A module is named by its path or by the ``synthran`` command it owns.
+    """
+
+    from synthran.cli import DELEGATED
 
     found = set()
     for match in _MODULE_REFERENCE.finditer(text):
         target = internal_target(match.group(0))
         if target and target != "synthran":
             found.add(target)
+    for area, command in _COMMAND_REFERENCE.findall(text):
+        owner = DELEGATED.get(area, {}).get(command)
+        if owner:
+            found.add(owner[0])
     return found
 
 

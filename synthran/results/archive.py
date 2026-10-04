@@ -17,12 +17,13 @@ from typing import Any, Iterable
 
 from synthran.core.hashing import canonical_json, file_sha256
 from synthran.core.jsonio import write_bytes_atomic
+from synthran.core.errors import SynthranError
 
 
 ARCHIVE_FILES = {"archive-manifest.json", "archive-status.json", "_ARCHIVED.json"}
 
 
-class ArchiveError(RuntimeError):
+class ArchiveError(RuntimeError, SynthranError):
     """Object-store archival failed after scientific evidence was retained."""
 
 

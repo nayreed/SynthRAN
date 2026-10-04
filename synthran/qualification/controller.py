@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import chdir
 import json
 import os
 from pathlib import Path
@@ -25,6 +24,7 @@ from synthran.core.jsonio import write_json_atomic
 from synthran.core.paths import PACKAGE_ROOT, SOURCE_ROOT
 from synthran.core.process import environment_values, redact, run_text
 from synthran.core.redaction import redacted
+from synthran.core.errors import run_command
 
 ROOT = SOURCE_ROOT
 POLICY_PATH = PACKAGE_ROOT / "configs" / "controller-qualification.yml"
@@ -519,8 +519,7 @@ def _render_supported_row(
         staging = temporary_root / f"controller-qualification-{row['id']}"
         _write_yaml(raw_scenario, fixture)
 
-        with chdir(ROOT):
-            resolved = resolve_scenario(raw_scenario, resolved_private)
+        resolved = resolve_scenario(raw_scenario, resolved_private)
         _write_yaml(row_dir / "resolved-scenario.yml", redacted(resolved))
 
         private_execution = ROOT / ".synthran/execution" / staging.name
@@ -528,8 +527,7 @@ def _render_supported_row(
         previous_known_hosts = os.environ.get("R2LAB_FARADAY_KNOWN_HOSTS")
         os.environ["R2LAB_FARADAY_KNOWN_HOSTS"] = str(faraday_known_hosts)
         try:
-            with chdir(ROOT):
-                render_production_inventory([str(resolved_private), str(staging)])
+            render_production_inventory([str(resolved_private), str(staging)])
         finally:
             if previous_known_hosts is None:
                 os.environ.pop("R2LAB_FARADAY_KNOWN_HOSTS", None)
@@ -589,8 +587,7 @@ def _reject_unsupported_row(
         source = Path(temporary) / "input-scenario.yml"
         _write_yaml(source, fixture)
         try:
-            with chdir(ROOT):
-                scenario.load_scenario(source, deployment_only=True)
+            scenario.load_scenario(source, deployment_only=True)
         except ValueError as error:
             reason = str(error)
         else:
@@ -693,7 +690,9 @@ def qualify_matrix(
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        prog="synthran qualify controller", description=__doc__
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     preflight = subparsers.add_parser("preflight")
@@ -708,7 +707,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> None:
+def _main(argv: list[str] | None = None) -> None:
     args = _parser().parse_args(argv)
     if args.command == "preflight":
         run_preflight(
@@ -722,6 +721,11 @@ def main(argv: list[str] | None = None) -> None:
         target_sha=args.target_sha,
         workflow_control_sha=args.workflow_control_sha,
     )
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran qualify controller")
 
 
 if __name__ == "__main__":

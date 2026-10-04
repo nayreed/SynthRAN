@@ -20,6 +20,7 @@ import shutil
 import subprocess
 from typing import Any
 
+from synthran.core.errors import annotate, failure_detail
 from synthran.core.timeutil import utc_now_iso
 from synthran.qualification.policy.common import read_record, write_record
 
@@ -234,10 +235,18 @@ def fail_campaign(
     row_id: str | None,
     export_dir: Path | None,
     kind: CampaignKind,
+    error: BaseException | None = None,
 ) -> None:
+    """Journal the failure, fence the workspace with it and export the campaign.
+
+    With ``error``, the failure also carries its ``detail`` record, stamped
+    with ``phase`` unless an inner boundary recorded a stage first.
+    """
     failure: dict[str, Any] = {"phase": phase, "reason": reason}
     if row_id:
         failure["row_id"] = row_id
+    if error is not None:
+        failure["detail"] = failure_detail(annotate(error, stage=phase))
     campaign["status"] = "failed"
     campaign["failed_at"] = utc_now_iso()
     campaign["failure"] = failure

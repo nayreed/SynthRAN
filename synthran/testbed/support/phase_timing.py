@@ -16,6 +16,8 @@ from typing import Any, Callable
 from synthran.core.jsonio import dumps_document, write_text_atomic
 from synthran.core.locks import acquire_exclusive, release
 from synthran.core.timeutil import utc_now_iso
+from synthran.core.errors import SynthranError
+from synthran.core.errors import run_command
 
 SCHEMA = "synthran/phase-timings/v1"
 ARTIFACT = "phase-timings.json"
@@ -23,7 +25,7 @@ _LOCK = ".phase-timings.lock"
 _FINAL_STATUSES = {"success", "failed", "incomplete", "skipped"}
 
 
-class PhaseTimingError(ValueError):
+class PhaseTimingError(ValueError, SynthranError):
     pass
 
 
@@ -226,7 +228,7 @@ def close_open(
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m synthran.phase_timing")
+    parser = argparse.ArgumentParser(prog="synthran testbed timing")
     sub = parser.add_subparsers(dest="command", required=True)
 
     for name in ("start", "finish"):
@@ -248,7 +250,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> None:
+def _main(argv: list[str] | None = None) -> None:
     args = _parser().parse_args(argv)
     try:
         if args.command == "start":
@@ -264,6 +266,11 @@ def main(argv: list[str] | None = None) -> None:
             close_open(args.run_dir, status=args.status, reason=args.reason)
     except PhaseTimingError as exc:
         raise SystemExit(str(exc)) from exc
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed timing")
 
 
 if __name__ == "__main__":

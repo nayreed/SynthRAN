@@ -14,6 +14,7 @@ import subprocess
 
 import pytest
 
+from synthran.core.errors import read_failure
 from synthran.core.locks import acquire_exclusive, open_private_lock
 from synthran.qualification.campaign import physical as physical_campaign
 from synthran.qualification.campaign import software as software_campaign
@@ -468,7 +469,21 @@ def _assert_failed(campaign: Campaign, phase: str, reason: str | None, row: bool
         "failure",
     }
     assert active["schema"] == journal["schema"]
-    assert set(failure) == {"phase", "reason", *(["row_id"] if row else [])}
+    assert set(failure) == {
+        "phase",
+        "reason",
+        "detail",
+        *(["row_id"] if row else []),
+    }
+    detail = read_failure(failure)
+    assert detail == failure["detail"]
+    assert detail["schema"] == "synthran/failure-detail/v1"
+    assert (detail["stage"], detail["message"]) == (phase, failure["reason"])
+    legacy = {key: value for key, value in failure.items() if key != "detail"}
+    assert (read_failure(legacy)["stage"], read_failure(legacy)["message"]) == (
+        phase,
+        failure["reason"],
+    )
     assert active["status"] == "failed"
     assert active["failure"] == failure
     assert active["campaign_id"] == journal["campaign_id"]
@@ -487,6 +502,9 @@ def test_each_shared_stage_fails_the_same_way(kind, failure, tmp_path, monkeypat
         campaign.run("debug")
     if failure == "source-clone":
         assert isinstance(raised.value.__cause__, subprocess.CalledProcessError)
+        detail = campaign.journal()["failure"]["detail"]
+        assert detail["type"] == "subprocess.CalledProcessError"
+        assert detail["raised_in"] == "synthran.qualification.campaign.base"
     else:
         assert str(raised.value) == reason
     clone_failed = failure == "source-clone"

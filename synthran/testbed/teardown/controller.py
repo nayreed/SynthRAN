@@ -26,12 +26,15 @@ from synthran.testbed.teardown.state import (
     record_phase,
 )
 from synthran.core.paths import SOURCE_ROOT
+from synthran.core.errors import SynthranError
+from synthran.core.errors import run_command
+from synthran.testbed.support import stages
 
 ROOT = SOURCE_ROOT
 ACTIVE_ENDPOINT = ROOT / ".synthran/active-deployment.json"
 
 
-class TeardownControllerError(RuntimeError):
+class TeardownControllerError(RuntimeError, SynthranError):
     """The teardown controller could not safely continue."""
 
 
@@ -401,11 +404,21 @@ def execute(
         print(f"Teardown refused: {exc}", file=sys.stderr)
         return 1
     finally:
+        if context is not None:
+            _refresh_stage_ledger(Path(context["result_dir"]))
         # Closing the streams releases both non-blocking flock locks.
         if reader_lock is not None:
             reader_lock.close()
         if deploy_lock is not None:
             deploy_lock.close()
+
+
+def _refresh_stage_ledger(run_dir: Path) -> None:
+    """Rebuild the run's stage ledger; teardown keeps its outcome if this fails."""
+    try:
+        stages.write(run_dir)
+    except Exception as exc:
+        print(f"Stage ledger not refreshed: {exc}", file=sys.stderr)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -437,7 +450,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     return execute(
         endpoint=args.endpoint.resolve(),
@@ -445,6 +458,11 @@ def main(argv: list[str] | None = None) -> int:
         keep_reservations=args.keep_reservations,
         verbose=args.verbose,
     )
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed teardown")
 
 
 if __name__ == "__main__":

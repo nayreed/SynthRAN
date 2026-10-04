@@ -14,6 +14,7 @@ from synthran.testbed.identity import (
     validate_retained_execution_context,
 )
 from synthran.testbed.state import bindings_match_deployment, content_hash, read_json
+from synthran.core.errors import run_command
 
 ACCEPTANCE_SCHEMA_VERSION = 1
 ACCEPTED_ENDPOINT_SCHEMA_VERSION = 2
@@ -328,7 +329,7 @@ def fail(
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="python -m synthran.acceptance")
+    parser = argparse.ArgumentParser(prog="synthran testbed acceptance")
     commands = parser.add_subparsers(dest="command", required=True)
 
     provisioned = commands.add_parser("provisioning-complete")
@@ -358,7 +359,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> None:
+def _main(argv: list[str] | None = None) -> None:
     args = _parser().parse_args(argv)
     try:
         if args.command == "provisioning-complete":
@@ -389,6 +390,11 @@ def main(argv: list[str] | None = None) -> None:
             )
     except ValueError as exc:
         raise SystemExit(str(exc)) from exc
+
+
+def main(argv: list[str] | None = None) -> None:
+    """Run the command; an expected failure is reported in one line."""
+    return run_command(lambda: _main(argv), program="synthran testbed acceptance")
 
 
 if __name__ == "__main__":

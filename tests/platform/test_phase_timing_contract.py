@@ -157,7 +157,7 @@ def instrumentation_contract() -> None:
 
     controller = ROOT / "deployment/scripts/run_deployment.sh"
     require_text(controller, "--phase verification")
-    require_text(controller, "synthran.testbed.support.phase_timing close-open")
+    require_text(controller, "-m synthran testbed timing close-open")
     require_text(controller, "timing_closure_status=failed")
     require_text(controller, "timing_closure_status=incomplete")
 

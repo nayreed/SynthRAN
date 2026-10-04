@@ -69,7 +69,7 @@ def test_srsran_runtime_contract() -> None:
         "Require one sequential deployment-contract entry per selected RFSIM UE",
         "synthran_srsue_image_source",
         "synthran_srsue_image_reference",
-        "synthran.testbed.support.image_digest",
+        "      - synthran\n      - testbed\n      - image-digest\n",
         'repository: "{{ synthran_srsue_image_reference }}"',
         'tag: ""',
         "prepare_rfsim_chart.yml",
