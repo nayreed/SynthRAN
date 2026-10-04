@@ -163,10 +163,18 @@ def _software_tunnel(ran: str, core: str, device: str, index: int) -> dict:
         match = re.fullmatch(r"uesim([0-9]+)", device)
         if not match or not 1 <= int(match.group(1)) <= 3:
             raise ValueError("the UERANSIM backend supports uesim01 through uesim03")
+        if core == "open5gs":
+            labels = {"component": "ue", "name": f"ue{int(match.group(1))}"}
+        else:
+            labels = {
+                "app": "ueransim",
+                "component": "ue",
+                "app.kubernetes.io/instance": f"ueransim-{device.lower()}",
+            }
         return {
             "namespace": core,
             "interface": "uesimtun0",
-            "pod_labels": {"component": "ue", "name": f"ue{int(match.group(1))}"},
+            "pod_labels": labels,
         }
     if ran == "oai":
         release = "oai-nr-ue" if index == 1 else f"oai-nr-ue{index}"

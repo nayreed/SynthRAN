@@ -232,6 +232,21 @@ def test_failed_ueransim_release_reports_its_pod_evidence(tmp_path):
         assert section in output, output
 
 
+def test_each_ueransim_ue_wait_selects_its_own_release():
+    tasks = ROOT / "deployment/roles/5g/ueransim/deploy/tasks"
+    for name in ("sequential_ue_deploy_oai.yml", "sequential_ue_deploy_free5gc.yml"):
+        waits = [
+            task["kubernetes.core.k8s_info"]
+            for task in yaml.safe_load((tasks / name).read_text(encoding="utf-8"))
+            if "kubernetes.core.k8s_info" in task
+        ]
+        assert len(waits) == 1, name
+        assert (
+            "app.kubernetes.io/instance=ueransim-{{ ue_item.key | lower }}"
+            in waits[0]["label_selectors"]
+        ), f"{name}: the readiness wait can match another UE release"
+
+
 def test_every_ueransim_helm_install_reports_a_failed_release():
     tasks = ROOT / "deployment/roles/5g/ueransim/deploy/tasks"
     for name in (

@@ -26,11 +26,11 @@
     kind: Pod
     namespace: "{{ ran_ns | default('oai') }}"
     label_selectors:
-      - app=ueransim
+      - "app.kubernetes.io/instance=ueransim-{{ ue_item.key | lower }}"
       - component=ue
   register: ue_pod
   until:
-    - ue_pod.resources | length > 0
+    - ue_pod.resources | length == 1
     - ue_pod.resources[0].status.phase == 'Running'
     - ue_pod.resources[0].status.conditions is defined
     - ue_pod.resources[0].status.conditions | selectattr('type','equalto','Ready') | map(attribute='status') | list | first == 'True'

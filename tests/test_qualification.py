@@ -194,6 +194,32 @@ class QualificationMatrixTests(unittest.TestCase):
                 )
                 self.assertEqual(ue["tunnel"]["namespace"], row["core"])
 
+    def test_ueransim_selectors_name_each_deployed_ue_pod(self):
+        selected = ["uesim01", "uesim02", "uesim03"]
+        for core in ("oai", "free5gc", "open5gs"):
+            dep = {
+                "core": core,
+                "ran": "ueransim",
+                "platform": "rfsim",
+                "network_profile": "default",
+                "ues": selected,
+                "ue_slices": {name: "slice1" for name in selected},
+                "nodes": {"core": "core", "ran": "ran"},
+            }
+            profile, _ = resolve_network_profile(dep)
+            resolved = build_ue_map({"deployment": dep}, profile)
+            for index, ue in enumerate(resolved, 1):
+                with self.subTest(core=core, device=ue["device"]):
+                    if core == "open5gs":
+                        expected = {"component": "ue", "name": f"ue{index}"}
+                    else:
+                        expected = {
+                            "app": "ueransim",
+                            "component": "ue",
+                            "app.kubernetes.io/instance": f"ueransim-{ue['device']}",
+                        }
+                    self.assertEqual(ue["tunnel"]["pod_labels"], expected)
+
     def test_physical_profiles_match_catalog_and_production_resolver(self):
         catalog = yaml.safe_load(
             (ROOT / "deployment/group_vars/all/ue_catalog.yaml").read_text()

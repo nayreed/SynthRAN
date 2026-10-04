@@ -14,12 +14,14 @@ import yaml
 from synthran.testbed import candidates
 from synthran.testbed import scenario
 from synthran.testbed.inventory import resolve_network_profile, resolve_topology
+from synthran.testbed.state import build_ue_map
 
 ROOT = Path(__file__).resolve().parents[2]
 PROFILE = ROOT / "deployment/group_vars/all/network_profile_default.yaml"
 CATALOG = ROOT / "deployment/group_vars/all/ue_catalog.yaml"
 TOPOLOGY = ROOT / "deployment/topology.yml"
 DEFAULTS = ROOT / "deployment/roles/5g/ueransim/config/defaults/main.yml"
+DEPLOY_TASKS = ROOT / "deployment/roles/5g/ueransim/deploy/tasks"
 
 N3_MASTER = '          "master": {{ .Values.global.n3network.masterIf | quote }},'
 N3_ADAPTER = """          {{- if eq .Values.global.n3network.type "ovs" }}
@@ -129,7 +131,7 @@ def _scenario_document(row: dict, matrix: dict) -> dict:
     }
 
 
-def _resolved_inputs(row: dict, tmp_path: Path) -> tuple[dict, dict]:
+def _resolved_inputs(row: dict, tmp_path: Path) -> tuple[dict, dict, list[dict]]:
     matrix = candidates.load_matrix()
     source = tmp_path / "scenario.yml"
     source.write_text(
@@ -139,7 +141,42 @@ def _resolved_inputs(row: dict, tmp_path: Path) -> tuple[dict, dict]:
     resolved = scenario.load_scenario(source, deployment_only=True)
     profile, _ = resolve_network_profile(resolved["deployment"])
     topology = resolve_topology(resolved["deployment"])
-    return profile, topology
+    return profile, topology, build_ue_map(resolved, profile)
+
+
+def _production_release(core: str, device: str) -> str:
+    tasks = yaml.safe_load(
+        (DEPLOY_TASKS / f"sequential_ue_deploy_{core}.yml").read_text(encoding="utf-8")
+    )
+    install = next(
+        step["kubernetes.core.helm"]
+        for task in tasks
+        for step in task.get("block", [task])
+        if "kubernetes.core.helm" in step
+    )
+    assert install["name"] == "ueransim-{{ ue_item.key | lower }}"
+    return f"ueransim-{device.lower()}"
+
+
+def _pod_labels(documents: list[dict]) -> dict:
+    deployment = _resource(documents, "Deployment", "ue")
+    return deployment["spec"]["template"]["metadata"]["labels"]
+
+
+def _assert_selectors_own_their_pods(
+    ue_map: list[dict], pod_labels: dict[str, dict]
+) -> None:
+    for ue in ue_map:
+        selector = ue["tunnel"]["pod_labels"]
+        assert selector, f"{ue['device']} has no pod selector"
+        matches = [
+            device
+            for device, labels in pod_labels.items()
+            if all(labels.get(key) == value for key, value in selector.items())
+        ]
+        assert matches == [ue["device"]], (
+            f"{ue['device']} selector {selector} matches {matches}"
+        )
 
 
 def _write_values(
@@ -334,7 +371,7 @@ def test_pinned_ueransim_chart_render(matrix_row, request, tmp_path):
     _assert_pinned_checkout(source)
     chart = _stage_chart(source, tmp_path)
 
-    profile, topology = _resolved_inputs(matrix_row, tmp_path)
+    profile, topology, ue_map = _resolved_inputs(matrix_row, tmp_path)
     gnb_values, ue_values = _write_values(
         matrix_row,
         profile,
@@ -351,12 +388,15 @@ def test_pinned_ueransim_chart_render(matrix_row, request, tmp_path):
     )
     gnb_service_name = _assert_gnb_render(matrix_row, profile, topology, gnb_documents)
 
+    pod_labels = {}
     for name, values, selected_slice in ue_values:
         documents = _helm_render(
             helm,
             chart,
             values,
             matrix_row["core"],
-            f"synthran-{matrix_row['core']}-{name}",
+            _production_release(matrix_row["core"], name),
         )
         _assert_ue_render(profile, name, selected_slice, gnb_service_name, documents)
+        pod_labels[name] = _pod_labels(documents)
+    _assert_selectors_own_their_pods(ue_map, pod_labels)
