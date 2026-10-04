@@ -288,19 +288,28 @@ def check_ansible_contract() -> None:
         ".nfimage.repository = strenv(SYNTHRAN_RFSIM_UE_REPOSITORY)",
         ".nfimage.version = strenv(SYNTHRAN_RFSIM_UE_VERSION)",
         "synthran_oai_rfsim_ue_index_digest",
-        ".config.fullImsi = strenv(SYNTHRAN_UE_IMSI)",
-        ".config.dnn = strenv(SYNTHRAN_UE_DNN)",
-        ".config.sst = strenv(SYNTHRAN_UE_SST)",
-        ".config.sd = 16777215",
-        ".config.sd = strenv(SYNTHRAN_UE_SD)",
-        "synthran_oai_rfsim_rendered.fullImsi",
-        "synthran_oai_rfsim_rendered.dnn",
-        "synthran_oai_rfsim_rendered.sst",
-        "synthran_oai_rfsim_rendered.sd",
+        "del(.config.fullImsi, .config.fullKey, .config.dnn, .config.sst, .config.sd)",
+        ".config.imsi = strenv(SYNTHRAN_UE_IMSI)",
+        ".config.key = strenv(SYNTHRAN_UE_KEY)",
+        ".config.opc = strenv(SYNTHRAN_UE_OPC)",
+        '.config.pdu_sessions = [{"dnn": strenv(SYNTHRAN_UE_DNN)',
+        "SYNTHRAN_UE_KEY: \"{{ security['full_key'] }}\"",
+        "SYNTHRAN_UE_OPC: \"{{ security['opc'] }}\"",
+        "'.config | del(.key, .opc)'",
+        "synthran_oai_rfsim_rendered.imsi",
+        "synthran_oai_rfsim_credentials.stdout | trim == 'true'",
+        "synthran_oai_rfsim_rendered.pdu_sessions[0].dnn",
+        "synthran_oai_rfsim_rendered.pdu_sessions[0].sst",
+        "synthran_oai_rfsim_rendered.pdu_sessions[0].sd",
+        "'fullImsi' not in synthran_oai_rfsim_rendered",
     ):
         require(
             marker in chart_one, f"RFSIM chart readback contract lost marker: {marker}"
         )
+    require(
+        "--output json" not in start,
+        "RFSIM failure evidence must not retain the rendered manifest with credentials",
+    )
 
     require(
         "range(1, ue_count + 1)" not in ran_main,

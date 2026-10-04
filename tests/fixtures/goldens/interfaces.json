@@ -4748,6 +4748,23 @@
             "__init__": "(self, error: 'type[Exception]', schema: 'str', identity: 'tuple[str, ...]', export_files: 'tuple[str, ...]', export_directories: 'tuple[str, ...]', overlap: 'str', collision: 'str', not_torn_down: 'str', reader_claim: 'str', row_exists: 'str', deploy_failed: 'str', teardown_failed: 'str', accepted_invalid: 'str') -> None"
           }
         },
+        "Console": {
+          "bases": [
+            "builtins.object"
+          ],
+          "defined_in": "synthran.qualification.campaign.console",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, title: 'str', rows: 'tuple[str, ...]' = (), *, output: 'TextIO | None' = None, clock=<built-in function monotonic>) -> 'None'",
+            "begin": "(self, facts: 'list[tuple[str, str]]') -> 'None'",
+            "completed": "(self, validation: 'dict[str, Any]') -> 'None'",
+            "enter": "(self, phase: 'str', row_id: 'str | None') -> 'None'",
+            "failed": "(self, phase: 'str', row_id: 'str | None', reason: 'str') -> 'None'",
+            "note": "(self, text: 'str') -> 'None'",
+            "row_done": "(self, run_id: 'str') -> 'None'",
+            "section": "(self, title: 'str') -> 'Iterator[None]'"
+          }
+        },
         "Progress": {
           "bases": [
             "builtins.object"
@@ -4755,7 +4772,10 @@
           "defined_in": "synthran.qualification.campaign.base",
           "kind": "class",
           "methods": {
-            "__init__": "(self, phase: 'str', row_id: 'str | None' = None) -> None"
+            "__init__": "(self, phase: 'str', row_id: 'str | None' = None, console: 'Console | None' = None) -> None",
+            "enter": "(self, phase: 'str', row_id: 'str | None' = None) -> 'None'",
+            "note": "(self, text: 'str') -> 'None'",
+            "section": "(self, title: 'str') -> 'AbstractContextManager[None]'"
           }
         },
         "active_record": {
@@ -4850,6 +4870,43 @@
         }
       }
     },
+    "synthran.qualification.campaign.console": {
+      "all": null,
+      "names": {
+        "Console": {
+          "bases": [
+            "builtins.object"
+          ],
+          "defined_in": "synthran.qualification.campaign.console",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, title: 'str', rows: 'tuple[str, ...]' = (), *, output: 'TextIO | None' = None, clock=<built-in function monotonic>) -> 'None'",
+            "begin": "(self, facts: 'list[tuple[str, str]]') -> 'None'",
+            "completed": "(self, validation: 'dict[str, Any]') -> 'None'",
+            "enter": "(self, phase: 'str', row_id: 'str | None') -> 'None'",
+            "failed": "(self, phase: 'str', row_id: 'str | None', reason: 'str') -> 'None'",
+            "note": "(self, text: 'str') -> 'None'",
+            "row_done": "(self, run_id: 'str') -> 'None'",
+            "section": "(self, title: 'str') -> 'Iterator[None]'"
+          }
+        },
+        "RowReport": {
+          "bases": [
+            "builtins.object"
+          ],
+          "defined_in": "synthran.qualification.campaign.console",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, row_id: 'str', started: 'float', phase: 'str' = '', finished: 'float | None' = None, result: 'str' = 'running', run_id: 'str' = '', phases: 'list[tuple[str, float]]' = <factory>) -> None"
+          }
+        },
+        "duration": {
+          "defined_in": "synthran.qualification.campaign.console",
+          "kind": "function",
+          "signature": "(seconds: 'float') -> 'str'"
+        }
+      }
+    },
     "synthran.qualification.campaign.physical": {
       "all": null,
       "names": {
@@ -4860,6 +4917,23 @@
         "CANONICAL_REJECTION": {
           "kind": "value",
           "value": "UERANSIM cannot drive an R2Lab physical radio"
+        },
+        "Console": {
+          "bases": [
+            "builtins.object"
+          ],
+          "defined_in": "synthran.qualification.campaign.console",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, title: 'str', rows: 'tuple[str, ...]' = (), *, output: 'TextIO | None' = None, clock=<built-in function monotonic>) -> 'None'",
+            "begin": "(self, facts: 'list[tuple[str, str]]') -> 'None'",
+            "completed": "(self, validation: 'dict[str, Any]') -> 'None'",
+            "enter": "(self, phase: 'str', row_id: 'str | None') -> 'None'",
+            "failed": "(self, phase: 'str', row_id: 'str | None', reason: 'str') -> 'None'",
+            "note": "(self, text: 'str') -> 'None'",
+            "row_done": "(self, run_id: 'str') -> 'None'",
+            "section": "(self, title: 'str') -> 'Iterator[None]'"
+          }
         },
         "DEBUG_VALIDATION_SCHEMA": {
           "kind": "value",
@@ -5028,6 +5102,23 @@
         "CAMPAIGN_SCHEMA": {
           "kind": "value",
           "value": "synthran/software-campaign/v1"
+        },
+        "Console": {
+          "bases": [
+            "builtins.object"
+          ],
+          "defined_in": "synthran.qualification.campaign.console",
+          "kind": "class",
+          "methods": {
+            "__init__": "(self, title: 'str', rows: 'tuple[str, ...]' = (), *, output: 'TextIO | None' = None, clock=<built-in function monotonic>) -> 'None'",
+            "begin": "(self, facts: 'list[tuple[str, str]]') -> 'None'",
+            "completed": "(self, validation: 'dict[str, Any]') -> 'None'",
+            "enter": "(self, phase: 'str', row_id: 'str | None') -> 'None'",
+            "failed": "(self, phase: 'str', row_id: 'str | None', reason: 'str') -> 'None'",
+            "note": "(self, text: 'str') -> 'None'",
+            "row_done": "(self, run_id: 'str') -> 'None'",
+            "section": "(self, title: 'str') -> 'Iterator[None]'"
+          }
         },
         "DEBUG_VALIDATION_SCHEMA": {
           "kind": "value",
@@ -7807,8 +7898,8 @@
           "value": [
             "reserve",
             "prepare",
-            "ue",
             "bootstrap",
+            "ue",
             "transport",
             "core",
             "ran",
@@ -8543,6 +8634,10 @@
           "reason"
         ]
       ]
+    },
+    "synthran.qualification.campaign.console:failed": {
+      "assigned_keys": [],
+      "record_keys": []
     },
     "synthran.testbed.acceptance:fail": {
       "assigned_keys": [

@@ -13,6 +13,7 @@ the campaigns expose stay the points that are called.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 import datetime as dt
 from pathlib import Path
@@ -22,6 +23,7 @@ from typing import Any
 
 from synthran.core.errors import annotate, failure_detail
 from synthran.core.timeutil import utc_now_iso
+from synthran.qualification.campaign.console import Console
 from synthran.qualification.policy.common import read_record, write_record
 
 
@@ -46,10 +48,31 @@ class CampaignKind:
 
 @dataclass
 class Progress:
-    """The phase and row a failure is recorded against."""
+    """The phase and row a failure is recorded against.
+
+    ``enter`` also reports the change on the campaign console, when one is
+    attached.
+    """
 
     phase: str
     row_id: str | None = None
+    console: Console | None = None
+
+    def enter(self, phase: str, row_id: str | None = None) -> None:
+        if row_id is not None:
+            self.row_id = row_id
+        self.phase = phase
+        if self.console is not None:
+            self.console.enter(phase, self.row_id)
+
+    def note(self, text: str) -> None:
+        if self.console is not None:
+            self.console.note(text)
+
+    def section(self, title: str) -> AbstractContextManager[None]:
+        if self.console is None:
+            return nullcontext()
+        return self.console.section(title)
 
 
 def campaign_id(target_sha: str, *qualifiers: str) -> str:
@@ -293,8 +316,9 @@ def run_deployed_row(
     """
     row_id = progress.row_id
     source = campaign_dir / "source"
-    progress.phase = "deployment"
+    progress.enter("deployment")
     deploy_rc, run = deploy(source, scenario)
+    progress.note(f"deploy.sh exited with status {deploy_rc}; run {run.name}")
     deploy_completed_at = utc_now_iso()
     campaign["current_run_id"] = run.name
     write_record(campaign_dir / "campaign.json", campaign)
@@ -307,7 +331,7 @@ def run_deployed_row(
     if deploy_rc != 0:
         raise kind.error(kind.deploy_failed.format(status=deploy_rc))
 
-    progress.phase = "accepted-evidence"
+    progress.enter("accepted-evidence")
     accepted_error: Exception | None = None
     try:
         validate_row(run, row_id, target_sha, require_teardown=False)
@@ -316,8 +340,12 @@ def run_deployed_row(
         # Cleanup still has to run before this evidence failure is raised.
         accepted_error = error
 
-    progress.phase = "teardown"
-    teardown_rc = teardown(source)
+    if accepted_error is not None:
+        progress.note(f"accepted-testbed evidence is invalid: {accepted_error}")
+    progress.enter("teardown")
+    with progress.section(f"teardown.sh output for {row_id}"):
+        teardown_rc = teardown(source)
+    progress.note(f"teardown.sh exited with status {teardown_rc}")
     record["teardown_completed_at"] = utc_now_iso()
     record["status"] = "torn-down" if teardown_rc == 0 else "cleanup-failed"
     write_record(run / "qualification-row.json", record)
@@ -326,7 +354,7 @@ def run_deployed_row(
     if accepted_error is not None:
         raise kind.error(kind.accepted_invalid.format(error=accepted_error))
 
-    progress.phase = "torn-down-evidence"
+    progress.enter("torn-down-evidence")
     validate_row(run, row_id, target_sha, require_teardown=True)
     retained = copy_row_evidence(run, campaign_dir, kind)
     validate_row(retained, row_id, target_sha, require_teardown=True)
@@ -340,3 +368,5 @@ def run_deployed_row(
         files=kind.export_files,
         directories=kind.export_directories,
     )
+    if progress.console is not None:
+        progress.console.row_done(run.name)
