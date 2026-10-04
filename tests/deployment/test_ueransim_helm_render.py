@@ -99,8 +99,13 @@ def _stage_chart(source: Path, destination: Path) -> Path:
     return chart
 
 
-def _scenario_document(row: dict, matrix: dict) -> dict:
+def _scenario_document(row: dict, matrix: dict, slices: dict | None) -> dict:
     ues = list(matrix["ue_contracts"][row["ue_contract"]]["catalog_profiles"])
+    if slices is None:
+        slices = {
+            device: ("slice1" if index % 2 else "slice2")
+            for index, device in enumerate(ues, 1)
+        }
     return {
         "deployment": {
             "core": row["core"],
@@ -111,10 +116,7 @@ def _scenario_document(row: dict, matrix: dict) -> dict:
             "ue_catalog_file": str(CATALOG),
             "topology_file": str(TOPOLOGY),
             "ues": ues,
-            "ue_slices": {
-                device: ("slice1" if index % 2 else "slice2")
-                for index, device in enumerate(ues, 1)
-            },
+            "ue_slices": slices,
             "nodes": {
                 "core": "core-ci",
                 "ran": "ran-ci",
@@ -131,11 +133,13 @@ def _scenario_document(row: dict, matrix: dict) -> dict:
     }
 
 
-def _resolved_inputs(row: dict, tmp_path: Path) -> tuple[dict, dict, list[dict]]:
+def _resolved_inputs(
+    row: dict, tmp_path: Path, slices: dict | None = None
+) -> tuple[dict, dict, list[dict]]:
     matrix = candidates.load_matrix()
     source = tmp_path / "scenario.yml"
     source.write_text(
-        yaml.safe_dump(_scenario_document(row, matrix), sort_keys=False),
+        yaml.safe_dump(_scenario_document(row, matrix, slices), sort_keys=False),
         encoding="utf-8",
     )
     resolved = scenario.load_scenario(source, deployment_only=True)
@@ -144,7 +148,7 @@ def _resolved_inputs(row: dict, tmp_path: Path) -> tuple[dict, dict, list[dict]]
     return profile, topology, build_ue_map(resolved, profile)
 
 
-def _production_release(core: str, device: str) -> str:
+def _production_release(core: str, ue: dict) -> str:
     tasks = yaml.safe_load(
         (DEPLOY_TASKS / f"sequential_ue_deploy_{core}.yml").read_text(encoding="utf-8")
     )
@@ -154,8 +158,11 @@ def _production_release(core: str, device: str) -> str:
         for step in task.get("block", [task])
         if "kubernetes.core.helm" in step
     )
+    if core == "oai":
+        assert install["name"] == "{{ ue_leader.tunnel.ue_group.release }}"
+        return ue["tunnel"]["ue_group"]["release"]
     assert install["name"] == "ueransim-{{ ue_item.key | lower }}"
-    return f"ueransim-{device.lower()}"
+    return f"ueransim-{ue['device'].lower()}"
 
 
 def _pod_labels(documents: list[dict]) -> dict:
@@ -164,17 +171,17 @@ def _pod_labels(documents: list[dict]) -> dict:
 
 
 def _assert_selectors_own_their_pods(
-    ue_map: list[dict], pod_labels: dict[str, dict]
+    core: str, ue_map: list[dict], pod_labels: dict[str, dict]
 ) -> None:
     for ue in ue_map:
         selector = ue["tunnel"]["pod_labels"]
         assert selector, f"{ue['device']} has no pod selector"
         matches = [
-            device
-            for device, labels in pod_labels.items()
+            release
+            for release, labels in pod_labels.items()
             if all(labels.get(key) == value for key, value in selector.items())
         ]
-        assert matches == [ue["device"]], (
+        assert matches == [_production_release(core, ue)], (
             f"{ue['device']} selector {selector} matches {matches}"
         )
 
@@ -183,8 +190,9 @@ def _write_values(
     row: dict,
     profile: dict,
     topology: dict,
+    ue_map: list[dict],
     tmp_path: Path,
-) -> tuple[Path, list[tuple[str, Path, dict]]]:
+) -> tuple[Path, list[tuple[dict, Path, dict, int]]]:
     net = topology["network"]
     if row["core"] == "oai":
         gnb_template = (
@@ -224,8 +232,13 @@ def _write_values(
     gnb_values = tmp_path / "values-gnb.yaml"
     gnb_values.write_text(gnb_text, encoding="utf-8")
 
-    ue_values: list[tuple[str, Path, dict]] = []
-    for name, ue in profile["ues"].items():
+    ue_values: list[tuple[dict, Path, dict, int]] = []
+    for entry in ue_map:
+        group = entry["tunnel"].get("ue_group", {"member": 0, "size": 1})
+        if group["member"] != 0:
+            continue
+        name = entry["device"]
+        ue = profile["ues"][name]
         selected_slice = _selected_slice(profile, ue["slice"])
         rendered = _render_template(
             ue_template,
@@ -233,12 +246,13 @@ def _write_values(
             net=net,
             ue_name=name,
             ue_data=ue,
+            ue_count=group["size"],
             slice_data=selected_slice,
             ran_node_name="ran-ci",
         )
         path = tmp_path / f"values-{name}.yaml"
         path.write_text(rendered, encoding="utf-8")
-        ue_values.append((name, path, selected_slice))
+        ue_values.append((entry, path, selected_slice, group["size"]))
     return gnb_values, ue_values
 
 
@@ -339,6 +353,7 @@ def _assert_ue_render(
     selected_slice: dict,
     gnb_service_name: str,
     documents: list[dict],
+    size: int = 1,
 ) -> None:
     deployment = _resource(documents, "Deployment", "ue")
     assert deployment["spec"]["template"]["spec"]["nodeSelector"] == {
@@ -356,6 +371,13 @@ def _assert_ue_render(
     assert config["sessions"][0]["apn"] == selected_slice["dnn"]
     assert config["sessions"][0]["slice"]["sst"] == int(selected_slice["sst"])
     assert config["gnbSearchList"] == [gnb_service_name]
+    commands = [
+        line.strip()
+        for line in configmap["data"]["wrapper.sh"].splitlines()
+        if line.strip().startswith("./nr-ue")
+    ]
+    expected = "./nr-ue -c ./config/ue-config.yaml"
+    assert commands == [expected if size == 1 else f"{expected} -n {size}"]
 
 
 def test_pinned_ueransim_chart_render(matrix_row, request, tmp_path):
@@ -376,6 +398,7 @@ def test_pinned_ueransim_chart_render(matrix_row, request, tmp_path):
         matrix_row,
         profile,
         topology,
+        ue_map,
         tmp_path,
     )
 
@@ -388,15 +411,54 @@ def test_pinned_ueransim_chart_render(matrix_row, request, tmp_path):
     )
     gnb_service_name = _assert_gnb_render(matrix_row, profile, topology, gnb_documents)
 
+    _assert_ue_releases(
+        helm, chart, matrix_row["core"], profile, ue_map, ue_values, gnb_service_name
+    )
+
+
+def _assert_ue_releases(
+    helm: str,
+    chart: Path,
+    core: str,
+    profile: dict,
+    ue_map: list[dict],
+    ue_values: list[tuple[dict, Path, dict, int]],
+    gnb_service_name: str,
+) -> None:
     pod_labels = {}
-    for name, values, selected_slice in ue_values:
-        documents = _helm_render(
-            helm,
-            chart,
-            values,
-            matrix_row["core"],
-            _production_release(matrix_row["core"], name),
+    for leader, values, selected_slice, size in ue_values:
+        release = _production_release(core, leader)
+        documents = _helm_render(helm, chart, values, core, release)
+        _assert_ue_render(
+            profile,
+            leader["device"],
+            selected_slice,
+            gnb_service_name,
+            documents,
+            size,
         )
-        _assert_ue_render(profile, name, selected_slice, gnb_service_name, documents)
-        pod_labels[name] = _pod_labels(documents)
-    _assert_selectors_own_their_pods(ue_map, pod_labels)
+        pod_labels[release] = _pod_labels(documents)
+    _assert_selectors_own_their_pods(core, ue_map, pod_labels)
+
+
+def test_pinned_chart_runs_consecutive_oai_ues_as_one_group(
+    matrix_row, request, tmp_path
+):
+    if matrix_row["id"] != "oai-ueransim-rfsim":
+        pytest.skip("UERANSIM UE groups run on the OAI core")
+    source = _fixture_root(request)
+    helm = _helm_binary(request)
+    _assert_pinned_checkout(source)
+    chart = _stage_chart(source, tmp_path)
+    row = matrix_row
+    slices = {"uesim01": "slice1", "uesim02": "slice1", "uesim03": "slice1"}
+    profile, topology, ue_map = _resolved_inputs(row, tmp_path, slices)
+    gnb_values, ue_values = _write_values(row, profile, topology, ue_map, tmp_path)
+    assert [(leader["device"], size) for leader, _, _, size in ue_values] == [
+        ("uesim01", 3)
+    ]
+    gnb_documents = _helm_render(helm, chart, gnb_values, "oai", "ueransim-gnb")
+    gnb_service_name = _assert_gnb_render(row, profile, topology, gnb_documents)
+    _assert_ue_releases(
+        helm, chart, "oai", profile, ue_map, ue_values, gnb_service_name
+    )

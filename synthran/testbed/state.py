@@ -19,6 +19,8 @@ from synthran.core.errors import run_command
 
 SCHEMA_VERSION = 2
 _UERANSIM_CHART_CLI = "/ueransim/nr-cli"
+UERANSIM_GROUP_LIMIT = 512
+UERANSIM_INTERFACE_PATTERN = "uesimtun{n}"
 
 
 def _canonical(value: Any) -> bytes:
@@ -162,7 +164,9 @@ def _software_tunnel(ran: str, core: str, device: str, index: int, imsi: str) ->
         }
     if ran == "ueransim":
         match = re.fullmatch(r"uesim([0-9]+)", device)
-        if not match or not 1 <= int(match.group(1)) <= 3:
+        if not match:
+            raise ValueError(f"UERANSIM UE {device!r} must be named uesim<number>")
+        if core != "oai" and not 1 <= int(match.group(1)) <= 3:
             raise ValueError("the UERANSIM backend supports uesim01 through uesim03")
         if core == "open5gs":
             return {
@@ -189,6 +193,53 @@ def _software_tunnel(ran: str, core: str, device: str, index: int, imsi: str) ->
             "pod_name_prefix": release + "-",
         }
     raise ValueError(f"no software-tunnel identity rule for RAN {ran!r}")
+
+
+def ueransim_groups(entries: list[dict]) -> dict[str, dict]:
+    ordered = sorted(entries, key=lambda entry: int(entry["imsi"]))
+    runs: list[list[dict]] = []
+    for entry in ordered:
+        previous = runs[-1][-1] if runs else None
+        if (
+            previous is not None
+            and len(runs[-1]) < UERANSIM_GROUP_LIMIT
+            and int(entry["imsi"]) == int(previous["imsi"]) + 1
+            and entry["slice"] == previous["slice"]
+        ):
+            runs[-1].append(entry)
+        else:
+            runs.append([entry])
+    groups = {}
+    for run in runs:
+        leader = str(run[0]["device"])
+        for member, entry in enumerate(run):
+            groups[str(entry["device"])] = {
+                "release": f"ueransim-{leader.lower()}",
+                "leader": leader,
+                "member": member,
+                "size": len(run),
+            }
+    return groups
+
+
+def _seal_ueransim_groups(entries: list[dict]) -> None:
+    groups = ueransim_groups(entries)
+    for entry in entries:
+        group = groups[str(entry["device"])]
+        tunnel = entry["tunnel"]
+        tunnel["ue_group"] = group
+        tunnel["pod_labels"]["app.kubernetes.io/instance"] = group["release"]
+        if group["size"] > 1:
+            tunnel.pop("interface")
+            tunnel["interface_pattern"] = UERANSIM_INTERFACE_PATTERN
+
+
+def interface_matches_pattern(pattern: str, interface: Any) -> bool:
+    prefix, marker, suffix = str(pattern).partition("{n}")
+    if not marker or not isinstance(interface, str):
+        return False
+    expression = re.escape(prefix) + "[0-9]+" + re.escape(suffix)
+    return re.fullmatch(expression, interface) is not None
 
 
 def _r2lab_tunnel(device: str, ue_definition: dict) -> dict:
@@ -244,6 +295,12 @@ def binding_identity(item: dict) -> tuple:
     )
 
 
+def _observed_interface(contract: dict) -> bool:
+    return _transport_value(contract, "interface") is None and bool(
+        _transport_value(contract, "interface_pattern")
+    )
+
+
 def _user_plane_matches_contract(contract: dict, live: dict) -> bool:
     user_plane = live.get("user_plane")
     if not isinstance(user_plane, dict) or user_plane.get("verified") is not True:
@@ -252,7 +309,10 @@ def _user_plane_matches_contract(contract: dict, live: dict) -> bool:
         return False
     address = live.get("address")
     expected_target = expected_user_plane_target(contract)
-    if user_plane.get("source_interface") != _transport_value(contract, "interface"):
+    if _observed_interface(contract):
+        if user_plane.get("source_interface") != live.get("interface"):
+            return False
+    elif user_plane.get("source_interface") != _transport_value(contract, "interface"):
         return False
     if user_plane.get("source_address") != address:
         return False
@@ -281,10 +341,25 @@ def bindings_match_deployment(deployment: dict, bindings: list[dict]) -> bool:
     }
     if len(by_device) != len(bindings):
         return False
+    tunnels = [
+        (item.get("namespace"), item.get("pod"), item.get("interface"))
+        for item in bindings
+        if item.get("pod") is not None
+    ]
+    if len(set(tunnels)) != len(tunnels):
+        return False
 
     for contract in expected:
         live = by_device.get(str(contract.get("device")))
-        if live is None or binding_identity(live) != binding_identity(contract):
+        if live is None:
+            return False
+        compared = live
+        if _observed_interface(contract):
+            pattern = _transport_value(contract, "interface_pattern")
+            if not interface_matches_pattern(pattern, live.get("interface")):
+                return False
+            compared = {**live, "interface": None}
+        if binding_identity(compared) != binding_identity(contract):
             return False
         cidr = contract.get("address_cidr")
         address = live.get("address")
@@ -331,6 +406,8 @@ def build_ue_map(scenario: dict, network_profile: dict) -> list[dict]:
         else:
             raise ValueError(f"unsupported platform: {platform}")
         result.append(entry)
+    if platform == "rfsim" and ran == "ueransim" and core == "oai":
+        _seal_ueransim_groups(result)
     return result
 
 

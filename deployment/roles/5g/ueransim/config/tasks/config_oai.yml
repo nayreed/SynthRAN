@@ -28,20 +28,37 @@
     profile: "{{ fiveg }}"
     net: "{{ ueransim_network }}"
 
-- name: Generate ueransim UE values override for each UE (OAI)
+- name: Require one UERANSIM group release for every selected UE
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - synthran_ue_map | length == fiveg.ues | length
+      - synthran_ue_map | map(attribute='device') | sort == fiveg.ues | list | sort
+      - synthran_ue_map | selectattr('tunnel.ue_group', 'defined') | list | length == synthran_ue_map | length
+      - >-
+        synthran_ue_map | selectattr('tunnel.ue_group.member', 'equalto', 0)
+        | map(attribute='tunnel.ue_group.size') | map('int') | sum
+        == synthran_ue_map | length
+    fail_msg: >-
+      The sealed UE map does not assign every selected UE to exactly one
+      UERANSIM group release.
+
+- name: Generate ueransim UE group values override for each group (OAI)
   ansible.builtin.template:
     src: "{{ playbook_dir }}/../roles/5g/ueransim/shared/templates/ueransim-ue-values-oai.yaml.j2"
-    dest: "{{ ueransim_chart_path }}/overrides/values-{{ ue.key | lower }}-override.yaml"
+    dest: "{{ ueransim_chart_path }}/overrides/values-{{ ue_leader.device | lower }}-override.yaml"
     mode: '0644'
   vars:
     profile: "{{ fiveg }}"
     net: "{{ ueransim_network }}"
-    ue_name: "{{ ue.key }}"
-    ue_data: "{{ ue.value }}"
-    slice_data: "{{ fiveg.slices | selectattr('name', 'equalto', ue.value.slice) | first }}"
-  loop: "{{ fiveg.ues | dict2items | selectattr('key', 'in', ['uesim01', 'uesim02', 'uesim03']) | sort(attribute='key') | list }}"
+    ue_name: "{{ ue_leader.device }}"
+    ue_data: "{{ fiveg.ues[ue_leader.device] }}"
+    ue_count: "{{ ue_leader.tunnel.ue_group.size }}"
+    slice_data: "{{ fiveg.slices | selectattr('name', 'equalto', fiveg.ues[ue_leader.device].slice) | first }}"
+  loop: "{{ synthran_ue_map | selectattr('tunnel.ue_group.member', 'equalto', 0) | list }}"
   loop_control:
-    loop_var: ue
+    loop_var: ue_leader
+    label: "{{ ue_leader.tunnel.ue_group.release }}"
 
 - name: Report generated UERANSIM configuration
   ansible.builtin.debug:

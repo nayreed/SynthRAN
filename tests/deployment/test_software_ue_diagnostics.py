@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import copy
 import importlib.util
 import json
 import subprocess
@@ -479,3 +480,107 @@ def test_nr_cli_report_parser_reads_every_node_in_one_pod() -> None:
         ("uesimtun1", "12.1.1.3") in report["addresses"],
         f"parser misread pod addresses: {report['addresses']}",
     )
+
+
+GROUP = (
+    ("uesim01", "001010000001121", "12.1.1.12", "uesimtun2"),
+    ("uesim02", "001010000001122", "12.1.1.10", "uesimtun0"),
+    ("uesim03", "001010000001123", "12.1.1.11", "uesimtun1"),
+)
+
+
+def group_manifest() -> dict[str, Any]:
+    document = ueransim_manifest()
+    template = document["deployment"]["ues"][0]
+    document["deployment"]["ues"] = []
+    for member, (device, imsi, _, _) in enumerate(GROUP):
+        ue = copy.deepcopy(template)
+        ue["device"] = device
+        ue["index"] = member + 1
+        ue["imsi"] = imsi
+        tunnel = ue["tunnel"]
+        tunnel.pop("interface")
+        tunnel["interface_pattern"] = "uesimtun{n}"
+        tunnel["identity_node"] = f"imsi-{imsi}"
+        tunnel["ue_group"] = {
+            "release": "ueransim-uesim01",
+            "leader": "uesim01",
+            "member": member,
+            "size": len(GROUP),
+        }
+        document["deployment"]["ues"].append(ue)
+    return document
+
+
+def group_report() -> str:
+    sections = []
+    for _, imsi, address, _ in GROUP:
+        node = nr_cli_report(
+            node=f"imsi-{imsi}",
+            sessions=((1, "PS-ACTIVE", "internet", address),),
+        )
+        sections.append(node.split("### addresses")[0])
+    addresses = ["### addresses", "1: lo    inet 127.0.0.1/8 scope host lo"]
+    for index, (_, _, address, interface) in enumerate(GROUP):
+        addresses.append(
+            f"{index + 5}: {interface}    inet {address}/32 scope global {interface}"
+        )
+    return "".join(sections) + "\n".join(addresses) + "\n"
+
+
+def test_one_report_binds_every_group_member_to_its_own_tunnel() -> None:
+    probe = load_probe()
+    reports: list[list[str]] = []
+    base = ueransim_router("success")
+
+    def run(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        command = list(argv)
+        if command[:2] == ["kubectl", "exec"] and command[-2:] == [
+            "sh",
+            "/ueransim/nr-cli",
+        ]:
+            reports.append(command)
+            return done(command, out=group_report())
+        return base(command)
+
+    probe._run = run
+    bindings = probe.probe_selected_bindings(group_manifest())
+    require(len(reports) == 1, f"expected one nr-cli exec per pod, got {len(reports)}")
+    observed = {
+        binding["device"]: (binding["interface"], binding["address"])
+        for binding in bindings
+    }
+    expected = {device: (interface, address) for device, _, address, interface in GROUP}
+    require(observed == expected, f"group members bound wrongly: {observed}")
+    for binding in bindings:
+        require(
+            binding["identity"]["interface"] == binding["interface"],
+            f"{binding['device']} identity proof names another tunnel",
+        )
+        require(
+            binding["user_plane"]["source_interface"] == binding["interface"],
+            f"{binding['device']} probed the user plane from another tunnel",
+        )
+
+
+def test_group_member_without_a_numbered_tunnel_is_rejected() -> None:
+    probe = load_probe()
+    base = ueransim_router("success")
+
+    def run(argv: list[str]) -> subprocess.CompletedProcess[str]:
+        command = list(argv)
+        if command[:2] == ["kubectl", "exec"] and command[-2:] == [
+            "sh",
+            "/ueransim/nr-cli",
+        ]:
+            return done(command, out=group_report().replace("uesimtun1 ", "eth1 ", 1))
+        return base(command)
+
+    probe._run = run
+    try:
+        probe.probe_selected_bindings(group_manifest())
+    except probe.ProbeFailure as exc:
+        require(exc.stage == "tunnel-pattern-mismatch", f"got stage {exc.stage!r}")
+        require(exc.device == "uesim03", f"wrong member rejected: {exc.device}")
+    else:
+        raise CheckError("a member bound to a foreign interface was accepted")

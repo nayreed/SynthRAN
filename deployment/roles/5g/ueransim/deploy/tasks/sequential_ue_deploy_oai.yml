@@ -1,32 +1,32 @@
 ---
-- name: "Deploy ueransim-{{ ue_item.key | lower }} via Helm and report a failed release"
+- name: "Deploy {{ ue_leader.tunnel.ue_group.release }} via Helm and report a failed release"
   block:
-    - name: "Deploy ueransim-{{ ue_item.key | lower }} via Helm"
+    - name: "Deploy {{ ue_leader.tunnel.ue_group.release }} via Helm"
       kubernetes.core.helm:
-        name: "ueransim-{{ ue_item.key | lower }}"
+        name: "{{ ue_leader.tunnel.ue_group.release }}"
         chart_ref: "{{ ueransim_chart_path }}"
         release_namespace: "{{ ran_ns | default('oai') }}"
         state: present
         wait: true
         timeout: 120s
         values_files:
-          - "{{ ueransim_chart_path }}/overrides/values-{{ ue_item.key | lower }}-override.yaml"
+          - "{{ ueransim_chart_path }}/overrides/values-{{ ue_leader.device | lower }}-override.yaml"
   rescue:
     - name: Report why the release did not become ready
       ansible.builtin.include_tasks: helm_failure_evidence.yml
       vars:
         helm_failure: "{{ ansible_failed_result }}"
-        evidence_release: "ueransim-{{ ue_item.key | lower }}"
-        evidence_selector: app=ueransim,component=ue
+        evidence_release: "{{ ue_leader.tunnel.ue_group.release }}"
+        evidence_selector: "app.kubernetes.io/instance={{ ue_leader.tunnel.ue_group.release }}"
         evidence_namespace: "{{ ran_ns | default('oai') }}"
 
-- name: "Wait for {{ ue_item.key }} pod to be Ready"
+- name: "Wait for the {{ ue_leader.tunnel.ue_group.release }} pod to be Ready"
   kubernetes.core.k8s_info:
     api_version: v1
     kind: Pod
     namespace: "{{ ran_ns | default('oai') }}"
     label_selectors:
-      - "app.kubernetes.io/instance=ueransim-{{ ue_item.key | lower }}"
+      - "app.kubernetes.io/instance={{ ue_leader.tunnel.ue_group.release }}"
       - component=ue
   register: ue_pod
   until:
@@ -37,6 +37,6 @@
   retries: 12
   delay: 10
 
-- name: "Delay before next UE"
+- name: "Delay before next UE group"
   ansible.builtin.pause:
     seconds: 5

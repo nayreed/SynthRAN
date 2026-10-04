@@ -140,6 +140,9 @@ def _release_name(deployment: dict[str, Any], ue: dict[str, Any]) -> str | None:
     if ran == "srsran":
         return "srsran-ue"
     if ran == "ueransim":
+        group = ue.get("tunnel", {}).get("ue_group") or {}
+        if group.get("release"):
+            return str(group["release"])
         return f"ueransim-{str(ue.get('device', '')).lower()}"
     return None
 
@@ -412,29 +415,38 @@ def _nr_cli_report(candidate: dict, cli: str, device: str) -> dict[str, Any]:
     return report
 
 
-def _verify_nr_cli_identity(
-    ue: dict[str, Any],
+def _interface_matches(pattern: str, interface: str) -> bool:
+    prefix, marker, suffix = str(pattern).partition("{n}")
+    if not marker:
+        return False
+    expression = re.escape(prefix) + "[0-9]+" + re.escape(suffix)
+    return re.fullmatch(expression, interface) is not None
+
+
+def _pod_report(
     candidate: dict[str, Any],
+    cli: str,
+    device: str,
     reports: dict[tuple[str, str, str], dict[str, Any]],
-) -> dict[str, Any] | None:
-    tunnel = ue["tunnel"]
-    cli = tunnel.get("identity_cli")
-    if not cli:
-        return None
-    device = str(ue["device"])
-    node_name = str(tunnel["identity_node"])
+) -> dict[str, Any]:
     key = (candidate["namespace"], candidate["pod"], candidate["container"])
     if key not in reports:
-        reports[key] = _nr_cli_report(candidate, str(cli), device)
-    report = reports[key]
-    evidence = {"node": node_name, "report": report["output"]}
+        reports[key] = _nr_cli_report(candidate, cli, device)
+    return reports[key]
 
+
+def _registered_session(
+    ue: dict[str, Any], report: dict[str, Any], pod: str
+) -> tuple[dict[str, Any], int, dict[str, str]]:
+    device = str(ue["device"])
+    node_name = str(ue["tunnel"]["identity_node"])
+    evidence = {"node": node_name, "report": report["output"]}
     node = report["nodes"].get(node_name)
     if node is None:
         raise ProbeFailure(
             stage="identity-absent",
             device=device,
-            detail=f"UERANSIM node {node_name} is not running in {candidate['pod']}",
+            detail=f"UERANSIM node {node_name} is not running in {pod}",
             evidence={**evidence, "nodes": sorted(report["nodes"])},
         )
     rm_state = node["status"].get("rm-state")
@@ -471,6 +483,79 @@ def _verify_nr_cli_identity(
             ),
             evidence={**evidence, "session": session},
         )
+    return node, psi, session
+
+
+def _candidate_from_identity(
+    namespace: str,
+    pod: dict[str, Any],
+    summary: dict[str, Any],
+    ue: dict[str, Any],
+    reports: dict[tuple[str, str, str], dict[str, Any]],
+) -> dict[str, Any]:
+    device = str(ue["device"])
+    selector = ue["tunnel"]
+    if len(summary["containers"]) != 1:
+        raise ProbeFailure(
+            stage="container-ambiguous",
+            device=device,
+            detail=(
+                f"pod {summary['name']} has {len(summary['containers'])} containers, "
+                "expected one UERANSIM container"
+            ),
+            evidence={"pod": summary},
+        )
+    base = {
+        "namespace": namespace,
+        "pod": summary["name"],
+        "container": summary["containers"][0],
+    }
+    report = _pod_report(base, str(selector["identity_cli"]), device, reports)
+    _, _, session = _registered_session(ue, report, summary["name"])
+    address = session.get("address")
+    holders = [name for name, value in report["addresses"] if value == address]
+    evidence = {"session": session, "addresses": report["addresses"]}
+    if len(holders) != 1:
+        raise ProbeFailure(
+            stage="tunnel-absent" if not holders else "tunnel-ambiguous",
+            device=device,
+            detail=(
+                f"PDU address {address} of {selector['identity_node']} is held by "
+                f"{len(holders)} interfaces in {summary['name']}, expected one"
+            ),
+            evidence=evidence,
+        )
+    pattern = str(selector.get("interface_pattern", ""))
+    if not _interface_matches(pattern, holders[0]):
+        raise ProbeFailure(
+            stage="tunnel-pattern-mismatch",
+            device=device,
+            detail=f"interface {holders[0]!r} does not match {pattern!r}",
+            evidence=evidence,
+        )
+    return {
+        **base,
+        "interface": holders[0],
+        "address": address,
+        "pod_uid": (pod.get("metadata", {}) or {}).get("uid"),
+        "pod_labels": (pod.get("metadata", {}) or {}).get("labels", {}) or {},
+    }
+
+
+def _verify_nr_cli_identity(
+    ue: dict[str, Any],
+    candidate: dict[str, Any],
+    reports: dict[tuple[str, str, str], dict[str, Any]],
+) -> dict[str, Any] | None:
+    tunnel = ue["tunnel"]
+    cli = tunnel.get("identity_cli")
+    if not cli:
+        return None
+    device = str(ue["device"])
+    node_name = str(tunnel["identity_node"])
+    report = _pod_report(candidate, str(cli), device, reports)
+    node, psi, session = _registered_session(ue, report, candidate["pod"])
+    evidence = {"node": node_name, "report": report["output"]}
     address = session.get("address")
     holders = [name for name, value in report["addresses"] if value == address]
     if address != candidate["address"] or holders != [candidate["interface"]]:
@@ -490,7 +575,7 @@ def _verify_nr_cli_identity(
     return {
         "method": "nr-cli",
         "node": node_name,
-        "rm_state": rm_state,
+        "rm_state": node["status"].get("rm-state"),
         "cm_state": node["status"].get("cm-state"),
         "pdu_session": psi,
         "dnn": session.get("apn"),
@@ -736,6 +821,7 @@ def _candidate_from_runtime(
     namespace: str,
     ue: dict[str, Any],
     pods: list[dict[str, Any]],
+    reports: dict[tuple[str, str, str], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     device = str(ue["device"])
     selector = ue["tunnel"]
@@ -793,6 +879,10 @@ def _candidate_from_runtime(
             device=device,
             detail=f"pod {summary['name']} contains no containers",
             evidence={"pod": summary},
+        )
+    if selector.get("interface") is None and selector.get("identity_cli"):
+        return _candidate_from_identity(
+            namespace, pod, summary, ue, reports if reports is not None else {}
         )
 
     interface = str(selector["interface"])
@@ -948,6 +1038,7 @@ def probe_selected_bindings(
                 namespace=namespace,
                 ue=ue,
                 pods=pods,
+                reports=reports,
             )
             try:
                 binding = _validate_candidate(ue, candidate, used, reports)

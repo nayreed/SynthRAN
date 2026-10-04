@@ -13,10 +13,16 @@ import yaml
 from synthran.testbed import candidates
 from synthran.qualification import matrix as qualification_matrix
 from synthran.testbed import scenario
-from synthran.testbed.state import build_ue_map
+from synthran.testbed.state import build_ue_map, interface_matches_pattern
 from synthran.testbed.inventory import resolve_network_profile
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def interface_satisfies(pattern: str, interface: str, index: int) -> bool:
+    if "{n}" in pattern:
+        return interface_matches_pattern(pattern, interface)
+    return interface == pattern.format(index=index)
 
 
 class QualificationMatrixTests(unittest.TestCase):
@@ -188,11 +194,18 @@ class QualificationMatrixTests(unittest.TestCase):
             profile, _ = resolve_network_profile(dep)
             resolved = build_ue_map({"deployment": dep}, profile)
             for index, ue in enumerate(resolved, 1):
-                self.assertEqual(
-                    ue["tunnel"]["interface"],
-                    contract["interface_pattern"].format(index=index),
-                )
-                self.assertEqual(ue["tunnel"]["namespace"], row["core"])
+                tunnel = ue["tunnel"]
+                if "interface" in tunnel:
+                    self.assertTrue(
+                        interface_satisfies(
+                            contract["interface_pattern"], tunnel["interface"], index
+                        )
+                    )
+                else:
+                    self.assertEqual(
+                        tunnel["interface_pattern"], contract["interface_pattern"]
+                    )
+                self.assertEqual(tunnel["namespace"], row["core"])
 
     def test_chart_ueransim_ues_seal_their_nr_cli_identity(self):
         selected = ["uesim01", "uesim02", "uesim03"]
@@ -236,10 +249,15 @@ class QualificationMatrixTests(unittest.TestCase):
                     if core == "open5gs":
                         expected = {"component": "ue", "name": f"ue{index}"}
                     else:
+                        release = (
+                            "ueransim-uesim01"
+                            if core == "oai"
+                            else f"ueransim-{ue['device']}"
+                        )
                         expected = {
                             "app": "ueransim",
                             "component": "ue",
-                            "app.kubernetes.io/instance": f"ueransim-{ue['device']}",
+                            "app.kubernetes.io/instance": release,
                         }
                     self.assertEqual(ue["tunnel"]["pod_labels"], expected)
 

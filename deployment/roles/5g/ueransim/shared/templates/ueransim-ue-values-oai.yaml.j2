@@ -1,7 +1,7 @@
 {#
   ueransim-ue-values.yaml.j2
-  Generates Helm values override for one UE release (OAI)
-  Variables: profile, net, ue_name, ue_data, slice_data
+  Generates Helm values override for one UE group release (OAI)
+  Variables: profile, net, ue_name, ue_data, slice_data, ue_count
 #}
 {%- macro resolve_sd(sd) -%}
   {%- if sd == 'EMPTY' -%}0xFFFFFF
@@ -16,6 +16,9 @@ gnb:
 ue:
   enabled: true
   replicaCount: 1
+{% if (ue_count | default(1) | int) > 1 %}
+  command: "./nr-ue -c ./config/ue-config.yaml -n {{ ue_count | int }}"
+{% endif %}
 
   configmap:
     name: "ue-configmap-{{ ue_name | lower }}"

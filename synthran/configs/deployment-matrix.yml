@@ -27,7 +27,7 @@ ue_contracts:
     - uesim02
     - uesim03
     transport_modes: []
-    interface_pattern: uesimtun0
+    interface_pattern: uesimtun{n}
   r2lab-modem:
     backend: r2lab-modem
     platform: r2lab

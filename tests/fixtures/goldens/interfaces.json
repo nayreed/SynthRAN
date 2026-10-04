@@ -7507,6 +7507,14 @@
           "kind": "value",
           "value": 2
         },
+        "UERANSIM_GROUP_LIMIT": {
+          "kind": "value",
+          "value": 512
+        },
+        "UERANSIM_INTERFACE_PATTERN": {
+          "kind": "value",
+          "value": "uesimtun{n}"
+        },
         "_canonical": {
           "defined_in": "synthran.testbed.state",
           "kind": "function",
@@ -7547,6 +7555,11 @@
           "kind": "function",
           "signature": "(contract: 'dict') -> 'str | None'"
         },
+        "interface_matches_pattern": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(pattern: 'str', interface: 'Any') -> 'bool'"
+        },
         "invalidate": {
           "defined_in": "synthran.testbed.state",
           "kind": "function",
@@ -7581,6 +7594,11 @@
           "defined_in": "synthran.core.errors",
           "kind": "function",
           "signature": "(main: 'Callable[[], ResultT]', *, program: 'str', expected: 'tuple[type[BaseException], ...]' = (<class 'synthran.core.errors.SynthranError'>, <class 'ValueError'>, <class 'OSError'>)) -> 'ResultT'"
+        },
+        "ueransim_groups": {
+          "defined_in": "synthran.testbed.state",
+          "kind": "function",
+          "signature": "(entries: 'list[dict]') -> 'dict[str, dict]'"
         },
         "utc_now_iso": {
           "defined_in": "synthran.core.timeutil",

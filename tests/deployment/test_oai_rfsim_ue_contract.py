@@ -194,7 +194,7 @@ def check_single_device_probe() -> None:
     pods = [{"metadata": {"name": item["pod"]}} for item in discovered]
     probe._run_json = lambda command, *, stage, device: {"items": pods}
 
-    def candidate_from_runtime(*, deployment, namespace, ue, pods):
+    def candidate_from_runtime(*, deployment, namespace, ue, pods, reports=None):
         prefix = ue["tunnel"]["pod_name_prefix"]
         matches = [item for item in discovered if item["pod"].startswith(prefix)]
         require(len(matches) == 1, f"fixture has no single pod for {prefix}")

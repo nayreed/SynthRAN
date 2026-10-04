@@ -1,12 +1,15 @@
 """Execute production profile assertions and fixture-backed syntax/task plans."""
 
 import copy
+import json
 import shutil
 import subprocess
 
 import pytest
 import yaml
 
+from synthran.testbed.inventory import resolve_network_profile, resolve_topology
+from synthran.testbed.state import build_ue_map, resolve_user_plane_targets
 from tests.deployment.ansible_fixtures import ROOT, fixture_environment, run_fixture
 
 
@@ -232,18 +235,194 @@ def test_failed_ueransim_release_reports_its_pod_evidence(tmp_path):
         assert section in output, output
 
 
+def _oai_ueransim_inputs(slices: dict[str, str]) -> dict:
+    scenario = {
+        "deployment": {
+            "core": "oai",
+            "ran": "ueransim",
+            "platform": "rfsim",
+            "network_profile": "default",
+            "ues": list(slices),
+            "ue_slices": slices,
+            "nodes": {"core": "core-ci", "ran": "ran-ci"},
+        }
+    }
+    profile, _ = resolve_network_profile(scenario["deployment"])
+    topology = resolve_topology(scenario["deployment"])
+    ue_map = resolve_user_plane_targets(
+        scenario, profile, build_ue_map(scenario, profile), topology
+    )
+    return {"fiveg": profile, "synthran_topology": topology, "synthran_ue_map": ue_map}
+
+
+@pytest.mark.parametrize(
+    "slices,expected",
+    [
+        (
+            {"uesim01": "slice1", "uesim02": "slice1", "uesim03": "slice1"},
+            {"uesim01": 3},
+        ),
+        (
+            {"uesim01": "slice1", "uesim02": "slice2", "uesim03": "slice1"},
+            {"uesim01": 1, "uesim02": 1, "uesim03": 1},
+        ),
+    ],
+)
+def test_oai_ueransim_config_renders_one_values_file_per_group(
+    tmp_path, slices, expected
+):
+    roles = tmp_path / "roles/5g/ueransim"
+    shutil.copytree(ROOT / "deployment/roles/5g/ueransim", roles)
+    playbooks = tmp_path / "playbooks"
+    playbooks.mkdir()
+    chart = tmp_path / "chart"
+    inputs = _oai_ueransim_inputs(slices)
+    variables = {
+        **inputs,
+        "ueransim_chart_path": str(chart),
+        "ueransim_network": inputs["synthran_topology"]["network"],
+        "ueransim_oai_network": inputs["synthran_topology"]["network"],
+        "ran_node_name": "ran-ci",
+        "bridge_enabled": False,
+    }
+    (tmp_path / "vars.yml").write_text(yaml.safe_dump(variables), encoding="utf-8")
+    play = playbooks / "config.yml"
+    play.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "hosts": "localhost",
+                    "gather_facts": False,
+                    "tasks": [
+                        {
+                            "ansible.builtin.include_tasks": str(
+                                roles / "config/tasks/config_oai.yml"
+                            )
+                        }
+                    ],
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+    result = subprocess.run(
+        [
+            "ansible-playbook",
+            "-i",
+            "localhost,",
+            "-c",
+            "local",
+            "-e",
+            f"@{tmp_path / 'vars.yml'}",
+            str(play),
+        ],
+        cwd=ROOT,
+        env=fixture_environment(tmp_path),
+        text=True,
+        capture_output=True,
+    )
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+
+    rendered = sorted(path.name for path in (chart / "overrides").glob("values-*"))
+    assert rendered == sorted(
+        ["values-gnb-override.yaml"]
+        + [f"values-{leader}-override.yaml" for leader in expected]
+    )
+    plmn = inputs["fiveg"]["plmn"]
+    for leader, size in expected.items():
+        values = yaml.safe_load(
+            (chart / f"overrides/values-{leader}-override.yaml").read_text(
+                encoding="utf-8"
+            )
+        )
+        configuration = yaml.safe_load(values["ue"]["configuration"])
+        suffix = inputs["fiveg"]["ues"][leader]["imsi_suffix"]
+        assert configuration["supi"] == f"imsi-{plmn['mcc']}{plmn['mnc']}{suffix}"
+        if size == 1:
+            assert "command" not in values["ue"]
+        else:
+            assert values["ue"]["command"] == (
+                f"./nr-ue -c ./config/ue-config.yaml -n {size}"
+            )
+
+
+def test_oai_ueransim_cleanup_removes_only_previous_ue_releases(tmp_path):
+    tasks = yaml.safe_load(
+        (ROOT / "deployment/roles/5g/ueransim/deploy/tasks/deploy_oai.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    uninstall = next(
+        task
+        for task in tasks
+        if task.get("name") == "Uninstall existing UERANSIM UE releases"
+    )
+    expression = uninstall["loop"].strip()
+    assert expression.startswith("{{") and expression.endswith("}}")
+    releases = [
+        {"name": "ueransim-gnb", "chart": "ueransim-2.0.17"},
+        {"name": "ueransim-uesim01", "chart": "ueransim-2.0.17"},
+        {"name": "ueransim-uesim17", "chart": "ueransim-2.0.17"},
+        {"name": "ueransim-uesim02", "chart": "oai-nr-ue-2.1.0"},
+        {"name": "oai-amf", "chart": "oai-amf-2.1.0"},
+        {"name": "ueransim-uesim03-old", "chart": "ueransim-2.0.17"},
+    ]
+    selected = tmp_path / "selected.json"
+    play = tmp_path / "cleanup.yml"
+    play.write_text(
+        yaml.safe_dump(
+            [
+                {
+                    "hosts": "localhost",
+                    "gather_facts": False,
+                    "vars": {"ue_release_list": {"stdout": json.dumps(releases)}},
+                    "tasks": [
+                        {
+                            "ansible.builtin.copy": {
+                                "content": "{{ (" + expression[2:-2] + ") | to_json }}",
+                                "dest": str(selected),
+                                "mode": "0644",
+                            }
+                        }
+                    ],
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+    result = subprocess.run(
+        ["ansible-playbook", "-i", "localhost,", "-c", "local", str(play)],
+        cwd=ROOT,
+        env=fixture_environment(tmp_path),
+        text=True,
+        capture_output=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert json.loads(selected.read_text(encoding="utf-8")) == [
+        "ueransim-uesim01",
+        "ueransim-uesim17",
+    ]
+
+
 def test_each_ueransim_ue_wait_selects_its_own_release():
     tasks = ROOT / "deployment/roles/5g/ueransim/deploy/tasks"
     for name in ("sequential_ue_deploy_oai.yml", "sequential_ue_deploy_free5gc.yml"):
+        document = yaml.safe_load((tasks / name).read_text(encoding="utf-8"))
+        installs = [
+            step["kubernetes.core.helm"]["name"]
+            for task in document
+            for step in task.get("block", [task])
+            if "kubernetes.core.helm" in step
+        ]
         waits = [
             task["kubernetes.core.k8s_info"]
-            for task in yaml.safe_load((tasks / name).read_text(encoding="utf-8"))
+            for task in document
             if "kubernetes.core.k8s_info" in task
         ]
-        assert len(waits) == 1, name
+        assert len(installs) == 1 and len(waits) == 1, name
         assert (
-            "app.kubernetes.io/instance=ueransim-{{ ue_item.key | lower }}"
-            in waits[0]["label_selectors"]
+            f"app.kubernetes.io/instance={installs[0]}" in waits[0]["label_selectors"]
         ), f"{name}: the readiness wait can match another UE release"
 
 

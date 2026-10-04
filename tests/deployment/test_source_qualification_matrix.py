@@ -19,6 +19,7 @@ from synthran.testbed import scenario
 from synthran.testbed.state import (
     build_manifest,
     build_ue_map,
+    interface_matches_pattern,
     resolve_user_plane_targets,
 )
 from synthran.testbed.inventory import (
@@ -367,7 +368,11 @@ def _assert_ue_identity(
         assert entry["sd"] == str(selected_slice["sd"])
         assert entry["user_plane_target"]
         tunnel = entry["tunnel"]
-        assert tunnel["interface"] == contract["interface_pattern"].format(index=index)
+        pattern = contract["interface_pattern"]
+        if "{n}" in pattern:
+            assert interface_matches_pattern(pattern, tunnel["interface"])
+        else:
+            assert tunnel["interface"] == pattern.format(index=index)
         if row["platform"] == "rfsim":
             assert tunnel["namespace"] == row["core"]
         else:

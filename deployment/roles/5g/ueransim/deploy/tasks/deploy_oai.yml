@@ -17,26 +17,35 @@
   when: gnb_release_exists.stdout | trim | int > 0
   failed_when: false
 
-- name: Uninstall existing ueransim-ue releases if present
-  shell: >
-    helm list -n {{ ran_ns | default('oai') }} -a -q |
-    grep -w "^ueransim-{{ item.key | lower }}$" | wc -l
-  register: ue_release_exists
+- name: List existing UERANSIM UE releases
+  ansible.builtin.command:
+    argv:
+      - helm
+      - list
+      - -n
+      - "{{ ran_ns | default('oai') }}"
+      - -a
+      - -o
+      - json
+  register: ue_release_list
   changed_when: false
-  failed_when: false
-  loop: "{{ fiveg.ues | dict2items | selectattr('key', 'in', ['uesim01', 'uesim02', 'uesim03']) | sort(attribute='key') | list }}"
-  loop_control:
-    label: "{{ item.key }}"
 
-- name: Uninstall existing ueransim-ue releases
-  shell: >
-    helm uninstall ueransim-{{ item.item.key | lower }}
-    -n {{ ran_ns | default('oai') }} --no-hooks
-  when: item.stdout | trim | int > 0
+- name: Uninstall existing UERANSIM UE releases
+  ansible.builtin.command:
+    argv:
+      - helm
+      - uninstall
+      - "{{ item }}"
+      - -n
+      - "{{ ran_ns | default('oai') }}"
+      - --no-hooks
   failed_when: false
-  loop: "{{ ue_release_exists.results }}"
-  loop_control:
-    label: "{{ item.item.key }}"
+  loop: >-
+    {{ ue_release_list.stdout | default('[]', true) | from_json
+       | selectattr('chart', 'match', '^ueransim-')
+       | map(attribute='name')
+       | select('match', '^ueransim-uesim[0-9]+$')
+       | list }}
 
 - name: Deploy ueransim gNB via Helm and report a failed release
   block:
@@ -81,12 +90,12 @@
   ansible.builtin.pause:
     seconds: 10
 
-- name: Sequential UE deployment
+- name: Sequential UE group deployment
   include_tasks: sequential_ue_deploy_oai.yml
-  loop: "{{ fiveg.ues | dict2items | selectattr('key', 'in', ['uesim01', 'uesim02', 'uesim03']) | sort(attribute='key') | list }}"
+  loop: "{{ synthran_ue_map | selectattr('tunnel.ue_group.member', 'equalto', 0) | list }}"
   loop_control:
-    loop_var: ue_item
-    index_var: ue_idx
+    loop_var: ue_leader
+    label: "{{ ue_leader.tunnel.ue_group.release }}"
 
 - name: Deployment summary
   ansible.builtin.debug:
