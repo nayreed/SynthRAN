@@ -145,6 +145,12 @@ def test_srsran_runtime_contract() -> None:
         "GNU Radio broker ready" in prepared,
         "RFSIM broker lost explicit readiness marker",
     )
+    # harden_runtime.yml keeps the common gNB level at warning and enables only
+    # MAC and NGAP at info; a broad info level makes it refuse to render.
+    require(
+        "all_level: info" not in prepared and "all_level = info" not in prepared,
+        "RFSIM chart preparation must not raise the common gNB log level",
+    )
 
     configmap = text(RFSIM_CONFIGMAP)
     for forbidden in (
