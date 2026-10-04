@@ -370,7 +370,7 @@ def test_only_reviewed_manual_workflows_can_target_self_hosted_runner():
 
     assert self_hosted_jobs == [(QUALIFICATION_WORKFLOW, "qualify", DUCKBURG_LABELS)]
     # Source CI and the authorize job reach Duckburg only through the
-    # SYNTHRAN_CI_RUNNER switch, pinned in tests/test_workflow_migration.py.
+    # SYNTHRAN_CI_RUNNER switch, pinned in tests/test_workflows.py.
     assert sorted(switch_jobs) == [
         ("_qualification.yml", "authorize"),
         ("ci.yml", "required"),
