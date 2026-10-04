@@ -22,7 +22,6 @@ from synthran.testbed.state import (
 )
 from synthran.qualification.policy.common import (
     read_record,
-    reservation_identity,
     same_reservation,
 )
 from synthran.qualification.policy.physical import (
@@ -419,7 +418,7 @@ def validate_row(
         "operator POS reservation was not reused",
     )
     require(
-        reservation_identity(calendar) == authority_snapshot["pos"],
+        same_reservation(authority_snapshot["pos"], calendar),
         "deployment changed the POS reservation identity",
     )
     r2_record = authority.get("r2lab")
@@ -445,8 +444,10 @@ def validate_row(
             float(authority_snapshot["r2lab"]["end_epoch"]), tz=dt.timezone.utc
         ),
     )
+    # The operator may move the POS event after the row starts; it must be
+    # active by the time the deployment read it.
     require(
-        timestamp(calendar["start"]) <= started
+        timestamp(calendar["start"]) <= deployed
         and coverage_end >= started + dt.timedelta(minutes=minimum),
         "dual reservation authority did not cover the requested minimum",
     )

@@ -145,8 +145,10 @@ def validate_row(
         "reservation identity is incomplete",
     )
     coverage_end = timestamp(calendar["end"])
+    # The deployment reads the calendar after the row starts, and the operator
+    # may have moved the event's start in between; it must be active by then.
     require(
-        timestamp(calendar["start"]) <= started
+        timestamp(calendar["start"]) <= deployed
         and coverage_end
         >= started + dt.timedelta(minutes=record["minimum_remaining_minutes"]),
         "reservation did not cover the requested minimum",

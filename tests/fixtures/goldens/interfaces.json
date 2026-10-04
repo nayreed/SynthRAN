@@ -5279,6 +5279,11 @@
           "kind": "function",
           "signature": "(previous: 'dict', current: 'dict') -> 'str'"
         },
+        "reservation_moves": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(previous: 'dict', current: 'dict') -> 'list[str]'"
+        },
         "restore_fresh_nodes": {
           "defined_in": "synthran.qualification.baseline",
           "kind": "function",
@@ -5712,11 +5717,6 @@
           "kind": "function",
           "signature": "(condition: 'bool', message: 'str') -> 'None'"
         },
-        "reservation_identity": {
-          "defined_in": "synthran.qualification.policy.common",
-          "kind": "function",
-          "signature": "(calendar: 'dict') -> 'dict'"
-        },
         "same_reservation": {
           "defined_in": "synthran.qualification.policy.common",
           "kind": "function",
@@ -5905,10 +5905,16 @@
         "RESERVATION_AUTHORITY": {
           "kind": "value",
           "value": [
-            "id",
             "owner",
-            "nodes",
-            "start"
+            "nodes"
+          ]
+        },
+        "RESERVATION_WINDOW": {
+          "kind": "value",
+          "value": [
+            "id",
+            "start",
+            "end"
           ]
         },
         "TERMINAL_STATUSES": {
@@ -5974,6 +5980,11 @@
           "defined_in": "synthran.qualification.policy.common",
           "kind": "function",
           "signature": "(calendar: 'dict') -> 'dict'"
+        },
+        "reservation_moves": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(previous: 'dict', current: 'dict') -> 'list[str]'"
         },
         "same_reservation": {
           "defined_in": "synthran.qualification.policy.common",
@@ -6210,6 +6221,11 @@
           "defined_in": "synthran.qualification.policy.common",
           "kind": "function",
           "signature": "(calendar: 'dict') -> 'dict'"
+        },
+        "reservation_moves": {
+          "defined_in": "synthran.qualification.policy.common",
+          "kind": "function",
+          "signature": "(previous: 'dict', current: 'dict') -> 'list[str]'"
         },
         "same_reservation": {
           "defined_in": "synthran.qualification.policy.common",
