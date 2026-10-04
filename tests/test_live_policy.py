@@ -87,13 +87,25 @@ def test_coverage_reuses_production_read_only_calendar_owner(monkeypatch):
         authority = live_policy.check_coverage(document)
         assert authority["status"] == "required-existing"
         live_policy.check_coverage(document, authority)
-        with pytest.raises(ValueError, match="identity changed.*id 'other' -> 'owned'"):
-            live_policy.check_coverage(document, {**authority, "id": "other"})
-        # The operator extending the same event is not a different reservation.
-        event["end_date"] = (now + dt.timedelta(hours=3)).isoformat()
-        extended = live_policy.check_coverage(document, authority)
-        assert extended["end"] != authority["end"]
-        assert live_policy.same_reservation(authority, extended)
+        with pytest.raises(ValueError, match="identity changed.*owner 'other'"):
+            live_policy.check_coverage(document, {**authority, "owner": "other"})
+        # The operator moving the event keeps the same reservation authority.
+        event.update(
+            id="moved",
+            start_date=(now - dt.timedelta(minutes=5)).isoformat(),
+            end_date=(now + dt.timedelta(hours=3)).isoformat(),
+        )
+        moved = live_policy.check_coverage(document, authority)
+        assert moved["id"] == "moved" and moved["end"] != authority["end"]
+        assert live_policy.same_reservation(authority, moved)
+        assert [
+            change.split()[0]
+            for change in live_policy.reservation_moves(authority, moved)
+        ] == [
+            "id",
+            "start",
+            "end",
+        ]
         event["owner"] = "somebody-else"
         with pytest.raises(live_policy.reservation.ReservationError):
             live_policy.check_coverage(document)
@@ -686,7 +698,7 @@ def test_an_interrupted_row_stops_the_campaign_before_any_deploy(
         baseline._recovery_campaign(live_root)
 
 
-def test_reservation_comparison_ignores_node_order_and_end():
+def test_reservation_authority_is_owner_and_nodes():
     before = {
         "id": "owned",
         "owner": "operator",
@@ -694,10 +706,14 @@ def test_reservation_comparison_ignores_node_order_and_end():
         "start": "2026-10-04T03:00:00+00:00",
         "end": "2026-10-04T05:00:00+00:00",
     }
-    after = dict(
-        before, nodes=["sopnode-f3", "sopnode-f2"], end="2026-10-04T07:00:00+00:00"
+    moved = dict(
+        before,
+        id="recreated",
+        nodes=["sopnode-f3", "sopnode-f2"],
+        start="2026-10-04T04:00:00+00:00",
+        end="2026-10-04T07:00:00+00:00",
     )
-    assert live_policy.same_reservation(before, after)
-    moved = dict(before, start="2026-10-04T04:00:00+00:00")
-    assert not live_policy.same_reservation(before, moved)
-    assert "start" in live_policy.reservation_changed_message(before, moved)
+    assert live_policy.same_reservation(before, moved)
+    other_nodes = dict(before, nodes=["sopnode-f2", "sopnode-f4"])
+    assert not live_policy.same_reservation(before, other_nodes)
+    assert "nodes" in live_policy.reservation_changed_message(before, other_nodes)

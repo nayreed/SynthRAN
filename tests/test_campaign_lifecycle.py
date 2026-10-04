@@ -186,6 +186,15 @@ class Campaign:
             raise ValueError(
                 "operator reservation identity changed during the campaign"
             )
+        if self.failure == "moving" and previous is not None:
+            # The operator moves the event before each row: new id and window.
+            moved = self.events.count("coverage-recheck")
+            return dict(
+                _calendar(),
+                id=f"pos-{moved + 1}",
+                start=f"2026-10-02T{9 + moved:02d}:00:00+00:00",
+                end=f"2026-10-02T{18 + moved:02d}:00:00+00:00",
+            )
         return _calendar()
 
     def _reimage(self, source, document, minimum, evidence_dir, owner):
@@ -635,6 +644,20 @@ def test_qualification_validation_failure_keeps_every_completed_row(
     assert not (campaign.export / "failure-row").exists()
     validation = KINDS[kind]["validation"]["qualification"]
     assert not (campaign.campaign_dir() / validation).exists()
+
+
+def test_a_moved_reservation_is_logged_and_every_row_still_runs(
+    tmp_path, monkeypatch, capsys
+):
+    campaign = Campaign("software", tmp_path, monkeypatch, "moving")
+    campaign.run("qualification")
+    rows = len(software_campaign.software_rows("qualification"))
+    journal = campaign.journal()
+    assert journal["status"] == "completed"
+    assert journal["reservation"]["id"] == "pos-1"
+    assert journal["last_reservation"]["id"] == f"pos-{rows + 1}"
+    output = capsys.readouterr().out
+    assert output.count("POS reservation moved: id 'pos-") == rows
 
 
 def test_previous_row_must_be_torn_down_before_the_next(tmp_path, monkeypatch):

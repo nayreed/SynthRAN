@@ -28,6 +28,7 @@ from synthran.qualification.policy.software import (
     live_scenario,
     read_record,
     reservation_changed_message,
+    reservation_moves,
     same_reservation,
     software_rows,
     workspace_lock,
@@ -243,6 +244,9 @@ def run_row(
                 raise SoftwareCampaignError(
                     reservation_changed_message(campaign["reservation"], reservation)
                 )
+            moves = reservation_moves(campaign["last_reservation"], reservation)
+            if moves:
+                progress.note("POS reservation moved: " + "; ".join(moves))
             campaign["last_reservation"] = reservation
             scenario = _write_scenario(source, row, minimum_minutes)
             write_record(

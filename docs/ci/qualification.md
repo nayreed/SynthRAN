@@ -253,11 +253,13 @@ operator's reservation.
 
 The dispatch requires an explicit positive `minimum_remaining_minutes`.
 Coverage is checked before the campaign and rechecked against the same
-caller-owned reservation identity before every row. The identity is the POS
-event's id, owner, nodes and start; its end is coverage. The operator may
-extend the event while a campaign runs, and each row then sees the new end. A
-different event (for example one deleted and created again) stops the
-campaign, and the stop message names the fields that changed. This is a
+caller-owned reservation identity before every row. The identity is the
+operator and the selected nodes. The operator may move or extend the POS
+event while a campaign runs: each row rechecks that an owned event exactly
+covering the nodes is active and covers the minimum, logs "POS reservation
+moved" with the changed id, start and end, and records the event it used. An
+event owned by someone else or covering other nodes stops the campaign, and
+the stop message names the fields that changed. This is a
 minimum-coverage policy, not a fixed two-hour requirement. The workflow timeout is only an
 execution bound and does not define reservation guidance. After a real
 campaign, measured phase and cleanup timings can be used to version practical

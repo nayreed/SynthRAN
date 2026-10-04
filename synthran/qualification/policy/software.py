@@ -14,6 +14,7 @@ from synthran.qualification.policy.common import (
     read_record as read_record,
     reservation_changed_message as reservation_changed_message,
     reservation_identity as reservation_identity,
+    reservation_moves as reservation_moves,
     same_reservation as same_reservation,
     write_record as write_record,
 )

@@ -58,22 +58,33 @@ def reservation_identity(calendar: dict) -> dict:
     return {key: calendar[key] for key in ("id", "owner", "nodes", "start", "end")}
 
 
-# The POS event id, owner, nodes and start identify the operator reservation.
-# Its end is coverage, which every row checks again, so the operator may
-# extend the event while a campaign runs.
-RESERVATION_AUTHORITY = ("id", "owner", "nodes", "start")
+# The operator and the selected nodes identify the reservation authority.
+# Operators move or extend their POS event while a long campaign runs, which
+# can change its id, start and end; every row rechecks that an owned event is
+# active and covers the minimum, so those fields are coverage, not authority.
+RESERVATION_AUTHORITY = ("owner", "nodes")
+RESERVATION_WINDOW = ("id", "start", "end")
 
 
-def reservation_changes(previous: dict, current: dict) -> list[str]:
-    """Describe how ``current`` is a different reservation from ``previous``."""
+def _differences(previous: dict, current: dict, keys: tuple[str, ...]) -> list[str]:
     changes = []
-    for key in RESERVATION_AUTHORITY:
+    for key in keys:
         before, after = previous.get(key), current.get(key)
         if key == "nodes":
             before, after = sorted(before or []), sorted(after or [])
         if before != after:
             changes.append(f"{key} {before!r} -> {after!r}")
     return changes
+
+
+def reservation_changes(previous: dict, current: dict) -> list[str]:
+    """Describe how ``current`` is a different reservation from ``previous``."""
+    return _differences(previous, current, RESERVATION_AUTHORITY)
+
+
+def reservation_moves(previous: dict, current: dict) -> list[str]:
+    """Describe how the operator moved the same reservation's POS event."""
+    return _differences(previous, current, RESERVATION_WINDOW)
 
 
 def same_reservation(previous: dict, current: dict) -> bool:
