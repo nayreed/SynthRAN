@@ -7,6 +7,10 @@ name: Python
         description: Also run the supported Python 3.12 and 3.13 suites
         type: boolean
         default: true
+      runner:
+        description: JSON runs-on value selected by ci.yml
+        type: string
+        default: '"ubuntu-24.04"'
 
 permissions:
   contents: read
@@ -14,7 +18,7 @@ permissions:
 jobs:
   python:
     name: Python ${{ matrix.python-version }}
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(inputs.runner) }}
     strategy:
       fail-fast: false
       # Pull requests run the authoritative 3.11 suite; main runs all three
