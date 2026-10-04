@@ -1,0 +1,39 @@
+name: Dependency and secret audit
+
+'on':
+  workflow_call:
+    inputs:
+      runner:
+        description: JSON runs-on value selected by security.yml
+        type: string
+        default: '"ubuntu-24.04"'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Dependencies and secrets
+    runs-on: ${{ fromJSON(inputs.runner) }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.11
+        if: ${{ inputs.runner == '"ubuntu-24.04"' }}
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Use native Python 3.11 on Duckburg
+        if: ${{ inputs.runner != '"ubuntu-24.04"' }}
+        run: |
+          python3.11 -m venv "${RUNNER_TEMP}/python"
+          printf '%s\n' "${RUNNER_TEMP}/python/bin" >>"${GITHUB_PATH}"
+
+      - name: Install Nox
+        run: python -m pip install --disable-pip-version-check nox==2026.8.17
+
+      - name: Run security session
+        run: python -m nox -s security

@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 from pathlib import Path
 import os
 import shutil
 import tempfile
+import tomllib
 
 import nox
 from nox.command import CommandFailed
@@ -28,6 +30,7 @@ ANSIBLE_QUALITY_DEPS = (
     "ansible-core==2.19.13",
     "ansible-lint==26.9.0",
 )
+SECURITY_DEPS = ("pip-audit==2.10.1", "detect-secrets==1.5.0")
 
 nox.options.sessions = ["quality", "tests", "contracts", "deployment", "package"]
 nox.options.error_on_missing_interpreters = True
@@ -334,6 +337,56 @@ def package(session: nox.Session) -> None:
             )
             session.run(python, "-I", "-m", "pip", "check", external=True)
             session.run(python, "-I", smoke, "extras", str(output), external=True)
+
+
+@nox.session(python=PYTHON)
+def security(session: nox.Session) -> None:
+    """Audit every pinned dependency set and the tracked files for secrets."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
+        "project"
+    ]
+    pins = [
+        *project["dependencies"],
+        *(pin for group in project["optional-dependencies"].values() for pin in group),
+    ]
+    session.install(*pins)
+    frozen = session.run("python", "-m", "pip", "freeze", silent=True)
+    requirements = Path(session.create_tmp()).resolve() / "frozen-requirements.txt"
+    requirements.write_text(
+        "".join(f"{line}\n" for line in frozen.splitlines() if line.strip()),
+        encoding="utf-8",
+    )
+    session.install(*SECURITY_DEPS)
+    policy = json.loads(
+        (ROOT / "docs/ci/security-policy.json").read_text(encoding="utf-8")
+    )
+    today = datetime.date.today()
+    ignored = [
+        argument
+        for entry in policy["python_vulnerabilities"]
+        if datetime.date.fromisoformat(entry["review_by"]) >= today
+        for argument in ("--ignore-vuln", entry["id"])
+    ]
+    session.run(
+        "pip-audit",
+        "--requirement",
+        str(requirements),
+        "--no-deps",
+        "--disable-pip",
+        "--strict",
+        "--progress-spinner",
+        "off",
+        *ignored,
+    )
+    tracked = session.run("git", "ls-files", "-z", external=True, silent=True).split(
+        "\0"
+    )
+    session.run(
+        "detect-secrets-hook",
+        "--baseline",
+        ".secrets.baseline",
+        *filter(None, tracked),
+    )
 
 
 EXTERNAL_CONTRACTS = (

@@ -1,0 +1,57 @@
+name: Security
+
+# Security stays visible apart from functional CI. The dependency and secret
+# audit runs on every pull request and on main; Scorecard reviews main weekly.
+# GitHub's own secret scanning, dependency review and code-scanning upload need
+# paid security features on a private personal repository, so these checks run
+# the open-source equivalents and retain their reports as artifacts.
+'on':
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 5 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_security.yml
+    with:
+      runner: ${{ vars.SYNTHRAN_CI_RUNNER == 'duckburg' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '["self-hosted","linux","x64","duckburg-controller"]' || '"ubuntu-24.04"' }}
+
+  scorecard:
+    name: Scorecard
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Scorecard
+        uses: ossf/scorecard-action@2d1146689b8cda280b9bc96326124645441f03bc # v2.4.4
+        with:
+          results_file: artifacts/scorecard.sarif
+          results_format: sarif
+          publish_results: false
+
+      - name: Retain Scorecard SARIF
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: scorecard-sarif
+          path: artifacts/scorecard.sarif
+          if-no-files-found: error
+          retention-days: 30
