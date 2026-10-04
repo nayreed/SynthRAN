@@ -102,8 +102,8 @@ Each stage is `succeeded`, `failed`, `skipped`, `not-reached` or `pending`. A
 stage without records is `skipped` when the run passed it, `not-reached` when
 the run failed before it and `pending` while the run or its cleanup has not
 finished. Passed and not reached follow the order the controller runs the
-stages in: R2Lab RRU and UE setup run before Kubernetes bootstrap, and cleanup
-runs whatever the outcome. `outcome` keeps the controller exit status, the
+stages in: R2Lab RRU and UE setup run after Kubernetes bootstrap and before the
+network plays, and cleanup runs whatever the outcome. `outcome` keeps the controller exit status, the
 fingerprint failure and `failed_stage`, the first failed stage in that order.
 
 ## Recovery ownership and live state

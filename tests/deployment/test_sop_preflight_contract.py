@@ -34,9 +34,11 @@ def test_sop_preflight_contract() -> None:
     classify = site.index("bootstrap_classify.yml")
     r2lab = site.index("provision_r2lab.yml")
     bootstrap = site.index("bootstrap_nodes.yml")
+    network = site.index("network.yml")
     require(
-        provision < preflight < classify < r2lab < bootstrap,
-        "site.yml must validate nodes, preflight/classify SOP state, then mutate R2Lab, then bootstrap",
+        provision < preflight < classify < bootstrap < r2lab < network,
+        "site.yml must validate nodes, preflight/classify and bootstrap SOP state, "
+        "then mutate R2Lab before deploying the network",
     )
 
     path = ROOT / "deployment/playbooks/preflight_nodes.yml"

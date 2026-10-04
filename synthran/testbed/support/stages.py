@@ -14,8 +14,8 @@ workload → cleanup`` gets one status:
 
 Stages are listed in that vocabulary order. Whether a stage was passed or not
 reached follows the order in which the controller runs them: the R2Lab RRU and
-UE setup run before Kubernetes bootstrap, and cleanup runs whatever the outcome,
-so it never marks an earlier stage as passed. Each stage names its timing records and the
+UE setup run after Kubernetes bootstrap and before the network plays, and
+cleanup runs whatever the outcome, so it never marks an earlier stage as passed. Each stage names its timing records and the
 evidence files it read, with their SHA-256 digests.
 """
 
@@ -48,8 +48,8 @@ STAGES = (
 EXECUTION_ORDER = (
     "reserve",
     "prepare",
-    "ue",
     "bootstrap",
+    "ue",
     "transport",
     "core",
     "ran",

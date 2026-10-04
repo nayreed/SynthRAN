@@ -7807,8 +7807,8 @@
           "value": [
             "reserve",
             "prepare",
-            "ue",
             "bootstrap",
+            "ue",
             "transport",
             "core",
             "ran",

@@ -30,7 +30,7 @@ def _record(phase, status="success", scope=""):
 
 def _run(tmp_path, records, *, exit_code=0, accepted=True, failure=None):
     run = tmp_path / "20261002T100000Z-run"
-    run.mkdir()
+    run.mkdir(parents=True)
     (run / "phase-timings.json").write_text(
         json.dumps({"schema": "synthran/phase-timings/v1", "records": records}),
         encoding="utf-8",
@@ -137,23 +137,40 @@ def test_runs_without_play_records_share_the_stack_deployment_record(tmp_path):
     assert ledger["outcome"]["failed_stage"] == "transport"
 
 
-def test_physical_ue_setup_runs_before_bootstrap(tmp_path):
-    records = [
+def test_physical_rru_and_ue_setup_run_after_bootstrap(tmp_path):
+    failed_bootstrap = [
         _record("reservation", scope="sop"),
         _record("reservation", scope="r2lab"),
-        _record("r2lab_rru_setup"),
-        _record("ue_setup"),
         _record("kubernetes_bootstrap", status="failed"),
     ]
-    ledger = stages.build(_run(tmp_path, records, exit_code=1, accepted=False))
+    ledger = stages.build(
+        _run(tmp_path / "bootstrap", failed_bootstrap, exit_code=1, accepted=False)
+    )
     statuses = _statuses(ledger)
-    assert statuses["ue"] == "succeeded"
     assert statuses["bootstrap"] == "failed"
-    assert statuses["prepare"] == "skipped"
-    assert [statuses[stage] for stage in ("transport", "core")] == ["not-reached"] * 2
-    # The RRU record belongs to the RAN stage, which the run reached before failing.
-    assert statuses["ran"] == "succeeded"
+    assert [statuses[stage] for stage in ("ue", "transport", "ran")] == [
+        "not-reached"
+    ] * 3
     assert ledger["outcome"]["failed_stage"] == "bootstrap"
+
+    failed_transport = [
+        *failed_bootstrap[:2],
+        _record("kubernetes_bootstrap"),
+        _record("r2lab_rru_setup"),
+        _record("ue_setup"),
+        _record("stack_deployment", status="failed", scope="transport"),
+    ]
+    ledger = stages.build(
+        _run(tmp_path / "transport", failed_transport, exit_code=1, accepted=False)
+    )
+    statuses = _statuses(ledger)
+    assert statuses["prepare"] == "skipped"
+    assert statuses["bootstrap"] == statuses["ue"] == "succeeded"
+    assert statuses["transport"] == "failed"
+    assert statuses["core"] == "not-reached"
+    # The RRU record belongs to the RAN stage, which ran before the network plays.
+    assert statuses["ran"] == "succeeded"
+    assert ledger["outcome"]["failed_stage"] == "transport"
 
 
 def test_a_running_deployment_leaves_later_stages_pending(tmp_path):
