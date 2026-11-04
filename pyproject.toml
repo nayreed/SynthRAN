@@ -26,7 +26,7 @@ ci = [
   "ruff==0.17.0",
   "shellcheck-py==0.11.0.1",
   "yamllint==1.38.0",
-  "ansible-lint==26.9.0",
+  "ansible-lint==26.10.1",
   "actionlint-py==1.7.12.25",
   "pyflakes==4.0.1",
   "mypy==2.4.0",
