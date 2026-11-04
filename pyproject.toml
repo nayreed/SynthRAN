@@ -28,7 +28,7 @@ ci = [
   "yamllint==1.38.0",
   "ansible-lint==26.9.0",
   "actionlint-py==1.7.12.25",
-  "pyflakes==4.0.1",
+  "pyflakes==4.1.0",
   "mypy==2.4.0",
 ]
 
