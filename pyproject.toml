@@ -20,7 +20,7 @@ deployment = ["ansible-core==2.19.14"]
 ci = [
   "pytest==9.1.1",
   "pytest-cov==7.1.0",
-  "nox==2026.8.17",
+  "nox==2026.10.20",
   "build==1.6.1",
   "twine==7.0.0",
   "ruff==0.17.0",
